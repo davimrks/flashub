@@ -1,3 +1,4 @@
+import {GarageReference} from './vehicle-reference';
 import {loadCar} from './vehicle-asset';
 import {useSearchParams} from 'react-router';
 import {VehicleEditor,fallbackCar,type Vehicle} from './vehicle';
@@ -97,7 +98,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
     <button className="btn btn-primary" onClick={()=>showMode(false)}><Palette size={18}/>Personalizar</button>
    </div>
   </header>
-  <button className="car-launch btn" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{car?.brand?car.brand+' '+car.model:'Cadastrar carro'}</button>
+  <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{car?.brand?car.brand+' '+car.model:'Cadastrar carro'}</button>{car&&<GarageReference vehicle={car}/>}</div>
   {editing&&car&&<VehicleEditor actual={actual&&!bundled} bundled={bundled} initial={car} onClose={()=>editCar(false)} onSave={v=>{setCar(v);editCar(false);setNotice('Carro salvo na garagem.')}}/>}
   <footer className="garage-foot">
    <div><h1>Minha garagem</h1><p role="status">{notice||(ready?(car?.brand?(actual?bundled?'Modelo local aproximado':'Modelo 3D do catálogo':'Miniatura aproximada')+' · Toque no nome do carro para editar':'Arraste para girar · Use + e − para o zoom'):'Perfil do motorista')}</p></div>
