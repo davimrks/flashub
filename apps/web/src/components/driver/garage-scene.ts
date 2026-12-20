@@ -1,4 +1,3 @@
-import { loadParkingEnvironment } from './parking-environment';
 import { variant, fallbackCar } from './vehicle';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -12,7 +11,6 @@ export function garageScene(
 	vehicle = fallbackCar,
 	actual?: T.Group,
 ) {
-	const carAngle = actual?.userData.bundled ? -0.168 : 0;
 	const scene = new T.Scene(),
 		camera = new T.PerspectiveCamera(36, 1, 0.1, 100);
 	const renderer = new T.WebGLRenderer({
@@ -87,8 +85,8 @@ export function garageScene(
 		const curve = new T.CatmullRomCurve3(points.map(([x, y, z]) => new T.Vector3(x, y, z)));
 		return mesh(new T.TubeGeometry(curve, 38, r, 8, false), m, 0, 0, 0, g);
 	}
-	scene.add(new T.HemisphereLight(0xdff5ff, 0x8497a9, 0.72));
-	const sun = new T.DirectionalLight(0xfff8ef, 1.35);
+	scene.add(new T.HemisphereLight(0xdff5ff, 0x8497a9, 1.65));
+	const sun = new T.DirectionalLight(0xfff8ef, 2.45);
 	sun.position.set(3, 8, 6);
 	scene.add(sun);
 	renderer.shadowMap.enabled = true;
@@ -109,20 +107,97 @@ export function garageScene(
 	glass.envMapIntensity = 1.45;
 	floor.roughness = 0.34;
 	floor.metalness = 0.23;
-	const rim = new T.DirectionalLight(0x98cdff, 1.14);
+	const rim = new T.DirectionalLight(0x98cdff, 2);
 	rim.position.set(-4, 4, -6);
 	scene.add(rim);
 	const accent = new T.PointLight(initial, 6, 6);
 	accent.position.set(0, 2, -2);
 	room.add(accent);
-	// Only contact shadows overlay the photographed floor.
-	const floorShadow = new T.ShadowMaterial({ opacity: 0.42 });
-	const ground = mesh(new T.PlaneGeometry(28, 28), floorShadow, 0, 0.028, 0);
-	ground.rotation.x = -Math.PI / 2;
-	ground.receiveShadow = true;
-	const fallbackFloor = mesh(new T.PlaneGeometry(60, 60), floor, 0, 0.015, 0);
-	fallbackFloor.rotation.x = -Math.PI / 2;
+	const wall = mat('#233039');
+	// Workshop floor and floating plinth
+	box(0, -0.23, 0, 9.7, 0.44, 6.8, black, 0.12);
 
+	for (let i = 0; i < 8; i++)
+		for (let j = 0; j < 6; j++) box((i - 3.5) * 1.2, 0, (j - 2.5) * 1.12, 1.188, 0.06, 1.107, floor);
+	for (const x of [-1.68, 1.68]) box(x, 0.036, 0.4, 0.046, 0.012, 6, steel);
+	for (let i = 0; i < 9; i++)
+		box(-3.12, 0.038, -0.8 + i * 0.35, 0.56, 0.012, 0.13, neon).rotation.y = -0.45;
+	for (const x of [-4.7, 4.7]) box(x, 1.65, -3.17, 0.22, 3.3, 0.28, black);
+	box(0, 1.64, -3.2, 9.5, 3.25, 0.2, wall);
+	for (let i = 0; i < 19; i++) box(-4.5 + i * 0.5, 1.65, -3.075, 0.035, 3.2, 0.05, black);
+	box(0, 3.28, -3.06, 9.68, 0.19, 0.53, steel, 0.04);
+	box(0, 3.16, -2.83, 9.55, 0.055, 0.06, led);
+	box(0, 0.21, -3, 9.4, 0.23, 0.15, black);
+	box(0, 0.34, -2.93, 9.2, 0.035, 0.03, neon);
+	box(-4.7, 1.55, -1.45, 0.18, 3.1, 3.45, wall);
+	for (let i = 0; i < 6; i++) box(-4.58, 1.57, -2.8 + i * 0.55, 0.08, 2.73, 0.07, i % 2 ? steel : led);
+	// Illuminated badge and the referral wall
+	box(0, 1.85, -2.99, 2.65, 2.22, 0.14, black, 0.08);
+	const flash = new T.Shape();
+	flash.moveTo(0.12, 0.84);
+	flash.lineTo(-0.58, -0.1);
+	flash.lineTo(-0.06, -0.1);
+	flash.lineTo(-0.25, -0.8);
+	flash.lineTo(0.56, 0.15);
+	flash.lineTo(0.04, 0.15);
+	flash.closePath();
+	const logo = mesh(
+		new T.ExtrudeGeometry(flash, { depth: 0.055, bevelEnabled: false }),
+		neon,
+		0,
+		2.47,
+		-2.88,
+	);
+	logo.scale.setScalar(0.55);
+	box(-2.86, 1.62, -2.79, 2.47, 2.25, 0.23, black, 0.09);
+	box(-2.86, 1.62, -2.66, 2.34, 2.1, 0.055, wall, 0.045);
+	box(-2.86, 2.57, -2.58, 2.14, 0.03, 0.03, neon);
+	for (const [x, y] of [
+		[-3.57, 1.92],
+		[-2.91, 1.19],
+		[-2.23, 1.93],
+	]) {
+		if (y > 1.5)
+			tube(
+				[
+					[x, 1.8, -2.56],
+					[-2.91, 1.22, -2.56],
+				],
+				0.025,
+				neon,
+			);
+		mesh(new T.CircleGeometry(0.32, 20), black, x, y, -2.54);
+		mesh(new T.CircleGeometry(0.1, 16), neon, x, y + 0.08, -2.53);
+		mesh(new T.CircleGeometry(0.16, 16, 0, Math.PI), neon, x, y - 0.15, -2.53);
+	}
+	// The workshop extends beyond the frame so the entire viewport is inside the bay.
+	const graphite = mat('#1d272b', 0.32);
+	floor.roughness = 0.6;
+	box(0, -0.083, 2, 65, 0.2, 56, floor);
+	for (let x = -15; x <= 15; x++) box(x * 1.2, 0.019, 3, 0.012, 0.002, 25, black);
+	for (let z = -3; z < 14; z++) box(0, 0.019, z * 1.12, 40, 0.002, 0.012, black);
+	box(0, 5, -3.39, 54, 12, 0.24, wall);
+	box(-4.95, 4, 6, 0.36, 12, 20, graphite);
+	box(10, 4, 4, 0.26, 12, 22, graphite);
+	box(0, 5.7, 2, 36, 0.2, 16, graphite);
+	for (let i = -5; i <= 9; i += 2) {
+		box(i, 5.42, 1, 0.13, 0.25, 10, black);
+		box(i, 5.27, 1, 0.082, 0.03, 6.5, led);
+	}
+	for (const x of [-4.6, -1.55, 1.55, 4.55, 7.6]) {
+		box(x, 2.65, -3.04, 0.16, 5.3, 0.22, graphite);
+		box(x, 1.7, -2.915, 0.034, 2.65, 0.036, led);
+	}
+	for (let i = 0; i < 21; i++) box(6.05, 0.15 + i * 0.172, -3, 2.58, 0.152, 0.08, steel);
+	for (let i = 0; i < 5; i++) {
+		box(-4.69, 2.38, 1 + i * 1.65, 0.1, 4.8, 0.11, steel);
+		box(-4.68, 1.3, 1.8 + i * 1.65, 0.1, 0.05, 1.48, neon);
+	}
+	for (let i = 0; i < 4; i++) box(0, 3.57 + i * 0.33, -3.13, 22, 0.13, 0.18, graphite);
+	for (const x of [-2.9, 3.4]) {
+		box(x, 0.04, 2.75, 0.035, 0.01, 1.22, neon);
+		box(x, 0.04, 3.28, 0.82, 0.01, 0.035, neon);
+	}
 	const pedestal = mat('#1a1e20', 0.54);
 	const brass = mat('#cea660', 0.86);
 	const satin = mat('#b6bfc5', 0.81);
@@ -276,11 +351,24 @@ export function garageScene(
 		);
 		box(0.51 * d, 1.19, 0.396, 0.086, 0.16, 0.056, enamel, 0.022, kiosk);
 		box(0.48 * d, 1.29, 0.235, 0.13, 0.13, 0.048, neon, 0.016, kiosk);
+		box(d * 1.58, 3.22, -0.96, 0.105, 0.05, 3.8, led, 0.01);
+		box(d * 1.53, 0.04, 0.15, 0.026, 0.012, 5.45, neon);
+		for (let i = 0; i < 4; i++)
+			box(
+				d * (0.93 + i * 0.125),
+				2.5,
+				-2.9,
+				0.055,
+				0.42,
+				0.032,
+				i === 0 ? neon : steel,
+				0.01,
+			).rotation.z = -0.39;
 	}
 	const wash = new T.PointLight(0xffdbaf, 5, 4);
 	wash.position.set(2.95, 2.8, -1.84);
 	room.add(wash);
-	const fill = new T.PointLight(0xc9edff, 3, 5);
+	const fill = new T.PointLight(0xc9edff, 7, 5);
 	fill.position.set(-1.5, 3, 1.6);
 	room.add(fill);
 	// Sculpted electric coupe, sections along the longitudinal axis
@@ -501,8 +589,7 @@ export function garageScene(
 				cyl(0, 0.215, 0, 0.106, 0.106, 0.028, neon, wheel);
 			}
 		}
-		const graphite = mat('#1d272b', 0.32),
-			alloy = mat('#93a4ac', 0.65);
+		const alloy = mat('#93a4ac', 0.65);
 
 		// Bumper, glass trim, running lamps and wheel hardware
 		box(2.55, 0.38, 0, 0.08, 0.12, 1.78, rubber, 0.04, car);
@@ -578,7 +665,6 @@ export function garageScene(
 	} else {
 		const extent = new T.Box3().setFromObject(actual).getSize(new T.Vector3());
 		car.scale.set(extent.z / 5.08, 1, extent.x / 2.13);
-		car.rotation.y += carAngle;
 		paint.dispose();
 		glass.dispose();
 	}
@@ -587,13 +673,7 @@ export function garageScene(
 	const batches = new Map<T.Material, T.BufferGeometry[]>();
 	const originals: T.Mesh[] = [];
 	room.traverse((o) => {
-		if (
-			!(o instanceof T.Mesh) ||
-			Array.isArray(o.material) ||
-			o === fallbackFloor ||
-			o.material.transparent ||
-			o.material.map
-		)
+		if (!(o instanceof T.Mesh) || Array.isArray(o.material) || o.material.transparent || o.material.map)
 			return;
 		const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
 		geo.deleteAttribute('uv'); // Solid materials, including the custom body without UVs
@@ -616,7 +696,6 @@ export function garageScene(
 		geos.forEach((g) => g.dispose());
 	}
 	if (actual) {
-		actual.rotation.y += carAngle;
 		room.add(actual);
 	}
 	room.traverse((o) => {
@@ -652,10 +731,10 @@ export function garageScene(
 			renderer.setDrawingBufferSize(width, height, scale);
 		}
 		const radius = portrait ? 9 : 8;
-		camera.position.set(radius * Math.sin(angle), portrait ? 2.42 : 1.76, radius * Math.cos(angle));
+		camera.position.set(radius * Math.sin(angle), portrait ? 3.02 : 2.29, radius * Math.cos(angle));
 		camera.zoom = magnify;
 		camera.updateProjectionMatrix();
-		camera.lookAt(0, 1.2, 0);
+		camera.lookAt(0, 1.35, 0);
 		camera.updateMatrixWorld();
 		renderer.render(scene, camera);
 		const bounds = buttons.map((b) => b.offsetWidth / 2 + 8);
@@ -674,7 +753,6 @@ export function garageScene(
 	const schedule = () => {
 		if (!frame) frame = requestAnimationFrame(render);
 	};
-	const disposePanorama = loadParkingEnvironment(scene, fallbackFloor, schedule);
 	const resize = new ResizeObserver(() => {
 		width = host.clientWidth;
 		height = host.clientHeight;
@@ -745,7 +823,6 @@ export function garageScene(
 			schedule();
 		},
 		dispose() {
-			disposePanorama();
 			cancelAnimationFrame(frame);
 			window.clearTimeout(settle);
 			resize.disconnect();

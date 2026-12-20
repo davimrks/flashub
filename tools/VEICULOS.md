@@ -37,12 +37,9 @@ Para ampliar o catálogo, adicione a variante em vehicle.tsx, sua geometria e ma
 
 As 13 variantes locais incluem para-brisa curvo translúcido, bancos, encostos, volante, painel e espelho interno. A carroceria recebe verniz físico no carregamento. A garagem usa refletores de estúdio e mapa de sombras estático. O teste de GLB confere também se a camada Windows tem transparência. O Ora 5 foi conferido visualmente no navegador com pintura escura. As proporções e os detalhes continuam aproximados.
 
-## Garagem fotográfica
 
-A cena carrega [Parking Garage](https://polyhaven.com/a/parking_garage), de lone_monk, da Poly Haven. O panorama está disponível sob [CC0](https://polyhaven.com/license). A cópia local em `apps/web/public/garage/parking_garage_2k.hdr` tem 6.524.928 bytes e SHA-256 `bd32bc9679300f7aeaeb99482bc8b1737d7326ffc64d0c8eccbc5b97134ce13f`.
+## Garagem interativa
 
-O módulo parking-environment.ts projeta o panorama sobre o piso e orienta os reflexos da carroceria. A imagem é carregada ao abrir a garagem. O ambiente de estúdio permanece disponível se o download falhar. O cenário distante é fotográfico, com limite de paralaxe. O veículo, o carregador DC, a vitrine e as sombras são geometria e iluminação da cena.
+A oficina 3D voltou a usar as paredes, a iluminação, a sinalização de piso, o raio e o mural de indicações do ambiente anterior à experiência fotográfica. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
 
-A família Ora recebeu uma superfície frontal com curvas entre o capô e o para-choque, molduras de farol e acabamento próprio. A pintura respeita o cadastro. O modelo original é aproximado. A pesquisa encontrou opções comerciais na [3DExport](https://3dexport.com/3d-model-2026-gwm-ora-5-ev-with-interior-646812) e na [3DModels](https://3dmodels.org/3d-models/gwm-ora-5-2026/). Nenhum arquivo comercial foi adquirido ou distribuído. A licença do panorama só cobre o próprio panorama.
-
-Verificações locais no Chrome usaram 1280 × 800 e 390 × 844. A prévia do Ora 5 substituiu apenas a resposta de leitura do carro no navegador de teste. Não houve gravação no perfil. Os testes dos 13 GLBs conferem geometria, cor e transparência, sem medir precisão industrial ou FPS em celulares reais.
+A restauração não altera os registros do veículo, itens adquiridos ou iluminação selecionada. Para revisar, abra Perfil, confira as posições de Indicações, Conquistas, Meu perfil e Conexões, gire a câmera e restaure o ângulo. Validação visual no Chrome em 1280 × 800 e 390 × 844. As carrocerias continuam aproximadas.
