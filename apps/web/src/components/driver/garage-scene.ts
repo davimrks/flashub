@@ -87,14 +87,14 @@ export function garageScene(host:HTMLElement,buttons:HTMLButtonElement[],initial
  box(0,2.105,0,.88,.09,.61,black,.035,kiosk);
  box(0,2.08,.309,.76,.023,.01,neon,0,kiosk);
  const display=document.createElement('canvas');display.width=512;display.height=640;
- const ctx=display.getContext('2d')!;
- ctx.fillStyle='#101e24';ctx.fillRect(0,0,512,640);
- ctx.fillStyle='#c2ef32';ctx.font='bold 60px Arial';ctx.fillText('Flashub',32,88);
- ctx.font='bold 40px Arial';ctx.fillText('DC',408,84);
- ctx.fillStyle='white';ctx.font='bold 122px Arial';ctx.fillText('150',32,290);
- ctx.font='bold 74px Arial';ctx.fillText('kW',258,290);
- for(let i=0;i<10;i++){ctx.fillStyle=i<8?'#c2ef32':'#34454a';ctx.fillRect(35+i*45,378,38,76)}
- ctx.fillStyle='white';ctx.font='bold 36px Arial';ctx.fillText('01   CCS2       02   CCS2',35,566);
+ const lcd=display.getContext('2d')!;
+ lcd.fillStyle='#101e24';lcd.fillRect(0,0,512,640);
+ lcd.fillStyle='#c2ef32';lcd.font='bold 60px Arial';lcd.fillText('Flashub',32,88);
+ lcd.font='bold 40px Arial';lcd.fillText('DC',408,84);
+ lcd.fillStyle='white';lcd.font='bold 122px Arial';lcd.fillText('150',32,290);
+ lcd.font='bold 74px Arial';lcd.fillText('kW',258,290);
+ for(let i=0;i<10;i++){lcd.fillStyle=i<8?'#c2ef32':'#34454a';lcd.fillRect(35+i*45,378,38,76)}
+ lcd.fillStyle='white';lcd.font='bold 36px Arial';lcd.fillText('01   CCS2       02   CCS2',35,566);
  const panel=new T.CanvasTexture(display);panel.colorSpace=T.SRGBColorSpace;
  mesh(new T.PlaneGeometry(.58,.725),new T.MeshBasicMaterial({map:panel,toneMapped:false}),0,1.63,.288,kiosk);
  box(0,1.13,.29,.19,.105,.04,steel,.015,kiosk);

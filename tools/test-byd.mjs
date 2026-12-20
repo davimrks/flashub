@@ -2,8 +2,8 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {Box3,Vector3} from 'three';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-for(const model of ['dolphin','dolphin-mini','seal','shark','song-plus','yuan-plus','yuan-pro']){
- const file=await readFile('apps/web/public/vehicles/byd/'+model+'.glb');
+for(const [brand,models] of Object.entries({gwm:['ora-03','ora-5','haval-h6'],volvo:['ex30'],tesla:['model-3'],renault:['kwid-e-tech'],byd:['dolphin','dolphin-mini','seal','shark','song-plus','yuan-plus','yuan-pro']})) for(const model of models){
+ const file=await readFile('apps/web/public/vehicles/'+brand+'/'+model+'.glb');
  const {scene}=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.byteLength),'');
  const size=new Box3().setFromObject(scene).getSize(new Vector3());
  let changed=0;

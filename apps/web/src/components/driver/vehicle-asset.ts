@@ -1,5 +1,5 @@
 import {pocketbaseClient as pb} from '@/lib/pocketbase-client';
-import type {Vehicle} from './vehicle';
+import {cars,type Vehicle} from './vehicle';
 
 export function inspectModel(buffer:ArrayBuffer){
  const data=new DataView(buffer);
@@ -11,8 +11,8 @@ export function inspectModel(buffer:ArrayBuffer){
 
 export async function loadCar(vehicle:Vehicle,signal:AbortSignal){
  const key=vehicle.brand+' '+vehicle.model;
- const local=vehicle.brand==='BYD'&&['Shark','Dolphin Mini','Dolphin','Seal','Yuan Plus','Yuan Pro','Song Plus'].includes(vehicle.model)
-  ? '/vehicles/byd/'+vehicle.model.toLowerCase().replaceAll(' ','-')+'.glb':null;
+ const local=cars.some(([brand,model])=>brand===vehicle.brand&&model===vehicle.model)
+  ? '/vehicles/'+vehicle.brand.toLowerCase()+'/'+vehicle.model.toLowerCase().replaceAll(' ','-')+'.glb':null;
  const list=await pb.collection('vehicle_models').getList(1,1,{filter:pb.filter('model_key={:key}',{key}),requestKey:null,signal}).catch(err=>{
   if(signal.aborted||!local)throw err;
   return null

@@ -9,10 +9,14 @@ import assert from 'node:assert/strict';
 globalThis.FileReader=class{
  readAsArrayBuffer(blob){blob.arrayBuffer().then(b=>{this.result=b;this.onloadend()})}
 };
-const out='apps/web/public/vehicles/byd/';
-mkdirSync(out,{recursive:true});
 // length, width, height, wheelbase (m), tire radius, windshield ends, roof rear, beltline, nose height, spokes
 const specs={
+ 'ora-03':[4.235,1.825,1.603,2.65,.343,1.09,.33,-1.04,1.02,.824,5],
+ 'ora-5':[4.471,1.833,1.641,2.72,.358,1.18,.4,-1.16,1.04,.875,4],
+ 'haval-h6':[4.703,1.886,1.73,2.738,.367,1.19,.49,-1.23,1.085,.99,10],
+ ex30:[4.233,1.837,1.555,2.65,.354,1.07,.38,-1.09,1.02,.885,5],
+ 'model-3':[4.72,1.85,1.441,2.875,.336,1.08,.16,-.74,.91,.643,9],
+ 'kwid-e-tech':[3.734,1.579,1.5,2.423,.294,1,.33,-.98,.94,.765,4],
  shark:[5.457,1.971,1.925,3.26,.399,1.24,.63,-.63,1.21,1.15,6],
  'dolphin-mini':[3.78,1.715,1.58,2.5,.307,1.21,.35,-1.08,.99,.76,5],
  dolphin:[4.125,1.77,1.57,2.7,.319,1.26,.37,-1.07,.96,.78,5],
@@ -22,7 +26,11 @@ const specs={
  'song-plus':[4.705,1.89,1.68,2.765,.361,1.15,.42,-1.17,1.03,.876,10]
 };
 for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(specs)){
- const truck=model==='shark',mini=model==='dolphin-mini',dolphin=model==='dolphin',seal=model==='seal',song=model==='song-plus',pro=model==='yuan-pro',suv=pro||song||model==='yuan-plus';
+ const ora=model.startsWith('ora-'),haval=model==='haval-h6',volvo=model==='ex30',tesla=model==='model-3',kwid=model==='kwid-e-tech';
+ const brand=ora||haval?'gwm':volvo?'volvo':tesla?'tesla':kwid?'renault':'byd';
+ const out='apps/web/public/vehicles/'+brand+'/';
+ mkdirSync(out,{recursive:true});
+ const truck=model==='shark',mini=model==='dolphin-mini',dolphin=model==='dolphin',seal=tesla||model==='seal',song=model==='song-plus',pro=model==='yuan-pro',suv=volvo||haval||model==='ora-5'||pro||song||model==='yuan-plus';
  const w=W/2,f=L/2-.087,rear=-L/2+.055,bottom=truck?.28:seal?.135:.18;
  const scene=new T.Group(),batches=new Map();
  function material(name,color,metalness=.25,roughness=.35,glow=0){
@@ -50,7 +58,7 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
    for(let j=0;j<steps;j++){
     pts.push(...curve.getPoint(j/steps).toArray());
     const a=i*steps+j,b=i*steps+(j+1)%steps;
-    if(i)indices.push(a-steps,b-steps,b,a-steps,b,a);
+    if(i)indices.push(a-steps,b,b-steps,a-steps,a,b);
     if(i===0||i===sections.length-1){const k=i*steps;if(j&&j<steps-1)indices.push(...(i?[k,b,a]:[k,a,b]))}
    }
   }
@@ -92,9 +100,14 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
    const cx=w-.063,cy=r;
    const disc=(mat,x,R,d)=>add(new T.CylinderGeometry(R,R,d,32),mat,s*x,cy,z,[0,0,Math.PI/2]);
    disc(rubber,cx,r,.21);disc(gun,w+.047,r*.698,.018);disc(matte,w+.063,r*.612,.015);disc(chrome,w+.076,r*.183,.024);
+   add(new T.TorusGeometry(r*.675,.009,6,36),chrome,s*(w+.079),cy,z,[0,Math.PI/2,0]);
+   disc(gun,w+.071,r*.491,.008);
+   disc(matte,w+.091,r*.111,.009);
+   box(red,s*(w+.075),cy,z+.38*r,.014,.153,.043);
    for(let j=0;j<spokes;j++){
     const angle=j*2*Math.PI/spokes;
-    box(chrome,s*(w+.08),cy+Math.cos(angle)*r*.397,z+Math.sin(angle)*r*.397,.018,r*.536,r*(spokes===5?.17:.087),0,[angle+.145,0,0]);
+    box(gun,s*(w+.082),cy+Math.cos(angle)*r*.471,z+Math.sin(angle)*r*.471,.016,r*.392,r*.072,0,[angle-.27,0,0]);
+    box(chrome,s*(w+.08),cy+Math.cos(angle)*r*.397,z+Math.sin(angle)*r*.397,.018,r*.536,r*(spokes<=5?.17:.087),0,[angle+.145,0,0]);
    }
    const arch=Array.from({length:15},(_,i)=>{const a=(i/14*1.24-.12)*Math.PI;return [w+.016,r+Math.sin(a)*(r+.048),z+Math.cos(a)*(r+.05)]});
    line(truck||suv?matte:paint,points(arch),truck?.065:.042);
@@ -102,7 +115,29 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
  }
  // Fascia and lamps in the local coordinates of each body.
  const y=nose-.104;
- if(truck){
+ if(ora){
+  box(matte,0,.38,f+.044,1.23,.18,.063,.031);
+  for(let j=-8;j<=8;j++)box(gun,j*.064,.38,f+.079,.014,.127,.01);
+  add(new T.TorusGeometry(.039,.009,6,24),chrome,0,y+.07,f+.02);
+ }else if(haval){
+  box(matte,0,.637,f+.018,1.38,.531,.085,.04);
+  for(let i=0;i<7;i++)for(let j=-7;j<=7;j++){
+   box(chrome,j*.081+(i%2)*.035,.429+i*.064,f+.069,.042,.024,.012,0,[0,0,.47]);
+  }
+  box(gun,0,.734,f+.08,.313,.073,.02,.009);
+ }else if(volvo){
+  add(new T.TorusGeometry(.067,.01,6,32),chrome,0,y,f+.02);
+  box(chrome,0,y,f+.03,.475,.009,.012,0,[0,0,.55]);
+  box(matte,0,.38,f+.036,W*.8,.186,.085,.041);
+ }else if(kwid){
+  box(glass,0,y,f+.024,1.16,.108,.052,.015);
+  box(chrome,0,y,f+.065,.125,.125,.019,0,[0,0,.785]);
+  box(glass,0,y,f+.078,.085,.085,.016,0,[0,0,.785]);
+ }else if(tesla){
+  line(gun,[[-.68,.318,f+.045],[0,.29,f+.071],[.68,.318,f+.045]],.018);
+  box(chrome,0,y+.056,f+.01,.089,.009,.015);
+  box(chrome,0,y+.029,f+.01,.009,.052,.015);
+ }else if(truck){
   box(matte,0,.788,f+.015,W*.94,.65,.113,.055);
   for(let j=-11;j<=11;j++)box(gun,j*.053,.793,f+.078,.021,.504,.012);
   box(led,0,nose-.04,f+.081,W*.91,.041,.009);
@@ -115,7 +150,34 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
  }
  for(const s of [-1,1]){
   const strip=(m,arr,d)=>line(m,arr.map(([x,b,z])=>[s*x*w,y+b,f+z]),d);
-  if(truck){
+  if(ora){
+   const x=s*w*.714,h=y+.106;
+   const dome=new T.SphereGeometry(.197,24,14);dome.scale(1,1,1.62);
+   add(dome,paint,x,h-.035,f-.228);
+   for(const [radius,depth,color] of [[.17,.011,matte],[.151,.031,glass],[.07,.042,gun]]){
+    add(new T.CylinderGeometry(radius,radius,.032,32),color,x,h,f+depth,[Math.PI/2-.21,0,0]);
+   }
+   add(new T.TorusGeometry(.135,.012,8,40),led,x,h,f+.056,[-.21,0,0]);
+   add(new T.TorusGeometry(.064,.008,6,24),chrome,x,h,f+.065,[-.21,0,0]);
+   strip(matte,[[.76,-.314,.052],[.84,-.284,.02],[.885,-.193,-.023]],.022);
+  }else if(volvo){
+   box(glass,s*.605,y,f+.016,.436,.139,.068,.03);
+   for(const h of [-.043,.043])for(let j=0;j<6;j++)box(led,s*(.453+j*.059),y+h,f+.053,.048,.021,.011);
+   box(led,s*.706,y,f+.056,.038,.102,.012);
+   strip(led,[[.77,0,.055],[.91,0,-.024],[.978,.01,-.187]],.012);
+  }else if(kwid){
+   box(matte,s*.586,y-.203,f+.012,.248,.192,.088,.042);
+   box(chrome,s*.586,y-.203,f+.058,.155,.102,.019,.009);
+   strip(led,[[.42,0,.057],[.76,.009,.055],[.9,.069,-.079]],.018);
+  }else if(haval){
+   box(glass,s*.7,y,f+.026,.32,.092,.087,.027);
+   strip(led,[[.57,.024,.079],[.83,.029,.071],[.94,.031,-.082]],.014);
+   box(matte,s*.779,.48,f+.023,.128,.224,.059,.023);
+  }else if(tesla){
+   const blade=[[.447,-.061,.029],[.72,-.019,.032],[.904,.073,-.093],[.951,.138,-.29]];
+   strip(glass,blade,.033);
+   strip(led,blade.map(([x,b,z])=>[x,b+.022,z+.029]),.008);
+  }else if(truck){
    box(rubber,s*.768,.821,f+.064,.298,.48,.039,.018);
    for(const h of [.72,.913])box(chrome,s*.763,h,f+.085,.158,.128,.018,.007);
    box(led,s*.902,.852,f+.08,.039,.53,.01);
@@ -141,6 +203,16 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
   }
  }
  // Raised lettering. No logo texture is fetched at runtime.
+ // Recessed plate and satin bumper lips
+ box(matte,0,bottom+.166,f+.077,.477,.133,.018,.008);
+ box(chrome,0,bottom+.166,f+.089,.439,.103,.009);
+ for(const d of [-1,1]){
+  box(gun,d*.19,bottom+.177,f+.095,.013,.013,.005);
+  line(gun,[[d*.063,bottom+.065,f+.062],[d*.57,bottom+.065,f+.063],[d*w*.87,bottom+.078,f-.023]],.011);
+  box(glass,d*w*1.079,belt+.142,base-.346,.189,.088,.018,.008);
+  line(matte,[[d*w*.11,sill+.054,base+.003],[d*w*.43,sill+.077,base-.026],[d*w*.74,sill+.09,base-.05]],.008);
+ }
+ if(brand==='byd'){
  const badgeY=truck?.801:seal?y+.039:y,unit=truck?.161:.043;
  box(matte,0,badgeY,f+.078,unit*5.12,unit*1.39,.014,.006);
  const strokes=[
@@ -152,6 +224,7 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
  for(const seq of strokes)for(let i=1;i<seq.length;i++){
   const [x1,y1]=seq[i-1],[x2,y2]=seq[i];
   box(chrome,unit*(x1+x2)/2,badgeY+unit*(y1+y2)/2,f+.089,unit*(Math.hypot(x2-x1,y2-y1)+.09),unit*.165,.009,0,[0,0,Math.atan2(y2-y1,x2-x1)])
+ }
  }
  for(const [m,geos] of batches){
   const geometry=mergeVertices(mergeGeometries(geos));
