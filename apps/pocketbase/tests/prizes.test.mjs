@@ -7,12 +7,12 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const dir=mkdtempSync(join(tmpdir(),'fm-prize-test-'));
 const migrations=join(dir,'pb_migrations');
 mkdirSync(migrations);
-for(const name of ['1794836119_ev_foundation','1794869625_ev_rankings','1794885400_ev_achievements','1797600002_ranking_prizes','1797600003_garage_items','1797600005_hub','1797600007_hub_receipts']){
+for(const name of ['1794836119_ev_foundation','1794869625_ev_rankings','1794885400_ev_achievements','1797600002_ranking_prizes','1797600003_garage_items','1797600005_hub','1797600007_hub_receipts','1797600010_flashub']){
  copyFileSync(join(root,'pb_migrations',name+'.js'),join(migrations,name+'.js'));
 }
 writeFileSync(join(migrations,'1797600004_station.js'),"migrate(app=>app.save(new Collection({name:'map_stations',type:'base',fields:[{name:'name',type:'text'},{name:'published',type:'bool'},{name:'deleted',type:'bool'}]})));");
 const source=readFileSync(join(root,'pb_hooks','ev-lib.js'),'utf8');
-writeFileSync(join(migrations,'1797600008_test.js'),"migrate(app=>{const $app=app;const module={exports:{}};\n"+source+"\n"+`
+writeFileSync(join(migrations,'1797600011_test.js'),"migrate(app=>{const $app=app;const module={exports:{}};\n"+source+"\n"+`
  const check=(v,msg)=>{if(!v)throw new Error(msg)};
  const create=(name,fields)=>{
   const row=new Record(app.findCollectionByNameOrId(name));
@@ -81,6 +81,8 @@ writeFileSync(join(migrations,'1797600008_test.js'),"migrate(app=>{const $app=ap
  call(admin,'offer_save',offer);
  check(call(a,'hub_list').operators.map(o=>o.name).join(',')==='Alpha,Beta','both operator links');
  check(call(b,'hub_list').operators.map(o=>o.name).join(',')==='Alpha','no unrelated operators');
+ check(call(admin,'hub_list').operators.length===0,'admin without personal links');
+ check(app.findFirstRecordByFilter('programs','scope="general"').getString('name')==='Flashub Rewards','general program name');
  const shown=call(a,'hub_list').offers[0];
  const coupon={reward:shown.reward,station:station.id,points:1,key:'hub',wallet:app.findFirstRecordByFilter('wallets','user={:u} && scope="general"',{u:a.id}).id};
  denied(()=>call(a,'redeem',{...coupon,station:other.id}));

@@ -14,7 +14,8 @@ export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;
  const [params,setParams]=useSearchParams(),station=params.get('ponto')||'';
  const [selected,select]=useState(''),[busy,wait]=useState(false);
  const [failure,fail]=useState(''),[code,show]=useState(''),[key,operation]=useState('');
- const scope=station?'merchant':params.get('tipo')||'all';
+ const type=params.get('tipo')||'all';
+ const scope=station?'merchant':['merchant','operator','general','now'].includes(type)?type:'all';
  const operators=hub.operators||[];
  const operator=operators.length===1?operators[0].id:params.get('rede')||'';
  const [places,setPlaces]=useState<MapStation[]|null>(null),[term,search]=useState('');
@@ -39,7 +40,9 @@ export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;
   const p=r.programs.find(p=>p.id===x.program),w=r.wallets.find(w=>w.program===x.program&&w.user===workspace.user?.id);
   if(x.status!=='active'||(x.station_id&&(!m||m.station!==x.station_id)))return [];
   if(scope==='merchant'&&(!local||m?.station!==station))return [];
-  if(scope==='operator'&&(p?.scope!=='operator'||!operators.some(v=>v.id===operator&&v.id===p.company)))return [];
+  const linked=p?.scope==='operator'&&p.status==='active'&&operators.some(v=>v.id===p.company);
+  if(scope==='operator'&&(!linked||p.company!==operator))return [];
+  if(!m&&p?.scope==='operator'&&!linked)return [];
   return [{x,o,m,p,w,missing:Math.max(0,x.points_cost-(w?.balance||0))}]
  });
  const visible=cards.filter(({p,x,w,missing})=>scope==='merchant'||scope==='all'||scope===p?.scope||(scope==='now'&&w&&!missing&&x.stock>0));
@@ -57,7 +60,7 @@ export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;
  <header className="perks-hero">
  <span className="perk-kicker"><Zap size={15} fill="currentColor"/> FLASHUB REWARDS</span>
  <h1>Benefícios</h1><p>{station?'Ofertas exclusivas deste eletroposto.':'Carregue o carro. Aproveite a parada.'}</p>
- <div><b>{number(garage.balance)} pontos Flash</b><a href="#meus-vales"><Ticket size={18}/>Meus códigos · {coupons.filter(c=>c.status==='available').length}</a></div>
+ <div><b>{number(garage.balance)} pontos Flashub</b><a href="#meus-vales"><Ticket size={18}/>Meus códigos · {coupons.filter(c=>c.status==='available').length}</a></div>
  </header>
  <section className="perk-controls">
  <div role="group" aria-label="Filtrar benefícios">{[['all','Todos'],['merchant','Comércios'],['operator','Operadoras'],['general','Flashub'],['now','Tenho saldo']].map(([k,v])=><button key={k} aria-pressed={scope===k} onClick={()=>choose(k)}>{v}</button>)}</div>
