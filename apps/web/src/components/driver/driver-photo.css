@@ -88,3 +88,17 @@
  .garage-stage .garage-hud .driver-identity{padding:6px 13px}
  .garage-stage .garage-hud .identity-photo{width:40px;height:40px}
 }
+
+.dark .garage-shop.boutique{max-height:92dvh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.boutique .style-items{flex:none;max-height:none;overflow:visible;grid-auto-rows:auto;align-items:stretch}
+.boutique .style-items .shop-tile{display:flex;min-height:0;height:auto;padding:0;gap:0;white-space:normal}
+.boutique .shop-tile .skin-scene{flex:none;height:clamp(96px,16dvh,150px)}
+.boutique .shop-tile>div:nth-child(2){padding:10px 12px;gap:3px}
+.boutique .shop-tile strong{border-radius:10px;padding:10px 12px;margin:auto 10px 10px;background:#c2ef32;color:#12200a;min-height:44px}
+.boutique .shop-tile strong:after{color:inherit}
+.boutique .shop-tile:disabled strong{background:#23342a;color:var(--lime)}
+.boutique .shop-tile:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}
+.boutique .style-tabs{flex:none;position:sticky;top:0;z-index:2;background:#10191a;border-radius:12px}
+@media(max-width:600px){.boutique .style-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.boutique .shop-tile b{font-size:14px}.boutique .shop-tile strong{padding:8px;font-size:13px}.boutique .style-items{gap:8px}}
+
+.dark .boutique .style-items button.shop-tile:disabled{opacity:1}

@@ -44,7 +44,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
  useEffect(()=>{
   if(!requested||inventory.loading)return;
   const item=inventory.items.find(i=>i.id===requested);
-  if(item){showAll(false);setShop(!item.owned);setKind(item.kind);setPreview(item.equipped?null:item);setOpen(true)}
+  if(item){showAll(false);setShop(!item.owned);setKind(item.kind);setPreview(item.owned?null:item);setOpen(true)}
   else setNotice('Item indisponível.');
   const next=new URLSearchParams(params);next.delete('item');change(next,{replace:true});
  },[requested,inventory.loading,inventory.items,params,change]);
@@ -72,7 +72,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   setBusy(true);setIssue('');
   try{
    const result=await evAction(item.owned?'garage_equip':'garage_redeem',{item:item.id,kind:item.kind,version:item.version,cost:item.cost}) as unknown as Inventory;
-   inventory.setData(result);setPreview(null);setOpen(false);
+   inventory.setData(result);setPreview(null);if(!item.owned)setOpen(false);
    setNotice(item.name+(item.owned?' em uso.':' resgatado e aplicado à sua garagem.'));
    if(!item.owned)revalidator.revalidate();
   }catch(e){setIssue(errorText(e));await inventory.reload();setPreview(null)}
@@ -106,9 +106,9 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   <Dialog open={open} onOpenChange={v=>{if(!busy){setOpen(v);setPreview(null);setIssue('')}}}>
    <DialogContent className="garage-shop boutique">
     <DialogTitle>{shop?<span className="shop-title"><ShoppingBag size={23}/>Loja da garagem</span>:"Personalizar garagem"}</DialogTitle>
-    <DialogDescription>{shop?'Experimente antes de resgatar. Cada item é seu para sempre.':'Escolha entre os itens da sua coleção. Trocar o visual é grátis.'}</DialogDescription>
+    <DialogDescription>{shop?'Experimente antes de resgatar. Cada item é seu para sempre.':'Toque em Usar para aplicar na hora.'}</DialogDescription>
     {shop&&<div className="style-funds"><Coins size={17}/>Saldo disponível <b>{inventory.loading?'…':number(balance)+' pts'}</b></div>}
-    {(!shop||preview)&&<Identity items={visible} name={name} photo={photo}/>}
+    {preview&&<Identity items={visible} name={name} photo={photo}/>}
     {issue&&<div className="error-box" role="alert">{issue}</div>}
     {inventory.error?<div role="alert">{inventory.error} <button className="btn" onClick={inventory.reload}>Atualizar</button></div>:preview?<div className="style-confirm">
      <button className="btn-quiet" disabled={busy} onClick={()=>setPreview(null)}><ChevronLeft size={16}/>Voltar aos itens</button>
@@ -118,9 +118,9 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
     </div>:<>
      <div className="style-tabs"><button aria-pressed={allKinds} onClick={()=>showAll(true)}>Todos</button>{kinds.map(k=>{const Icon=categoryIcons[k];return <button key={k} aria-pressed={!allKinds&&kind===k} onClick={()=>{showAll(false);setKind(k)}}><Icon size={16}/>{categories[k]}</button>})}</div>
      {inventory.loading?<p>Carregando itens…</p>:<div className="style-items">
-      {choices.map(i=><button className="shop-tile" key={i.kind+i.id} disabled={wearing(i)} onClick={()=>{setKind(i.kind);setPreview(i);setIssue('')}}>
+      {choices.map(i=><button className="shop-tile" key={i.kind+i.id} disabled={busy||wearing(i)} onClick={()=>{setKind(i.kind);setIssue('');if(i.owned)void apply(i);else setPreview(i)}}>
        <div className={"skin-scene skin-"+i.kind}><Visual item={i}/></div><div><b>{i.name}</b><small>{categories[i.kind]+(!i.id?' · Padrão':'')}</small></div>
-       {wearing(i)?<strong><Check size={16}/>Em uso</strong>:<strong>{i.owned?(shop?'Já é seu':'Usar'):i.cost?number(i.cost)+' pts':'Grátis'}</strong>}
+       {wearing(i)?<strong><Check size={16}/>Em uso</strong>:<strong>{i.owned?'Usar':i.cost?number(i.cost)+' pts':'Grátis'}</strong>}
       </button>)}
       {!choices.length&&<p>{catalog.length?'Nenhum item nesta categoria.':'A loja ainda não tem itens publicados.'}</p>}
      </div>}
