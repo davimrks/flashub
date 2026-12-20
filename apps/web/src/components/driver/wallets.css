@@ -16,10 +16,6 @@
 .wallet-heading,
 .wallet-heading button,
 .points-ledger header,
-.flash-pass h2,
-.flash-pass div,
-.flash-pass a,
-.wallet-programs,
 .ledger-blank a,
 .ledger-metrics span {
 	display: flex;
@@ -27,8 +23,7 @@
 	gap: 8px;
 }
 .wallet-heading,
-.points-ledger header,
-.wallet-programs {
+.points-ledger header {
 	justify-content: space-between;
 }
 .wallet-heading {
@@ -43,7 +38,7 @@
 }
 .wallet-desktop {
 	display: grid;
-	grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+	grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
 	gap: 24px;
 	align-items: start;
 }
@@ -51,69 +46,72 @@
 .points-ledger {
 	min-width: 0;
 }
-.flash-pass h2 {
-	font-size: 18px;
-	font-weight: 830;
-	letter-spacing: -0.04em;
-	margin-bottom: 22px;
+
+.wallet-page .wallet-heading {
+	margin-bottom: 12px;
 }
-.flash-pass > span,
-.flash-pass p {
-	font-size: 14px;
-	font-weight: 550;
-	line-height: 1.45;
+.program-tools {
+	display: flex;
+	gap: 7px;
+	margin-bottom: 18px;
 }
-.flash-pass strong {
-	display: block;
-	font-weight: 820;
-	font-size: clamp(46px, 5.5cqw, 70px);
-	line-height: 1.13;
-	letter-spacing: -0.065em;
-	overflow-wrap: anywhere;
-}
-.flash-pass small {
-	font-size: 19px;
-	letter-spacing: -0.02em;
-}
-.flash-pass p {
-	max-width: 34ch;
-	margin: 10px 0 20px;
-}
-.flash-pass div {
-	flex-wrap: wrap;
-}
-.flash-pass :is(a, button) {
-	min-height: 44px;
+.program-tools :is(button, a) {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
 	padding: 0 16px;
-	border-radius: 12px;
+	min-height: 44px;
 	font-size: 14px;
-	font-weight: 750;
+	font-weight: 650;
+	background: #152123;
+	border: 1px solid #334447;
+	border-radius: 13px;
 }
-.flash-pass a {
-	background: #102015;
-	color: white;
+.program-tools svg {
+	color: var(--lime);
 }
-.flash-pass button {
-	background: #dfff8b99;
-	color: #132409;
-	border: 1px solid #46670050;
+.program-tools :is(button, a):hover {
+	border-color: var(--lime);
 }
-.wallet-programs {
-	color: var(--wallet-muted);
-	padding: 12px 4px;
-	font-weight: 600;
-	min-height: 48px;
-	font-size: 14px;
+.wallet-page .program-directory .operator-card:has(.operator-actions) footer {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 4px;
 }
-.wallet-networks {
-	margin-top: 18px;
+.wallet-page .operator-card[data-selected='true'] {
+	outline: 2px solid var(--lime);
+	outline-offset: 2px;
 }
-.wallet-page :is(.wallet-networks, .points-ledger) h2 {
+.program-joined {
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+.program-joined a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	text-decoration: underline;
+}
+@container (max-width:490px) {
+	.program-tools :is(button, a) {
+		font-size: 12px;
+		gap: 4px;
+		padding: 0 4px;
+		flex: 1;
+	}
+	.program-joined {
+		width: 100%;
+	}
+	.program-joined button.rewards-action {
+		width: auto;
+	}
+}
+.wallet-page .points-ledger h2 {
 	font-size: 21px;
 	letter-spacing: -0.035em;
 	font-weight: 760;
 }
-.wallet-networks p,
 .ledger-blank p,
 .ledger-entry p {
 	font-size: 14px;
@@ -276,9 +274,6 @@
 			background-color 0.18s,
 			border-color 0.18s;
 	}
-	.flash-pass :is(button, a):active {
-		transform: scale(0.98);
-	}
 }
 @container (max-width:900px) {
 	.wallet-desktop {
@@ -290,12 +285,6 @@
 	.points-ledger {
 		padding: 18px;
 	}
-	.flash-pass {
-		padding: 22px;
-	}
-	.wallet-networks {
-		margin-top: 8px;
-	}
 }
 @container (max-width:490px) {
 	.wallet-heading button span {
@@ -304,10 +293,7 @@
 	.wallet-heading h1 {
 		font-size: 26px;
 	}
-	.flash-pass :is(a, button) {
-		font-size: 13px;
-		padding: 0 11px;
-	}
+
 	.points-ledger label,
 	.dark .wallet-page .points-ledger select {
 		width: 100%;
@@ -321,5 +307,41 @@
 	}
 	.ledger-blank {
 		padding: 32px 0;
+	}
+}
+
+@container (min-width:780px) {
+	.program-bar {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		margin-bottom: 18px;
+	}
+	.program-bar .wallet-heading {
+		flex: 1;
+		margin: 0;
+		justify-content: flex-start;
+		gap: 24px;
+	}
+	.program-bar .program-tools {
+		margin: 0;
+	}
+	.program-rewards {
+		padding: 20px 24px;
+	}
+	.program-rewards .program-overview {
+		margin: 12px 0;
+	}
+	.program-rewards footer {
+		padding-top: 10px;
+	}
+}
+@container (min-width:500px) {
+	.wallet-page .program-directory .operator-card:has(.operator-actions) footer {
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 14px;
+	}
+	.operator-actions {
+		gap: 16px;
 	}
 }

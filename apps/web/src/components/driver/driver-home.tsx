@@ -37,7 +37,7 @@ export function DriverHome({
 		{
 			label: 'Carteiras de operadores',
 			value: number(own.length),
-			destination: 'carteiras',
+			destination: 'programas',
 			icon: Wallet,
 		},
 		{
@@ -65,8 +65,8 @@ export function DriverHome({
 							{number(general)} <small>pontos</small>
 						</strong>
 						{!enrolledGeneral && <p>Ganhe pontos com recargas de todas as operadoras.</p>}
-						<button className="rewards-action" onClick={() => onTab('carteiras')}>
-							{enrolledGeneral ? 'Ver carteiras' : 'Participar'} <ArrowRight size={17} />
+						<button className="rewards-action" onClick={() => onTab('programas')}>
+							{enrolledGeneral ? 'Ver programas' : 'Participar'} <ArrowRight size={17} />
 						</button>
 					</RewardsCard>
 					<section className="activity-ledger panel">

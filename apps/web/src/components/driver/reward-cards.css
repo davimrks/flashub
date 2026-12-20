@@ -135,8 +135,7 @@
 .program-directory {
 	container-type: inline-size;
 }
-.program-directory header,
-.network-program footer {
+.program-directory header {
 	justify-content: space-between;
 	flex-wrap: wrap;
 }
@@ -307,12 +306,7 @@
 	box-shadow: 0 0 0 5px #101415;
 	outline-offset: 1px;
 }
-.wallet-networks .operator-card {
-	margin-top: 12px;
-}
-.wallet-networks .operator-card footer {
-	display: grid;
-}
+
 .operator-actions {
 	justify-content: space-between;
 }

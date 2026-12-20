@@ -1,7 +1,17 @@
+import { useWalletLedger } from './wallets';
 import { RewardsCard, OperatorCard } from './reward-cards';
 import { useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
-import { Gift, Check, ArrowRight, Plug, Sparkles, Search, ChevronRight } from 'lucide-react';
+import {
+	ReceiptText,
+	Gift,
+	Check,
+	ArrowRight,
+	Plug,
+	Sparkles,
+	Search,
+	ChevronRight,
+} from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 
 import { evAction, errorText, number } from '@/lib/ev';
@@ -15,6 +25,8 @@ export function DriverPrograms({
 	onConnect: () => void;
 }) {
 	const r = workspace.records;
+	const { hidden, format, level, openLedger, selected, privacy, statement, accountName } =
+		useWalletLedger(workspace);
 	const revalidator = useRevalidator();
 	const [busy, setBusy] = useState('');
 	const [error, setError] = useState('');
@@ -28,6 +40,9 @@ export function DriverPrograms({
 		.filter((w) => w.scope === 'general')
 		.reduce((t, w) => t + Number(w.balance || 0), 0);
 
+	const archived = r.wallets.filter(
+		(w) => w.scope === 'operator' && !operatorPrograms.some((p) => p.id === w.program),
+	);
 	const [query, setQuery] = useState('');
 	const [mine, setMine] = useState(false);
 	const byProgram = new Map(
@@ -87,16 +102,27 @@ export function DriverPrograms({
 	}
 
 	return (
-		<>
-			<div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-				<h1 className="page-title">Programas</h1>
-				<Link className="btn" to="/motorista?aba=beneficios">
-					<Gift size={16} />
-					Explorar benefícios
-					<ArrowRight size={16} />
-				</Link>
+		<div className="wallet-page">
+			<div className="program-bar">
+				<header className="wallet-heading">
+					<h1 className="page-title">Programas</h1>
+					{privacy}
+				</header>
+				<nav className="program-tools" aria-label="Atalhos dos programas">
+					<button onClick={() => openLedger('all')}>
+						<ReceiptText size={17} />
+						Extrato
+					</button>
+					<Link to="/motorista?aba=beneficios">
+						<Gift size={17} />
+						Benefícios
+					</Link>
+					<button onClick={onConnect}>
+						<Plug size={17} />
+						Conexões
+					</button>
+				</nav>
 			</div>
-
 			{error && <p className="error-box mb-4">{error}</p>}
 			{notice && (
 				<p className="success-box mb-4" role="status">
@@ -104,25 +130,34 @@ export function DriverPrograms({
 				</p>
 			)}
 
-			{general && (
+			{(general || enrolled) && (
 				<RewardsCard className="program-rewards">
 					<div className="program-overview">
 						<div>
-							<span>Saldo geral</span>
+							<span>
+								Saldo geral {generalWallet && level(generalWallet) && ' · ' + level(generalWallet)}
+							</span>
 							<strong>
-								{number(generalBalance)} <small>{generalBalance === 1 ? 'ponto' : 'pontos'}</small>
+								{format(generalBalance)}{' '}
+								<small>{!hidden && generalBalance === 1 ? 'ponto' : 'pontos'}</small>
 							</strong>
 						</div>
 						<div>
 							<span>A cada kWh</span>
 							<b>
-								{number(general.points_per_kwh)}{' '}
-								{Number(general.points_per_kwh) === 1 ? 'ponto' : 'pontos'}
+								{general ? number(general.points_per_kwh) : '—'}{' '}
+								{general && (Number(general.points_per_kwh) === 1 ? 'ponto' : 'pontos')}
 							</b>
 						</div>
 						<div>
 							<span>Validade</span>
-							<b>{general.validity_days ? general.validity_days + ' dias' : 'Sem expiração'}</b>
+							<b>
+								{!general
+									? '—'
+									: general.validity_days
+										? general.validity_days + ' dias'
+										: 'Sem expiração'}
+							</b>
 						</div>
 					</div>
 					<footer>
@@ -132,9 +167,20 @@ export function DriverPrograms({
 								: 'Ganhe pontos nas redes participantes com uma única adesão.'}
 						</p>
 						{enrolled ? (
-							<span>
-								<Check size={18} />
-								Participando
+							<span className="program-joined">
+								<Link to="/motorista?aba=beneficios&tipo=general">Ver benefícios</Link>
+								<button
+									className="rewards-action"
+									onClick={() =>
+										openLedger(
+											r.wallets.filter((w) => w.scope === 'general').length === 1
+												? generalWallet.id
+												: 'all',
+										)
+									}
+								>
+									Ver extrato <ArrowRight size={16} />
+								</button>
 							</span>
 						) : (
 							<button className="rewards-action" disabled={!!busy} onClick={joinGeneral}>
@@ -146,91 +192,114 @@ export function DriverPrograms({
 				</RewardsCard>
 			)}
 
-			<section className="program-directory">
-				<header>
-					<h2>
-						Programas por operadora <small>{operatorPrograms.length}</small>
-					</h2>
-					{operatorPrograms.some((p) => !byProgram.has(p.id)) && (
-						<button className="connection-link" onClick={onConnect}>
-							<Plug size={16} />
-							Minhas conexões
-						</button>
-					)}
-				</header>
-				{operatorPrograms.length > 4 && (
-					<div className="program-search">
-						<label>
-							<Search size={18} />
-							<input
-								aria-label="Buscar programa ou operadora"
-								placeholder="Buscar programa ou operadora"
-								type="search"
-								value={query}
-								onChange={(e) => setQuery(e.target.value)}
+			<div className="wallet-desktop">
+				<div className="wallet-stack">
+					<section className="program-directory">
+						<header>
+							<h2>
+								Programas por operadora <small>{operatorPrograms.length}</small>
+							</h2>
+						</header>
+						{operatorPrograms.length > 4 && (
+							<div className="program-search">
+								<label>
+									<Search size={18} />
+									<input
+										aria-label="Buscar programa ou operadora"
+										placeholder="Buscar programa ou operadora"
+										type="search"
+										value={query}
+										onChange={(e) => setQuery(e.target.value)}
+									/>
+								</label>
+								<button aria-pressed={mine} onClick={() => setMine(!mine)}>
+									{mine && <Check size={15} />}Só os meus
+								</button>
+							</div>
+						)}
+						{operatorPrograms.length === 0 ? (
+							<EmptyState
+								title="Nenhum programa disponível"
+								description="Os programas das operadoras aparecerão aqui quando estiverem ativos."
 							/>
-						</label>
-						<button aria-pressed={mine} onClick={() => setMine(!mine)}>
-							{mine && <Check size={15} />}Só os meus
-						</button>
-					</div>
-				)}
-				{operatorPrograms.length === 0 ? (
-					<EmptyState
-						title="Nenhum programa disponível"
-						description="Os programas das operadoras aparecerão aqui quando estiverem ativos."
-					/>
-				) : visiblePrograms.length === 0 ? (
-					<button
-						className="connection-link"
-						onClick={() => {
-							setMine(false);
-							setQuery('');
-						}}
-					>
-						Nenhum resultado. Limpar filtros
-					</button>
-				) : (
-					<div className="program-list">
-						{visiblePrograms.map((p) => {
-							const wallet = byProgram.get(p.id);
-							const name = p.name || 'Programa da operadora';
-							return (
-								<OperatorCard
-									key={p.id}
-									name={name}
-									program={p}
-									brand={r.brands?.find((b) => b.company === p.company)}
-									label={wallet ? 'Participando' : undefined}
-									balance={wallet ? number(wallet.balance) : '0'}
-								>
-									{wallet ? (
-										<button aria-label={'Ver conexões de ' + name} onClick={onConnect}>
-											Conexões <ChevronRight size={16} />
-										</button>
-									) : (
-										<button disabled={!!busy} onClick={() => joinOperator(p.id)}>
-											{busy === p.id ? 'Vinculando…' : 'Participar'}
-											<ArrowRight size={16} />
-										</button>
-									)}
-								</OperatorCard>
-							);
-						})}
-					</div>
-				)}
-			</section>
-			{/* ===== Campaigns reminder ===== */}
-			{r.campaigns.filter((c) => c.status === 'active').length > 0 && (
-				<section className="panel mt-6 p-5">
-					<div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
-						<Sparkles size={14} /> Campanhas ativas
-					</div>
-					<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-						Veja no Início as campanhas que oferecem pontos extras por tempo limitado.
-					</p>
-				</section>
-			)}
-		</>
+						) : visiblePrograms.length === 0 ? (
+							<button
+								className="connection-link"
+								onClick={() => {
+									setMine(false);
+									setQuery('');
+								}}
+							>
+								Nenhum resultado. Limpar filtros
+							</button>
+						) : (
+							<div className="program-list">
+								{visiblePrograms.map((p) => {
+									const wallet = byProgram.get(p.id);
+									const name = p.name || 'Programa da operadora';
+									return (
+										<OperatorCard
+											key={p.id}
+											name={name}
+											program={p}
+											brand={r.brands?.find((b) => b.company === p.company)}
+											label={wallet ? level(wallet) || 'Participando' : undefined}
+											selected={wallet && selected === wallet.id}
+											balance={wallet ? format(wallet.balance) : '0'}
+										>
+											{wallet ? (
+												<div className="operator-actions">
+													<Link
+														to={
+															'/motorista?aba=beneficios&tipo=operator&rede=' +
+															encodeURIComponent(wallet.company || p.company)
+														}
+													>
+														Benefícios <ArrowRight size={15} />
+													</Link>
+													<button
+														aria-label={'Ver extrato de ' + name}
+														onClick={() => openLedger(wallet.id)}
+														aria-pressed={selected === wallet.id}
+													>
+														Ver extrato <ChevronRight size={16} />
+													</button>
+												</div>
+											) : (
+												<button disabled={!!busy} onClick={() => joinOperator(p.id)}>
+													{busy === p.id ? 'Vinculando…' : 'Participar'}
+													<ArrowRight size={16} />
+												</button>
+											)}
+										</OperatorCard>
+									);
+								})}
+							</div>
+						)}
+					</section>
+					{archived.length > 0 && (
+						<section className="mt-5">
+							<h2>Carteiras de programas inativos</h2>
+							{archived.map((w) => (
+								<button className="btn w-full" key={w.id} onClick={() => openLedger(w.id)}>
+									{accountName(w)} · {format(w.balance)} pts · Ver extrato
+								</button>
+							))}
+						</section>
+					)}
+					{r.campaigns.filter((c) => c.status === 'active').length > 0 && (
+						<section className="panel mt-6 p-5">
+							<div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
+								<Sparkles size={14} /> Campanhas ativas
+							</div>
+							<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+								Veja no Início as campanhas que oferecem pontos extras por tempo limitado.
+							</p>
+						</section>
+					)}
+				</div>
+				{statement}
+			</div>
+		</div>
 	);
 }
