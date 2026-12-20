@@ -390,13 +390,6 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 .home-grid .map-preview-cta{display:none}
 .dark .home-grid .map-preview-count{white-space:normal}
 .dark .home-grid .map-preview-locate{width:46px;height:46px}
-.points-pass{isolation:isolate;overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:flex-start;flex:1;gap:7px;padding:22px 24px;border-radius:22px;background:linear-gradient(115deg,#1d302a,#12211f);border:1px solid #3d5547}
-.points-pass::after{content:"";position:absolute;inset:0 0 0 58%;background:repeating-linear-gradient(117deg, transparent 0 7px,#c2ef3233 7px 9px);mask-image:linear-gradient(225deg,#000,transparent 62%);z-index:-1}
-.points-pass h2{display:flex;align-items:center;gap:8px;color:var(--lime);font-size:16px;font-weight:750;margin-bottom:12px}
-.points-pass p{color:#c3d3cb;font-size:14px;line-height:1.5}
-.points-pass strong{font-size:clamp(34px,3.5vw,48px);letter-spacing:-.05em;line-height:1.05;overflow-wrap:anywhere;max-width:100%}
-.points-pass small{font-size:16px;letter-spacing:0;color:#d4dfda}
-.points-pass .btn{margin-top:10px;width:100%;justify-content:space-between}
 .activity-ledger{padding:18px 22px 10px}
 .activity-ledger h2{margin-bottom:10px}
 .activity-ledger button{display:grid;grid-template-columns:18px 1fr auto 15px;width:100%;gap:10px;min-height:46px;align-items:center;text-align:left;font-size:14px;color:var(--quiet);border-top:1px solid var(--line)}
@@ -427,7 +420,7 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
  .home-summary{display:flex}
  .dark .home-grid .map-preview-stage{min-height:265px}
  .dark .home-grid .map-preview-overlay{bottom:62px}
- .points-pass,.activity-ledger{padding:18px}
+ .activity-ledger{padding:18px}
  .dark .driver-shell>header{padding-bottom:10px;margin-bottom:14px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -438,14 +431,7 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 @media(prefers-reduced-motion:reduce){.dark :is(button,a,input,select,summary){transition:none}}
 
 /* Motorista — saldo e extrato */
-.rewards-balance{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,3vw,32px);border:1px solid #456456;border-radius:20px;background:linear-gradient(120deg,#1d3830,#12221f);color:#f6fbf8}
-.rewards-balance:before{content:"";position:absolute;inset:0 0 auto auto;width:42%;height:115px;z-index:-1;background:repeating-linear-gradient(118deg,transparent 0 9px,#c2ef3245 9px 11px);mask-image:linear-gradient(to bottom left,black,transparent 78%)}
-.rewards-balance h2,.invite-steps h2{display:flex;align-items:center;gap:9px;font-weight:750}
-.rewards-balance h2{color:var(--lime);margin-bottom:24px}
-.rewards-balance>p,.program-pass p{color:#cadad4;font-size:14px;line-height:1.55}
-.rewards-balance>strong{display:block;font-size:clamp(36px,4vw,52px);line-height:1.2;font-weight:800;letter-spacing:-.045em;margin:4px 0 12px}
-.rewards-balance small{font-size:17px;letter-spacing:0}
-.rewards-balance>.btn{margin-top:16px;border-color:#59746a;background:#162823;color:#e3ff9c}
+.invite-steps h2{display:flex;align-items:center;gap:9px;font-weight:750}
 .driver-hint{display:flex;gap:12px;color:var(--quiet);font-size:14px;line-height:1.55}
 .driver-hint svg{flex:none;margin-top:2px}
 .credit{color:var(--lime)}.debit{color:#ffaaa5}
@@ -453,9 +439,6 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 /* Programas e resgates */
 .dark .prog-seg-btn,.reward-filter button,.ranking-reset,.rk-tabs button{min-height:44px}
 .dark .prog-seg-btn.active,.dark .reward-filter button[aria-pressed=true]{background:#304022;color:#d6ff72;border-color:#739339}
-.program-pass>.relative>div:first-child{font-size:15px;text-transform:none;letter-spacing:0}
-.program-pass>.relative>p:nth-of-type(2){font-size:42px;color:white;line-height:1.1}
-.program-pass .btn-primary{min-width:150px}
 .dark .prog-section-eyebrow{font-size:18px;letter-spacing:-.025em;text-transform:none;color:var(--paper)}
 .dark .prog-section-eyebrow+p{font-size:14px}
 .reward-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
@@ -511,7 +494,7 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 @media(prefers-reduced-motion:no-preference){
  .account-summary button,.ranking-pickers select,.reward-filter button{transition:background-color .16s,border-color .16s}
  .ranking-pickers select:hover{background:#1b292a}
- .account-space>div,.rk-page,.program-pass,.reward-filter{animation:driver-reveal .18s ease-out}
+ .account-space>div,.rk-page,.program-rewards,.reward-filter{animation:driver-reveal .18s ease-out}
  @keyframes driver-reveal{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
 @media(max-width:820px){
@@ -528,7 +511,6 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
  .dark .prog-seg{display:flex;width:100%}
  .dark .prog-seg-btn{flex:1;padding:8px 4px}
  .reward-filter button{flex:1;padding:6px;font-size:13px}
- .program-pass .btn-primary{width:100%}
  .rk-page .rk-toolbar{padding:12px}
  .rk-page .rk-tabs button{font-size:13px;padding-inline:6px}
  .ranking-pickers select{padding-inline:6px}
@@ -548,9 +530,6 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 .connection-setup .field{font-size:14px}
 .dark .driver-shell:has(>.prog-seg)>.page-subtitle{font-size:15px;margin-top:6px}
 @media(min-width:850px){
- .driver-shell>.program-pass .program-info{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}
- .driver-shell>.program-pass .program-rules{grid-column:2;grid-row:2/4;align-items:center;border:0;border-left:1px solid #ffffff26;padding:0 0 0 30px;margin-top:12px}
- .driver-shell>.program-pass .program-join{grid-column:1/-1;border-top:1px solid #ffffff26;padding-top:18px}
 }
 @media(max-width:540px){
  .connection-setup .grid-cols-2{grid-template-columns:1fr}
@@ -811,7 +790,6 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 }
 
 .rk-row-main small.place-award{color:var(--lime);font-size:14px;font-weight:750}
-.rewards-balance>.btn+.btn{margin-left:6px}
 @media(min-width:940px){
  :is(.prize-grid>.prize-card:only-child,.prize-ranking>.prize-card){
   grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
@@ -826,7 +804,6 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
  :is(.prize-grid>.prize-card:only-child,.prize-ranking>.prize-card) .race-info{padding-top:10px}
  .prize-grid>.prize-card:only-child>.btn{align-self:end}
 }
-@media(max-width:540px){.rewards-balance>.btn+.btn{margin-left:0}.rewards-balance:has(>.btn+.btn)>.btn{width:100%}}
 
 /* Perfil imersivo */
 .dark .driver-shell:not(.driver-shell-map):has(.garage-stage){

@@ -98,3 +98,9 @@ Execute `node --experimental-strip-types --test apps/web/tests/wallet-ledger.tes
 ## Formulário de acesso
 
 Os campos de entrada, cadastro e recuperação ficam bloqueados até que o React consiga processar o envio. O formulário declara POST para evitar que o envio nativo inclua campos na URL. O teste de login usa somente a conta de demonstração local. Nunca inclua URLs com parâmetros de autenticação em relatórios ou commits.
+
+## Cartões de pontos e programas
+
+Início, Carteiras e Programas compartilham o componente RewardsCard. O cartão verde-lima identifica o saldo geral. O nome do programa determina as iniciais e a cor de destaque das redes nas duas listas. A paleta é visual e pode se repetir entre redes. Use o nome como identificador.
+
+Carteiras mantém os atalhos de extrato e benefícios da rede. A personalização fica em Perfil. Programas mostra primeiro os vínculos existentes e ordena os nomes em português. Com mais de quatro programas de operadora ativos, a busca ignora acentuação e caixa e pode ser combinada com o filtro “Só os meus”. A simulação local com 12 programas usa respostas temporárias do navegador e não altera o catálogo.
