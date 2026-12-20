@@ -32,3 +32,7 @@ Execute `node tools/build-byd.mjs` na raiz do projeto e depois `node tools/test-
 O gerador mantém o nome histórico build-byd.mjs. A carroceria usa seções longitudinais. Cada versão recebe proporções e detalhes de iluminação, grade, rodas e acabamento. O Ora 5 usa 4,471 m de comprimento, 1,833 m de largura, 1,641 m de altura e 2,720 m entre eixos. Espelhos, pneus e frisos alteram os limites externos do arquivo. O modelo exibido é escalado para caber na vaga. As fotos servem de referência e não são distribuídas com o projeto.
 
 Para ampliar o catálogo, adicione a variante em vehicle.tsx, sua geometria e marca no gerador e o caminho esperado no teste. A convenção é vehicles/marca/modelo.glb em minúsculas com hífens no lugar de espaços. Para um GLB próprio, use o painel de administração, confira os direitos de uso e configure material de pintura e rotação. Use GLB 2.0 de até 12 MB, sem dependências externas nem compressões Draco, Meshopt ou Basis. Confira a visualização com uma cor clara e outra escura.
+
+## Acabamento e validação
+
+As 13 variantes locais incluem para-brisa curvo translúcido, bancos, encostos, volante, painel e espelho interno. A carroceria recebe verniz físico no carregamento. A garagem usa refletores de estúdio e mapa de sombras estático. O teste de GLB confere também se a camada Windows tem transparência. O Ora 5 foi conferido visualmente no navegador com pintura escura. As proporções e os detalhes continuam aproximados.

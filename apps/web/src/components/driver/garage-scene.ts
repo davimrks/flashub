@@ -6,13 +6,18 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 
 export function garageScene(host:HTMLElement,buttons:HTMLButtonElement[],initial:string,vehicle=fallbackCar,actual?:T.Group){
  const scene=new T.Scene(), camera=new T.PerspectiveCamera(36,1,.1,100);
- const renderer=new T.WebGLRenderer({antialias:false,alpha:true,powerPreference:'high-performance'});
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
  renderer.domElement.setAttribute('aria-hidden','true');
  renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=.95;
  const env=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer);
- const reflection=pmrem.fromScene(env,.035);
+ // Large softboxes form continuous reflections across the clearcoat and glass.
+ for(const d of [-1,1]){
+  const softbox=new T.Mesh(new T.PlaneGeometry(1.05,7),new T.MeshBasicMaterial({color:new T.Color(5.8,6.1,6.4),side:T.DoubleSide}));
+  softbox.position.set(d*3,3.6,1.8);softbox.lookAt(0,0,0);softbox.rotateZ(d*.41);env.add(softbox);
+ }
+ const reflection=pmrem.fromScene(env,.025);
  scene.environment=reflection.texture;scene.environmentIntensity=.72;
  env.dispose();pmrem.dispose();
  scene.background=new T.Color('#152124');
@@ -32,7 +37,17 @@ export function garageScene(host:HTMLElement,buttons:HTMLButtonElement[],initial
  }
  scene.add(new T.HemisphereLight(0xdff5ff,0x8497a9,1.65));
  const sun=new T.DirectionalLight(0xfff8ef,2.45);sun.position.set(3,8,6);scene.add(sun);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=T.PCFShadowMap;
+ renderer.shadowMap.autoUpdate=false;
+ renderer.shadowMap.needsUpdate=true;
+ sun.castShadow=true;
+ sun.shadow.mapSize.set(1024,1024);
+ Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.2,far:20});
+ sun.shadow.camera.updateProjectionMatrix();
+ sun.shadow.normalBias=.022;sun.shadow.bias=-.00025;sun.shadow.radius=3;sun.shadow.intensity=.64;
  paint.roughness=.18;paint.metalness=.65;glass.roughness=.13;glass.envMapIntensity=1.45;
+ floor.roughness=.34;floor.metalness=.23;
  const rim=new T.DirectionalLight(0x98cdff,2);rim.position.set(-4,4,-6);scene.add(rim);
  const accent=new T.PointLight(initial,6,6);accent.position.set(0,2,-2);room.add(accent);
  // Workshop floor and floating plinth
@@ -235,7 +250,7 @@ export function garageScene(host:HTMLElement,buttons:HTMLButtonElement[],initial
   box(x,.04,2.75,.035,.01,1.22,neon);
   box(x,.04,3.28,.82,.01,.035,neon);
  }
- const spill=new T.PointLight(initial,3.2,2.8);spill.position.set(0,.25,2.87);room.add(spill);
+ const spill=new T.PointLight(initial,1.3,2.8);spill.position.set(0,.25,2.87);room.add(spill);
  // Bumper, glass trim, running lamps and wheel hardware
  box(2.55,.38,0,.08,.12,1.78,rubber,.04,car);
  for(let i=0;i<14;i++)box(2.57,.52,-.63+i*.097,.012,.13,.024,graphite,0,car);
@@ -284,8 +299,13 @@ export function garageScene(host:HTMLElement,buttons:HTMLButtonElement[],initial
   geos.forEach(g=>g.dispose());
  }
  if(actual)room.add(actual);
+ room.traverse(o=>{
+  if(!(o instanceof T.Mesh)||o.material.transparent||o.material.isMeshBasicMaterial)return;
+  o.castShadow=o.material!==floor;
+  o.receiveShadow=true;
+ });
  let magnify=.84,angle=0,width=0,height=0,frame=0,settle=0,drag=false,scale=0;
- const spots=[new T.Vector3(-2.85,2.78,-2.45),new T.Vector3(3.04,2.78,-2.26),new T.Vector3(0,1.92,.5),new T.Vector3(-2.55,.66,1.5)];
+ const spots=[new T.Vector3(-2.85,2.78,-2.45),new T.Vector3(3.04,2.78,-2.26),new T.Vector3(0,2.04,.5),new T.Vector3(-2.55,.66,1.5)];
  const render=()=>{
   frame=0;
   if(!width||!height)return;
@@ -293,7 +313,7 @@ export function garageScene(host:HTMLElement,buttons:HTMLButtonElement[],initial
   const desired=Math.min(window.devicePixelRatio||1,drag?.72:1.45,Math.sqrt((drag?165000:1500000)/(width*height)));
   if(desired!==scale){scale=desired;renderer.setDrawingBufferSize(width,height,scale)}
   const radius=portrait?9:8;
-  camera.position.set(radius*Math.sin(angle),portrait?3.25:2.68,radius*Math.cos(angle));
+  camera.position.set(radius*Math.sin(angle),portrait?3.02:2.29,radius*Math.cos(angle));
   camera.zoom=magnify;camera.updateProjectionMatrix();camera.lookAt(0,1.35,0);camera.updateMatrixWorld();
   renderer.render(scene,camera);
   const bounds=buttons.map(b=>b.offsetWidth/2+8);
@@ -328,7 +348,7 @@ export function garageScene(host:HTMLElement,buttons:HTMLButtonElement[],initial
   angle=Math.max(-.74,Math.min(.74,angle-(e.clientX-last.x)*.004));move();
  };
  return {color(hex:string){neon.color.set(hex);accent.color.set(hex);spill.color.set(hex);schedule()},zoom,reset(){magnify=.84;angle=0;schedule()},dispose(){
-  cancelAnimationFrame(frame);window.clearTimeout(settle);resize.disconnect();shade.dispose();reflection.dispose();
+  cancelAnimationFrame(frame);window.clearTimeout(settle);resize.disconnect();sun.shadow.dispose();shade.dispose();reflection.dispose();
   room.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material]){for(const value of Object.values(m))if(value instanceof T.Texture)value.dispose();m.dispose()}}});renderer.dispose();canvas.remove();
  }};
 }

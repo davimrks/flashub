@@ -40,7 +40,19 @@ export async function loadCar(vehicle:Vehicle,signal:AbortSignal){
  car.traverse(obj=>{
   if(!(obj instanceof T.Mesh))return;
   for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){
-   if(paint&&m.name===paint&&m.color)m.color.set(vehicle.color)
+   if(paint&&m.name===paint&&m.color){
+    m.color.set(vehicle.color);
+    if(!record){
+     const enamel=new T.MeshPhysicalMaterial({
+      name:m.name,color:m.color,metalness:.58,roughness:.27,clearcoat:1,clearcoatRoughness:.115,
+      envMapIntensity:1.12,side:m.side
+     });
+     obj.material=enamel;
+     m.dispose();
+    }
+   }
+   if(!record&&m.name==='Windows'){m.depthWrite=false;m.envMapIntensity=.68}
+
   }
  });
  return car;

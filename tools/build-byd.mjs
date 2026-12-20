@@ -49,17 +49,40 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
  }
  // Longitudinal sections with rolled shoulders and a rounded hood.
  function loft(m,sections){
-  const pts=[],indices=[],steps=32;
+  const pts=[],indices=[],steps=64;
   for(const [i,[z,a,lo,hi,taper]] of sections.entries()){
    const h=hi-lo;
    const side=[[0,hi],[a*.62*taper,hi-.015],[a*.92*taper,hi-.04],[a*taper,hi-h*.18],[a,lo+h*.43],[a*.996,lo+h*.14],[a*.93,lo+.014],[a*.69,lo],[0,lo]];
    const loop=[...side,...side.slice(1,-1).reverse().map(([x,y])=>[-x,y])];
    const curve=new T.CatmullRomCurve3(loop.map(([x,y])=>new T.Vector3(x,y,z)),true);
    for(let j=0;j<steps;j++){
-    pts.push(...curve.getPoint(j/steps).toArray());
-    const a=i*steps+j,b=i*steps+(j+1)%steps;
-    if(i)indices.push(a-steps,b,b-steps,a-steps,a,b);
-    if(i===0||i===sections.length-1){const k=i*steps;if(j&&j<steps-1)indices.push(...(i?[k,b,a]:[k,a,b]))}
+    const v=curve.getPoint(j/steps);
+    const u=Math.min(1,Math.abs(v.x/a));
+    // Bow the windscreen and curve the hood into both fenders.
+    if(m.name==='Windows'){
+     const front=Math.max(0,(z-roof)/(base-roof));
+     v.z+=front*(.081-.145*u*u);
+    }else if(z>=base){
+     const hood=(z-base)/(f-base);
+     const top=Math.max(0,(v.y-lo)/h);
+     v.y+=top**4*(ora?.052:.028)*Math.exp(-(((u-.76)/.18)**2))*hood;
+     v.z-=hood*hood*(ora?.099:.072)*u*u;
+    }
+    pts.push(v.x,v.y,v.z);
+    const idx=i*steps+j,b=i*steps+(j+1)%steps;
+    if(i)indices.push(idx-steps,b,b-steps,idx-steps,idx,b);
+
+   }
+  }
+  // Independent cap rings avoid pulling hood normals across the bumper.
+  for(const end of [0,sections.length-1]){
+   const [z,,lo,hi]=sections[end],center=pts.length/3;
+   pts.push(0,(lo+hi)*.5,z);
+   for(let j=0;j<steps;j++){
+    const p=(end*steps+j)*3;
+    pts.push(pts[p],pts[p+1],pts[p+2]);
+    const v=center+1+j,next=center+1+(j+1)%steps;
+    indices.push(...(end?[center,next,v]:[center,v,next]));
    }
   }
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setIndex(indices);geo.computeVertexNormals();add(geo,m)
@@ -68,10 +91,34 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
  const trunk=truck?-.71:seal?-1.83:rear+.23;
  const sill=truck?1.21:belt-.018;
  loft(paint,[[rear,w*.81,bottom+.092,belt-.05,.96],[rear+.16,w*.965,bottom+.02,belt+.032,.98],[rearAxle,w*.99,bottom,belt+.056,.98],[0,w*.972,bottom,belt+.012,.965],[base,w*.978,bottom,belt,.972],[frontAxle,w*.99,bottom,belt-.026,.958],[f-.24,w*.972,bottom+.032,nose+.094,.945],[f-.08,w*.92,bottom+.059,nose+.038,.955],[f,w*.78,bottom+.094,nose,.96]]);
- loft(glass,[[trunk,w*.858,sill-.024,sill+.067,.94],[back-.16,w*.904,sill-.028,H-.145,.864],[back,w*.91,sill-.028,H-.047,.838],[(back+roof)*.5,w*.916,sill-.028,H-.019,.84],[roof,w*.908,sill-.028,H-.074,.834],[base-.15,w*.896,sill-.031,sill+.162,.93],[base,w*.87,sill-.042,sill+.052,.962]]);
+ // Laminated glazing encloses the interior. Keep lamp lenses opaque.
+ const windows=material('Windows',0x314451,.14,.17);
+ windows.transparent=true;windows.opacity=.62;windows.side=T.FrontSide;
+ const leather=material('Upholstery',0x36393c,.06,.79);
+ const insert=material('SeatInset',ora?0x695644:volvo?0x888c8b:0x595e62,.03,.7);
+ const seatY=belt+(H-belt)*.39;
+ const seatZ=roof-.29;
+ for(const d of [-1,1]){
+  const x=d*w*.425;
+  box(leather,x,seatY-.13,seatZ,.458,.55,.164,.079,[-.15,0,0]);
+  box(insert,x,seatY-.104,seatZ+.065,.304,.435,.07,.034,[-.15,0,0]);
+  for(const s of [-1,1]){
+   box(leather,x+.188*s,seatY-.14,seatZ+.078,.083,.457,.131,.04,[-.15,0,0]);
+   box(chrome,x+.069*s,seatY+.154,seatZ-.04,.014,.101,.014);
+  }
+  box(insert,x,seatY+.234,seatZ-.06,.259,.179,.125,.061,[-.1,0,0]);
+  box(leather,x,seatY+.12,back+.18,.25,.174,.141,.063);
+ }
+ box(matte,0,belt+.038,base-.30,w*1.69,.13,.4,.055);
+ box(glass,0,belt+.174,base-.431,.334,.164,.029,.014,[-.12,0,0]);
+ box(matte,0,H-.135,roof+.038,.212,.069,.063,.019);
+ box(matte,0,H-.08,roof+.013,.026,.075,.03);
+ add(new T.TorusGeometry(.161,.019,9,40),matte,w*.41,belt+.12,base-.604,[.36,0,0]);
+ box(leather,w*.41,belt+.12,base-.598,.26,.062,.057,.025);
+ loft(windows,[[trunk,w*.858,sill-.024,sill+.067,.94],[back-.16,w*.904,sill-.028,H-.145,.864],[back,w*.91,sill-.028,H-.047,.838],[(back+roof)*.5,w*.916,sill-.028,H-.019,.84],[roof,w*.908,sill-.028,H-.074,.834],[(base+roof)/2,w*.908,sill-.029,(H+sill)/2+.045,.9],[base-.15,w*.896,sill-.031,sill+.162,.93],[base,w*.87,sill-.042,sill+.052,.962]]);
  const roofMid=(roof+back)/2;
- box(paint,0,H-.052,roofMid,w*1.44,.074,roof-back+.082,.035);
- if(!mini&&!truck)box(glass,0,H-.016,roofMid,w*1.22,.024,roof-back-.136,.01);
+ loft(paint,[[back-.065,w*.735,H-.097,H-.045,.944],[back+.085,w*.754,H-.072,H-.018,.975],[roofMid,w*.773,H-.062,H,.95],[roof-.088,w*.769,H-.069,H-.02,.944],[roof+.071,w*.741,H-.097,H-.048,.946]]);
+ if(!mini&&!truck)box(glass,0,H-.017,roofMid,w*1.22,.029,roof-back-.183,.014);
  box(matte,0,bottom+.033,0,W*.89,.081,L-.62,.035);
  if(truck){
   box(matte,0,belt+.069,(rear+trunk)/2,W*.855,.038,trunk-rear-.09);
@@ -85,7 +132,7 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
   line(paint,points([[.855*w,sill,base],[.806*w,(H+belt)*.5,(base+roof)/2],[.734*w,H-.047,roof],[.73*w,H-.018,roofMid],[.731*w,H-.04,back],[.865*w,sill,trunk]]),truck?.052:.038);
   line(matte,points([[w*.918,sill,-.2],[w*.901,sill+.22,-.23],[w*.742,H-.044,-.32]]),.048);
   line(chrome,points([[.881*w,sill+.02,trunk],[.913*w,sill+.01,-.39],[.907*w,sill,base]]),.011);
-  if(suv||truck)box(gun,s*.672*w,H-.004,roofMid,.047,.039,roof-back+.15,.018);
+  if((suv||truck)&&!ora)box(gun,s*.672*w,H-.004,roofMid,.047,.039,roof-back+.15,.018);
   if(truck)box(paint,s*w*.918,belt+.066,(rear+trunk)/2,.128,.102,trunk-rear,.032);
   else if(!seal&&s===1)box(paint,0,H-.105,back-.222,1.41,.04,.24,.019);
   for(const z of [-.79,.049])box(seal?paint:chrome,s*w*.976,belt-.148,z,.038,.042,.174,.018);
@@ -116,7 +163,10 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
  // Fascia and lamps in the local coordinates of each body.
  const y=nose-.104;
  if(ora){
-  box(matte,0,.38,f+.044,1.23,.18,.063,.031);
+  box(matte,0,.376,f+.044,1.285,.2,.072,.035);
+  box(gun,0,.26,f+.041,1.38,.032,.057,.014);
+  for(let k=0;k<4;k++)box(rubber,0,.31+k*.035,f+.081,1.165,.011,.011);
+  line(chrome,[[-.728,.374,f-.011],[-.607,.272,f+.071],[0,.253,f+.079],[.607,.272,f+.071],[.728,.374,f-.011]],.008);
   for(let j=-8;j<=8;j++)box(gun,j*.064,.38,f+.079,.014,.127,.01);
   add(new T.TorusGeometry(.039,.009,6,24),chrome,0,y+.07,f+.02);
  }else if(haval){
@@ -152,8 +202,13 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
   const strip=(m,arr,d)=>line(m,arr.map(([x,b,z])=>[s*x*w,y+b,f+z]),d);
   if(ora){
    const x=s*w*.714,h=y+.106;
-   const dome=new T.SphereGeometry(.197,24,14);dome.scale(1,1,1.62);
-   add(dome,paint,x,h-.035,f-.228);
+   const dome=new T.SphereGeometry(.18,32,18);dome.scale(1.08,1,2.18);
+   add(dome,paint,x,h-.042,f-.378);
+   line(paint,[[s*.32,h-.015,f-.032],[s*.43,h+.09,f-.31],[s*.49,belt+.004,base+.08]],.009);
+   line(gun,[[s*.12,h-.015,f+.004],[s*.32,h-.021,f-.017],[s*.465,h-.034,f-.038]],.004);
+   add(new T.SphereGeometry(.039,16,10),glass,x,h,f+.067);
+   box(led,x+.014*s,h+.012,f+.104,.019,.007,.005);
+   add(new T.TorusGeometry(.154,.006,8,40),chrome,x,h,f+.054,[-.21,0,0]);
    for(const [radius,depth,color] of [[.17,.011,matte],[.151,.031,glass],[.07,.042,gun]]){
     add(new T.CylinderGeometry(radius,radius,.032,32),color,x,h,f+depth,[Math.PI/2-.21,0,0]);
    }
