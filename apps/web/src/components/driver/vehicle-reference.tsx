@@ -17,7 +17,7 @@ const references: Record<string, [string, string, string]> = {
 		'Referência aproximada · Atto 2 2024',
 		'Ddiaz Design',
 	],
-	'BYD Song Plus': ['6cf3e9a4c5b0421ba98777973395f2c2', 'Song Plus', 'MattDoesBlender'],
+	'BYD Song Plus': ['46546075cf4a40d4b75f010685168b9f', 'Song Plus 2023', 'Nazh Design'],
 	'GWM Ora 03': ['5ef24a419331433db323d2582696f287', 'Ora Good Cat · digitalização', 'GoodScan 3D'],
 	'GWM Haval H6': ['c05fa878b58245b68f289c30625b54cc', 'Haval H6 2023', 'teenlin3'],
 	'Volvo EX30': ['c5be588ea33d44cc8d2690ffdba389a4', 'EX30', 'LagzDesign'],
@@ -71,7 +71,7 @@ export function VehicleReference({ vehicle }: { vehicle: Vehicle }) {
 		</div>
 	);
 }
-export function GarageReference({ vehicle }: { vehicle: Vehicle }) {
+export function GarageReference({ vehicle, installed }: { vehicle: Vehicle; installed: boolean }) {
 	const name = vehicle.brand + ' ' + vehicle.model;
 	if (name !== 'BYD Dolphin Mini' && name !== 'BYD Song Plus') return null;
 	const [id, title, author] = references[name];
@@ -79,15 +79,21 @@ export function GarageReference({ vehicle }: { vehicle: Vehicle }) {
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
-				<button type="button" aria-label="Ver BYD no Sketchfab" className="btn">
-					Ver 3D
+				<button
+					type="button"
+					aria-label={installed ? 'Créditos e modelo original no Sketchfab' : 'Ver BYD no Sketchfab'}
+					className="btn"
+				>
+					{installed ? 'Créditos' : 'Ver 3D'}
 				</button>
 			</DialogTrigger>
 			<DialogContent className="w-[94vw] max-w-5xl max-h-[92dvh] overflow-y-auto">
 				<DialogTitle>BYD {title}</DialogTitle>
 				<DialogDescription>
-					Gire e aproxime o carro no Sketchfab. A pintura original do modelo aparece apenas nesta
-					visualização.
+					{installed
+						? 'Na garagem, adaptamos a geometria, os vidros e a pintura.'
+						: 'Gire e aproxime o carro no Sketchfab.'}{' '}
+					A pintura original do modelo aparece apenas nesta visualização.
 				</DialogDescription>
 				<iframe
 					{...{ credentialless: '' }}

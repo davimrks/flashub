@@ -1,6 +1,26 @@
 # Miniaturas do Flashub
 
-As 13 malhas GLB são modelagens originais e aproximadas para a garagem. O código em `tools/build-byd.mjs` gera os arquivos com Three.js a partir das proporções de comprimento, largura, altura e entre-eixos de fichas técnicas e estimativas visuais. Os detalhes da carroceria e dos acabamentos são interpretações. As malhas são interpretações próprias, sem arquivos CAD de fábrica.
+## Modelos adaptados do Sketchfab
+
+Duas malhas usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mantemos os créditos no GLB e na garagem. Cada modelo recebeu ajustes de geometria, pintura e vidros.
+
+- [2024 BYD Dolphin Mini](https://sketchfab.com/3d-models/2024-byd-dolphin-mini-c4a97baaadda487faa7ed90ecd1b057d) por [tonielpro520](https://sketchfab.com/tonielpro520). A pintura usa a superfície Carro_Pintura.
+- [2023 BYD Song Plus](https://sketchfab.com/3d-models/2023-byd-song-plus-46546075cf4a40d4b75f010685168b9f) por [Nazh Design](https://sketchfab.com/NazhDesign). O arquivo de origem do ZIP contém uma malha com cores por vértice. O conversor separa a carroceria branca, acabamentos, vidros e lanternas. Essa separação é uma aproximação.
+
+Para reproduzir com gltfpack 0.25.0, use os arquivos originais como mini.glb e song.glb em uma pasta temporária. Execute a partir da raiz e ajuste os caminhos de entrada e saída.
+
+    gltfpack -i mini.glb -o mini-packed.glb -si 0.8 -km -noq -ke
+    node tools/prepare-sketchfab.mjs dolphin-mini mini.glb mini-packed.glb
+    node tools/song-plus.mjs song.glb song-mesh.glb
+    gltfpack -i song-mesh.glb -o song-packed.glb -si 0.55 -km -noq
+    node tools/prepare-sketchfab.mjs song-plus song.glb song-packed.glb
+    node tools/test-byd.mjs
+
+O catálogo do administrador mantém prioridade. O modelo local funciona sem sessão do Sketchfab. O visualizador externo nos créditos exige internet.
+
+## Miniaturas originais
+
+As outras 11 malhas GLB são modelagens originais e aproximadas para a garagem. O código em `tools/build-byd.mjs` gera os arquivos com Three.js a partir das proporções de comprimento, largura, altura e entre-eixos de fichas técnicas e estimativas visuais. Os detalhes da carroceria e dos acabamentos são interpretações. As malhas são interpretações próprias, sem arquivos CAD de fábrica.
 
 - [Shark](https://www.byd.com/material/byd-site/br/fichas-tecnicas-2026/Ficha%20Tecnica%20-%20BYD%20Shark%20-%20v1.pdf#page=2)
 - [Dolphin Mini](https://www.byd.com/content/dam/byd-site/br/fichas-tecnicas-2026/356.1575.7802.4%20-%20FICHA%20TECNICA%20DOLPHIN%20MINI_v4.pdf#page=2)
@@ -35,11 +55,11 @@ Para ampliar o catálogo, adicione a variante em vehicle.tsx, sua geometria e ma
 
 ## Acabamento e validação
 
-As 13 variantes locais incluem para-brisa curvo translúcido, bancos, encostos, volante, painel e espelho interno. A carroceria recebe verniz físico no carregamento. A garagem usa refletores de estúdio e mapa de sombras estático. O teste de GLB confere também se a camada Windows tem transparência. O Ora 5 foi conferido visualmente no navegador com pintura escura. As proporções e os detalhes continuam aproximados.
+As variantes geradas localmente incluem para-brisa curvo translúcido, bancos, encostos, volante, painel e espelho interno. A carroceria recebe verniz físico no carregamento. A garagem usa refletores de estúdio e mapa de sombras estático. O teste de GLB confere também se a camada Windows tem transparência. O Ora 5 foi conferido visualmente no navegador com pintura escura. As proporções e os detalhes continuam aproximados.
 
 
 ## Garagem interativa
 
 A oficina 3D voltou a usar as paredes, a iluminação, a sinalização de piso, o raio e o mural de indicações do ambiente anterior à experiência fotográfica. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
 
-A restauração não altera os registros do veículo, itens adquiridos ou iluminação selecionada. Para revisar, abra Perfil, confira as posições de Indicações, Conquistas, Meu perfil e Conexões, gire a câmera e restaure o ângulo. Validação visual no Chrome em 1280 × 800 e 390 × 844. As carrocerias continuam aproximadas.
+A restauração não altera os registros do veículo, itens adquiridos ou iluminação selecionada. Para revisar, abra Perfil, confira as posições de Indicações, Conquistas, Meu perfil e Conexões, gire a câmera e restaure o ângulo. Validação visual no Chrome em 1280 × 800 e 390 × 844. As carrocerias geradas continuam aproximadas.

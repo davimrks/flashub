@@ -37,6 +37,7 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 		tesla = model === 'model-3',
 		kwid = model === 'kwid-e-tech';
 	const brand = ora || haval ? 'gwm' : volvo ? 'volvo' : tesla ? 'tesla' : kwid ? 'renault' : 'byd';
+	if (brand === 'byd' && ['dolphin-mini', 'song-plus'].includes(model)) continue;
 	const out = 'apps/web/public/vehicles/' + brand + '/';
 	mkdirSync(out, { recursive: true });
 	const truck = model === 'shark',

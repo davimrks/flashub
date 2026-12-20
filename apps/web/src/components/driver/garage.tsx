@@ -22,6 +22,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
  const host=useRef<HTMLDivElement>(null);
  const world=useRef<ReturnType<typeof garageScene>|null>(null);
  const [actual,loaded]=useState(false);
+ const [author,setAuthor]=useState('');
  const [bundled,setBundled]=useState(false);
  const [ready,setReady]=useState(false);
  const [fallback,setFallback]=useState(false);
@@ -62,7 +63,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   const container=host.current;
   Promise.all([import('./garage-scene'),car.brand?loadCar(car,request.signal).catch(()=>{if(!disposed)setNotice('Modelo detalhado indisponível. Exibindo miniatura.');return undefined}):undefined]).then(([{garageScene},asset])=>{
    if(!host.current||disposed)return;
-   world.current=garageScene(host.current,Array.from(host.current.querySelectorAll('button')),'#c2ef32',car,asset);loaded(!!asset);setBundled(!!asset?.userData.bundled);
+   world.current=garageScene(host.current,Array.from(host.current.querySelectorAll('button')),'#c2ef32',car,asset);loaded(!!asset);setAuthor(asset?.userData.creator||'');setBundled(!!asset?.userData.bundled);
    setReady(true);
   }).catch(()=>{if(!disposed){container?.querySelector('canvas')?.remove();setFallback(true)}});
   return ()=>{disposed=true;request.abort();world.current?.dispose();world.current=null};
@@ -98,10 +99,10 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
     <button className="btn btn-primary" onClick={()=>showMode(false)}><Palette size={18}/>Personalizar</button>
    </div>
   </header>
-  <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{car?.brand?car.brand+' '+car.model:'Cadastrar carro'}</button>{car&&<GarageReference vehicle={car}/>}</div>
-  {editing&&car&&<VehicleEditor actual={actual&&!bundled} bundled={bundled} initial={car} onClose={()=>editCar(false)} onSave={v=>{setCar(v);editCar(false);setNotice('Carro salvo na garagem.')}}/>}
+  <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{car?.brand?car.brand+' '+car.model:'Cadastrar carro'}</button>{car&&<GarageReference installed={!!author} vehicle={car}/>}</div>
+  {editing&&car&&<VehicleEditor actual={actual&&(!bundled||!!author)} bundled={bundled&&!author} initial={car} onClose={()=>editCar(false)} onSave={v=>{setCar(v);editCar(false);setNotice('Carro salvo na garagem.')}}/>}
   <footer className="garage-foot">
-   <div><h1>Minha garagem</h1><p role="status">{notice||(ready?(car?.brand?(actual?bundled?'Modelo local aproximado':'Modelo 3D do catálogo':'Miniatura aproximada')+' · Toque no nome do carro para editar':'Arraste para girar · Use + e − para o zoom'):'Perfil do motorista')}</p></div>
+   <div><h1>Minha garagem</h1><p role="status">{notice||(ready?(car?.brand?(actual?author?'3D por '+author+' · CC BY 4.0':bundled?'Modelo local aproximado':'Modelo 3D do catálogo':'Miniatura aproximada')+' · Toque no nome do carro para editar':'Arraste para girar · Use + e − para o zoom'):'Perfil do motorista')}</p></div>
    {ready&&<div className="car-controls"><button className="btn" aria-label="Afastar" onClick={()=>world.current?.zoom(.88)}><Minus size={17}/></button><button className="btn" aria-label="Aproximar" onClick={()=>world.current?.zoom(1.14)}><Plus size={17}/></button><button className="btn" aria-label="Restaurar ângulo da garagem" onClick={()=>world.current?.reset()}><RotateCcw size={17}/></button></div>}
   </footer>
   <Dialog open={open} onOpenChange={v=>{if(!busy){setOpen(v);setPreview(null);setIssue('')}}}>
