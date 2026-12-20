@@ -73,3 +73,37 @@
 .perk-controls>div{grid-column:1/-1}
 .perk-controls label{min-width:0}
 .perk-controls :is(input,select){width:100%;min-width:0;text-overflow:ellipsis}
+
+.perk-controls .perk-selector{grid-column:1/-1;min-width:0;display:grid;gap:12px}
+.perk-selector header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.perk-selector header h2{font-size:17px;letter-spacing:-.025em;font-weight:750}
+.perk-selector header button{display:flex;align-items:center;gap:3px;color:var(--lime);border:0;background:none;padding:8px 0;min-height:44px}
+.perk-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+.perk-options button.perk-choice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:17px;text-align:left;border-radius:16px;background:#101b1e;color:#f0f6f5;border:1px solid #34484b;width:100%}
+.perk-options button.perk-choice:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--lime);background:#1a2c24;color:white}
+.perk-choice>svg{width:18px;color:#aec0be}
+.perk-choice .network-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#243638;color:var(--lime);font-size:15px;font-weight:850}
+.perk-choice .network-mark[style]{color:#112121}
+.perk-choice b,.perk-choice small,.perk-choice em{display:block;line-height:1.35;overflow-wrap:anywhere}
+.perk-choice b{font-weight:750;font-size:15px}
+.perk-choice small{color:#bac9c8;font-size:12px;font-weight:450;margin:4px 0 7px}
+.perk-choice em{font-size:12px;color:var(--lime);font-style:normal;font-weight:700}
+.perk-choice em.muted{color:#a5b3b3}
+.dark .station-browser{width:min(94vw,550px);max-height:88dvh;background:#0e171a;color:white;grid-template-rows:auto auto auto minmax(0,1fr);border-radius:20px}
+.station-browser .perk-options{overflow:auto;display:flex;flex-direction:column;min-height:0}
+.station-browser label{display:flex;align-items:center;gap:12px;background:#1a2729;padding:0 14px;border-radius:12px}
+.station-browser input{min-width:0;width:100%;min-height:46px;background:transparent;color:white}
+.station-browser label:focus-within{outline:2px solid var(--lime)}
+@media(max-width:600px){
+ .perk-selector header h2{font-size:15px}
+ .perk-selector header button{font-size:12px;flex-shrink:0}
+ .perk-options button.perk-choice{padding:12px}
+ .perk-controls>div[role=group]{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .perk-controls>div[role=group]>button{flex-shrink:0}
+}
+
+.hub-page .perks-hero{padding:22px 26px}
+.hub-page .perks-hero h1{font-size:clamp(32px,4vw,44px);margin:4px 0}
+.hub-page .perks-hero>div{margin-top:12px}
+@container(min-width:820px){.hub-page .perks-hero{padding-right:360px}.hub-page .perks-hero>div{position:absolute;right:24px;top:50%;transform:translateY(-50%);margin:0}}
+@container(max-width:540px){.hub-page .perks-hero{padding:16px}.hub-page .perks-hero>div{font-size:12px}.hub-page .perks-hero :is(a,b){padding:9px}}
