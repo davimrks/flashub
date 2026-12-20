@@ -131,33 +131,51 @@ export function garageScene(
 	box(0, 0.34, -2.93, 9.2, 0.035, 0.03, neon);
 	box(-4.7, 1.55, -1.45, 0.18, 3.1, 3.45, wall);
 	for (let i = 0; i < 6; i++) box(-4.58, 1.57, -2.8 + i * 0.55, 0.08, 2.73, 0.07, i % 2 ? steel : led);
-	// Illuminated badge and the referral wall
-	// Ribbed metal wall with a raised, backlit medallion.
-	for (let i = -11; i <= 11; i++) box(i * 0.121, 1.77, -3.02, 0.069, 2.95, 0.12, steel, 0.012);
-	mesh(new T.CircleGeometry(0.424, 64), black, 0, 2.72, -2.92);
-	for (const [radius, material] of [
-		[0.428, steel],
-		[0.385, neon],
-	] as const)
-		mesh(new T.TorusGeometry(radius, 0.014, 6, 64), material, 0, 2.72, -2.89);
-	const flash = new T.Shape();
-	flash.moveTo(0.12, 0.84);
-	flash.lineTo(-0.58, -0.1);
-	flash.lineTo(-0.06, -0.1);
-	flash.lineTo(-0.25, -0.8);
-	flash.lineTo(0.56, 0.15);
-	flash.lineTo(0.04, 0.15);
-	flash.closePath();
-	const logo = mesh(
-		new T.ExtrudeGeometry(flash, { depth: 0.055, bevelEnabled: false }),
-		neon,
-		0,
-		2.72,
-		-2.88,
-	);
-	logo.scale.setScalar(0.35);
-	const oak = mat('#b07848', 0.06);
-	box(-2.86, 1.62, -2.79, 2.47, 2.25, 0.23, oak, 0.05);
+	// Dark staggered grille. The two light tracks follow the driver's accent.
+	const gunmetal = mat('#20292c', 0.55);
+	box(0, 1.77, -3.025, 2.82, 2.9, 0.12, black, 0.035);
+	for (let i = -8; i <= 8; i++) {
+		const x = i * 0.158;
+		box(x, 1.77, -2.94, 0.124, 2.87, 0.08, gunmetal, 0.014);
+	}
+	for (const side of [-1, 1]) {
+		box(side * 1.375, 1.77, -2.91, 0.025, 2.84, 0.018, neon);
+		box(side * 0.88, 2.71, -2.878, 0.73, 0.018, 0.022, neon);
+	}
+	// Reuse the SVG path, stroke and theme of the header mark.
+	const mark = document.querySelector<HTMLElement>('.brand-mark');
+	const path = mark?.querySelector('svg path')?.getAttribute('d');
+	const lime = mark ? getComputedStyle(mark).backgroundColor : '#c2ef32';
+	if (mark && path) {
+		const sign = document.createElement('canvas');
+		sign.width = 340;
+		sign.height = 360;
+		const ctx = sign.getContext('2d')!;
+		ctx.fillStyle = lime;
+		ctx.beginPath();
+		ctx.roundRect(0, 0, 340, 360, 110);
+		ctx.fill();
+		ctx.translate(170, 180);
+		ctx.scale(200 / 24, 200 / 24);
+		ctx.translate(-12, -12);
+		const bolt = new Path2D(path);
+		ctx.fillStyle = ctx.strokeStyle = getComputedStyle(mark).color;
+		ctx.lineCap = ctx.lineJoin = 'round';
+		ctx.lineWidth = 1.6;
+		ctx.fill(bolt);
+		ctx.stroke(bolt);
+		const texture = new T.CanvasTexture(sign);
+		texture.colorSpace = T.SRGBColorSpace;
+		mesh(
+			new T.PlaneGeometry(0.68, 0.72),
+			new T.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false }),
+			0,
+			2.72,
+			-2.78,
+		);
+	}
+	const frameFinish = mat('#090c0d', 0.22);
+	box(-2.86, 1.62, -2.79, 2.47, 2.25, 0.23, frameFinish, 0.05);
 	box(-2.86, 1.62, -2.67, 2.34, 2.12, 0.04, black);
 	const board = document.createElement('canvas');
 	board.width = 768;
@@ -228,7 +246,7 @@ export function garageScene(
 		1.62,
 		-2.64,
 	);
-	box(-2.86, 0.59, -2.56, 2.36, 0.05, 0.22, oak, 0.01);
+	box(-2.86, 0.59, -2.56, 2.36, 0.05, 0.22, frameFinish, 0.01);
 	box(-2.27, 0.64, -2.53, 0.27, 0.055, 0.1, rubber, 0.01);
 	box(-2.55, 0.635, -2.51, 0.15, 0.03, 0.03, led);
 	// The workshop extends beyond the frame so the entire viewport is inside the bay.
@@ -343,7 +361,7 @@ export function garageScene(
 	room.add(kiosk);
 	kiosk.position.set(-2.55, 0, 1.22);
 	kiosk.rotation.y = 0.2;
-	const enamel = mat('#e5ebed', 0.32);
+	const enamel = mat('#20282c', 0.52);
 	box(0, 0.11, 0, 0.98, 0.16, 0.7, rubber, 0.045, kiosk);
 	box(0, 1.13, 0, 0.81, 1.96, 0.53, enamel, 0.075, kiosk);
 	box(0, 1.54, 0.245, 0.704, 1.02, 0.077, black, 0.035, kiosk);
@@ -353,43 +371,48 @@ export function garageScene(
 	display.width = 512;
 	display.height = 640;
 	const lcd = display.getContext('2d')!;
-	const screen = lcd.createLinearGradient(0, 0, 0, 640);
-	screen.addColorStop(0, '#193943');
-	screen.addColorStop(1, '#061115');
+	const screen = lcd.createLinearGradient(0, 0, 512, 640);
+	screen.addColorStop(0, '#162027');
+	screen.addColorStop(1, '#05090b');
 	lcd.fillStyle = screen;
 	lcd.fillRect(0, 0, 512, 640);
-	lcd.fillStyle = '#c6f442';
-	lcd.font = 'bold 55px Arial';
-	lcd.fillText('Flashub', 24, 69);
-	lcd.fillRect(386, 18, 98, 61);
-	lcd.fillStyle = '#0a191e';
-	lcd.fillText('DC', 394, 69);
-	for (const [radius, color, arc] of [
-		[158, '#35545d', 1],
-		[158, '#c6f442', 0.79],
-		[136, '#6aa5ad', 1],
-	] as const) {
-		lcd.strokeStyle = color;
-		lcd.lineWidth = radius === 158 ? 17 : 3;
-		lcd.beginPath();
-		lcd.arc(256, 307, radius, 0.76 * Math.PI, (0.76 + 1.48 * arc) * Math.PI);
-		lcd.stroke();
-	}
-	lcd.textAlign = 'center';
 	lcd.fillStyle = 'white';
-	lcd.font = 'bold 118px Arial';
-	lcd.fillText('150', 256, 328);
-	lcd.font = 'bold 53px Arial';
-	lcd.fillText('kW', 256, 391);
-	for (const x of [16, 264]) {
-		lcd.fillStyle = '#234148';
-		lcd.fillRect(x, 472, 232, 150);
-		lcd.fillStyle = '#c6f442';
-		lcd.font = 'bold 47px Arial';
-		lcd.fillText(x === 16 ? '01' : '02', x + 116, 533);
+	lcd.font = 'bold 56px Arial';
+	lcd.fillText('Flashub', 22, 66);
+	lcd.fillStyle = lime;
+	lcd.beginPath();
+	lcd.roundRect(376, 16, 114, 64, 16);
+	lcd.fill();
+	lcd.fillStyle = '#101608';
+	lcd.font = 'bold 48px Arial';
+	lcd.fillText('DC', 398, 66);
+	lcd.fillStyle = '#3f5057';
+	lcd.fillRect(24, 107, 464, 3);
+	lcd.fillStyle = 'white';
+	lcd.font = 'bold 164px Arial';
+	lcd.fillText('150', 18, 284);
+	lcd.font = 'bold 70px Arial';
+	lcd.fillStyle = lime;
+	lcd.fillText('kW', 318, 284);
+	for (let i = 0; i < 24; i++) {
+		lcd.fillStyle = i < 18 ? lime : '#374045';
+		lcd.fillRect(24 + 19.5 * i, 332, 14, 32);
+	}
+	for (const [i, x] of [22, 264].entries()) {
+		lcd.fillStyle = '#1e2d33';
+		lcd.beginPath();
+		lcd.roundRect(x, 416, 220, 190, 18);
+		lcd.fill();
+		lcd.fillStyle = lime;
+		lcd.beginPath();
+		lcd.arc(x + 48, 474, 13, 0, Math.PI * 2);
+		lcd.fill();
 		lcd.fillStyle = 'white';
-		lcd.font = 'bold 43px Arial';
-		lcd.fillText('CCS2', x + 116, 595);
+		lcd.font = 'bold 62px Arial';
+		lcd.fillText('0' + (i + 1), x + 86, 497);
+		lcd.font = 'bold 46px Arial';
+		lcd.fillStyle = '#c2d4db';
+		lcd.fillText('CCS2', x + 48, 568);
 	}
 	const panel = new T.CanvasTexture(display);
 	panel.colorSpace = T.SRGBColorSpace;
@@ -443,17 +466,6 @@ export function garageScene(
 		box(0.48 * d, 1.29, 0.235, 0.13, 0.13, 0.048, neon, 0.016, kiosk);
 		box(d * 1.58, 3.22, -0.96, 0.105, 0.05, 3.8, led, 0.01);
 		box(d * 1.53, 0.04, 0.15, 0.026, 0.012, 5.45, neon);
-		for (let i = 0; i < 4; i++)
-			box(
-				d * (0.93 + i * 0.125),
-				2.5,
-				-2.9,
-				0.055,
-				0.42,
-				0.032,
-				i === 0 ? neon : steel,
-				0.01,
-			).rotation.z = -0.39;
 	}
 	const wash = new T.PointLight(0xffdbaf, 5, 4);
 	wash.position.set(2.95, 2.8, -1.84);
@@ -837,7 +849,11 @@ export function garageScene(
 					? Math.min(height - 94, Math.max(height * 0.58, ((1 - v.y) * height) / 2))
 					: Math.max(width < 600 ? 154 : 115, Math.min(height - 90, ((1 - v.y) * height) / 2));
 			btn.style.left = x + 'px';
-			btn.style.top = (portrait && i === 2 ? Math.max(y - 24, height * 0.42) : y) + 'px';
+			// Leave the wall logo and the roof clear of the profile shortcut on phones.
+			const signTop =
+				portrait && i === 2 ? ((1 - new T.Vector3(0, 3.08, -2.78).project(camera).y) * height) / 2 : 0;
+			btn.style.top =
+				(portrait && i === 2 ? Math.max(154, signTop - btn.offsetHeight / 2 - 10) : y) + 'px';
 		});
 	};
 	const schedule = () => {
