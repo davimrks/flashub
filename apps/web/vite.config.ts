@@ -38,6 +38,9 @@ const domainCheckoutDevPlugin: Plugin = {
 };
 
 export default defineConfig({
+ // React Router writes to dedicated client/server folders outside the Vite root.
+ // Discard assets from older releases, including retired vehicle meshes.
+ build: { emptyOutDir: true },
 	server: {
 		port: 3000,
 		host: '::',
