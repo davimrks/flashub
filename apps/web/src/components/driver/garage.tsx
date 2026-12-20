@@ -50,7 +50,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
  },[requested,inventory.loading,inventory.items,params,change]);
  const {items,balance}=inventory;
  const equipped=kinds.map(k=>items.find(i=>i.kind===k&&i.equipped)??standard(k));
- const current=equipped.find(i=>i.kind===kind)!;
+ const wearing=(item:Item)=>equipped.some(i=>i.kind===item.kind&&i.id===item.id);
  const visible=equipped.map(i=>preview?.kind===i.kind?preview:i);
  const tone=visible.find(i=>i.kind==='light')!.color;
  const revalidator=useRevalidator();
@@ -79,11 +79,11 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   finally{setBusy(false)}
  }
  function showMode(store:boolean){
-  showAll(store);setShop(store);setOpen(true);setPreview(null);setIssue('');setNotice('');
+  showAll(true);setShop(store);setOpen(true);setPreview(null);setIssue('');setNotice('');
   if(store)setKind(items.find(i=>i.active&&!i.owned)?.kind||'light');
  }
- const catalog=shop?items.filter(i=>i.active).sort((a,b)=>Number(!!a.owned)-Number(!!b.owned)):[standard(kind),...items.filter(i=>i.owned)];
- const choices=shop&&allKinds?catalog:catalog.filter(i=>i.kind===kind);
+ const catalog=shop?items.filter(i=>i.active).sort((a,b)=>Number(!!a.owned)-Number(!!b.owned)):[...kinds.map(k=>standard(k)),...items.filter(i=>i.owned)];
+ const choices=allKinds?catalog:catalog.filter(i=>i.kind===kind);
  const missing=preview&&!preview.owned?preview.cost-balance:0;
  return <section className="garage-stage" style={{'--finish':tone} as CSSProperties} aria-label="Minha garagem">
   <div className={'garage-world '+(ready?'loaded':'')} ref={host}>
@@ -104,7 +104,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
    {ready&&<div className="car-controls"><button className="btn" aria-label="Afastar" onClick={()=>world.current?.zoom(.88)}><Minus size={17}/></button><button className="btn" aria-label="Aproximar" onClick={()=>world.current?.zoom(1.14)}><Plus size={17}/></button><button className="btn" aria-label="Restaurar ângulo da garagem" onClick={()=>world.current?.reset()}><RotateCcw size={17}/></button></div>}
   </footer>
   <Dialog open={open} onOpenChange={v=>{if(!busy){setOpen(v);setPreview(null);setIssue('')}}}>
-   <DialogContent className={shop?"garage-shop boutique":"garage-shop"}>
+   <DialogContent className="garage-shop boutique">
     <DialogTitle>{shop?<span className="shop-title"><ShoppingBag size={23}/>Loja da garagem</span>:"Personalizar garagem"}</DialogTitle>
     <DialogDescription>{shop?'Experimente antes de resgatar. Cada item é seu para sempre.':'Escolha entre os itens da sua coleção. Trocar o visual é grátis.'}</DialogDescription>
     {shop&&<div className="style-funds"><Coins size={17}/>Saldo disponível <b>{inventory.loading?'…':number(balance)+' pts'}</b></div>}
@@ -116,11 +116,11 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
      <p>{shop&&!preview.owned&&"O item será aplicado ao confirmar. "}{preview.owned?'Troque quando quiser, sem gastar pontos.':missing>0?'Faltam '+number(missing)+' pontos para resgatar.':'Depois do resgate, seu saldo será de '+number(balance-preview.cost)+' pontos.'}</p>
      <button className="btn btn-primary" disabled={busy||missing>0} onClick={()=>apply(preview)}>{busy?'Salvando…':preview.owned?'Usar agora':preview.cost?'Confirmar resgate · '+number(preview.cost)+' pts':'Resgatar grátis'}</button>
     </div>:<>
-     <div className="style-tabs">{shop&&<button aria-pressed={allKinds} onClick={()=>showAll(true)}>Todos</button>}{kinds.map(k=>{const Icon=categoryIcons[k];return <button key={k} aria-pressed={!allKinds&&kind===k} onClick={()=>{showAll(false);setKind(k)}}><Icon size={16}/>{categories[k]}</button>})}</div>
+     <div className="style-tabs"><button aria-pressed={allKinds} onClick={()=>showAll(true)}>Todos</button>{kinds.map(k=>{const Icon=categoryIcons[k];return <button key={k} aria-pressed={!allKinds&&kind===k} onClick={()=>{showAll(false);setKind(k)}}><Icon size={16}/>{categories[k]}</button>})}</div>
      {inventory.loading?<p>Carregando itens…</p>:<div className="style-items">
-      {choices.map(i=><button className={shop?"shop-tile":"garage-product"} key={i.id} disabled={!!i.equipped||current.id===i.id} onClick={()=>{setKind(i.kind);setPreview(i);setIssue('')}}>
-       {shop?<div className={"skin-scene skin-"+i.kind}><Visual item={i}/></div>:<Visual item={i}/>}<div><b>{i.name}</b><small>{shop?categories[i.kind]:!i.id?'Padrão':i.owned?'Na sua coleção':'Resgate permanente'}</small></div>
-       {i.equipped||current.id===i.id?<strong><Check size={16}/>Em uso</strong>:<strong>{i.owned?(shop?'Já é seu':'Usar'):i.cost?number(i.cost)+' pts':'Grátis'}</strong>}
+      {choices.map(i=><button className="shop-tile" key={i.kind+i.id} disabled={wearing(i)} onClick={()=>{setKind(i.kind);setPreview(i);setIssue('')}}>
+       <div className={"skin-scene skin-"+i.kind}><Visual item={i}/></div><div><b>{i.name}</b><small>{categories[i.kind]+(!i.id?' · Padrão':'')}</small></div>
+       {wearing(i)?<strong><Check size={16}/>Em uso</strong>:<strong>{i.owned?(shop?'Já é seu':'Usar'):i.cost?number(i.cost)+' pts':'Grátis'}</strong>}
       </button>)}
       {!choices.length&&<p>{catalog.length?'Nenhum item nesta categoria.':'A loja ainda não tem itens publicados.'}</p>}
      </div>}

@@ -78,22 +78,40 @@ export function garageScene(host:HTMLElement,buttons:HTMLButtonElement[],initial
    for(const side of [-1,1])mesh(new T.TorusGeometry(.105,.025,8,18),m,x+side*.16,y+.46,-2.27);
   }
  }
- // Network terminal on the left side of the charging bay.
- const kiosk=new T.Group();room.add(kiosk);kiosk.position.set(-2.55,0,1.22);kiosk.scale.set(.88,.8,.84);kiosk.rotation.y=.2;
- box(0,.14,0,1.15,.24,.76,rubber,.09,kiosk);
- box(0,.78,0,.94,1.32,.58,steel,.1,kiosk);
- box(0,.77,.3,.84,1.14,.065,rubber,.028,kiosk);
- box(0,1.81,0,1.17,1.04,.41,black,.095,kiosk);
- box(0,1.8,.215,1.04,.89,.025,glass,.01,kiosk);
- const signal=new T.MeshBasicMaterial({color:'#5de7ff'});
- for(const side of [-1,1]){
-  box(.392*side,.74,.348,.021,.88,.022,signal,0,kiosk);
-  tube([[.26*side,1.62,.25],[.26*side,1.76,.25],[0,1.83,.25],[0,2.01,.25]],.021,signal,kiosk);
-  mesh(new T.CircleGeometry(.093,20),led,.26*side,1.62,.26,kiosk);
+ // Dual DC dispenser. Its screen is a static texture, with no per-frame canvas work.
+ const kiosk=new T.Group();room.add(kiosk);kiosk.position.set(-2.55,0,1.22);kiosk.rotation.y=.2;
+ const enamel=mat('#e5ebed',.32);
+ box(0,.11,0,.98,.16,.7,rubber,.045,kiosk);
+ box(0,1.13,0,.81,1.96,.53,enamel,.075,kiosk);
+ box(0,1.54,.245,.704,1.02,.077,black,.035,kiosk);
+ box(0,2.105,0,.88,.09,.61,black,.035,kiosk);
+ box(0,2.08,.309,.76,.023,.01,neon,0,kiosk);
+ const display=document.createElement('canvas');display.width=512;display.height=640;
+ const ctx=display.getContext('2d')!;
+ ctx.fillStyle='#101e24';ctx.fillRect(0,0,512,640);
+ ctx.fillStyle='#c2ef32';ctx.font='bold 60px Arial';ctx.fillText('Flashub',32,88);
+ ctx.font='bold 40px Arial';ctx.fillText('DC',408,84);
+ ctx.fillStyle='white';ctx.font='bold 122px Arial';ctx.fillText('150',32,290);
+ ctx.font='bold 74px Arial';ctx.fillText('kW',258,290);
+ for(let i=0;i<10;i++){ctx.fillStyle=i<8?'#c2ef32':'#34454a';ctx.fillRect(35+i*45,378,38,76)}
+ ctx.fillStyle='white';ctx.font='bold 36px Arial';ctx.fillText('01   CCS2       02   CCS2',35,566);
+ const panel=new T.CanvasTexture(display);panel.colorSpace=T.SRGBColorSpace;
+ mesh(new T.PlaneGeometry(.58,.725),new T.MeshBasicMaterial({map:panel,toneMapped:false}),0,1.63,.288,kiosk);
+ box(0,1.13,.29,.19,.105,.04,steel,.015,kiosk);
+ for(let i=0;i<11;i++)box(0,.31+i*.043,.268,.55,.022,.017,black,0,kiosk);
+ for(const d of [-1,1]){
+  box(.38*d,1.55,.255,.018,.89,.022,neon,0,kiosk);
+  box(.415*d,1.29,.05,.105,.32,.23,black,.036,kiosk);
+  tube([[.38*d,1.91,0],[.64*d,1.73,.03],[.74*d,.51,.07],[.62*d,.25,.22],[.46*d,.36,.39],[.5*d,1.07,.36]],.033,rubber,kiosk);
+  tube([[.50*d,1.05,.36],[.51*d,1.24,.36],[.46*d,1.31,.17]],.06,black,kiosk);
+  box(.51*d,1.19,.396,.086,.16,.056,enamel,.022,kiosk);
+  box(.48*d,1.29,.235,.13,.13,.048,neon,.016,kiosk);
+  box(d*1.58,3.22,-.96,.105,.05,3.8,led,.01);
+  box(d*1.53,.04,.15,.026,.012,5.45,neon);
+  for(let i=0;i<4;i++)box(d*(.93+i*.125),2.5,-2.9,.055,.42,.032,i===0?neon:steel,.01).rotation.z=-.39;
  }
- mesh(new T.CircleGeometry(.115,20),signal,0,2.01,.26,kiosk);
- for(let i=0;i<4;i++)box((i-1.5)*.13,1.12,.361,.076,.032,.026,i===3?led:neon,.01,kiosk);
- tube([[-1.95,1.15,1.4],[-1.66,.42,1.42],[-1.55,.12,.74],[-1.4,.12,-.53],[-1,.76,-1.12]],.046,rubber);
+ const wash=new T.PointLight(0xffdbaf,5,4);wash.position.set(2.95,2.8,-1.84);room.add(wash);
+ const fill=new T.PointLight(0xc9edff,7,5);fill.position.set(-1.5,3,1.6);room.add(fill);
  // Sculpted electric coupe, sections along the longitudinal axis
  const car=new T.Group();room.add(car);car.position.set(0,.05,.15);car.rotation.y=-Math.PI/2;
  const shell=(sections:number[][],m:T.Material)=>{
