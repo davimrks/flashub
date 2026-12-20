@@ -7,12 +7,13 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const dir=mkdtempSync(join(tmpdir(),'fm-prize-test-'));
 const migrations=join(dir,'pb_migrations');
 mkdirSync(migrations);
-for(const name of ['1794836119_ev_foundation','1794869625_ev_rankings','1794885400_ev_achievements','1797600002_ranking_prizes','1797600003_garage_items','1797600005_hub','1797600007_hub_receipts','1797600010_flashub']){
+for(const name of ['1794836119_ev_foundation','1794869625_ev_rankings','1794885400_ev_achievements','1797600002_ranking_prizes','1797600003_garage_items','1797600005_hub','1797600007_hub_receipts','1797600010_flashub','1797600011_company_brand']){
  copyFileSync(join(root,'pb_migrations',name+'.js'),join(migrations,name+'.js'));
 }
+writeFileSync(join(migrations,'1797600004_operator.js'),"migrate(app=>app.save(new Collection({name:'station_operators',type:'base',fields:['name','status','color','description','logo'].map(name=>({name,type:'text'}))})));");
 writeFileSync(join(migrations,'1797600004_station.js'),"migrate(app=>app.save(new Collection({name:'map_stations',type:'base',fields:[{name:'name',type:'text'},{name:'published',type:'bool'},{name:'deleted',type:'bool'}]})));");
 const source=readFileSync(join(root,'pb_hooks','ev-lib.js'),'utf8');
-writeFileSync(join(migrations,'1797600011_test.js'),"migrate(app=>{const $app=app;const module={exports:{}};\n"+source+"\n"+`
+writeFileSync(join(migrations,'1797600012_test.js'),"migrate(app=>{const $app=app;const module={exports:{}};\n"+source+"\n"+`
  const check=(v,msg)=>{if(!v)throw new Error(msg)};
  const create=(name,fields)=>{
   const row=new Record(app.findCollectionByNameOrId(name));
@@ -39,6 +40,17 @@ writeFileSync(join(migrations,'1797600011_test.js'),"migrate(app=>{const $app=ap
  const program=app.findFirstRecordByFilter('programs','scope = "general"');
  call(a,'program_join',{program:program.id});
  const first=create('companies',{name:'Alpha',status:'active'}),second=create('companies',{name:'Beta',status:'active'});
+ const brand=create('station_operators',{name:'ALPHA',status:'active',color:'#d01429',logo:'test.png',description:'Rede local'});
+ const brands=()=>call(a,'operator_brands').brands;
+ check(brands().length===1&&brands()[0].company===first.id,'unique name');
+ create('station_operators',{name:'Alpha',status:'active'});
+ check(!brands().length,'ambiguous brand');
+ const change={id:first.id,name:'Alpha',station_operator:brand.id};
+ denied(()=>call(a,'company_save',change));
+ call(admin,'company_save',change);
+ check(brands()[0].color==='#d01429'&&brands()[0].logo==='test.png'&&brands()[0].description==='Rede local','explicit branding');
+ call(admin,'company_save',{...change,station_operator:''});
+ check(!brands().length,'remove branding');
  function add(co,u,energy,n){
   const driver=create('drivers',{user:u.id,name:'Driver',company:co.id});
   const row={external_id:n,occurred:new Date(now-10000).toISOString(),status:'confirmed',driver_id:driver.id,kwh:energy,amount:1};
@@ -127,4 +139,4 @@ writeFileSync(join(migrations,'1797600011_test.js'),"migrate(app=>{const $app=ap
 });`);
 const output=execFileSync(join(root,process.platform==='win32'?'pocketbase.exe':'pocketbase'),['migrate','up','--dir='+join(dir,'data'),'--migrationsDir='+migrations,'--hooksDir='+join(dir,'hooks')],{cwd:dir,encoding:'utf8'});
 console.log(output.slice(-650));
-if(!output.includes('1797600004_test.js')||output.includes('Error:'))process.exitCode=1;
+if(!output.includes('1797600012_test.js')||output.includes('Error:'))process.exitCode=1;

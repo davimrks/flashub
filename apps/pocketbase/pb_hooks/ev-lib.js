@@ -131,6 +131,24 @@ module.exports = {
       app.delete(dr);
       return {ok:true};
     }
+    if (action === 'operator_brands') {
+      const networks = list('station_operators', 'status = "active"');
+      const key = r => r.getString('name').trim().toLowerCase();
+      const companies = list('companies', 'status = "active"');
+      const brands = [];
+      companies.forEach(company => {
+        const linked = company.getString('station_operator');
+        const matches = networks.filter(n => linked ? n.id === linked : key(n) === key(company));
+        if (matches.length !== 1) return;
+        const network = matches[0];
+        brands.push({
+          id: network.id, company: company.id, name: network.getString('name'),
+          color: network.getString('color'), logo: network.getString('logo'),
+          description: network.getString('description')
+        });
+      });
+      return { brands };
+    }
     if(action==='hub_list'){
       const manage=isAdmin&&d.manage===true;
       const merchants=[],offers=[],byId={},stations={};
@@ -441,6 +459,7 @@ module.exports = {
     if(action==='company_save') {
       if(!isAdmin)throw new ForbiddenError('Acesso exclusivo da administração.');
       if(!clean(d.name))fail('Nome obrigatório.');const r=d.id?find('companies',d.id):make('companies',{name:d.name,status:'active'});
+      if(d.station_operator!==undefined)r.set('station_operator',clean(d.station_operator));
       patch(r,{name:clean(d.name),document:clean(d.document),contact_email:clean(d.contact_email),status:['active','suspended','pending'].includes(d.status)?d.status:'active',general_rewards:true});
       if(!first('programs','company = {:c} && scope = "operator"',{c:r.id}))make('programs',{company:r.id,name:r.getString('name')+' Rewards',scope:'operator',status:'active',points_per_kwh:1,validity_days:365,referral_points:50});audit('empresa.atualizada',r);return {ok:true,id:r.id};
     }

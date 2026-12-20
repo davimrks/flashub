@@ -27,7 +27,9 @@ export async function loadDriver():Promise<WorkspaceData> {
  const initial=requireAuth() as EvRecord;const refreshed=await pb.collection('users').authRefresh().catch(()=>null);const user=(refreshed?.record||initial) as EvRecord;const data=blankWorkspace();data.user=user;data.now=Date.now();
  try {if(user.verified)await evAction('enroll');
  const names=['drivers','sessions','campaigns','coupons','programs','wallets','points','rewards','redemptions','referrals','participations','missions','notifications'];
+ const brands=evAction('operator_brands').then(result=>result.brands as EvRecord[]).catch(()=>[]);
  const rows=await Promise.all(names.map(c=>pb.collection(c).getFullList<EvRecord>({sort:'-created'})));names.forEach((c,i)=>{data.records[c]=rows[i];});
+ data.records.brands=await brands;
  }catch{data.error='Não foi possível carregar seus dados. Tente novamente após confirmar o e-mail.';}
  return data;
 }

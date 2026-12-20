@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { number, type EvRecord } from '@/lib/ev';
+import { POCKETBASE_API_URL } from '@/lib/pocketbase-client';
+import { useState, type ReactNode } from 'react';
 import { Zap } from 'lucide-react';
 import './reward-cards.css';
 
@@ -15,21 +17,90 @@ export function RewardsCard({ children, className }: { children: ReactNode; clas
 	);
 }
 
-export function networkTint(name: string) {
-	return Array.from(name.trim().toUpperCase()).reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 6, 0);
+function ink(hex: string) {
+	const [r, g, b] = [1, 3, 5].map((offset) => {
+		const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+		return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+	});
+	return r * 0.2126 + g * 0.7152 + b * 0.0722 > 0.179 ? '#000' : '#fff';
 }
 
-export function NetworkMark({ name }: { name: string }) {
+export function OperatorCard({
+	brand,
+	program,
+	name,
+	balance,
+	children,
+	label,
+	selected,
+}: {
+	brand?: EvRecord;
+	program?: EvRecord;
+	name: string;
+	balance: string;
+	children: ReactNode;
+	label?: string;
+	selected?: boolean;
+}) {
+	const color = /^#[a-f0-9]{6}$/i.test(brand?.color) ? brand?.color : '#284047';
+	const url = brand?.logo
+		? POCKETBASE_API_URL +
+			'/api/files/station_operators/' +
+			brand.id +
+			'/' +
+			encodeURIComponent(brand.logo)
+		: '';
+	const [broken, setBroken] = useState('');
+	const description =
+		brand?.description?.trim() || 'Use os pontos desta carteira nos benefícios da rede.';
+	const days = program?.validity_days;
 	return (
-		<span className="network-initials" aria-hidden="true">
-			{name
-				.trim()
-				.split(/\s+/)
-				.slice(0, 2)
-				.map((word) => word[0])
-				.join('')
-				.toUpperCase()}
-		</span>
+		<article
+			className="operator-card"
+			data-selected={selected}
+			style={{ backgroundColor: color, color: ink(color) }}
+		>
+			<CurrentLines />
+			<div className="operator-heading">
+				{url && broken !== url ? (
+					<img src={url} alt="" onError={() => setBroken(url)} />
+				) : (
+					<b aria-hidden="true">
+						{(brand?.name || name)
+							.trim()
+							.split(/\s+/)
+							.slice(0, 2)
+							.map((part: string) => part[0])
+							.join('')
+							.toUpperCase()}
+					</b>
+				)}
+				<h3>{name}</h3>
+				{label && <span>{label}</span>}
+			</div>
+			<dl>
+				<div>
+					<dt>Saldo</dt>
+					<dd>{balance} pts</dd>
+				</div>
+				<div>
+					<dt>A cada kWh</dt>
+					<dd>
+						{program?.points_per_kwh == null
+							? '—'
+							: number(program.points_per_kwh) + (Number(program.points_per_kwh) === 1 ? ' pt' : ' pts')}
+					</dd>
+				</div>
+				<div>
+					<dt>Validade</dt>
+					<dd>{days == null ? '—' : days ? days + (days === 1 ? ' dia' : ' dias') : 'Sem prazo'}</dd>
+				</div>
+			</dl>
+			<footer>
+				<div>{description}</div>
+				{children}
+			</footer>
+		</article>
 	);
 }
 function CurrentLines() {

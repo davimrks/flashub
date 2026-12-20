@@ -1,4 +1,4 @@
-import { RewardsCard, NetworkMark, networkTint } from './reward-cards';
+import { RewardsCard, OperatorCard } from './reward-cards';
 import { useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import { Gift, Check, ArrowRight, Plug, Sparkles, Search, ChevronRight } from 'lucide-react';
@@ -43,7 +43,10 @@ export function DriverPrograms({
 		.filter(
 			(p) =>
 				operatorPrograms.length <= 4 ||
-				((!mine || byProgram.has(p.id)) && normalize(p.name || '').includes(normalize(query))),
+				((!mine || byProgram.has(p.id)) &&
+					normalize([p.name, r.brands?.find((b) => b.company === p.company)?.name].join(' ')).includes(
+						normalize(query),
+					)),
 		)
 		.sort(
 			(a, b) =>
@@ -193,40 +196,25 @@ export function DriverPrograms({
 							const wallet = byProgram.get(p.id);
 							const name = p.name || 'Programa da operadora';
 							return (
-								<article className="network-program" data-tint={networkTint(name)} key={p.id}>
-									<NetworkMark name={name} />
-									<div className="program-identity">
-										<h3>{name}</h3>
-										<span>
-											{number(p.points_per_kwh)} {Number(p.points_per_kwh) === 1 ? 'pt' : 'pts'}/kWh ·{' '}
-											{p.validity_days ? p.validity_days + ' dias de validade' : 'Sem expiração'}
-										</span>
-									</div>
-									<footer>
-										{wallet ? (
-											<>
-												<span>
-													<Check size={15} />
-													Participando
-												</span>
-												<strong>{number(wallet.balance)} pts</strong>
-											</>
-										) : (
-											<span>Disponível</span>
-										)}
-										{wallet ? (
-											<button aria-label={'Ver conexões de ' + name} onClick={onConnect}>
-												Conexões
-												<ChevronRight size={16} />
-											</button>
-										) : (
-											<button disabled={!!busy} onClick={() => joinOperator(p.id)}>
-												{busy === p.id ? 'Vinculando…' : 'Participar'}
-												<ArrowRight size={16} />
-											</button>
-										)}
-									</footer>
-								</article>
+								<OperatorCard
+									key={p.id}
+									name={name}
+									program={p}
+									brand={r.brands?.find((b) => b.company === p.company)}
+									label={wallet ? 'Participando' : undefined}
+									balance={wallet ? number(wallet.balance) : '0'}
+								>
+									{wallet ? (
+										<button aria-label={'Ver conexões de ' + name} onClick={onConnect}>
+											Conexões <ChevronRight size={16} />
+										</button>
+									) : (
+										<button disabled={!!busy} onClick={() => joinOperator(p.id)}>
+											{busy === p.id ? 'Vinculando…' : 'Participar'}
+											<ArrowRight size={16} />
+										</button>
+									)}
+								</OperatorCard>
 							);
 						})}
 					</div>

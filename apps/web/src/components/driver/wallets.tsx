@@ -1,4 +1,4 @@
-import { RewardsCard, NetworkMark, networkTint } from './reward-cards';
+import { RewardsCard, OperatorCard } from './reward-cards';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -116,37 +116,36 @@ export function DriverWallets({ workspace }: { workspace: WorkspaceData }) {
 								const name = accountName(w);
 								const status = level(w);
 								return (
-									<article
+									<OperatorCard
 										key={w.id}
-										className="network-pass"
-										data-tint={networkTint(name)}
-										data-active={selected === w.id}
+										name={name}
+										program={programs.find((p) => p.id === w.program)}
+										brand={workspace.records.brands?.find((b) => b.company === w.company)}
+										label={status || undefined}
+										selected={selected === w.id}
+										balance={format(w.balance)}
 									>
-										<button
-											onClick={() => openLedger(w.id)}
-											aria-label={'Ver extrato de ' + name}
-											aria-pressed={selected === w.id}
-										>
-											<NetworkMark name={name} />
-											<span>
-												<b>{name}</b>
-												<small>{status ? status + ' · ' : ''}Ver extrato</small>
-											</span>
-											<strong>
-												{format(w.balance)} <small>pts</small>
-											</strong>
-											{selected === w.id ? <CircleCheck size={17} /> : <ChevronRight size={17} />}
-										</button>
-										{w.company && (
-											<Link
-												to={
-													'/motorista?aba=beneficios&tipo=operator&rede=' + encodeURIComponent(w.company)
-												}
+										<div className="operator-actions">
+											{w.company && (
+												<Link
+													to={
+														'/motorista?aba=beneficios&tipo=operator&rede=' +
+														encodeURIComponent(w.company)
+													}
+												>
+													Benefícios <ArrowUpRight size={15} />
+												</Link>
+											)}
+											<button
+												onClick={() => openLedger(w.id)}
+												aria-label={'Ver extrato de ' + name}
+												aria-pressed={selected === w.id}
 											>
-												Benefícios da rede <ArrowUpRight size={15} />
-											</Link>
-										)}
-									</article>
+												Ver extrato{' '}
+												{selected === w.id ? <CircleCheck size={17} /> : <ChevronRight size={17} />}
+											</button>
+										</div>
+									</OperatorCard>
 								);
 							})
 						) : (

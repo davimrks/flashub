@@ -21,8 +21,7 @@
 .flash-pass a,
 .wallet-programs,
 .ledger-blank a,
-.ledger-metrics span,
-.network-pass a {
+.ledger-metrics span {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -121,48 +120,10 @@
 	color: var(--wallet-muted);
 	line-height: 1.5;
 }
-.network-pass,
 .points-ledger {
 	background: #11191b;
 	border: 1px solid #2e3c3e;
 	border-radius: 20px;
-}
-.network-pass {
-	margin-top: 12px;
-	padding: 0 16px;
-}
-.network-pass button {
-	display: grid;
-	width: 100%;
-	align-items: center;
-	grid-template-columns: auto 1fr auto auto;
-	gap: 12px;
-	text-align: left;
-	padding: 16px 0;
-}
-.network-pass button span:nth-child(2) {
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-.network-pass button span small {
-	display: block;
-	color: var(--wallet-muted);
-	font-size: 13px;
-	margin-top: 4px;
-}
-.network-pass strong {
-	font-size: 18px;
-}
-.network-pass a {
-	justify-content: center;
-	color: var(--lime);
-	border-top: 1px solid #263638;
-	min-height: 44px;
-	font-size: 13px;
-	font-weight: 660;
-}
-.network-pass[data-active='true'] {
-	border-color: #bdeb3d;
 }
 .points-ledger {
 	padding: 24px;
@@ -302,9 +263,6 @@
 	font-size: 14px;
 }
 @media (hover: hover) {
-	.network-pass:hover {
-		border-color: #87a254;
-	}
 	.wallet-page a:hover {
 		text-decoration: underline;
 	}
@@ -313,7 +271,6 @@
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	.network-pass,
 	.ledger-tabs button {
 		transition:
 			background-color 0.18s,
@@ -350,20 +307,6 @@
 	.flash-pass :is(a, button) {
 		font-size: 13px;
 		padding: 0 11px;
-	}
-	.network-pass {
-		padding: 0 12px;
-	}
-	.network-pass button {
-		gap: 8px;
-		font-size: 14px;
-	}
-	.network-pass strong {
-		font-size: 15px;
-	}
-	.network-pass .network-initials {
-		width: 36px;
-		height: 36px;
 	}
 	.points-ledger label,
 	.dark .wallet-page .points-ledger select {
