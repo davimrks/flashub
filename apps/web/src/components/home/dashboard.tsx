@@ -14,7 +14,7 @@ const QUICK = [
 	{ to: '/app/fidelidade', icon: Gift, title: 'Fidelidade', desc: 'Programas e recompensas' },
 	{ to: '/app/unidades', icon: MapPin, title: 'Unidades', desc: 'Pontos de recarga' },
 	{ to: '/app/importacao', icon: FileUp, title: 'Importar recargas', desc: 'CSV de sessões' },
-	{ to: '/app/copilot', icon: Sparkles, title: 'FlashMob Copilot', desc: 'Inteligência artificial' },
+	{ to: '/app/copilot', icon: Sparkles, title: 'Flashub Copilot', desc: 'Inteligência artificial' },
 ];
 
 export function Dashboard({ workspace, guest = false }: { workspace: WorkspaceData; guest?: boolean }) {
@@ -34,7 +34,7 @@ export function Dashboard({ workspace, guest = false }: { workspace: WorkspaceDa
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		a.href = url;
-		a.download = 'flashmob-indicators.csv';
+		a.download = 'flashub-indicators.csv';
 		a.click();
 		URL.revokeObjectURL(url);
 	}
