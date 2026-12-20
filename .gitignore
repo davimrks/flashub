@@ -1,0 +1,55 @@
+# Files matched here are not saved with the project and are not published with the site.
+# The platform ignores node_modules, build output, PocketBase data and its own archives even if
+# their lines are removed. Add only what can be regenerated: tool installs, caches, test reports, logs.
+node_modules/
+dist/
+apps/pocketbase/pb_data/
+apps/pocketbase/pocketbase
+vault/sessions/
+vault/temp/SESSION_JOURNAL.md
+export.zip
+app.tar.gz
+dist.tar.gz
+.*.upload-tmp
+.cache/
+.lh-tools/
+**/ms-playwright/
+**/pw-browsers/
+playwright-report/
+test-results/
+coverage/
+*.log
+
+# Local credentials
+.env
+apps/web/.env
+
+.demo-account.env
+.flashmob-admin.env
+
+# Ambiente local, cópias anteriores e dados pessoais
+.env.*
+*.env
+!.env.example
+*.db*
+*.sqlite*
+*.pem
+*.key
+*.exe
+*.zip
+*.7z
+*.bak
+*.dump
+*.pfx
+*.p12
+.react-router/
+.vscode/
+vault/
+atualizacao/
+revisao-flashmob/
+.taste-skill/
+iniciar/
+apps/pocketbase/pb_migrations/1794942658_promote_davi_admin.js
+PROMPT-UX-UI-FLASHMOB.md
+REVISAO-UX.md
+PLANO-PILOTO-FLASH-HUB.md

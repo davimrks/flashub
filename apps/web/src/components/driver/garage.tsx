@@ -1,0 +1,132 @@
+import {loadCar} from './vehicle-asset';
+import {useSearchParams} from 'react-router';
+import {VehicleEditor,fallbackCar,type Vehicle} from './vehicle';
+import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useRevalidator} from 'react-router';
+import {Plus,Minus,CarFront,ShoppingBag,Check,Medal,UserRound,UsersRound,RotateCcw,Coins,Palette,Plug,ChevronLeft} from 'lucide-react';
+import {evAction,errorText,number} from '@/lib/ev';
+import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
+import {categories,categoryIcons,kinds,standard,Identity,Visual,useInventory,type Item,type Kind,type Inventory} from '../garage-items';
+import type {ProfileView} from './profile-overview';
+import type {garageScene} from './garage-scene';
+
+const stops=[
+ {view:'referrals',name:'Indicações',icon:UsersRound},
+ {view:'achievements',name:'Conquistas',icon:Medal},
+ {view:'data',name:'Meu perfil',icon:UserRound},
+ {view:'connections',name:'Conexões',icon:Plug}
+] as const;
+
+export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:ProfileView)=>void;name:string}){
+ const host=useRef<HTMLDivElement>(null);
+ const world=useRef<ReturnType<typeof garageScene>|null>(null);
+ const [actual,loaded]=useState(false);
+ const [bundled,setBundled]=useState(false);
+ const [ready,setReady]=useState(false);
+ const [fallback,setFallback]=useState(false);
+ const [allKinds,showAll]=useState(true);
+ const [shop,setShop]=useState(false);
+ const [open,setOpen]=useState(false);
+ const [preview,setPreview]=useState<Item|null>(null);
+ const [kind,setKind]=useState<Kind>('light');
+ const [busy,setBusy]=useState(false);
+ const [issue,setIssue]=useState('');
+ const [notice,setNotice]=useState('');
+ const [car,setCar]=useState<Vehicle|null>(null),[editing,editCar]=useState(false);
+ const [params,change]=useSearchParams();
+ const requested=params.get('item');
+ const inventory=useInventory();
+ useEffect(()=>{
+  let active=true;
+  evAction('vehicle_get').then(result=>{if(active)setCar(result.vehicle as Vehicle||fallbackCar)}).catch(()=>{if(active){setNotice('Não foi possível ler o carro salvo.');setCar(fallbackCar)}});
+  return ()=>{active=false}
+ },[]);
+ useEffect(()=>{
+  if(!requested||inventory.loading)return;
+  const item=inventory.items.find(i=>i.id===requested);
+  if(item){showAll(false);setShop(!item.owned);setKind(item.kind);setPreview(item.equipped?null:item);setOpen(true)}
+  else setNotice('Item indisponível.');
+  const next=new URLSearchParams(params);next.delete('item');change(next,{replace:true});
+ },[requested,inventory.loading,inventory.items,params,change]);
+ const {items,balance}=inventory;
+ const equipped=kinds.map(k=>items.find(i=>i.kind===k&&i.equipped)??standard(k));
+ const current=equipped.find(i=>i.kind===kind)!;
+ const visible=equipped.map(i=>preview?.kind===i.kind?preview:i);
+ const tone=visible.find(i=>i.kind==='light')!.color;
+ const revalidator=useRevalidator();
+ useEffect(()=>{
+  if(!car)return;
+  setReady(false);setFallback(false);
+  let disposed=false;const request=new AbortController();loaded(false);
+  const container=host.current;
+  Promise.all([import('./garage-scene'),car.brand?loadCar(car,request.signal).catch(()=>{if(!disposed)setNotice('Modelo detalhado indisponível. Exibindo miniatura.');return undefined}):undefined]).then(([{garageScene},asset])=>{
+   if(!host.current||disposed)return;
+   world.current=garageScene(host.current,Array.from(host.current.querySelectorAll('button')),'#c2ef32',car,asset);loaded(!!asset);setBundled(!!asset?.userData.bundled);
+   setReady(true);
+  }).catch(()=>{if(!disposed){container?.querySelector('canvas')?.remove();setFallback(true)}});
+  return ()=>{disposed=true;request.abort();world.current?.dispose();world.current=null};
+ },[car]);
+ useEffect(()=>{world.current?.color(tone)},[tone,ready]);
+ async function apply(item:Item){
+  if(busy)return;
+  setBusy(true);setIssue('');
+  try{
+   const result=await evAction(item.owned?'garage_equip':'garage_redeem',{item:item.id,kind:item.kind,version:item.version,cost:item.cost}) as unknown as Inventory;
+   inventory.setData(result);setPreview(null);setOpen(false);
+   setNotice(item.name+(item.owned?' em uso.':' resgatado e aplicado à sua garagem.'));
+   if(!item.owned)revalidator.revalidate();
+  }catch(e){setIssue(errorText(e));await inventory.reload();setPreview(null)}
+  finally{setBusy(false)}
+ }
+ function showMode(store:boolean){
+  showAll(store);setShop(store);setOpen(true);setPreview(null);setIssue('');setNotice('');
+  if(store)setKind(items.find(i=>i.active&&!i.owned)?.kind||'light');
+ }
+ const catalog=shop?items.filter(i=>i.active).sort((a,b)=>Number(!!a.owned)-Number(!!b.owned)):[standard(kind),...items.filter(i=>i.owned)];
+ const choices=shop&&allKinds?catalog:catalog.filter(i=>i.kind===kind);
+ const missing=preview&&!preview.owned?preview.cost-balance:0;
+ return <section className="garage-stage" style={{'--finish':tone} as CSSProperties} aria-label="Minha garagem">
+  <div className={'garage-world '+(ready?'loaded':'')} ref={host}>
+   {!ready&&<p role="status">{fallback?'Visualização 3D indisponível. Use os atalhos abaixo.':'Montando a garagem…'}</p>}
+   {stops.map(({view,name,icon:Icon})=><button data-stop={view} key={view} onClick={()=>onNavigate(view)}><Icon size={16}/>{name}</button>)}
+  </div>
+  <header className="garage-hud">
+   <Identity items={visible} name={name} photo={photo} onPhoto={()=>onNavigate('data')}/>
+   <div className="garage-tools">
+    <button className="btn shop-launch" onClick={()=>showMode(true)}><ShoppingBag size={18}/>Loja</button>
+    <button className="btn btn-primary" onClick={()=>showMode(false)}><Palette size={18}/>Personalizar</button>
+   </div>
+  </header>
+  <button className="car-launch btn" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{car?.brand?car.brand+' '+car.model:'Cadastrar carro'}</button>
+  {editing&&car&&<VehicleEditor actual={actual&&!bundled} bundled={bundled} initial={car} onClose={()=>editCar(false)} onSave={v=>{setCar(v);editCar(false);setNotice('Carro salvo na garagem.')}}/>}
+  <footer className="garage-foot">
+   <div><h1>Minha garagem</h1><p role="status">{notice||(ready?(car?.brand?(actual?bundled?'Modelo local aproximado':'Modelo 3D do catálogo':'Miniatura aproximada')+' · Toque no nome do carro para editar':'Arraste para girar · Use + e − para o zoom'):'Perfil do motorista')}</p></div>
+   {ready&&<div className="car-controls"><button className="btn" aria-label="Afastar" onClick={()=>world.current?.zoom(.88)}><Minus size={17}/></button><button className="btn" aria-label="Aproximar" onClick={()=>world.current?.zoom(1.14)}><Plus size={17}/></button><button className="btn" aria-label="Restaurar ângulo da garagem" onClick={()=>world.current?.reset()}><RotateCcw size={17}/></button></div>}
+  </footer>
+  <Dialog open={open} onOpenChange={v=>{if(!busy){setOpen(v);setPreview(null);setIssue('')}}}>
+   <DialogContent className={shop?"garage-shop boutique":"garage-shop"}>
+    <DialogTitle>{shop?<span className="shop-title"><ShoppingBag size={23}/>Loja da garagem</span>:"Personalizar garagem"}</DialogTitle>
+    <DialogDescription>{shop?'Experimente antes de resgatar. Cada item é seu para sempre.':'Escolha entre os itens da sua coleção. Trocar o visual é grátis.'}</DialogDescription>
+    {shop&&<div className="style-funds"><Coins size={17}/>Saldo disponível <b>{inventory.loading?'…':number(balance)+' pts'}</b></div>}
+    {(!shop||preview)&&<Identity items={visible} name={name} photo={photo}/>}
+    {issue&&<div className="error-box" role="alert">{issue}</div>}
+    {inventory.error?<div role="alert">{inventory.error} <button className="btn" onClick={inventory.reload}>Atualizar</button></div>:preview?<div className="style-confirm">
+     <button className="btn-quiet" disabled={busy} onClick={()=>setPreview(null)}><ChevronLeft size={16}/>Voltar aos itens</button>
+     <div className="garage-product"><Visual item={preview}/><div><b>{preview.name}</b><small>{categories[preview.kind]}</small></div><strong>{preview.owned?'Já é seu':number(preview.cost)+' pts'}</strong></div>
+     <p>{shop&&!preview.owned&&"O item será aplicado ao confirmar. "}{preview.owned?'Troque quando quiser, sem gastar pontos.':missing>0?'Faltam '+number(missing)+' pontos para resgatar.':'Depois do resgate, seu saldo será de '+number(balance-preview.cost)+' pontos.'}</p>
+     <button className="btn btn-primary" disabled={busy||missing>0} onClick={()=>apply(preview)}>{busy?'Salvando…':preview.owned?'Usar agora':preview.cost?'Confirmar resgate · '+number(preview.cost)+' pts':'Resgatar grátis'}</button>
+    </div>:<>
+     <div className="style-tabs">{shop&&<button aria-pressed={allKinds} onClick={()=>showAll(true)}>Todos</button>}{kinds.map(k=>{const Icon=categoryIcons[k];return <button key={k} aria-pressed={!allKinds&&kind===k} onClick={()=>{showAll(false);setKind(k)}}><Icon size={16}/>{categories[k]}</button>})}</div>
+     {inventory.loading?<p>Carregando itens…</p>:<div className="style-items">
+      {choices.map(i=><button className={shop?"shop-tile":"garage-product"} key={i.id} disabled={!!i.equipped||current.id===i.id} onClick={()=>{setKind(i.kind);setPreview(i);setIssue('')}}>
+       {shop?<div className={"skin-scene skin-"+i.kind}><Visual item={i}/></div>:<Visual item={i}/>}<div><b>{i.name}</b><small>{shop?categories[i.kind]:!i.id?'Padrão':i.owned?'Na sua coleção':'Resgate permanente'}</small></div>
+       {i.equipped||current.id===i.id?<strong><Check size={16}/>Em uso</strong>:<strong>{i.owned?(shop?'Já é seu':'Usar'):i.cost?number(i.cost)+' pts':'Grátis'}</strong>}
+      </button>)}
+      {!choices.length&&<p>{catalog.length?'Nenhum item nesta categoria.':'A loja ainda não tem itens publicados.'}</p>}
+     </div>}
+    </>}
+    {!preview&&<button className="btn mode-switch" onClick={()=>showMode(!shop)}>{shop?<><Palette size={16}/>Minha coleção</>:<><ShoppingBag size={16}/>Abrir loja</>}</button>}
+   </DialogContent>
+  </Dialog>
+ </section>;
+}

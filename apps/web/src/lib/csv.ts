@@ -1,0 +1,13 @@
+export type SessionRow={external_id:string;driver_id:string;unit:string;occurred:string;kwh:number;amount:number;status:string;errors:string[];duplicate:boolean};
+export function parseCsv(text:string):string[][] {
+ const delimiter=text.split('\n')[0].includes(';')?';':',';const rows:string[][]=[];let row:string[]=[];let cell='';let quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===delimiter&&!quoted){row.push(cell.trim());cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell.trim());if(row.some(Boolean))rows.push(row);row=[];cell='';}else cell+=c;}
+ if(quoted)throw new Error('CSV inválido: campo entre aspas não foi fechado.');row.push(cell.trim());if(row.some(Boolean))rows.push(row);return rows;
+}
+export function previewSessions(text:string,existing:Set<string>):SessionRow[]{
+ const data=parseCsv(text.replace(/^\ufeff/,''));const headers=(data.shift()||[]).map(h=>h.toLowerCase().trim());
+ if(!headers.includes('external_id')||!headers.includes('occurred'))throw new Error('O CSV precisa das colunas external_id e occurred. Baixe o modelo para conferir os campos.');
+ const seen=new Set(existing);
+ return data.map((cells,index)=>{const source=Object.fromEntries(headers.map((h,i)=>[h,cells[i]||'']));const errors:string[]=[];const external=source.external_id||'';if(!external)errors.push('Identificador ausente');let occurred=source.occurred||'';if(occurred&&!/(Z|[+-]\d{2}:?\d{2})$/.test(occurred))errors.push('Data precisa incluir fuso (ex.: -03:00 ou Z)');if(!Number.isFinite(new Date(occurred).getTime()))errors.push('Data inválida');else occurred=new Date(occurred).toISOString();const kwh=Number(String(source.kwh||0).replace(',','.'));const amount=Number(String(source.amount||0).replace(',','.'));if(!Number.isFinite(kwh)||kwh<0)errors.push('Energia inválida');if(!Number.isFinite(amount)||amount<0)errors.push('Valor inválido');const status=source.status||'confirmed';if(!['confirmed','cancelled'].includes(status))errors.push('Status inválido');if(cells.length!==headers.length)errors.push(`Linha ${index+2}: número de colunas inválido`);const duplicate=seen.has(external);seen.add(external);return {external_id:external,driver_id:source.driver_id||'',unit:source.unit||'',occurred,kwh,amount,status,errors,duplicate};});
+}
+export function downloadTemplate(){const text='external_id;driver_id;unit;occurred;kwh;amount;status\n';const blob=new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='modelo-recargas-ev.csv';link.click();URL.revokeObjectURL(url);}

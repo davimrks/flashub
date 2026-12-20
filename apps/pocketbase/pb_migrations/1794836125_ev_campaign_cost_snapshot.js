@@ -1,0 +1,1 @@
+migrate((app)=>{const c=app.findCollectionByNameOrId('sessions');c.fields.add(new NumberField({name:'campaign_cost',min:0}));app.save(c);},(app)=>{const c=app.findCollectionByNameOrId('sessions');c.fields.removeByName('campaign_cost');app.save(c);});

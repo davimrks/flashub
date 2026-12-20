@@ -1,0 +1,2 @@
+import type { ReactNode } from 'react';
+export function ModuleHeading({eyebrow,title,description,action}:{eyebrow?:string;title:string;description:string;action?:ReactNode}){return <div className="management-heading mb-6 flex flex-wrap items-end justify-between gap-4"><div>{eyebrow&&<p className="eyebrow mb-2">{eyebrow}</p>}<h1 className="page-title">{title}</h1><p className="page-subtitle max-w-xl">{description}</p></div>{action}</div>;}
