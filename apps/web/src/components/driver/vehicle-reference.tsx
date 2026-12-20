@@ -7,52 +7,33 @@ import {
 } from '@/components/ui/dialog';
 import { useState } from 'react';
 import type { Vehicle } from './vehicle';
-const sealU = ['e3a2ef09dcc547ccafe1687328ec05f0', 'Seal U DM-i 2024', 'Ddiaz Design'] as const;
-const references: Record<string, [string, string, string]> = {
+type Reference = readonly [id: string, title: string, author: string];
+const previews: Record<string, Reference> = {
+	'BYD Song Plus': ['e3a2ef09dcc547ccafe1687328ec05f0', 'Seal U DM-i 2024', 'Ddiaz Design'],
 	'BYD Atto 2': ['2e04b67017ed49e982a1f0737eb7f0ae', 'Atto 2 2024', 'Ddiaz Design'],
 	'BYD King': ['c3bdefa332384e95a9fd249d0abb25c3', 'Seal 5 DM-i 2025', 'Ddiaz Design'],
-	'BYD Dolphin Mini': ['c4a97baaadda487faa7ed90ecd1b057d', 'Dolphin Mini 2024', 'tonielpro520'],
 	'BYD Dolphin': ['e8f3cf54c0e545b1b290d7a55ca77fca', 'Dolphin 2024', 'Ddiaz Design'],
 	'BYD Seal': ['2e82d2aaaa3d47debf39b1160d3fe376', 'Seal 2024', 'Ddiaz Design'],
-	'BYD Yuan Plus': ['4e7e1a4f4fcc4fc6b8c5fb4cd71db082', 'Yuan Plus EV', 'MattDoesBlender'],
-	'BYD Yuan Pro': [
-		'2e04b67017ed49e982a1f0737eb7f0ae',
-		'Referência aproximada · Atto 2 2024',
-		'Ddiaz Design',
-	],
+};
+const references: Record<string, Reference> = {
+	'BYD Dolphin Mini': ['c4a97baaadda487faa7ed90ecd1b057d', 'Dolphin Mini 2024', 'tonielpro520'],
+	'BYD Dolphin': ['8d30880667524cf3abb9e3e66c5299b5', 'Dolphin Premium Long Range 2024', 'Nazh Design'],
+	'BYD Seal': ['96ec5c34852f4c3090a755d4445f5e98', 'Seal Performance AWD 2024', 'Nazh Design'],
 	'BYD Song Plus': ['46546075cf4a40d4b75f010685168b9f', 'Song Plus 2023', 'Nazh Design'],
-	'GWM Ora 03': ['5ef24a419331433db323d2582696f287', 'Ora Good Cat · digitalização', 'GoodScan 3D'],
-	'GWM Haval H6': ['c05fa878b58245b68f289c30625b54cc', 'Haval H6 2023', 'teenlin3'],
-	'Volvo EX30': ['c5be588ea33d44cc8d2690ffdba389a4', 'EX30', 'LagzDesign'],
-	'Tesla Model 3': ['7c5a77be87474a90bf4206d318dcf5a5', 'Model 3 2024', 'gamegenjason'],
-	'Renault Kwid E-Tech': [
-		'e063dedda830453483bb92288acd9033',
-		'Referência aproximada · Kwid',
-		'rmihir560',
-	],
+	'GWM Ora 03': ['97956f36470c4ec4aa5a85164d2e22f3', 'Ora Good Cat 03 ES11', 'Nieve5677'],
+	'GWM Haval H6': ['5f4841ba0ea344b0b78f1938c6f3dd37', 'Haval H6 HEV 2024', 'GARAGISTA'],
 };
 
 export function VehicleReference({ vehicle }: { vehicle: Vehicle }) {
 	const [open, show] = useState(false);
 	const name = vehicle.brand + ' ' + vehicle.model;
 	const row =
-		name === 'BYD Song Plus' &&
-		import.meta.env.DEV &&
+		references[name] ??
+		(import.meta.env.DEV &&
 		typeof window !== 'undefined' &&
-		['localhost', '127.0.0.1'].includes(window.location.hostname)
-			? sealU
-			: references[name];
-	if (name === 'BYD Shark')
-		return (
-			<a
-				className="btn"
-				target="_blank"
-				rel="noreferrer"
-				href="https://dev.elipsestudio.com/project/byd-shark-6-configurator"
-			>
-				Ver referência externa · Shark 6 ↗
-			</a>
-		);
+		['127.0.0.1', 'localhost'].includes(window.location.hostname)
+			? previews[name]
+			: undefined);
 	if (!row) return null;
 	const [id, title, author] = row;
 	return (
@@ -91,7 +72,9 @@ export function GarageReference({
 }) {
 	const name = vehicle.brand + ' ' + vehicle.model;
 	if (!preview && name !== 'BYD Dolphin Mini' && name !== 'BYD Song Plus') return null;
-	const [id, title, author] = preview && name === 'BYD Song Plus' ? sealU : references[name];
+	const row = preview ? previews[name] : references[name];
+	if (!row) return null;
+	const [id, title, author] = row;
 	const url = 'https://sketchfab.com/models/' + id;
 	return (
 		<Dialog>

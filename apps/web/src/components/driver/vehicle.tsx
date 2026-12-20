@@ -15,18 +15,18 @@ export const cars = [
 	['BYD', 'King', 'sedan', 1, 0.96, 0.94, 0, -0.1],
 	['BYD', 'Atto 2', 'suv', 0.85, 0.93, 1.06, 0.21, 0.08],
 	['BYD', 'Seal', 'sedan', 1, 0.96, 0.91, 0, -0.12],
-	['BYD', 'Yuan Plus', 'suv', 0.91, 0.96, 1.07, 0.14, 0.07],
-	['BYD', 'Yuan Pro', 'suv', 0.85, 0.93, 1.06, 0.21, 0.08],
 	['BYD', 'Song Plus', 'suv', 0.97, 0.99, 1.1, 0.11, -0.05],
-	['BYD', 'Shark', 'pickup', 1.08, 1.04, 1.16, 0, 0.06],
+
 	['GWM', 'Ora 03', 'hatch', 0.84, 0.91, 1, 0.19, 0.02],
 	['GWM', 'Ora 5', 'suv', 0.91, 0.93, 1.04, 0.17, 0.025],
 	['GWM', 'Haval H6', 'suv', 0.96, 0.98, 1.1, 0.12, 0.06],
-	['Volvo', 'EX30', 'suv', 0.84, 0.93, 1.02, 0.17, 0.03],
-	['Tesla', 'Model 3', 'sedan', 0.96, 0.94, 0.9, 0, -0.05],
-	['Renault', 'Kwid E-Tech', 'hatch', 0.74, 0.8, 0.96, 0.25, 0.1],
 ] as const;
 export const variant = (v: Vehicle) => cars.find((c) => c[0] === v.brand && c[1] === v.model);
+export const retiredVehicle = (v: Vehicle) =>
+	['renault', 'volvo', 'tesla'].includes(v.brand.trim().toLowerCase()) ||
+	(v.brand.trim().toLowerCase() === 'byd' &&
+		['shark', 'yuan plus', 'yuan pro'].includes(v.model.trim().toLowerCase()));
+
 export function VehicleEditor({
 	initial,
 	onClose,
@@ -40,15 +40,16 @@ export function VehicleEditor({
 	onClose: () => void;
 	onSave: (v: Vehicle) => void;
 }) {
-	const [v, set] = useState(initial),
-		[manual, custom] = useState(!!initial.brand && !variant(initial));
+	const retired = retiredVehicle(initial);
+	const [v, set] = useState(retired ? fallbackCar : initial),
+		[manual, custom] = useState(!retired && !!initial.brand && !variant(initial));
 	const [busy, wait] = useState(false),
 		[error, fail] = useState('');
 	const key = (v.brand.trim() + ' ' + v.model.trim()).toLowerCase();
 	const palette = paints[Object.keys(paints).find((name) => name.toLowerCase() === key) || ''];
 	const selectedPaint =
 		palette && Object.entries(palette.colors).find(([, hex]) => hex === v.color.toLowerCase());
-	const valid = palette ? !!selectedPaint : manual;
+	const valid = palette ? !!selectedPaint : manual && !retiredVehicle(v);
 	const input = (k: keyof Vehicle, value: string) => set({ ...v, [k]: value });
 	return (
 		<Dialog
@@ -60,11 +61,17 @@ export function VehicleEditor({
 			<DialogContent className="car-dialog">
 				<DialogTitle>Meu carro</DialogTitle>
 				<DialogDescription>
-					{actual && v.model === initial.model && v.brand === initial.brand
-						? 'Modelo 3D do catálogo da garagem.'
-						: bundled && v.model === initial.model && v.brand === initial.brand
-							? 'Modelo 3D local com proporções aproximadas e pintura personalizada.'
-							: 'A garagem usa uma miniatura aproximada quando não há modelo instalado.'}
+					{retired
+						? 'Seu ' +
+							initial.brand +
+							' ' +
+							initial.model +
+							' saiu do catálogo. O cadastro atual será mantido até você salvar outro carro.'
+						: actual && v.model === initial.model && v.brand === initial.brand
+							? 'Modelo 3D do catálogo da garagem.'
+							: bundled && v.model === initial.model && v.brand === initial.brand
+								? 'Modelo 3D local com proporções aproximadas e pintura personalizada.'
+								: 'A garagem usa uma miniatura aproximada quando não há modelo instalado.'}
 				</DialogDescription>
 				<form
 					className="car-form"
@@ -195,6 +202,9 @@ export function VehicleEditor({
 							<input type="color" value={v.color} onChange={(e) => input('color', e.target.value)} />
 						</label>
 					) : null}
+					{manual && retiredVehicle(v) && (
+						<p role="status">Este modelo saiu do catálogo. Escolha outro veículo.</p>
+					)}
 					{error && <p role="alert">{error}</p>}
 					<button disabled={busy || !valid} className="btn btn-primary">
 						{busy ? 'Salvando…' : 'Salvar na garagem'}

@@ -7,10 +7,7 @@ globalThis.self = globalThis;
 globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() {} });
 for (const [brand, models] of Object.entries({
 	gwm: ['ora-03', 'ora-5', 'haval-h6'],
-	volvo: ['ex30'],
-	tesla: ['model-3'],
-	renault: ['kwid-e-tech'],
-	byd: ['dolphin', 'dolphin-mini', 'seal', 'shark', 'song-plus', 'yuan-plus', 'yuan-pro'],
+	byd: ['dolphin', 'dolphin-mini', 'seal', 'song-plus'],
 }))
 	for (const model of models) {
 		const file = await readFile('apps/web/public/vehicles/' + brand + '/' + model + '.glb');

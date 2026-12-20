@@ -70,39 +70,6 @@ export const paints: Record<
 			'Obsidian Black': '#15181c',
 		},
 	},
-	'BYD Yuan Pro': {
-		version: 'Brasil · 2025',
-		source:
-			'https://www.byd.com/material/byd-site/br/fichas-t%C3%A9cnicas---update-2025/Ficha_Tecnica_Yuan_Pro_06_2025.pdf#page=6',
-		colors: {
-			Branco: '#f3f4f4',
-			Cinza: '#878b90',
-			'Azul escuro': '#243855',
-			'Rosa claro': '#e9babb',
-			'Verde claro': '#a8c5a9',
-		},
-	},
-	'BYD Yuan Plus': {
-		version: 'Brasil · 2026',
-		source:
-			'https://www.byd.com/content/dam/byd-site/br/fichas-tecnicas-2026/356.1575.7802.8%20-%20FICHA%20TECNICA%20YUAN%20PLUS.pdf#page=7',
-		colors: {
-			'Ski White': '#f5f6f7',
-			'Boulder Grey': '#808b93',
-			'Surf Blue': '#4983ac',
-			'Obsidian Black': '#15181c',
-		},
-	},
-	'BYD Shark': {
-		version: 'Brasil',
-		source:
-			'https://www.byd.com/material/byd-site/br/fichas-tecnicas-2026/Ficha%20Tecnica%20-%20BYD%20Shark%20-%20v1.pdf#page=8',
-		colors: {
-			Branco: '#f3f4f4',
-			Preto: '#171a20',
-			Azul: '#375675',
-		},
-	},
 	'GWM Ora 03': {
 		version: 'BEV58 · Brasil',
 		source:
@@ -138,45 +105,6 @@ export const paints: Record<
 			'Branco Ágata': '#f4f5ef',
 			'Azul Cianita': '#243d60',
 			'Preto Hematita': '#171a20',
-		},
-	},
-	'Volvo EX30': {
-		version: 'Brasil · 2025',
-		source: 'https://www.volvocars.com/br/cars/ex30-electric/',
-		colors: {
-			'Onyx Black': '#171a20',
-			'Vapour Grey': '#a4a8a6',
-			'Crystal White': '#f3f4f4',
-			'Cloud Blue': '#c2d7dc',
-			'Moss Yellow': '#c4bd55',
-		},
-	},
-	'Tesla Model 3': {
-		version: '2024+ · Referência global',
-		source:
-			'https://service.tesla.com/docs/Model3/ServiceManual/2024/en-us/GUID-769C9625-76EE-467B-B756-C9032AC2B99A.html',
-		colors: {
-			'Deep Blue Metallic': '#193660',
-			'Diamond Black': '#151719',
-			'Frost Blue Metallic': '#a9cbdf',
-			'Marine Blue': '#244578',
-			'Pearl White Multi-Coat': '#f3f4f4',
-			Quicksilver: '#a8b3be',
-			'Solid Black': '#111314',
-			'Stealth Gray': '#50565b',
-			'Ultra Red': '#aa1423',
-		},
-	},
-	'Renault Kwid E-Tech': {
-		version: 'Brasil · 2026',
-		source:
-			'https://quilowatt.com.br/renault-kwid-e-tech-chega-renovado-e-segue-como-o-eletrico-mais-barato-do-brasil/',
-		colors: {
-			'Azul Slate': '#517797',
-			'Vermelho Terracota': '#ae4436',
-			'Branco Glacier': '#f3f4f4',
-			'Prata Étoile': '#a8b3be',
-			'Verde Noronha': '#567068',
 		},
 	},
 };

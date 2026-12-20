@@ -1,5 +1,22 @@
 # Miniaturas do Flashub
 
+O seletor inclui seis BYD e três GWM. Os sete GLBs da distribuição cobrem cinco miniaturas e os dois modelos adaptados abaixo. King e Atto 2 usam a carroceria genérica quando não existe um modelo do administrador ou uma prévia disponível. A retirada de um modelo não exclui o veículo salvo. O motorista escolhe o substituto no perfil.
+
+## Pesquisa de modelos para distribuição
+
+A consulta pública ao Sketchfab verificou disponibilidade para download, autoria declarada e licença por identificador. Os candidatos abaixo não foram importados como GLBs. O editor usa referências externas para inspecionar Seal, Dolphin, Ora 03 e Haval H6. A [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) permite uso comercial e adaptações com crédito, indicação de licença e de mudanças. A declaração do publicador não garante direitos sobre material de terceiros, marcas ou texturas. Antes de publicar uma conversão, conferir a origem, guardar a licença e testar a pintura e o desempenho.
+
+| Veículo | Resultado | Próxima verificação |
+| --- | --- | --- |
+| Ora 5 EV | [CGTrader](https://www.cgtrader.com/3d-models/car/suv/2026-gwm-ora-5-ev-with-interior) e [3DExport](https://3dexport.com/3d-model-2026-gwm-ora-5-ev-with-interior-646812) apresentaram opções pagas. Não encontrei uma licença comercial gratuita. | Manter a miniatura original. O Ora 03 é outro veículo. |
+| Ora 03 | [Good Cat 03 ES11 por Nieve5677](https://sketchfab.com/3d-models/gwm-ora-good-cat-03-es11-97956f36470c4ec4aa5a85164d2e22f3), CC BY 4.0 | Conferir configuração, 482.967 faces antes da otimização. |
+| Haval H6 | [HEV 2024 por GARAGISTA](https://sketchfab.com/3d-models/haval-h6-hev-2024-5f4841ba0ea344b0b78f1938c6f3dd37) e [HEV 2025 por teenlin3](https://sketchfab.com/3d-models/haval-h6-2025-hev-d64c7c8ebc90403f9070c979b41385f2), CC BY 4.0 | Conferir a versão. Começar pelo 2024 com menos faces. |
+| Seal | [Performance AWD 2024 por Nazh Design](https://sketchfab.com/3d-models/2024-byd-seal-performance-awd-96ec5c34852f4c3090a755d4445f5e98), CC BY 4.0 | O autor informa conversão SKP. Verificar licença da fonte. |
+| Dolphin | [Premium Long Range 2024 por Nazh Design](https://sketchfab.com/3d-models/2024-byd-dolphin-premium-long-range-8d30880667524cf3abb9e3e66c5299b5), CC BY 4.0 | Mesma ressalva da conversão SKP. Conferir diferenças de acabamento. |
+| Song Plus / Seal U DM-i | [Song Plus por MattDoesBlender](https://sketchfab.com/3d-models/byd-song-plus-6cf3e9a4c5b0421ba98777973395f2c2), CC BY 4.0, sem ano confirmado | O [Seal U de 007](https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-c1ed22a7638a4cc3b9a4ad0b73d071f2) foi publicado depois do de Ddiaz com diferença de apenas duas faces e licença diferente. Não usar sem confirmar a cadeia de direitos. |
+| King / Seal 5 DM-i | [Chazor por UZBEK 3D](https://sketchfab.com/3d-models/chazor-byd-c6aa9cb089bd4692a00b2d0ac6b0c038), CC BY 4.0 | Variante candidata. Confirmar frente, traseira e versão brasileira antes de associar. |
+| Atto 2 / Yuan Up | O arquivo gratuito identificado exige uso não comercial. | Manter a aproximação até encontrar uma alternativa autorizada. |
+
 ## Modelos adaptados do Sketchfab
 
 Duas malhas usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mantemos os créditos no GLB e na garagem. Cada modelo recebeu ajustes de geometria, pintura e vidros.
@@ -20,14 +37,12 @@ O catálogo do administrador mantém prioridade. O modelo local funciona sem ses
 
 ## Miniaturas originais
 
-As outras 11 malhas GLB são modelagens originais e aproximadas para a garagem. O código em `tools/build-byd.mjs` gera os arquivos com Three.js a partir das proporções de comprimento, largura, altura e entre-eixos de fichas técnicas e estimativas visuais. Os detalhes da carroceria e dos acabamentos são interpretações. As malhas são interpretações próprias, sem arquivos CAD de fábrica.
+As outras cinco malhas GLB são modelagens originais e aproximadas para a garagem. O código em `tools/build-byd.mjs` gera os arquivos com Three.js a partir das proporções de comprimento, largura, altura e entre-eixos de fichas técnicas e estimativas visuais. Os detalhes da carroceria e dos acabamentos são interpretações. As malhas são interpretações próprias, sem arquivos CAD de fábrica.
 
-- [Shark](https://www.byd.com/material/byd-site/br/fichas-tecnicas-2026/Ficha%20Tecnica%20-%20BYD%20Shark%20-%20v1.pdf#page=2)
 - [Dolphin Mini](https://www.byd.com/content/dam/byd-site/br/fichas-tecnicas-2026/356.1575.7802.4%20-%20FICHA%20TECNICA%20DOLPHIN%20MINI_v4.pdf#page=2)
 - [Dolphin](https://www.byd.com/content/dam/byd-site/br/fichas-t%C3%A9cnicas---update-2025/agosto/Ficha_Tecnica_Dolphin_08_09_2025.pdf#page=2)
 - [Seal](https://www.byd.com/content/dam/byd-site/br/fichas-tecnicas-2026/356.1575.7802.6%20-%20FICHA%20TECNICA%20-%20SEAL_V2.pdf#page=2)
-- [Yuan Plus](https://www.byd.com/content/dam/byd-site/br/fichas-tecnicas-2026/356.1575.7802.8%20-%20FICHA%20TECNICA%20YUAN%20PLUS.pdf#page=2)
-- [Yuan Pro](https://www.byd.com/content/dam/byd-site/br/fichas-tecnicas-2026/356-1575-7758-2-Ficha%20T%C3%A9cnica-9x16-RGB-YUAN%20PRO_v4.pdf#page=2)
+
 - [Song Plus](https://www.byd.com/content/dam/byd-site/br/fichas-tecnicas-2026/356-1245-7291-2-Ficha%20T%C3%A9cnica-Song%20Plus-Lan%C3%A7amento-v2.pdf#page=2)
 
 Execute `node tools/build-byd.mjs` na raiz do projeto e depois `node tools/test-byd.mjs` para validar. Os arquivos ficam em `apps/web/public/vehicles/`. A pintura usa o material BodyPaint. O arquivo do painel administrativo prevalece quando existe para a mesma marca e modelo. A visualização externa de referência é opcional.
@@ -37,16 +52,13 @@ Execute `node tools/build-byd.mjs` na raiz do projeto e depois `node tools/test-
 - [BYD Dolphin Mini](https://autoesporte.globo.com/setor-automotivo/mercado-automotivo/noticia/2025/07/carros-eletricos-hibridos-mais-vendidos-brasil-1o-semestre-2025.ghtml)
 - [BYD Dolphin GS](https://www.automaistv.com.br/avaliacao/byd-dolphin-gs-e-tao-certinho-que-ate-irrita-avaliacao/)
 - [BYD Seal](https://autoesporte.globo.com/testes/noticia/2023/08/teste-byd-seal-custa-r-296800-e-abre-portas-para-carros-esportivos-chineses-no-brasil.ghtml)
-- [BYD Yuan Plus](https://www.noticiasautomotivas.com.br/webstories/byd-oferece-carros-eletricos-com-seguro-gratis-por-1-ano-em-novembro/)
-- [BYD Yuan Pro](https://www.agazeta.com.br/motor/byd-yuan-pro-chega-como-o-suv-eletrico-mais-barato-do-brasil-0924)
+
 - [BYD Song Plus](https://motor1.uol.com.br/reviews/682989/teste-byd-song-plus-hibrido/)
-- [BYD Shark](https://autopapo.com.br/curta/byd-150-mil-carros-brasil/)
+
 - [GWM Ora 03](https://autopapo.com.br/noticia/precos-carros-gwm/)
 - [GWM Ora 5](https://carros.ig.com.br/veiculos-eletricos/2026-06-24/gwm-ora-5-chega-159-mil-quer-baguncar-suvs-compactos.html)
 - [GWM Haval H6](https://www.gwm-mx.com/content/dam/gwm/pages/mx/es/car-model/h6-2026/gwm-h6-ficha-tecnica.pdf#page=9)
-- [Volvo EX30](https://azure-eu-assets.contentstack.com/v3/assets/blt84e01a6904dbd2e8/blt3767aaf4c77c097e/EX30#page=9)
-- [Tesla Model 3 Highland](https://www.forotesla.com/model-3/fotos-del-tesla-model-3-hiighland-2026-con-palancas-y-camara-frontal/)
-- [Renault Kwid E-Tech](https://www.renault.com.co/electricos/kwid-etech0/galeria.html)
+
 - [Dimensões do Ora 5 na ficha da GWM](https://www.gwmmotors.com.br/content/dam/gwm/pages/br/pt/models/ora-5-bev45/ora-5-bev45-ficha-tecnica.pdf)
 
 O gerador mantém o nome histórico build-byd.mjs. A carroceria usa seções longitudinais. Cada versão recebe proporções e detalhes de iluminação, grade, rodas e acabamento. O Ora 5 usa 4,471 m de comprimento, 1,833 m de largura, 1,641 m de altura e 2,720 m entre eixos. Espelhos, pneus e frisos alteram os limites externos do arquivo. O modelo exibido é escalado para caber na vaga. As fotos servem de referência e não são distribuídas com o projeto.
@@ -57,10 +69,9 @@ Para ampliar o catálogo, adicione a variante em vehicle.tsx, sua geometria e ma
 
 As variantes geradas localmente incluem para-brisa curvo translúcido, bancos, encostos, volante, painel e espelho interno. A carroceria recebe verniz físico no carregamento. A garagem usa refletores de estúdio e mapa de sombras estático. O teste de GLB confere também se a camada Windows tem transparência. O Ora 5 foi conferido visualmente no navegador com pintura escura. As proporções e os detalhes continuam aproximados.
 
-
 ## Garagem interativa
 
-A oficina 3D voltou a usar as paredes, a iluminação, a sinalização de piso, o raio e o mural de indicações do ambiente anterior à experiência fotográfica. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
+O painel central exibe a marca do cabeçalho. A lousa usa uma ilustração de convites e o carregador mostra potência nominal e dois conectores em uma textura estática, sem telemetria. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
 
 A restauração não altera os registros do veículo, itens adquiridos ou iluminação selecionada. Para revisar, abra Perfil, confira as posições de Indicações, Conquistas, Meu perfil e Conexões, gire a câmera e restaure o ângulo. Validação visual no Chrome em 1280 × 800 e 390 × 844. As carrocerias geradas continuam aproximadas.
 

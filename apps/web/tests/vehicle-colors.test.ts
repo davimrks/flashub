@@ -3,7 +3,17 @@ import assert from 'node:assert/strict';
 import { paints } from '../src/lib/vehicle-colors.ts';
 
 test('paletas identificam edição e origem, sem amostras repetidas', () => {
-	assert.equal(Object.keys(paints).length, 15);
+	assert.deepEqual(Object.keys(paints).sort(), [
+		'BYD Atto 2',
+		'BYD Dolphin',
+		'BYD Dolphin Mini',
+		'BYD King',
+		'BYD Seal',
+		'BYD Song Plus',
+		'GWM Haval H6',
+		'GWM Ora 03',
+		'GWM Ora 5',
+	]);
 	for (const entry of Object.values(paints)) {
 		assert.ok(entry.version);
 		assert.equal(new URL(entry.source).protocol, 'https:');

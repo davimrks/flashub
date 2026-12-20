@@ -19,38 +19,27 @@ const specs = {
 	'ora-03': [4.235, 1.825, 1.603, 2.65, 0.343, 1.09, 0.33, -1.04, 1.02, 0.824, 5],
 	'ora-5': [4.471, 1.833, 1.641, 2.72, 0.358, 1.18, 0.4, -1.16, 1.04, 0.875, 4],
 	'haval-h6': [4.703, 1.886, 1.73, 2.738, 0.367, 1.19, 0.49, -1.23, 1.085, 0.99, 10],
-	ex30: [4.233, 1.837, 1.555, 2.65, 0.354, 1.07, 0.38, -1.09, 1.02, 0.885, 5],
-	'model-3': [4.72, 1.85, 1.441, 2.875, 0.336, 1.08, 0.16, -0.74, 0.91, 0.643, 9],
-	'kwid-e-tech': [3.734, 1.579, 1.5, 2.423, 0.294, 1, 0.33, -0.98, 0.94, 0.765, 4],
-	shark: [5.457, 1.971, 1.925, 3.26, 0.399, 1.24, 0.63, -0.63, 1.21, 1.15, 6],
 	'dolphin-mini': [3.78, 1.715, 1.58, 2.5, 0.307, 1.21, 0.35, -1.08, 0.99, 0.76, 5],
 	dolphin: [4.125, 1.77, 1.57, 2.7, 0.319, 1.26, 0.37, -1.07, 0.96, 0.78, 5],
 	seal: [4.8, 1.875, 1.46, 2.92, 0.343, 1.06, 0.14, -0.73, 0.91, 0.65, 10],
-	'yuan-plus': [4.455, 1.875, 1.615, 2.72, 0.352, 1.12, 0.39, -1.11, 1.01, 0.865, 5],
-	'yuan-pro': [4.31, 1.83, 1.675, 2.62, 0.344, 1.16, 0.47, -1.21, 1.02, 0.88, 5],
 	'song-plus': [4.705, 1.89, 1.68, 2.765, 0.361, 1.15, 0.42, -1.17, 1.03, 0.876, 10],
 };
 for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Object.entries(specs)) {
 	const ora = model.startsWith('ora-'),
-		haval = model === 'haval-h6',
-		volvo = model === 'ex30',
-		tesla = model === 'model-3',
-		kwid = model === 'kwid-e-tech';
-	const brand = ora || haval ? 'gwm' : volvo ? 'volvo' : tesla ? 'tesla' : kwid ? 'renault' : 'byd';
-	if (brand === 'byd' && ['dolphin-mini', 'song-plus'].includes(model)) continue;
+		haval = model === 'haval-h6';
+	const brand = ora || haval ? 'gwm' : 'byd';
+	if (['dolphin-mini', 'song-plus'].includes(model)) continue;
 	const out = 'apps/web/public/vehicles/' + brand + '/';
 	mkdirSync(out, { recursive: true });
-	const truck = model === 'shark',
-		mini = model === 'dolphin-mini',
+	const mini = model === 'dolphin-mini',
 		dolphin = model === 'dolphin',
-		seal = tesla || model === 'seal',
+		seal = model === 'seal',
 		song = model === 'song-plus',
-		pro = model === 'yuan-pro',
-		suv = volvo || haval || model === 'ora-5' || pro || song || model === 'yuan-plus';
+		suv = haval || model === 'ora-5' || song;
 	const w = W / 2,
 		f = L / 2 - 0.087,
 		rear = -L / 2 + 0.055,
-		bottom = truck ? 0.28 : seal ? 0.135 : 0.18;
+		bottom = seal ? 0.135 : 0.18;
 	const scene = new T.Group(),
 		batches = new Map();
 	function material(name, color, metalness = 0.25, roughness = 0.35, glow = 0) {
@@ -155,10 +144,10 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 		geo.computeVertexNormals();
 		add(geo, m);
 	}
-	const frontAxle = B / 2 + (truck ? 0.13 : 0),
+	const frontAxle = B / 2,
 		rearAxle = frontAxle - B;
-	const trunk = truck ? -0.71 : seal ? -1.83 : rear + 0.23;
-	const sill = truck ? 1.21 : belt - 0.018;
+	const trunk = seal ? -1.83 : rear + 0.23;
+	const sill = belt - 0.018;
 	// Roll the hood into the bumper with transverse splines. The wheel shoulders
 	// rise toward the projector housings while the centre stays low.
 	function oraNose() {
@@ -263,7 +252,7 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 	windows.opacity = 0.71;
 	windows.side = T.FrontSide;
 	const leather = material('Upholstery', 0x36393c, 0.06, 0.79);
-	const insert = material('SeatInset', ora ? 0x695644 : volvo ? 0x888c8b : 0x595e62, 0.03, 0.7);
+	const insert = material('SeatInset', ora ? 0x695644 : 0x595e62, 0.03, 0.7);
 	const seatY = belt + (H - belt) * 0.39;
 	const seatZ = roof - 0.29;
 	for (const d of [-1, 1]) {
@@ -308,14 +297,8 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 		[roof - 0.088, w * 0.769, H - 0.069, H - 0.02, 0.944],
 		[roof + 0.071, w * 0.741, H - 0.097, H - 0.048, 0.946],
 	]);
-	if (!mini && !truck && !ora)
-		box(glass, 0, H - 0.017, roofMid, w * 1.22, 0.029, roof - back - 0.183, 0.014);
+	if (!mini && !ora) box(glass, 0, H - 0.017, roofMid, w * 1.22, 0.029, roof - back - 0.183, 0.014);
 	box(matte, 0, bottom + 0.033, 0, W * 0.89, 0.081, L - 0.62, 0.035);
-	if (truck) {
-		box(matte, 0, belt + 0.069, (rear + trunk) / 2, W * 0.855, 0.038, trunk - rear - 0.09);
-		for (let j = -6; j <= 6; j++)
-			box(rubber, j * 0.12, belt + 0.094, (rear + trunk) / 2, 0.01, 0.016, trunk - rear - 0.12);
-	}
 	box(red, 0, belt - 0.127, rear - 0.02, W * 0.819, 0.04, 0.045, 0.014);
 	box(matte, 0, bottom + 0.101, rear - 0.019, W * 0.85, 0.168, 0.055, 0.025);
 	if (!ora) box(matte, 0, bottom + 0.129, f + 0.02, W * 0.82, 0.177, 0.084, 0.034);
@@ -331,7 +314,7 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 				[0.731 * w, H - 0.04, back],
 				[0.865 * w, sill, trunk],
 			]),
-			truck ? 0.045 : 0.025,
+			0.025,
 		);
 		line(
 			matte,
@@ -351,11 +334,9 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 			]),
 			0.011,
 		);
-		if ((suv || truck) && !ora)
+		if (suv && !ora)
 			box(gun, s * 0.672 * w, H - 0.004, roofMid, 0.047, 0.039, roof - back + 0.15, 0.018);
-		if (truck)
-			box(paint, s * w * 0.918, belt + 0.066, (rear + trunk) / 2, 0.128, 0.102, trunk - rear, 0.032);
-		else if (!seal && s === 1) box(paint, 0, H - 0.105, back - 0.222, 1.41, 0.04, 0.24, 0.019);
+		if (!seal && s === 1) box(paint, 0, H - 0.105, back - 0.222, 1.41, 0.04, 0.24, 0.019);
 		for (const z of [-0.79, 0.049])
 			box(seal ? paint : chrome, s * w * 0.976, belt - 0.148, z, 0.038, 0.042, 0.174, 0.018);
 		for (const z of [-0.16, base - 0.2, trunk + 0.1])
@@ -429,7 +410,7 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 				const a = ((i / 14) * 1.24 - 0.12) * Math.PI;
 				return [w + 0.016, r + Math.sin(a) * (r + 0.048), z + Math.cos(a) * (r + 0.05)];
 			});
-			line(truck || suv ? matte : paint, points(arch), truck ? 0.065 : 0.042);
+			line(suv ? matte : paint, points(arch), 0.042);
 		}
 	}
 	// Fascia and lamps in the local coordinates of each body.
@@ -485,38 +466,12 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 				);
 			}
 		box(gun, 0, 0.734, f + 0.08, 0.313, 0.073, 0.02, 0.009);
-	} else if (volvo) {
-		add(new T.TorusGeometry(0.067, 0.01, 6, 32), chrome, 0, y, f + 0.02);
-		box(chrome, 0, y, f + 0.03, 0.475, 0.009, 0.012, 0, [0, 0, 0.55]);
-		box(matte, 0, 0.38, f + 0.036, W * 0.8, 0.186, 0.085, 0.041);
-	} else if (kwid) {
-		box(glass, 0, y, f + 0.024, 1.16, 0.108, 0.052, 0.015);
-		box(chrome, 0, y, f + 0.065, 0.125, 0.125, 0.019, 0, [0, 0, 0.785]);
-		box(glass, 0, y, f + 0.078, 0.085, 0.085, 0.016, 0, [0, 0, 0.785]);
-	} else if (tesla) {
-		line(
-			gun,
-			[
-				[-0.68, 0.318, f + 0.045],
-				[0, 0.29, f + 0.071],
-				[0.68, 0.318, f + 0.045],
-			],
-			0.018,
-		);
-		box(chrome, 0, y + 0.056, f + 0.01, 0.089, 0.009, 0.015);
-		box(chrome, 0, y + 0.029, f + 0.01, 0.009, 0.052, 0.015);
-	} else if (truck) {
-		box(matte, 0, 0.788, f + 0.015, W * 0.94, 0.65, 0.113, 0.055);
-		for (let j = -11; j <= 11; j++) box(gun, j * 0.053, 0.793, f + 0.078, 0.021, 0.504, 0.012);
-		box(led, 0, nose - 0.04, f + 0.081, W * 0.91, 0.041, 0.009);
-		box(gun, 0, 0.423, f + 0.019, W * 0.98, 0.184, 0.13, 0.045);
-		box(chrome, 0, 0.301, f + 0.016, 1.19, 0.088, 0.121, 0.028);
 	} else if (song) {
 		for (let j = 0; j < 6; j++)
 			box(j % 2 ? gun : matte, 0, 0.311 + j * 0.046, f + 0.047, 1.41 - j * 0.073, 0.032, 0.029, 0.012);
 	} else if (!seal) {
 		box(
-			pro || mini ? matte : dolphin ? glass : chrome,
+			mini ? matte : dolphin ? glass : chrome,
 			0,
 			y,
 			f + 0.017,
@@ -582,65 +537,6 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 				);
 			}
 			add(new T.TorusGeometry(0.111, 0.003, 6, 40), chrome, x, h, f - 0.066 + 0.062, [-0.21, 0, 0]);
-		} else if (volvo) {
-			box(glass, s * 0.605, y, f + 0.016, 0.436, 0.139, 0.068, 0.03);
-			for (const h of [-0.043, 0.043])
-				for (let j = 0; j < 6; j++)
-					box(led, s * (0.453 + j * 0.059), y + h, f + 0.053, 0.048, 0.021, 0.011);
-			box(led, s * 0.706, y, f + 0.056, 0.038, 0.102, 0.012);
-			strip(
-				led,
-				[
-					[0.77, 0, 0.055],
-					[0.91, 0, -0.024],
-					[0.978, 0.01, -0.187],
-				],
-				0.012,
-			);
-		} else if (kwid) {
-			box(matte, s * 0.586, y - 0.203, f + 0.012, 0.248, 0.192, 0.088, 0.042);
-			box(chrome, s * 0.586, y - 0.203, f + 0.058, 0.155, 0.102, 0.019, 0.009);
-			strip(
-				led,
-				[
-					[0.42, 0, 0.057],
-					[0.76, 0.009, 0.055],
-					[0.9, 0.069, -0.079],
-				],
-				0.018,
-			);
-		} else if (haval) {
-			box(glass, s * 0.7, y, f + 0.026, 0.32, 0.092, 0.087, 0.027);
-			strip(
-				led,
-				[
-					[0.57, 0.024, 0.079],
-					[0.83, 0.029, 0.071],
-					[0.94, 0.031, -0.082],
-				],
-				0.014,
-			);
-			box(matte, s * 0.779, 0.48, f + 0.023, 0.128, 0.224, 0.059, 0.023);
-		} else if (tesla) {
-			const blade = [
-				[0.447, -0.061, 0.029],
-				[0.72, -0.019, 0.032],
-				[0.904, 0.073, -0.093],
-				[0.951, 0.138, -0.29],
-			];
-			strip(glass, blade, 0.033);
-			strip(
-				led,
-				blade.map(([x, b, z]) => [x, b + 0.022, z + 0.029]),
-				0.008,
-			);
-		} else if (truck) {
-			box(rubber, s * 0.768, 0.821, f + 0.064, 0.298, 0.48, 0.039, 0.018);
-			for (const h of [0.72, 0.913]) box(chrome, s * 0.763, h, f + 0.085, 0.158, 0.128, 0.018, 0.007);
-			box(led, s * 0.902, 0.852, f + 0.08, 0.039, 0.53, 0.01);
-			box(led, s * 0.804, 0.596, f + 0.082, 0.231, 0.04, 0.01);
-			box(matte, s * 0.759, 0.433, f + 0.082, 0.239, 0.082, 0.01);
-			box(led, s * 0.759, 0.433, f + 0.087, 0.16, 0.026, 0.006);
 		} else {
 			const eye = seal
 				? [
@@ -655,30 +551,24 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 							[0.715, 0.018, 0.021],
 							[0.916, 0.1, -0.145],
 						]
-					: pro
+					: dolphin
 						? [
-								[0.363, 0, 0.036],
-								[0.702, -0.022, 0.023],
-								[0.924, 0.067, -0.163],
+								[0.352, 0.011, 0.048],
+								[0.721, 0.012, 0.021],
+								[0.942, 0.07, -0.182],
 							]
-						: dolphin
-							? [
-									[0.352, 0.011, 0.048],
-									[0.721, 0.012, 0.021],
-									[0.942, 0.07, -0.182],
-								]
-							: [
-									[0.38, 0, 0.04],
-									[0.763, 0.022, 0.021],
-									[0.944, 0.086, -0.165],
-								];
+						: [
+								[0.38, 0, 0.04],
+								[0.763, 0.022, 0.021],
+								[0.944, 0.086, -0.165],
+							];
 			strip(glass, eye, mini ? 0.059 : 0.048);
 			strip(
 				led,
 				eye.map(([x, b, z]) => [x, b + 0.026, z + 0.046]),
 				0.012,
 			);
-			for (let j = 0; j < (pro ? 3 : 2); j++)
+			for (let j = 0; j < 2; j++)
 				box(chrome, s * w * (0.556 + j * 0.102), y - 0.015, f + 0.073, 0.064, 0.031, 0.013, 0.005);
 			if (seal) {
 				for (let j = 0; j < 4; j++)
@@ -692,18 +582,12 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 						0.008,
 					);
 			} else {
-				box(
-					matte,
-					s * w * 0.794,
-					y - 0.235,
-					f + 0.018,
-					mini ? 0.149 : 0.18,
-					pro ? 0.296 : 0.227,
-					0.092,
-					0.043,
-					[0, 0, s * (mini ? -0.215 : 0.23)],
-				);
-				if (pro || mini)
+				box(matte, s * w * 0.794, y - 0.235, f + 0.018, mini ? 0.149 : 0.18, 0.227, 0.092, 0.043, [
+					0,
+					0,
+					s * (mini ? -0.215 : 0.23),
+				]);
+				if (mini)
 					box(led, s * w * 0.794, y - 0.216, f + 0.066, 0.019, 0.139, 0.009, 0, [
 						0,
 						0,
@@ -749,8 +633,8 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 		);
 	}
 	if (brand === 'byd') {
-		const badgeY = truck ? 0.801 : seal ? y + 0.039 : y,
-			unit = truck ? 0.161 : 0.043;
+		const badgeY = seal ? y + 0.039 : y,
+			unit = 0.043;
 		box(matte, 0, badgeY, f + 0.078, unit * 5.12, unit * 1.39, 0.014, 0.006);
 		const strokes = [
 			[
