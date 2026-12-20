@@ -132,7 +132,14 @@ export function garageScene(
 	box(-4.7, 1.55, -1.45, 0.18, 3.1, 3.45, wall);
 	for (let i = 0; i < 6; i++) box(-4.58, 1.57, -2.8 + i * 0.55, 0.08, 2.73, 0.07, i % 2 ? steel : led);
 	// Illuminated badge and the referral wall
-	box(0, 1.85, -2.99, 2.65, 2.22, 0.14, black, 0.08);
+	// Ribbed metal wall with a raised, backlit medallion.
+	for (let i = -11; i <= 11; i++) box(i * 0.121, 1.77, -3.02, 0.069, 2.95, 0.12, steel, 0.012);
+	mesh(new T.CircleGeometry(0.424, 64), black, 0, 2.72, -2.92);
+	for (const [radius, material] of [
+		[0.428, steel],
+		[0.385, neon],
+	] as const)
+		mesh(new T.TorusGeometry(radius, 0.014, 6, 64), material, 0, 2.72, -2.89);
 	const flash = new T.Shape();
 	flash.moveTo(0.12, 0.84);
 	flash.lineTo(-0.58, -0.1);
@@ -145,31 +152,85 @@ export function garageScene(
 		new T.ExtrudeGeometry(flash, { depth: 0.055, bevelEnabled: false }),
 		neon,
 		0,
-		2.47,
+		2.72,
 		-2.88,
 	);
-	logo.scale.setScalar(0.55);
-	box(-2.86, 1.62, -2.79, 2.47, 2.25, 0.23, black, 0.09);
-	box(-2.86, 1.62, -2.66, 2.34, 2.1, 0.055, wall, 0.045);
-	box(-2.86, 2.57, -2.58, 2.14, 0.03, 0.03, neon);
+	logo.scale.setScalar(0.35);
+	const oak = mat('#b07848', 0.06);
+	box(-2.86, 1.62, -2.79, 2.47, 2.25, 0.23, oak, 0.05);
+	box(-2.86, 1.62, -2.67, 2.34, 2.12, 0.04, black);
+	const board = document.createElement('canvas');
+	board.width = 768;
+	board.height = 680;
+	const chalk = board.getContext('2d')!;
+	const slate = chalk.createLinearGradient(0, 0, 680, 680);
+	slate.addColorStop(0, '#344740');
+	slate.addColorStop(1, '#11241f');
+	chalk.fillStyle = slate;
+	chalk.fillRect(0, 0, 768, 680);
+	chalk.fillStyle = 'rgba(242,255,231,.09)';
+	for (let i = 0; i < 6500; i++)
+		chalk.fillRect((i * 337.73) % 768, (i * i * 7.03) % 680, 1 + (i % 8), 1);
+	chalk.lineWidth = 7;
+	chalk.lineCap = 'round';
+	chalk.strokeStyle = '#f9e59b';
+	chalk.setLineDash([10, 20]);
+	chalk.beginPath();
+	chalk.moveTo(125, 245);
+	chalk.bezierCurveTo(350, 180, 290, 640, 545, 475);
+	chalk.quadraticCurveTo(690, 385, 603, 220);
+	chalk.stroke();
+	chalk.setLineDash([]);
 	for (const [x, y] of [
-		[-3.57, 1.92],
-		[-2.91, 1.19],
-		[-2.23, 1.93],
+		[135, 186],
+		[445, 485],
+		[581, 208],
 	]) {
-		if (y > 1.5)
-			tube(
-				[
-					[x, 1.8, -2.56],
-					[-2.91, 1.22, -2.56],
-				],
-				0.025,
-				neon,
-			);
-		mesh(new T.CircleGeometry(0.32, 20), black, x, y, -2.54);
-		mesh(new T.CircleGeometry(0.1, 16), neon, x, y + 0.08, -2.53);
-		mesh(new T.CircleGeometry(0.16, 16, 0, Math.PI), neon, x, y - 0.15, -2.53);
+		chalk.save();
+		chalk.translate(x, y);
+		chalk.rotate(((x % 5) - 2) * 0.065);
+		chalk.strokeStyle = '#eefff7';
+		chalk.fillStyle = '#294439';
+		chalk.beginPath();
+		chalk.arc(0, 0, 88, 0, Math.PI * 2);
+		chalk.fill();
+		chalk.stroke();
+		chalk.beginPath();
+		chalk.arc(0, -24, 26, 0, Math.PI * 2);
+		chalk.stroke();
+		chalk.beginPath();
+		chalk.moveTo(-49, 48);
+		chalk.bezierCurveTo(-45, 1, 45, 1, 49, 48);
+		chalk.stroke();
+		chalk.strokeStyle = '#c9fa65';
+		chalk.beginPath();
+		chalk.moveTo(66, -70);
+		chalk.lineTo(110, -70);
+		chalk.moveTo(88, -92);
+		chalk.lineTo(88, -48);
+		chalk.stroke();
+		chalk.restore();
 	}
+	chalk.font = 'italic bold 44px cursive';
+	chalk.fillStyle = '#f6f5de';
+	chalk.fillText('Convites', 307, 105);
+	chalk.strokeStyle = '#c9fa65';
+	chalk.beginPath();
+	chalk.moveTo(303, 124);
+	chalk.lineTo(480, 116);
+	chalk.stroke();
+	const slateMap = new T.CanvasTexture(board);
+	slateMap.colorSpace = T.SRGBColorSpace;
+	mesh(
+		new T.PlaneGeometry(2.28, 2.06),
+		new T.MeshBasicMaterial({ map: slateMap, toneMapped: false }),
+		-2.86,
+		1.62,
+		-2.64,
+	);
+	box(-2.86, 0.59, -2.56, 2.36, 0.05, 0.22, oak, 0.01);
+	box(-2.27, 0.64, -2.53, 0.27, 0.055, 0.1, rubber, 0.01);
+	box(-2.55, 0.635, -2.51, 0.15, 0.03, 0.03, led);
 	// The workshop extends beyond the frame so the entire viewport is inside the bay.
 	const graphite = mat('#1d272b', 0.32);
 	floor.roughness = 0.6;
@@ -292,25 +353,44 @@ export function garageScene(
 	display.width = 512;
 	display.height = 640;
 	const lcd = display.getContext('2d')!;
-	lcd.fillStyle = '#101e24';
+	const screen = lcd.createLinearGradient(0, 0, 0, 640);
+	screen.addColorStop(0, '#193943');
+	screen.addColorStop(1, '#061115');
+	lcd.fillStyle = screen;
 	lcd.fillRect(0, 0, 512, 640);
-	lcd.fillStyle = '#c2ef32';
-	lcd.font = 'bold 60px Arial';
-	lcd.fillText('Flashub', 32, 88);
-	lcd.font = 'bold 40px Arial';
-	lcd.fillText('DC', 408, 84);
-	lcd.fillStyle = 'white';
-	lcd.font = 'bold 122px Arial';
-	lcd.fillText('150', 32, 290);
-	lcd.font = 'bold 74px Arial';
-	lcd.fillText('kW', 258, 290);
-	for (let i = 0; i < 10; i++) {
-		lcd.fillStyle = i < 8 ? '#c2ef32' : '#34454a';
-		lcd.fillRect(35 + i * 45, 378, 38, 76);
+	lcd.fillStyle = '#c6f442';
+	lcd.font = 'bold 55px Arial';
+	lcd.fillText('Flashub', 24, 69);
+	lcd.fillRect(386, 18, 98, 61);
+	lcd.fillStyle = '#0a191e';
+	lcd.fillText('DC', 394, 69);
+	for (const [radius, color, arc] of [
+		[158, '#35545d', 1],
+		[158, '#c6f442', 0.79],
+		[136, '#6aa5ad', 1],
+	] as const) {
+		lcd.strokeStyle = color;
+		lcd.lineWidth = radius === 158 ? 17 : 3;
+		lcd.beginPath();
+		lcd.arc(256, 307, radius, 0.76 * Math.PI, (0.76 + 1.48 * arc) * Math.PI);
+		lcd.stroke();
 	}
+	lcd.textAlign = 'center';
 	lcd.fillStyle = 'white';
-	lcd.font = 'bold 36px Arial';
-	lcd.fillText('01   CCS2       02   CCS2', 35, 566);
+	lcd.font = 'bold 118px Arial';
+	lcd.fillText('150', 256, 328);
+	lcd.font = 'bold 53px Arial';
+	lcd.fillText('kW', 256, 391);
+	for (const x of [16, 264]) {
+		lcd.fillStyle = '#234148';
+		lcd.fillRect(x, 472, 232, 150);
+		lcd.fillStyle = '#c6f442';
+		lcd.font = 'bold 47px Arial';
+		lcd.fillText(x === 16 ? '01' : '02', x + 116, 533);
+		lcd.fillStyle = 'white';
+		lcd.font = 'bold 43px Arial';
+		lcd.fillText('CCS2', x + 116, 595);
+	}
 	const panel = new T.CanvasTexture(display);
 	panel.colorSpace = T.SRGBColorSpace;
 	mesh(
@@ -321,7 +401,17 @@ export function garageScene(
 		0.288,
 		kiosk,
 	);
-	box(0, 1.13, 0.29, 0.19, 0.105, 0.04, steel, 0.015, kiosk);
+	box(-0.12, 1.13, 0.29, 0.29, 0.12, 0.04, steel, 0.012, kiosk);
+	box(-0.12, 1.13, 0.315, 0.21, 0.024, 0.008, black, 0, kiosk);
+	mesh(new T.CircleGeometry(0.075, 24), mat('#ffba2a'), 0.195, 1.13, 0.303, kiosk);
+	mesh(
+		new T.CylinderGeometry(0.047, 0.047, 0.06, 24),
+		mat('#de231b'),
+		0.195,
+		1.13,
+		0.338,
+		kiosk,
+	).rotation.x = Math.PI / 2;
 	for (let i = 0; i < 11; i++) box(0, 0.31 + i * 0.043, 0.268, 0.55, 0.022, 0.017, black, 0, kiosk);
 	for (const d of [-1, 1]) {
 		box(0.38 * d, 1.55, 0.255, 0.018, 0.89, 0.022, neon, 0, kiosk);
