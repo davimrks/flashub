@@ -1,3 +1,4 @@
+import { RewardsCard, NetworkMark, networkTint } from './reward-cards';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
@@ -9,7 +10,6 @@ import {
 	Eye,
 	EyeOff,
 	ReceiptText,
-	Zap,
 	MapPin,
 	CircleCheck,
 } from 'lucide-react';
@@ -29,24 +29,6 @@ function tier(program: EvRecord | undefined, balance: number) {
 		})
 		.sort((a, b) => b.threshold - a.threshold);
 	return levels.length ? levels.find((level) => balance >= level.threshold)?.name || 'Essencial' : null;
-}
-
-function CurrentLines() {
-	return (
-		<svg
-			className="wallet-engraving"
-			viewBox="0 0 320 300"
-			aria-hidden="true"
-			preserveAspectRatio="xMaxYMid slice"
-		>
-			{Array.from({ length: 29 }, (_, i) => (
-				<path
-					key={i}
-					d={`M ${80 + i * 6} -20 C ${425 + i * 3} 70 ${-80 + i * 12} 196 ${240 + i * 6} 330`}
-				/>
-			))}
-		</svg>
-	);
 }
 
 export function DriverWallets({ workspace }: { workspace: WorkspaceData }) {
@@ -101,12 +83,7 @@ export function DriverWallets({ workspace }: { workspace: WorkspaceData }) {
 			</header>
 			<div className="wallet-desktop">
 				<div className="wallet-stack">
-					<section className="flash-pass">
-						<CurrentLines />
-						<h2>
-							<Zap size={22} fill="currentColor" />
-							Flashub Rewards
-						</h2>
+					<RewardsCard className="flash-pass">
 						<span>Saldo geral</span>
 						<strong>
 							{format(balance)} <small>{balance === 1 ? 'ponto' : 'pontos'}</small>
@@ -114,7 +91,7 @@ export function DriverWallets({ workspace }: { workspace: WorkspaceData }) {
 						{general[0] && level(general[0]) && <b>{level(general[0])}</b>}
 						<p>
 							{general.length
-								? 'Use seus pontos para personalizar a garagem, a capa e os emblemas.'
+								? 'Troque seus pontos pelos benefícios do Flashub Rewards.'
 								: 'Participe do programa para ganhar pontos nas redes parceiras.'}
 						</p>
 						<div>
@@ -130,11 +107,7 @@ export function DriverWallets({ workspace }: { workspace: WorkspaceData }) {
 								Ver extrato
 							</button>
 						</div>
-					</section>
-					<Link className="wallet-garage" to="/motorista?aba=perfil">
-						Personalizar minha garagem
-						<ChevronRight size={17} />
-					</Link>
+					</RewardsCard>
 					<section className="wallet-networks">
 						<h2>Por operadora</h2>
 						<p>Cada saldo vale apenas na rede que o emitiu.</p>
@@ -143,24 +116,25 @@ export function DriverWallets({ workspace }: { workspace: WorkspaceData }) {
 								const name = accountName(w);
 								const status = level(w);
 								return (
-									<article key={w.id} className="network-pass" data-active={selected === w.id}>
+									<article
+										key={w.id}
+										className="network-pass"
+										data-tint={networkTint(name)}
+										data-active={selected === w.id}
+									>
 										<button
 											onClick={() => openLedger(w.id)}
 											aria-label={'Ver extrato de ' + name}
 											aria-pressed={selected === w.id}
 										>
-											<span className="wallet-monogram" data-tint={name.charCodeAt(0) % 4}>
-												{name
-													.split(/\s+/)
-													.slice(0, 2)
-													.map((word) => word[0])
-													.join('')}
-											</span>
+											<NetworkMark name={name} />
 											<span>
 												<b>{name}</b>
 												<small>{status ? status + ' · ' : ''}Ver extrato</small>
 											</span>
-											<strong>{format(w.balance)} pts</strong>
+											<strong>
+												{format(w.balance)} <small>pts</small>
+											</strong>
 											{selected === w.id ? <CircleCheck size={17} /> : <ChevronRight size={17} />}
 										</button>
 										{w.company && (
@@ -176,7 +150,7 @@ export function DriverWallets({ workspace }: { workspace: WorkspaceData }) {
 								);
 							})
 						) : (
-							<Link className="wallet-garage" to="/motorista?aba=programas">
+							<Link className="wallet-programs" to="/motorista?aba=programas">
 								Conhecer programas de pontos
 								<ArrowRight size={17} />
 							</Link>
