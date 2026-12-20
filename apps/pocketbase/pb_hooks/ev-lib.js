@@ -98,6 +98,39 @@ module.exports = {
     const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
     const published=s=>s.getBool('published')&&!s.getBool('deleted');
     const validateOffer=(r,o,m,s)=>o&&m&&s&&published(s)&&m.getBool('active')&&m.getString('station')===s.id&&r.getString('station_id')===s.id&&o.getString('merchant')===m.id&&o.getString('until')>=today()&&r.getString('status')==='active'&&find('programs',r.getString('program')).getString('status')==='active'&&(!r.getString('company')||find('companies',r.getString('company')).getString('status')==='active');
+    if(action==='reward_delete'){
+      operator();
+      const reward=owned('rewards',d.id);
+      const offer=first('hub_offers','reward={:r}',{r:reward.id});
+      if(first('redemptions','reward={:r}',{r:reward.id})){
+        patch(reward,{status:'inactive'});
+        audit('beneficio.arquivado',reward);
+        return {archived:true};
+      }
+      audit('beneficio.excluido',reward);
+      if(offer)app.delete(offer);
+      app.delete(reward);
+      return {archived:false};
+    }
+    if(action==='merchant_delete'){
+      if(!isAdmin)throw new ForbiddenError('Somente a administração pode remover parceiros.');
+      const merchant=find('hub_merchants',d.id);
+      if(first('hub_offers','merchant={:m}',{m:merchant.id}))fail('Remova as ofertas deste parceiro primeiro. Se há vales emitidos, pause o comércio para preservar o histórico.');
+      audit('comercio.excluido',merchant);
+      app.delete(merchant);
+      return {ok:true};
+    }
+    if(action==='demo_unlink'){
+      operator();
+      const dr=owned('drivers',d.id);
+      if(!dr.getString('user')||dr.getString('external_id')!=='flashub-demo-'+dr.getString('user'))fail('Este vínculo não é de demonstração.');
+      const wallets=list('wallets','driver={:d}',{d:dr.id});
+      if(first('sessions','driver={:d}',{d:dr.id})||wallets.some(w=>w.getFloat('balance')!==0||w.getString('scope')!=='operator'||first('points','wallet={:w}',{w:w.id})||first('redemptions','wallet={:w}',{w:w.id})))fail('Há movimentações neste vínculo. O histórico foi preservado.');
+      audit('demo.desvinculado',dr);
+      wallets.forEach(w=>app.delete(w));
+      app.delete(dr);
+      return {ok:true};
+    }
     if(action==='hub_list'){
       const manage=isAdmin&&d.manage===true;
       const merchants=[],offers=[],byId={},stations={};

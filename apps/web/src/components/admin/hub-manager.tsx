@@ -21,7 +21,7 @@ export function HubManager({r}:{r:Record<string,EvRecord[]>}){
  const offers=hub.offers.filter(o=>merchants.some(m=>m.id===o.merchant));
  async function save(action:string,data:Record<string,unknown>,success:string,form?:HTMLFormElement){
   wait(true);fail('');say('');
-  try{await evAction(action,{...data,station});form?.reset();if(action==='offer_save'){pic('');style('lime')}say(success);hub.reload();rv.revalidate()}
+  try{const result=await evAction(action,{...data,station});form?.reset();if(action==='offer_save'){pic('');style('lime')}say(result.archived?'Oferta arquivada para preservar os vales emitidos.':success);hub.reload();rv.revalidate()}
   catch(e){fail(errorText(e))}finally{wait(false)}
  }
  function submit(e:FormEvent<HTMLFormElement>,partner=false){
@@ -30,6 +30,7 @@ export function HubManager({r}:{r:Record<string,EvRecord[]>}){
  }
  return <div className="hub-admin">
  <fieldset disabled={busy||hub.busy}>
+ {r.drivers?.filter(d=>d.user&&d.external_id==='flashub-demo-'+d.user).map(d=><div key={d.id} className="hub-line"><span>Teste · {d.name} · {r.companies.find(c=>c.id===d.company)?.name}</span><button className="btn" onClick={()=>{if(window.confirm('Remover o vínculo de teste e sua carteira vazia?'))void save('demo_unlink',{id:d.id},'Vínculo removido.')}}>Desvincular</button></div>)}
  <section><h2>1. Escolha o eletroposto</h2>
  <p>O comércio e a oferta valem só neste ponto. Para participar em outro, cadastre um novo vínculo.</p>
  <input aria-label="Buscar eletroposto" placeholder="Buscar nome, cidade ou rua" value={query} onChange={e=>{search(e.target.value);select('')}}/>
@@ -40,10 +41,10 @@ export function HubManager({r}:{r:Record<string,EvRecord[]>}){
  <label>Nome do comércio<input name="name" required maxLength={100} placeholder="Ex. Café da Praça"/></label>
  <label>Onde usar<input name="address" required maxLength={200} placeholder="Endereço, loja ou balcão"/></label>
  <button className="btn btn-primary">Vincular comércio</button></form>
- {merchants.map(m=><div key={m.id} className="hub-line"><span><b>{m.name}</b><small>{m.address}</small></span><button className="btn" onClick={()=>save('merchant_save',{...m,active:!m.active},'Comércio atualizado.')}>{m.active?'Pausar':'Ativar'}</button></div>)}
+ {merchants.map(m=><div key={m.id} className="hub-line"><span><b>{m.name}</b><small>{m.address}</small></span><button className="btn" onClick={()=>save('merchant_save',{...m,active:!m.active},'Comércio atualizado.')}>{m.active?'Pausar':'Ativar'}</button><button className="btn" onClick={()=>{if(window.confirm('Excluir '+m.name+' deste eletroposto?'))void save('merchant_delete',{id:m.id},'Comércio excluído.')}}>Excluir</button></div>)}
  <h2>Ofertas deste ponto</h2>
  {!offers.length&&<p>Nenhuma oferta cadastrada.</p>}
- {offers.map(o=>{const x=r.rewards.find(i=>i.id===o.reward);return <div key={o.id} className="hub-line"><span><b>{x?.name}</b><small>{merchants.find(m=>m.id===o.merchant)?.name} · {x?.stock} restantes · até {untilLabel(o.until)} · {o.live?'Publicada':'Oculta'}</small></span><button className="btn" onClick={()=>save('offer_toggle',{id:o.id,active:x?.status!=='active'},'Oferta atualizada.')}>{x?.status==='active'?'Pausar':'Ativar'}</button></div>})}
+ {offers.map(o=>{const x=r.rewards.find(i=>i.id===o.reward);return <div key={o.id} className="hub-line"><span><b>{x?.name}</b><small>{merchants.find(m=>m.id===o.merchant)?.name} · {x?.stock} restantes · até {untilLabel(o.until)} · {o.live?'Publicada':'Oculta'}</small></span><button className="btn" onClick={()=>save('offer_toggle',{id:o.id,active:x?.status!=='active'},'Oferta atualizada.')}>{x?.status==='active'?'Pausar':'Ativar'}</button><button className="btn" onClick={()=>{if(window.confirm('Excluir esta oferta? Se houver vales, ela será arquivada.'))void save('reward_delete',{id:o.reward},'Oferta excluída.')}}>Excluir</button></div>})}
  </section>
  <section><h2>3. Criar benefício</h2>
  <form onSubmit={e=>submit(e)}>
