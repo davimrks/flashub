@@ -132,6 +132,8 @@ export function garageScene(
 	box(-4.7, 1.55, -1.45, 0.18, 3.1, 3.45, wall);
 	for (let i = 0; i < 6; i++) box(-4.58, 1.57, -2.8 + i * 0.55, 0.08, 2.73, 0.07, i % 2 ? steel : led);
 	// Dark staggered grille. The two light tracks follow the driver's accent.
+	const signY = 2.55,
+		signHeight = 0.91;
 	const gunmetal = mat('#20292c', 0.55);
 	box(0, 1.77, -3.025, 2.82, 2.9, 0.12, black, 0.035);
 	for (let i = -8; i <= 8; i++) {
@@ -140,7 +142,7 @@ export function garageScene(
 	}
 	for (const side of [-1, 1]) {
 		box(side * 1.375, 1.77, -2.91, 0.025, 2.84, 0.018, neon);
-		box(side * 0.88, 2.71, -2.878, 0.73, 0.018, 0.022, neon);
+		box(side * 0.94, signY, -2.878, 0.62, 0.018, 0.022, neon);
 	}
 	// Reuse the SVG path, stroke and theme of the header mark.
 	const mark = document.querySelector<HTMLElement>('.brand-mark');
@@ -167,10 +169,10 @@ export function garageScene(
 		const texture = new T.CanvasTexture(sign);
 		texture.colorSpace = T.SRGBColorSpace;
 		mesh(
-			new T.PlaneGeometry(0.68, 0.72),
+			new T.PlaneGeometry((signHeight * 34) / 36, signHeight),
 			new T.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false }),
 			0,
-			2.72,
+			signY,
 			-2.78,
 		);
 	}
@@ -229,14 +231,31 @@ export function garageScene(
 		chalk.stroke();
 		chalk.restore();
 	}
-	chalk.font = 'italic bold 44px cursive';
-	chalk.fillStyle = '#f6f5de';
-	chalk.fillText('Convites', 307, 105);
-	chalk.strokeStyle = '#c9fa65';
-	chalk.beginPath();
-	chalk.moveTo(303, 124);
-	chalk.lineTo(480, 116);
-	chalk.stroke();
+	// Hand-drawn paper plane and a dotted flight path.
+	chalk.strokeStyle = '#f6f5de';
+	chalk.lineJoin = 'round';
+	chalk.stroke(
+		new Path2D('M275 95 L453 39 L405 171 L360 124 L326 155 L327 112 Z M327 112 L453 39 L360 124'),
+	);
+	chalk.setLineDash([6, 16]);
+	chalk.strokeStyle = '#b1df89';
+	chalk.stroke(new Path2D('M301 151 Q216 236 307 231 C395 221 337 142 277 251'));
+	chalk.setLineDash([]);
+	for (const [x, y, r] of [
+		[61, 59, 16],
+		[690, 388, 19],
+		[572, 501, 12],
+		[506, 82, 14],
+		[270, 433, 13],
+		[85, 575, 17],
+	]) {
+		chalk.beginPath();
+		chalk.moveTo(x - r, y);
+		chalk.lineTo(x + r, y);
+		chalk.moveTo(x, y - r);
+		chalk.lineTo(x, y + r);
+		chalk.stroke();
+	}
 	const slateMap = new T.CanvasTexture(board);
 	slateMap.colorSpace = T.SRGBColorSpace;
 	mesh(
@@ -361,83 +380,98 @@ export function garageScene(
 	room.add(kiosk);
 	kiosk.position.set(-2.55, 0, 1.22);
 	kiosk.rotation.y = 0.2;
-	const enamel = mat('#20282c', 0.52);
-	box(0, 0.11, 0, 0.98, 0.16, 0.7, rubber, 0.045, kiosk);
-	box(0, 1.13, 0, 0.81, 1.96, 0.53, enamel, 0.075, kiosk);
-	box(0, 1.54, 0.245, 0.704, 1.02, 0.077, black, 0.035, kiosk);
-	box(0, 2.105, 0, 0.88, 0.09, 0.61, black, 0.035, kiosk);
-	box(0, 2.08, 0.309, 0.76, 0.023, 0.01, neon, 0, kiosk);
+
+	const enamel = mat('#20292e', 0.58);
+	const bezel = mat('#36434a', 0.78);
+	box(0, 0.09, 0, 0.96, 0.16, 0.69, rubber, 0.05, kiosk);
+	box(0, 0.19, 0, 0.84, 0.06, 0.57, bezel, 0.02, kiosk);
+	box(0, 1.17, 0, 0.82, 1.96, 0.53, enamel, 0.086, kiosk);
+	box(0, 1.54, 0.235, 0.735, 1.15, 0.1, bezel, 0.04, kiosk);
+	box(0, 1.54, 0.268, 0.704, 1.12, 0.06, black, 0.03, kiosk);
+	box(0, 2.128, -0.02, 0.82, 0.072, 0.54, bezel, 0.032, kiosk);
+	box(0, 2.066, 0.303, 0.56, 0.015, 0.008, neon, 0, kiosk);
+	// Recessed contactless reader below the glass.
+	box(-0.135, 1.07, 0.301, 0.3, 0.125, 0.02, rubber, 0.012, kiosk);
+	for (let i = 0; i < 3; i++)
+		mesh(
+			new T.TorusGeometry(0.02 + i * 0.013, 0.003, 4, 12, 1.6),
+			led,
+			-0.155,
+			1.07,
+			0.314,
+			kiosk,
+		).rotation.z = -0.8;
+	box(-0.052, 1.07, 0.314, 0.023, 0.008, 0.005, neon, 0, kiosk);
 	const display = document.createElement('canvas');
 	display.width = 512;
 	display.height = 640;
 	const lcd = display.getContext('2d')!;
-	const screen = lcd.createLinearGradient(0, 0, 512, 640);
-	screen.addColorStop(0, '#162027');
-	screen.addColorStop(1, '#05090b');
+	const screen = lcd.createRadialGradient(256, 297, 35, 256, 297, 346);
+	screen.addColorStop(0, '#17323b');
+	screen.addColorStop(1, '#050c11');
 	lcd.fillStyle = screen;
 	lcd.fillRect(0, 0, 512, 640);
-	lcd.fillStyle = 'white';
-	lcd.font = 'bold 56px Arial';
-	lcd.fillText('Flashub', 22, 66);
-	lcd.fillStyle = lime;
-	lcd.beginPath();
-	lcd.roundRect(376, 16, 114, 64, 16);
-	lcd.fill();
-	lcd.fillStyle = '#101608';
+	lcd.fillStyle = '#edf9fa';
 	lcd.font = 'bold 48px Arial';
-	lcd.fillText('DC', 398, 66);
-	lcd.fillStyle = '#3f5057';
-	lcd.fillRect(24, 107, 464, 3);
-	lcd.fillStyle = 'white';
-	lcd.font = 'bold 164px Arial';
-	lcd.fillText('150', 18, 284);
-	lcd.font = 'bold 70px Arial';
+	lcd.fillText('Flashub', 16, 53);
 	lcd.fillStyle = lime;
-	lcd.fillText('kW', 318, 284);
-	for (let i = 0; i < 24; i++) {
-		lcd.fillStyle = i < 18 ? lime : '#374045';
-		lcd.fillRect(24 + 19.5 * i, 332, 14, 32);
+	lcd.font = 'bold 43px Arial';
+	lcd.fillText('DC', 425, 51);
+	lcd.textAlign = 'center';
+	lcd.lineCap = 'round';
+	for (const [r, weight, color] of [
+		[175, 5, '#31505d'],
+		[153, 16, lime],
+		[129, 3, '#50848a'],
+	] as const) {
+		lcd.beginPath();
+		lcd.arc(256, 274, r, Math.PI * 0.76, Math.PI * 2.24);
+		lcd.strokeStyle = color;
+		lcd.lineWidth = weight;
+		lcd.stroke();
 	}
-	for (const [i, x] of [22, 264].entries()) {
-		lcd.fillStyle = '#1e2d33';
+	lcd.font = 'bold 117px Arial';
+	lcd.fillStyle = 'white';
+	lcd.fillText('150', 256, 310);
+	lcd.font = 'bold 49px Arial';
+	lcd.fillStyle = lime;
+	lcd.fillText('kW', 256, 382);
+	for (const [i, x] of [128, 384].entries()) {
+		lcd.fillStyle = '#162f38';
 		lcd.beginPath();
-		lcd.roundRect(x, 416, 220, 190, 18);
+		lcd.roundRect(x - 116, 472, 232, 150, 23);
 		lcd.fill();
-		lcd.fillStyle = lime;
-		lcd.beginPath();
-		lcd.arc(x + 48, 474, 13, 0, Math.PI * 2);
-		lcd.fill();
-		lcd.fillStyle = 'white';
-		lcd.font = 'bold 62px Arial';
-		lcd.fillText('0' + (i + 1), x + 86, 497);
-		lcd.font = 'bold 46px Arial';
-		lcd.fillStyle = '#c2d4db';
-		lcd.fillText('CCS2', x + 48, 568);
+		lcd.fillStyle = '#f5ffff';
+		lcd.font = 'bold 55px Arial';
+		lcd.fillText('0' + (i + 1), x, 540);
+		lcd.fillStyle = '#8dd9e7';
+		lcd.font = 'bold 40px Arial';
+		lcd.fillText('CCS2', x, 597);
 	}
 	const panel = new T.CanvasTexture(display);
 	panel.colorSpace = T.SRGBColorSpace;
 	mesh(
-		new T.PlaneGeometry(0.58, 0.725),
+		new T.PlaneGeometry(0.64, 0.8),
 		new T.MeshBasicMaterial({ map: panel, toneMapped: false }),
 		0,
-		1.63,
-		0.288,
+		1.615,
+		0.3,
 		kiosk,
 	);
-	box(-0.12, 1.13, 0.29, 0.29, 0.12, 0.04, steel, 0.012, kiosk);
-	box(-0.12, 1.13, 0.315, 0.21, 0.024, 0.008, black, 0, kiosk);
-	mesh(new T.CircleGeometry(0.075, 24), mat('#ffba2a'), 0.195, 1.13, 0.303, kiosk);
+	mesh(new T.CircleGeometry(0.075, 24), mat('#ffba2a'), 0.195, 1.07, 0.303, kiosk);
 	mesh(
 		new T.CylinderGeometry(0.047, 0.047, 0.06, 24),
 		mat('#de231b'),
 		0.195,
-		1.13,
+		1.07,
 		0.338,
 		kiosk,
 	).rotation.x = Math.PI / 2;
 	for (let i = 0; i < 11; i++) box(0, 0.31 + i * 0.043, 0.268, 0.55, 0.022, 0.017, black, 0, kiosk);
 	for (const d of [-1, 1]) {
-		box(0.38 * d, 1.55, 0.255, 0.018, 0.89, 0.022, neon, 0, kiosk);
+		box(0.385 * d, 1.15, 0.227, 0.04, 1.76, 0.058, bezel, 0.013, kiosk);
+		box(0.382 * d, 1.55, 0.26, 0.012, 0.86, 0.008, neon, 0, kiosk);
+		box(0.38 * d, 0.685, 0.262, 0.011, 0.72, 0.01, steel, 0, kiosk);
 		box(0.415 * d, 1.29, 0.05, 0.105, 0.32, 0.23, black, 0.036, kiosk);
 		tube(
 			[
@@ -462,7 +496,7 @@ export function garageScene(
 			black,
 			kiosk,
 		);
-		box(0.51 * d, 1.19, 0.396, 0.086, 0.16, 0.056, enamel, 0.022, kiosk);
+		box(0.51 * d, 1.19, 0.396, 0.086, 0.16, 0.056, steel, 0.022, kiosk);
 		box(0.48 * d, 1.29, 0.235, 0.13, 0.13, 0.048, neon, 0.016, kiosk);
 		box(d * 1.58, 3.22, -0.96, 0.105, 0.05, 3.8, led, 0.01);
 		box(d * 1.53, 0.04, 0.15, 0.026, 0.012, 5.45, neon);
@@ -582,51 +616,8 @@ export function garageScene(
 		box(roofCenter, 1.664, 0, roofEnd - roofStart - 0.12, 0.026, 1.14, glass, 0.012, car);
 		if (truck) box(-1.56, 1.114, 0, 1.8, 0.05, 1.62, rubber, 0.02, car);
 		const round = vehicle.model === 'Ora 03',
-			split = vehicle.model === 'Dolphin Mini' || vehicle.model === 'EX30';
-		const shark = vehicle.brand === 'BYD' && vehicle.model === 'Shark';
-		if (shark) {
-			const trim = mat('#343940', 0.55),
-				chrome = mat('#c5cdd2', 0.4);
-			box(2.56, 0.736, 0, 0.095, 0.51, 1.65, black, 0.04, car);
-			for (let i = -9; i <= 9; i++) box(2.615, 0.728, i * 0.063, 0.032, 0.4, 0.018, trim, 0.008, car);
-			box(2.64, 0.735, 0, 0.032, 0.196, 1.08, rubber, 0.012, car);
-			const stamp = document.createElement('canvas');
-			stamp.width = 512;
-			stamp.height = 96;
-			const ink = stamp.getContext('2d')!;
-			ink.fillStyle = '#15191f';
-			ink.fillRect(0, 0, 512, 96);
-			ink.fillStyle = '#d2d9dd';
-			ink.font = '900 83px Arial';
-			ink.textAlign = 'center';
-			ink.scale(1.58, 1);
-			ink.fillText('B Y D', 162, 77);
-			const logoMap = new T.CanvasTexture(stamp);
-			logoMap.colorSpace = T.SRGBColorSpace;
-			mesh(
-				new T.PlaneGeometry(0.95, 0.18),
-				new T.MeshBasicMaterial({ map: logoMap }),
-				2.66,
-				0.735,
-				0,
-				car,
-			).rotation.y = Math.PI / 2;
-			box(2.62, 0.46, 0, 0.165, 0.16, 1.94, rubber, 0.055, car);
-			box(2.64, 0.356, 0, 0.125, 0.098, 1.08, chrome, 0.032, car);
-			box(2.617, 0.973, 0, 0.024, 0.029, 1.74, led, 0, car);
-			for (const s of [-1, 1]) {
-				box(2.59, 0.767, 0.755 * s, 0.11, 0.48, 0.32, black, 0.04, car);
-				for (const y of [0.665, 0.814]) box(2.65, y, 0.745 * s, 0.033, 0.095, 0.16, chrome, 0.014, car);
-				box(2.662, 0.779, 0.884 * s, 0.018, 0.393, 0.035, led, 0.008, car);
-				for (const y of [0.588, 0.966]) box(2.665, y, 0.74 * s, 0.025, 0.036, 0.32, led, 0.009, car);
-				box(2.712, 0.455, 0.752 * s, 0.024, 0.052, 0.166, steel, 0.009, car);
-				box(1.86, 0.98, 0.68 * s, 1.27, 0.06, 0.115, paint, 0.029, car).rotation.z = -0.024;
-				box(-0.04, 1.685, 0.642 * s, 1.23, 0.046, 0.055, trim, 0.018, car);
-				box(-1.55, 1.146, 0.847 * s, 1.75, 0.105, 0.127, trim, 0.04, car);
-				box(0, 0.255, 1.06 * s, 2.05, 0.064, 0.14, trim, 0.02, car);
-				box(0.74, 1.169, 1.11 * s, 0.202, 0.176, 0.315, paint, 0.033, car);
-			}
-		} else if (tall || truck) {
+			split = vehicle.model === 'Dolphin Mini';
+		if (tall || truck) {
 			box(2.545, 0.65, 0, 0.04, front - 0.09, 1.62, black, 0.02, car);
 			for (let i = -6; i <= 6; i++)
 				box(2.575, 0.65, i * 0.115, 0.024, front - 0.15, 0.025, steel, 0, car);
@@ -635,33 +626,32 @@ export function garageScene(
 		for (const side of [-1, 1]) {
 			const lampY = 0.32 + front - 0.035,
 				tilt = spec ? spec[7] * 1.35 : 0;
-			if (!shark) {
-				if (round) {
-					mesh(
-						new T.TorusGeometry(0.145, 0.034, 8, 32),
-						led,
-						2.56,
-						lampY - 0.07,
-						0.61 * side,
-						car,
-					).rotation.y = Math.PI / 2;
-				} else {
-					box(2.54, lampY, 0.56 * side, 0.08, 0.15, 0.55, black, 0.035, car).rotation.x = side * tilt;
-					box(2.585, lampY + 0.03, 0.56 * side, 0.025, 0.042, 0.5, led, 0.012, car).rotation.x =
-						side * tilt;
-					box(
-						2.585,
-						lampY - 0.025,
-						0.63 * side,
-						0.025,
-						0.024,
-						split ? 0.43 : 0.31,
-						led,
-						0.01,
-						car,
-					).rotation.x = side * tilt;
-					if (split || truck) box(2.58, lampY - 0.07, 0.74 * side, 0.024, 0.21, 0.042, led, 0, car);
-				}
+
+			if (round) {
+				mesh(
+					new T.TorusGeometry(0.145, 0.034, 8, 32),
+					led,
+					2.56,
+					lampY - 0.07,
+					0.61 * side,
+					car,
+				).rotation.y = Math.PI / 2;
+			} else {
+				box(2.54, lampY, 0.56 * side, 0.08, 0.15, 0.55, black, 0.035, car).rotation.x = side * tilt;
+				box(2.585, lampY + 0.03, 0.56 * side, 0.025, 0.042, 0.5, led, 0.012, car).rotation.x =
+					side * tilt;
+				box(
+					2.585,
+					lampY - 0.025,
+					0.63 * side,
+					0.025,
+					0.024,
+					split ? 0.43 : 0.31,
+					led,
+					0.01,
+					car,
+				).rotation.x = side * tilt;
+				if (split || truck) box(2.58, lampY - 0.07, 0.74 * side, 0.024, 0.21, 0.042, led, 0, car);
 			}
 			box(
 				-2.48,
@@ -697,7 +687,7 @@ export function garageScene(
 		box(2.55, 0.38, 0, 0.08, 0.12, 1.78, rubber, 0.04, car);
 		for (let i = 0; i < 14; i++)
 			box(2.57, 0.52, -0.63 + i * 0.097, 0.012, 0.13, 0.024, graphite, 0, car);
-		if (!shark && !round && vehicle.model !== 'Seal')
+		if (!round && vehicle.model !== 'Seal')
 			box(2.565, 0.32 + front - 0.03, 0, 0.012, 0.026, 1.68, led, 0, car);
 		for (const s of [-1, 1]) {
 			tube(
@@ -732,7 +722,7 @@ export function garageScene(
 				graphite,
 				car,
 			);
-			if (!shark && !round)
+			if (!round)
 				tube(
 					[
 						[2.53, 0.32 + front, 0.8 * s],
@@ -819,6 +809,10 @@ export function garageScene(
 		new T.Vector3(0, 2.16, 0.5),
 		new T.Vector3(-2.55, 0.66, 1.5),
 	];
+	const projected = new T.Vector3();
+	const signEdge = new T.Vector3(0, 0, -2.78);
+	const bounds = buttons.map(() => 0);
+	let shortcutHeight = 0;
 	const render = () => {
 		frame = 0;
 		if (!width || !height) return;
@@ -839,9 +833,9 @@ export function garageScene(
 		camera.lookAt(0, 1.35, 0);
 		camera.updateMatrixWorld();
 		renderer.render(scene, camera);
-		const bounds = buttons.map((b) => b.offsetWidth / 2 + 8);
+
 		spots.forEach((point, i) => {
-			const v = point.clone().project(camera),
+			const v = projected.copy(point).project(camera),
 				btn = buttons[i];
 			const x = Math.max(bounds[i], Math.min(width - bounds[i], ((1 + v.x) * width) / 2));
 			const y =
@@ -849,17 +843,24 @@ export function garageScene(
 					? Math.min(height - 94, Math.max(height * 0.58, ((1 - v.y) * height) / 2))
 					: Math.max(width < 600 ? 154 : 115, Math.min(height - 90, ((1 - v.y) * height) / 2));
 			btn.style.left = x + 'px';
-			// Leave the wall logo and the roof clear of the profile shortcut on phones.
-			const signTop =
-				portrait && i === 2 ? ((1 - new T.Vector3(0, 3.08, -2.78).project(camera).y) * height) / 2 : 0;
-			btn.style.top =
-				(portrait && i === 2 ? Math.max(154, signTop - btn.offsetHeight / 2 - 10) : y) + 'px';
+			let top = y;
+			if (i === 2) {
+				const side = portrait ? -1 : 1;
+				signEdge.y = signY - (side * signHeight) / 2;
+				const edge = ((1 - projected.copy(signEdge).project(camera).y) * height) / 2;
+				top = Math.max(portrait ? 154 : 115, edge + side * (shortcutHeight / 2 + 8));
+			}
+			btn.style.top = top + 'px';
 		});
 	};
 	const schedule = () => {
 		if (!frame) frame = requestAnimationFrame(render);
 	};
 	const resize = new ResizeObserver(() => {
+		buttons.forEach((button, i) => {
+			bounds[i] = button.offsetWidth / 2 + 8;
+		});
+		shortcutHeight = buttons[2].offsetHeight;
 		width = host.clientWidth;
 		height = host.clientHeight;
 		if (!height || !width) return;
@@ -872,6 +873,7 @@ export function garageScene(
 		schedule();
 	});
 	resize.observe(host);
+	buttons.forEach((button) => resize.observe(button));
 	const canvas = renderer.domElement;
 	const pointers = new Map<number, { x: number; y: number }>();
 	const pinch = () => {
@@ -893,6 +895,7 @@ export function garageScene(
 	};
 	canvas.style.touchAction = 'none';
 	canvas.onwheel = (e) => {
+		if (e.ctrlKey || e.metaKey) return;
 		e.preventDefault();
 		zoom(Math.exp(-Math.sign(e.deltaY) * 0.085));
 	};
@@ -906,7 +909,7 @@ export function garageScene(
 	canvas.onpointermove = (e) => {
 		const last = pointers.get(e.pointerId);
 		if (!last) return;
-		const before = pinch();
+		const before = pointers.size > 1 ? pinch() : 0;
 		pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 		if (before) {
 			zoom(pinch() / before);
