@@ -196,13 +196,13 @@ export function garageScene(
 	chalk.strokeStyle = '#f9e59b';
 	chalk.setLineDash([10, 20]);
 	chalk.beginPath();
-	chalk.moveTo(125, 245);
-	chalk.bezierCurveTo(350, 180, 290, 640, 545, 475);
+	chalk.moveTo(285, 279);
+	chalk.bezierCurveTo(350, 330, 290, 620, 545, 475);
 	chalk.quadraticCurveTo(690, 385, 603, 220);
 	chalk.stroke();
 	chalk.setLineDash([]);
 	for (const [x, y] of [
-		[135, 186],
+		[285, 191],
 		[445, 485],
 		[581, 208],
 	]) {
@@ -222,40 +222,24 @@ export function garageScene(
 		chalk.moveTo(-49, 48);
 		chalk.bezierCurveTo(-45, 1, 45, 1, 49, 48);
 		chalk.stroke();
-		chalk.strokeStyle = '#c9fa65';
-		chalk.beginPath();
-		chalk.moveTo(66, -70);
-		chalk.lineTo(110, -70);
-		chalk.moveTo(88, -92);
-		chalk.lineTo(88, -48);
-		chalk.stroke();
 		chalk.restore();
 	}
 	// Hand-drawn paper plane and a dotted flight path.
 	chalk.strokeStyle = '#f6f5de';
 	chalk.lineJoin = 'round';
 	chalk.stroke(
-		new Path2D('M275 95 L453 39 L405 171 L360 124 L326 155 L327 112 Z M327 112 L453 39 L360 124'),
+		new Path2D('M361 95 L523 39 L480 157 L432 118 L410 146 L410 108 Z M410 108 L523 39 L432 118'),
 	);
 	chalk.setLineDash([6, 16]);
 	chalk.strokeStyle = '#b1df89';
-	chalk.stroke(new Path2D('M301 151 Q216 236 307 231 C395 221 337 142 277 251'));
+	chalk.stroke(new Path2D('M412 149 Q376 193 393 242'));
 	chalk.setLineDash([]);
-	for (const [x, y, r] of [
-		[61, 59, 16],
-		[690, 388, 19],
-		[572, 501, 12],
-		[506, 82, 14],
-		[270, 433, 13],
-		[85, 575, 17],
-	]) {
-		chalk.beginPath();
-		chalk.moveTo(x - r, y);
-		chalk.lineTo(x + r, y);
-		chalk.moveTo(x, y - r);
-		chalk.lineTo(x, y + r);
-		chalk.stroke();
-	}
+	// A sketched skyline grounds the invitation route without text or extra symbols.
+	chalk.strokeStyle = '#6b968e';
+	chalk.lineWidth = 4;
+	chalk.stroke(new Path2D('M42 616h55v-48h47v48h30v-96h34v96h59v-56h52v56h207q52-96 106 0h22v-72h45v72h36'));
+	chalk.strokeStyle = '#b1df89';
+	chalk.stroke(new Path2D('M58 631h642 M518 617q43-62 95 0'));
 	const slateMap = new T.CanvasTexture(board);
 	slateMap.colorSpace = T.SRGBColorSpace;
 	mesh(
@@ -295,6 +279,23 @@ export function garageScene(
 	for (const x of [-2.9, 3.4]) {
 		box(x, 0.04, 2.75, 0.035, 0.01, 1.22, neon);
 		box(x, 0.04, 3.28, 0.82, 0.01, 0.035, neon);
+	}
+	// Symmetric service lighting and a low planter beside the display.
+	const warm = new T.MeshBasicMaterial({ color: '#ffdcac' });
+	for (const side of [-1, 1]) {
+		box(side * 2.93, 3.04, -2.64, 2.42, 0.08, 0.48, black, 0.025);
+		box(side * 2.93, 3.015, -2.395, 2.14, 0.022, 0.015, warm);
+		box(side * 1.72, 0.039, 1.95, 0.025, 0.009, 1.96, neon);
+	}
+	const foliage = [mat('#38816b'), mat('#71a580')];
+	cyl(4.13, 0.33, -0.55, 0.29, 0.215, 0.59, graphite);
+	cyl(4.13, 0.6, -0.55, 0.296, 0.296, 0.033, steel);
+	for (let i = 0; i < 13; i++) {
+		const angle = i * 2.4;
+		const leaf = mesh(new T.SphereGeometry(1, 7, 6), foliage[i % 2],
+			4.13 + Math.cos(angle) * 0.13, 0.85 + (i % 4) * 0.08, -0.55 + Math.sin(angle) * 0.13);
+		leaf.scale.set(0.086, 0.36 + (i % 4) * 0.06, 0.022);
+		leaf.rotation.set(0, -angle, -0.72 + (i % 4) * 0.19, 'YXZ');
 	}
 	const pedestal = mat('#1a1e20', 0.54);
 	const brass = mat('#cea660', 0.86);
@@ -381,7 +382,15 @@ export function garageScene(
 	kiosk.position.set(-2.55, 0, 1.22);
 	kiosk.rotation.y = 0.2;
 
-	const enamel = mat('#20292e', 0.58);
+	const enamel = mat('#101c29', 0.58);
+	const ice = new T.MeshBasicMaterial({ color: '#65ecff' });
+	// Side-lit canopy and inset cable guides.
+	box(0, 2.19, 0.045, 1.06, 0.09, 0.72, enamel, 0.04, kiosk);
+	box(0, 2.167, 0.403, 0.93, 0.014, 0.008, ice, 0, kiosk);
+	for (const side of [-1, 1]) {
+		box(side * 0.445, 1.79, 0, 0.08, 0.65, 0.22, steel, 0.03, kiosk);
+		box(side * 0.445, 1.79, 0.114, 0.025, 0.51, 0.01, ice, 0, kiosk);
+	}
 	const bezel = mat('#36434a', 0.78);
 	box(0, 0.09, 0, 0.96, 0.16, 0.69, rubber, 0.05, kiosk);
 	box(0, 0.19, 0, 0.84, 0.06, 0.57, bezel, 0.02, kiosk);
@@ -430,6 +439,14 @@ export function garageScene(
 		lcd.lineWidth = weight;
 		lcd.stroke();
 	}
+	for (let tick = 0; tick <= 32; tick++) {
+		const angle = Math.PI * (0.76 + 1.48 * tick / 32);
+		lcd.beginPath();
+		lcd.arc(256, 274, 178, angle, angle + 0.023);
+		lcd.strokeStyle = tick % 4 ? '#568293' : '#aaf7ff';
+		lcd.lineWidth = tick % 4 ? 12 : 24;
+		lcd.stroke();
+	}
 	lcd.font = 'bold 117px Arial';
 	lcd.fillStyle = 'white';
 	lcd.fillText('150', 256, 310);
@@ -437,7 +454,7 @@ export function garageScene(
 	lcd.fillStyle = lime;
 	lcd.fillText('kW', 256, 382);
 	for (const [i, x] of [128, 384].entries()) {
-		lcd.fillStyle = '#162f38';
+		lcd.fillStyle = i ? '#183942' : '#1d453e';
 		lcd.beginPath();
 		lcd.roundRect(x - 116, 472, 232, 150, 23);
 		lcd.fill();
