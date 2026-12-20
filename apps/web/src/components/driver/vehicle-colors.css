@@ -1,0 +1,50 @@
+.car-form .factory-paints {
+	min-width: 0;
+	grid-column: 1/-1;
+}
+.factory-paints legend {
+	font-size: 15px;
+	font-weight: 700;
+}
+.factory-paints p {
+	font-size: 13px;
+	color: #b6c4c6;
+	margin: 5px 0 12px;
+}
+.factory-paints a {
+	color: var(--lime);
+	text-decoration: underline;
+}
+.factory-paints > div {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+	gap: 7px;
+}
+.factory-paints button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 10px;
+	text-align: left;
+	font-size: 13px;
+	font-weight: 600;
+	border: 1px solid #344246;
+	border-radius: 13px;
+	min-height: 46px;
+	cursor: pointer;
+}
+.factory-paints button[aria-pressed='true'] {
+	border-color: var(--lime);
+	background: #c2ef3210;
+	color: var(--lime);
+}
+.factory-paints i {
+	flex: none;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	box-shadow:
+		inset 0 1px 3px #fff6,
+		inset 0 -4px 5px #0004;
+	outline: 1px solid #ffffff33;
+}

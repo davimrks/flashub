@@ -7,7 +7,10 @@ import {
 } from '@/components/ui/dialog';
 import { useState } from 'react';
 import type { Vehicle } from './vehicle';
+const sealU = ['e3a2ef09dcc547ccafe1687328ec05f0', 'Seal U DM-i 2024', 'Ddiaz Design'] as const;
 const references: Record<string, [string, string, string]> = {
+	'BYD Atto 2': ['2e04b67017ed49e982a1f0737eb7f0ae', 'Atto 2 2024', 'Ddiaz Design'],
+	'BYD King': ['c3bdefa332384e95a9fd249d0abb25c3', 'Seal 5 DM-i 2025', 'Ddiaz Design'],
 	'BYD Dolphin Mini': ['c4a97baaadda487faa7ed90ecd1b057d', 'Dolphin Mini 2024', 'tonielpro520'],
 	'BYD Dolphin': ['e8f3cf54c0e545b1b290d7a55ca77fca', 'Dolphin 2024', 'Ddiaz Design'],
 	'BYD Seal': ['2e82d2aaaa3d47debf39b1160d3fe376', 'Seal 2024', 'Ddiaz Design'],
@@ -32,7 +35,13 @@ const references: Record<string, [string, string, string]> = {
 export function VehicleReference({ vehicle }: { vehicle: Vehicle }) {
 	const [open, show] = useState(false);
 	const name = vehicle.brand + ' ' + vehicle.model;
-	const row = references[name];
+	const row =
+		name === 'BYD Song Plus' &&
+		import.meta.env.DEV &&
+		typeof window !== 'undefined' &&
+		['localhost', '127.0.0.1'].includes(window.location.hostname)
+			? sealU
+			: references[name];
 	if (name === 'BYD Shark')
 		return (
 			<a
@@ -71,10 +80,18 @@ export function VehicleReference({ vehicle }: { vehicle: Vehicle }) {
 		</div>
 	);
 }
-export function GarageReference({ vehicle, installed }: { vehicle: Vehicle; installed: boolean }) {
+export function GarageReference({
+	vehicle,
+	installed,
+	preview,
+}: {
+	vehicle: Vehicle;
+	installed: boolean;
+	preview: boolean;
+}) {
 	const name = vehicle.brand + ' ' + vehicle.model;
-	if (name !== 'BYD Dolphin Mini' && name !== 'BYD Song Plus') return null;
-	const [id, title, author] = references[name];
+	if (!preview && name !== 'BYD Dolphin Mini' && name !== 'BYD Song Plus') return null;
+	const [id, title, author] = preview && name === 'BYD Song Plus' ? sealU : references[name];
 	const url = 'https://sketchfab.com/models/' + id;
 	return (
 		<Dialog>
@@ -107,8 +124,16 @@ export function GarageReference({ vehicle, installed }: { vehicle: Vehicle; inst
 					<a href={url} rel="noreferrer" target="_blank">
 						{title} por {author} · Sketchfab ↗
 					</a>
-					<a href="https://creativecommons.org/licenses/by/4.0/" rel="noreferrer" target="_blank">
-						CC BY 4.0
+					<a
+						href={
+							preview
+								? 'https://creativecommons.org/licenses/by-nc-sa/4.0/'
+								: 'https://creativecommons.org/licenses/by/4.0/'
+						}
+						rel="noreferrer"
+						target="_blank"
+					>
+						{preview ? 'Adaptação não comercial · CC BY-NC-SA 4.0' : 'CC BY 4.0'}
 					</a>
 				</div>
 			</DialogContent>

@@ -63,3 +63,19 @@ As variantes geradas localmente incluem para-brisa curvo translúcido, bancos, e
 A oficina 3D voltou a usar as paredes, a iluminação, a sinalização de piso, o raio e o mural de indicações do ambiente anterior à experiência fotográfica. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
 
 A restauração não altera os registros do veículo, itens adquiridos ou iluminação selecionada. Para revisar, abra Perfil, confira as posições de Indicações, Conquistas, Meu perfil e Conexões, gire a câmera e restaure o ângulo. Validação visual no Chrome em 1280 × 800 e 390 × 844. As carrocerias geradas continuam aproximadas.
+
+## Prévia local dos BYD e cores
+
+Os cinco arquivos de Ddiaz Design têm licença [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br). As adaptações locais mantêm essa licença e os créditos no GLB e no aplicativo. A prévia depende dos arquivos locais, de Vite em desenvolvimento e do acesso por localhost ou 127.0.0.1. O catálogo administrativo tem prioridade. Não enviar os GLBs de avaliação ao repositório ou à distribuição comercial.
+
+| Cadastro | Arquivo em apps/web/local-previews | Original de Ddiaz Design |
+| --- | --- | --- |
+| Seal | seal.glb | [Seal 2024](https://sketchfab.com/models/2e82d2aaaa3d47debf39b1160d3fe376) |
+| Song Plus | song-plus.glb | [Seal U DM-i 2024](https://sketchfab.com/models/e3a2ef09dcc547ccafe1687328ec05f0) |
+| Dolphin | dolphin.glb | [Dolphin 2024](https://sketchfab.com/models/e8f3cf54c0e545b1b290d7a55ca77fca) |
+| King | king.glb | [Seal 5 DM-i 2025](https://sketchfab.com/models/c3bdefa332384e95a9fd249d0abb25c3) |
+| Atto 2 | atto-2.glb | [Atto 2 2024](https://sketchfab.com/models/2e04b67017ed49e982a1f0737eb7f0ae) |
+
+Os arquivos originais foram simplificados com gltfpack 0.25.0 usando -si 0.35 -km -ke. O carregador ajusta escala e material de pintura. Na ausência dos arquivos, continuam disponíveis o Song Plus 2023 atribuído a Nazh Design e as aproximações locais. King e Atto 2 usam a carroceria genérica na ausência de um modelo licenciado.
+
+O catálogo em apps/web/src/lib/vehicle-colors.ts registra uma edição de referência, a fonte e os tons aproximados por modelo. As amostras RGB não são códigos de oficina. Os nomes comerciais equivalentes identificam representações para a garagem. Não há seleção de ano ou acabamento. Uma cor anterior fora da paleta permanece no registro até que o motorista escolha uma nova pintura e salve. O seletor livre é reservado ao cadastro manual de modelos desconhecidos. A restrição da paleta é feita na interface.

@@ -53,3 +53,6 @@ apps/pocketbase/pb_migrations/1794942658_promote_davi_admin.js
 PROMPT-UX-UI-FLASHMOB.md
 REVISAO-UX.md
 PLANO-PILOTO-FLASH-HUB.md
+
+# Modelos de avaliação local, fora do build e do histórico
+/apps/web/local-previews/
