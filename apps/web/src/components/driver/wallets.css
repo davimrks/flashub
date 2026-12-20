@@ -130,28 +130,59 @@
 .points-ledger header {
 	flex-wrap: wrap;
 }
-.points-ledger label {
-	position: relative;
-	max-width: 100%;
+
+.ledger-count {
+	font-size: 12px;
+	color: #b6c8ca;
 }
-.points-ledger label svg {
-	position: absolute;
-	right: 12px;
-	top: 14px;
-	pointer-events: none;
-}
-.dark .wallet-page .points-ledger select {
-	appearance: none;
-	max-width: 100%;
-	width: min(230px, 100%);
-	background: #182326;
-	color: #edf6f4;
-	padding: 0 34px 0 14px;
-	border-radius: 12px;
-	border: 1px solid #354548;
-	min-height: 44px;
+.account-picker,
+.account-options button {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	text-align: left;
 	font-size: 14px;
-	text-overflow: ellipsis;
+	font-weight: 650;
+	min-height: 48px;
+	padding: 10px 13px;
+	border-radius: 13px;
+	cursor: pointer;
+}
+.account-picker {
+	margin-top: 15px;
+	border: 1px solid #395054;
+	background: #1a282b;
+}
+.account-picker:is(:hover, [data-state='open']) {
+	border-color: var(--lime);
+}
+.account-picker span,
+.account-options span {
+	flex: 1;
+	overflow-wrap: anywhere;
+}
+.account-options[role='dialog'] {
+	width: min(var(--radix-popover-trigger-width), calc(100vw - 32px)) !important;
+	padding: 6px;
+	background: #111d1f;
+	color: white;
+	border: 1px solid #3f5152;
+	border-radius: 17px;
+	max-height: min(320px, var(--radix-popover-content-available-height));
+	overflow: auto;
+	z-index: 120;
+}
+.account-options small {
+	color: #c2cfce;
+	font-size: 12px;
+}
+.account-options button:is(:hover, :focus-visible) {
+	background: #223337;
+}
+.account-options button[aria-pressed='true'] {
+	background: #283a29;
+	color: #d2fb68;
 }
 .ledger-metrics {
 	display: grid;
@@ -294,8 +325,7 @@
 		font-size: 26px;
 	}
 
-	.points-ledger label,
-	.dark .wallet-page .points-ledger select {
+	.account-picker {
 		width: 100%;
 	}
 	.ledger-entry {
@@ -344,4 +374,51 @@
 	.operator-actions {
 		gap: 16px;
 	}
+}
+
+.points-ledger .ledger-metrics {
+	margin: 14px 0;
+	gap: 10px;
+	border: 0;
+	padding: 0;
+}
+.points-ledger .ledger-metrics > div {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	padding: 13px;
+	border: 1px solid #36503f;
+	border-radius: 15px;
+	background: linear-gradient(125deg, #203b31, #142623);
+	color: #98efba;
+}
+.points-ledger .ledger-metrics > div + div {
+	background: linear-gradient(125deg, #392a23, #271e1e);
+	border-color: #55392e;
+	color: #ffc39c;
+}
+.points-ledger .ledger-metrics span {
+	color: inherit;
+	font-weight: 600;
+}
+.points-ledger .ledger-metrics strong {
+	font-size: clamp(21px, 3cqw, 28px);
+	font-variant-numeric: tabular-nums;
+}
+.points-ledger .ledger-metrics svg {
+	color: inherit;
+	background: #0002;
+}
+.points-ledger .ledger-tabs button[aria-pressed='true'] {
+	background: #354849;
+}
+.points-ledger .ledger-tabs button:nth-child(2)[aria-pressed='true'] {
+	color: #98efba;
+	background: #203b31;
+}
+.points-ledger .ledger-tabs button:nth-child(3)[aria-pressed='true'] {
+	color: #ffc39c;
+	background: #392a23;
+}
+.points-ledger .ledger-blank {
+	padding: 24px 8px 10px;
 }

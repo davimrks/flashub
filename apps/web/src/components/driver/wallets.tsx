@@ -1,9 +1,13 @@
+import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
 	ArrowDownLeft,
 	ArrowUpRight,
 	ChevronDown,
+	Check,
+	WalletCards,
+	Zap,
 	Eye,
 	EyeOff,
 	ReceiptText,
@@ -30,6 +34,7 @@ function tier(program: EvRecord | undefined, balance: number) {
 export function useWalletLedger(workspace: WorkspaceData) {
 	const { wallets, programs, points } = workspace.records;
 
+	const [picker, setPicker] = useState(false);
 	const [filter, setFilter] = useState('all');
 	const [direction, setDirection] = useState<Direction>('Todas');
 	const [hidden, hide] = useState(false);
@@ -39,6 +44,24 @@ export function useWalletLedger(workspace: WorkspaceData) {
 		wallet.scope === 'general'
 			? 'Flashub Rewards'
 			: programs.find((p) => p.id === wallet.program)?.name || 'Carteira da operadora';
+	const options = [
+		{
+			id: 'all',
+			title: 'Todas as carteiras',
+			color: '#b5cfca',
+			detail: wallets.length + ' ' + (wallets.length === 1 ? 'carteira' : 'carteiras'),
+		},
+		...wallets.map((w) => ({
+			id: w.id,
+			title: accountName(w),
+			color:
+				w.scope === 'general'
+					? '#c2ef32'
+					: workspace.records.brands?.find((b) => b.company === w.company)?.color || '#83badc',
+			detail: (hidden ? '••••' : number(w.balance)) + ' pts',
+		})),
+	];
+	const current = options.find((o) => o.id === selected) || options[0];
 	const labels = new Map(wallets.map((w) => [w.id, accountName(w)]));
 	const { rows, credits, debits } = summarizeLedger(points, selected, direction);
 	const format = (value: number) => (hidden ? '••••' : number(value));
@@ -87,22 +110,40 @@ export function useWalletLedger(workspace: WorkspaceData) {
 			<section ref={ledger} tabIndex={-1} className="points-ledger" aria-label="Extrato de pontos">
 				<header>
 					<h2>Extrato de pontos</h2>
-					<label>
-						<select
-							aria-label="Selecionar carteira"
-							value={selected}
-							onChange={(e) => select(e.target.value)}
-						>
-							<option value="all">Todas as carteiras</option>
-							{wallets.map((w) => (
-								<option value={w.id} key={w.id}>
-									{accountName(w)}
-								</option>
-							))}
-						</select>
-						<ChevronDown size={16} />
-					</label>
+					<span className="ledger-count">
+						{rows.length} {rows.length === 1 ? 'registro' : 'registros'}
+					</span>
 				</header>
+				<Popover open={picker} onOpenChange={setPicker}>
+					<PopoverTrigger asChild>
+						<button className="account-picker" aria-label={'Selecionar carteira, ' + current.title}>
+							<WalletCards size={20} style={{ color: current.color }} />
+							<span>{current.title}</span>
+							<ChevronDown size={18} />
+						</button>
+					</PopoverTrigger>
+					<PopoverContent align="start" aria-label="Selecionar carteira" className="account-options">
+						{options.map((option) => (
+							<button
+								key={option.id}
+								aria-pressed={selected === option.id}
+								onClick={() => {
+									select(option.id);
+									setPicker(false);
+								}}
+							>
+								{option.id === 'all' ? (
+									<WalletCards size={18} />
+								) : (
+									<Zap size={18} color={option.color} fill={option.color} />
+								)}
+								<span>{option.title}</span>
+								<small>{option.detail}</small>
+								{selected === option.id && <Check size={18} />}
+							</button>
+						))}
+					</PopoverContent>
+				</Popover>
 				<div className="ledger-metrics">
 					{(['Entradas', 'Saídas'] as const).map((title, index) => {
 						const total = index ? debits : credits;
