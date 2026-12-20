@@ -11,7 +11,7 @@ import { buildUserMarker, legendItems, pinClass } from '@/lib/map-markers';
 import { MapFiltersPanel, mapFiltersActive } from '@/components/driver/map-filters';
 import { MapStationDetail } from '@/components/driver/map-station-detail';
 import { getTheme } from '@/lib/theme';
-import { geolocationErrorMessage, getPositionWithFallback } from '@/lib/geolocate';
+import { acceptPosition, geolocationErrorMessage, getPositionWithFallback } from '@/lib/geolocate';
 import '@/components/driver/map-experience.css';
 
 maplibregl.setWorkerUrl(workerUrl);
@@ -47,6 +47,7 @@ export function DriverMap() {
 	const userMarker = useRef<maplibregl.Marker | null>(null);
 	const userLocation = useRef<GeolocationCoordinates | null>(null);
 	const lastFix = useRef(0);
+	const refineCenter = useRef(false);
 	const locateRequest = useRef(0);
 	const cameraMoved = useRef(false);
 	const watchId = useRef<number | null>(null);
@@ -106,26 +107,39 @@ export function DriverMap() {
 		userMarker.current.getElement().setAttribute('aria-label', adjusted ? 'Posição ajustada manualmente' : 'Sua localização');
 	}, []);
 
-	const updatePosition = useCallback((coords: GeolocationCoordinates) => {
+	const updatePosition = useCallback(({coords, timestamp}: GeolocationPosition) => {
+		if (manualPoint.current || !acceptPosition(userLocation.current, lastFix.current, coords, timestamp)) return false;
+		lastFix.current = timestamp;
 		userLocation.current = coords;
 		setPrecision(Math.ceil(coords.accuracy));
-		if (!manualPoint.current) showPosition([coords.longitude, coords.latitude], false);
+		showPosition([coords.longitude, coords.latitude], false);
+		return true;
 	}, [showPosition]);
 
 	const pauseFollowing = useCallback(() => {
 		cameraMoved.current = true;
+		refineCenter.current = false;
 		followPosition.current = false;
 		setFollowing(false);
 	}, []);
 
+	const centerOnFix = useCallback((coords: GeolocationCoordinates) => {
+		const map = mapRef.current;
+		if (!map) return;
+		const zoom = coords.accuracy > 1000 ? 11 : coords.accuracy > 150 ? 13 : Math.max(15, map.getZoom());
+		map.stop();
+		map.jumpTo({ center: [coords.longitude, coords.latitude], zoom });
+		refineCenter.current = coords.accuracy > 150;
+	}, []);
+
 	const startWatch = useCallback(() => {
 		if (watchId.current !== null) return;
-		watchId.current = navigator.geolocation.watchPosition(({ coords, timestamp }) => {
-			if (watchId.current === null || timestamp < lastFix.current) return;
-			lastFix.current = timestamp;
+		watchId.current = navigator.geolocation.watchPosition(position => {
+			if (watchId.current === null || !updatePosition(position)) return;
+			const { coords } = position;
 			setLocationError('');
-			updatePosition(coords);
-			if (followPosition.current) mapRef.current?.panTo([coords.longitude, coords.latitude], { duration: 500 });
+			if (refineCenter.current) centerOnFix(coords);
+			else if (followPosition.current) mapRef.current?.panTo([coords.longitude, coords.latitude], { duration: 500 });
 		}, error => {
 			if (error.code !== 1 || manualPoint.current) return;
 			if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
@@ -140,47 +154,34 @@ export function DriverMap() {
 			setLocationError(geolocationErrorMessage(error));
 		}, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 		setTracking(true);
-	}, [updatePosition, pauseFollowing]);
+	}, [updatePosition, pauseFollowing, centerOnFix]);
 
 	const locate = useCallback((automatic = false) => {
 		const map = mapRef.current;
 		if (!map) return;
-		if (!manualPoint.current && (!window.isSecureContext || !navigator.geolocation)) {
+		if (!window.isSecureContext || !navigator.geolocation) {
 			setLocationError('A localização precisa de HTTPS ou localhost e de um navegador compatível.');
 			return;
 		}
-		if (manualPoint.current) {
-			setSelected(null);
-			map.jumpTo({ center: manualPoint.current, zoom: Math.max(14, map.getZoom()) });
-			return;
-		}
 		const id = ++locateRequest.current;
-		setLocating(!automatic && !userLocation.current);
+		setLocating(!automatic);
+		refineCenter.current = !automatic || !cameraMoved.current;
 		if (!automatic) {
 			setSelected(null);
 			setSearchOpen(false);
 			setShowList(false);
 			if (userLocation.current) {
 				const { longitude, latitude } = userLocation.current;
-				map.stop();
-				map.jumpTo({ center: [longitude, latitude], zoom: Math.max(14, map.getZoom()) });
-				if (watchId.current !== null && Date.now() - lastFix.current < 15000) {
-					setLocationError('');
-					return;
-				}
+				map.jumpTo({ center: [longitude, latitude] });
 			}
 		}
 		setLocationError('');
-		getPositionWithFallback(({ coords, timestamp }) => {
+		getPositionWithFallback(position => {
 			if (mapRef.current !== map || id !== locateRequest.current) return;
 			setLocating(false);
-			if (timestamp < lastFix.current) return;
-			lastFix.current = timestamp;
-			updatePosition(coords);
-			if (!automatic || !cameraMoved.current) {
-				map.stop();
-				map.jumpTo({ center: [coords.longitude, coords.latitude], zoom: Math.max(14, map.getZoom()) });
-			}
+			updatePosition(position);
+			const coords = userLocation.current;
+			if (coords && refineCenter.current) centerOnFix(coords);
 			startWatch();
 		}, error => {
 			if (mapRef.current !== map || id !== locateRequest.current) return;
@@ -190,8 +191,8 @@ export function DriverMap() {
 				return;
 			}
 			setLocationError(geolocationErrorMessage(error));
-		}, watchId.current === null ? 0 : 3000);
-	}, [startWatch, updatePosition]);
+		});
+	}, [startWatch, updatePosition, centerOnFix]);
 
 	const confirmPoint = () => {
 		mapRef.current?.stop();
@@ -287,11 +288,11 @@ export function DriverMap() {
 		map.on('load', () => {
    setReady(true);
    refreshViewport();
-   cameraMoved.current ||= Boolean(initial && !initial.locate);
+   cameraMoved.current ||= Boolean(initial?.station);
 			locate(!initial?.locate);
   });
 		map.on('dragstart', pauseFollowing);
-		map.on('zoomstart', () => { cameraMoved.current = true; });
+		map.on('zoomstart', event => { if (event.originalEvent) pauseFollowing(); });
 		map.on('moveend', refreshViewport);
 		
 		return () => {
@@ -408,6 +409,8 @@ export function DriverMap() {
 		.filter(station => station.longitude >= west && station.longitude <= east && station.latitude >= south && station.latitude <= north) : [];
 	const locationButton = locating ? <Loader2 size={16} className="animate-spin" /> : <Crosshair size={16} />;
 
+	const recenter = <button className="fm-icon-button" onClick={() => manual ? restoreDevice() : locate()} disabled={locating} aria-label="Recentralizar na minha localização" title="Recentralizar na minha localização">{locationButton}</button>;
+
 	return <section className="fm-map" aria-label="Mapa de eletropostos">
 		<div className="fm-map-workspace">
 			<div className="fm-explore">
@@ -476,8 +479,8 @@ export function DriverMap() {
 						<button onClick={() => mapRef.current?.zoomOut()} aria-label="Afastar"><Minus size={18} /></button>
 					</div>
 					<div className="fm-map-side-controls">
-						<button onClick={() => locate()} disabled={locating} aria-label="Recentralizar na minha localização" title="Recentralizar na minha localização">{locationButton}</button>
-						{tracking && !manual && !adjusting && <button onClick={toggleFollowing} aria-pressed={following} aria-label={following ? 'Parar de seguir' : 'Seguir minha posição'} title={following ? 'Parar de seguir' : 'Seguir minha posição'}>
+						{!selectedStation && recenter}
+						{!selectedStation && tracking && !manual && !adjusting && <button onClick={toggleFollowing} aria-pressed={following} aria-label={following ? 'Parar de seguir' : 'Seguir minha posição'} title={following ? 'Parar de seguir' : 'Seguir minha posição'}>
 							<Navigation size={17} fill={following ? 'currentColor' : 'none'} />
 						</button>}
 					</div>
@@ -488,7 +491,7 @@ export function DriverMap() {
 							<button onClick={() => setAdjusting(false)}>Cancelar</button>
 							<button onClick={confirmPoint}>Usar este ponto</button>
 						</> : <>
-							{manual ? <span>Ponto manual</span> : precision !== null && <span title="Margem de erro estimada pelo dispositivo">Precisão ±{precision >= 1000 ? (precision / 1000).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' km' : precision + ' m'}</span>}
+							{manual ? <span>Ponto manual</span> : precision !== null && <span title="Margem de erro estimada pelo dispositivo">{precision > 150 ? 'Aproximada' : 'Precisão'} ±{precision >= 1000 ? (precision / 1000).toLocaleString('pt-BR', {maximumFractionDigits:1}) + ' km' : precision + ' m'}</span>}
 							<button onClick={() => {
 								pauseFollowing();
 								locateRequest.current++;
@@ -505,7 +508,7 @@ export function DriverMap() {
 						<ul>{legendItems.map(([kind, value, label]) => <li key={kind}>
 							<span className={pinClass(kind)} aria-hidden="true">{value}</span>{label}
 						</li>)}</ul>
-						<p>O número no pino mostra a potência em kW por carregador. O número no círculo conta os eletropostos.</p>
+						<p>Pino em kW pela maior potência individual ou, se ausente, pelo total informado. O número no círculo conta os eletropostos.</p>
 					</details>
 				</>}
 				{locationError && <div className="location-message" role="alert">{locationError}<button aria-label="Fechar aviso de localização" onClick={() => setLocationError('')}><X size={16}/></button></div>}
@@ -514,7 +517,7 @@ export function DriverMap() {
 				</div>}
 				{loading && !locationError && <div className="fm-map-loading"><Loader2 size={14} className="animate-spin" /> Atualizando região</div>}
 				{mapError && <div className="fm-map-error" role="alert">{mapError}<button aria-label="Fechar aviso" onClick={() => setMapError('')}><X size={15} /></button></div>}
-				{selectedStation && ready && <MapStationDetail station={selectedStation} distance={distanceOf(selectedStation)} onClose={() => setSelected(null)} />}
+				{selectedStation && ready && <MapStationDetail recenter={recenter} station={selectedStation} distance={distanceOf(selectedStation)} onClose={() => setSelected(null)} />}
 			</div>
 		</div>
 	</section>;

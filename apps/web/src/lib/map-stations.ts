@@ -258,7 +258,7 @@ export function fromPocketbase(rec: Record<string, unknown>): MapStation | null 
 		activation_fee: String(rec.activation_fee || ''),
 		other_fees: String(rec.other_fees || ''),
 		currency: String(rec.currency || 'BRL'),
-		is_free: Boolean(rec.is_free),
+		is_free: rec.is_free === true || rec.is_free === 'true' || rec.is_free === 1,
 		price_source: String(rec.price_source || 'manual'),
 		price_updated: (rec.price_updated as string) || null,
 		price_notes: String(rec.price_notes || ''),
@@ -329,27 +329,33 @@ export function chargerPower(station: MapStation) {
 	return individualPowers(station)[0] ?? null;
 }
 
+// Match the value shown in the station sheet, including records with only a site total.
+export function mapPower(station: MapStation) {
+	const total = station.power_kw;
+	return chargerPower(station) ?? (total && Number.isFinite(total) && total > 0 ? total : null);
+}
+
 export const FAST_KW = 60;
 export const SUPER_FAST_KW = 120;
 
 export function isOpenAllDay(hours?: string) {
-	const value = hours?.trim().toLowerCase() ?? '';
-	return /^(?:(?:todos os dias|mo-su)[, ]+)?(?:24\s*(?:h|hs|horas)(?:\s*[,·-]?\s*todos os dias)?|24\s*\/\s*7|00:00\s*-\s*24:00)$/.test(value);
+	const value = hours?.trim().toLowerCase().replace(/[–—]/g, '-').replace(/\s+/g, ' ') ?? '';
+	return /^(?:(?:todos os dias|mo-su|seg(?:unda)? a dom(?:ingo)?)[, ]+)?(?:24\s*(?:h|hs|horas)(?:\s*[,·-]?\s*todos os dias)?|24\s*\/\s*7|00:00\s*-\s*(?:24:00|23:59)|0{1,2}h\s*-\s*24h)$/.test(value);
 }
 
 export function freeCharging(station: { is_free?: boolean; price_per_kwh?: number | null; other_fees?: string }) {
-	return Boolean(station.is_free || (!station.price_per_kwh && /^(gr[aá]tis|gratuit[oa])$/i.test(station.other_fees?.trim() ?? '')));
+	return !(Number(station.price_per_kwh) > 0) && (station.is_free === true || /^(gr[aá]tis|gratuit[oa])$/i.test(station.other_fees?.trim() ?? ''));
 }
 
 export function chargingSpeed(station: MapStation) {
-	if ((chargerPower(station) ?? 0) >= SUPER_FAST_KW) return 'Super-rápida';
-	const kw = chargerPower(station);
+	const kw = mapPower(station);
+	if (kw && kw >= SUPER_FAST_KW) return 'Super-rápida';
 	if (kw) return kw >= FAST_KW ? 'Rápida' : 'Lenta';
 	return 'Não informada';
 }
 
 export function powerLabel(s: MapStation) {
- const value = chargerPower(s) ?? s.power_kw;
- if (!value || value < 0) return 'Sem kW';
- return value.toLocaleString('pt-BR') + ' kW' + (!chargerPower(s) ? ' total' : '');
+	const value = mapPower(s);
+	if (!value) return 'Sem kW';
+	return value.toLocaleString('pt-BR') + ' kW' + (!chargerPower(s) ? ' total' : '');
 }

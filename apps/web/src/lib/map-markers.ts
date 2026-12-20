@@ -1,9 +1,9 @@
-import { SUPER_FAST_KW, chargerPower, hasTechnology, STATUS_LABEL, type MapStation } from './map-stations';
+import { SUPER_FAST_KW, mapPower, powerLabel, FAST_KW, STATUS_LABEL, type MapStation } from './map-stations';
 
 export const legendItems = [
 	['high', '120+', 'Super-rápida'],
-	['dc', 'DC', 'Rápida (DC)'],
-	['ac', 'AC', 'Recarga lenta (AC)'],
+	['dc', '60+', 'Rápida · 60 a <120 kW'],
+	['ac', '<60', 'Lenta · abaixo de 60 kW'],
 	['unknown', '?', 'Sem potência informada'],
 ] as const;
 
@@ -12,11 +12,11 @@ export function pinClass(kind: typeof legendItems[number][0] | 'neutral' | 'grou
 }
 
 export function buildMarkerContent(station: MapStation) {
-	const power = chargerPower(station);
+	const power = mapPower(station);
 	const kind = !power ? 'unknown' : power >= SUPER_FAST_KW ? 'high'
-		: hasTechnology(station, 'DC') ? 'dc' : hasTechnology(station, 'AC') ? 'ac' : 'neutral';
+		: power >= FAST_KW ? 'dc' : 'ac';
 	const value = power?.toLocaleString('pt-BR') ?? '?';
-	const label = power ? value + ' kW' : 'Sem potência informada';
+	const label = power ? powerLabel(station) : 'Sem potência informada';
 	const button = document.createElement('button');
 	button.type = 'button';
 	button.className = 'station-pin';

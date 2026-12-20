@@ -39,9 +39,10 @@ export function MapFiltersPanel({ filters, onChange, operators }: {
 					{([0, 'under60', 60, 80, 120] as const).map(kw => <label key={kw}>
 						<input type="radio" name="power" value={kw} checked={filters.power === kw}
 							onChange={() => change({ power: kw })} />
-						<span>{kw === 'under60' ? 'Até 59' : kw ? kw + '+' : 'Todas'}</span>
+						<span>{kw === 'under60' ? '< 60' : kw ? kw + '+' : 'Todas'}</span>
 					</label>)}
 				</div>
+				<small>Maior potência individual ou, se ausente, o total da estação.</small>
 			</fieldset>
 			<fieldset>
 				<legend>Conector</legend>
@@ -51,12 +52,12 @@ export function MapFiltersPanel({ filters, onChange, operators }: {
 				</div>
 			</fieldset>
 			<fieldset>
-				<legend>Recarga</legend>
+				<legend>Recarga por potência</legend>
 				<div className="map-pills">
-					<button aria-pressed={typeof filters.power === 'number' && filters.power >= 60}
-						onClick={() => change({ power: typeof filters.power === 'number' && filters.power >= 60 ? 0 : 60 })}>Só rápida (DC)</button>
+					<button aria-pressed={filters.power === 60}
+						onClick={() => change({ power: filters.power === 60 ? 0 : 60 })}>Rápida · 60+ kW</button>
 					<button aria-pressed={filters.power === 'under60'}
-						onClick={() => change({ power: filters.power === 'under60' ? 0 : 'under60' })}>Só lenta (AC)</button>
+						onClick={() => change({ power: filters.power === 'under60' ? 0 : 'under60' })}>Lenta · &lt; 60 kW</button>
 				</div>
 			</fieldset>
 			<fieldset>

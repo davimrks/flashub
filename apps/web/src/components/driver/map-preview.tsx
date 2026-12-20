@@ -32,7 +32,7 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 	const [loading, setLoading] = useState(false);
 	const [features, setFeatures] = useState<StationCollection>({ type: 'FeatureCollection', features: [] });
 	const count = features.features.length;
- const open = useCallback((station?:MapStation, locate = false)=>{
+ const open = useCallback((station?:MapStation, locate = true)=>{
   const map = mapRef.current;
   if (map) rememberCamera(station ? {center:[station.longitude,station.latitude],zoom:16,station} : {center:map.getCenter().toArray(),zoom:map.getZoom(),locate});
   onOpen();
