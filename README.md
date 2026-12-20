@@ -86,3 +86,15 @@ Em Benefícios → Comércios, escolha um dos três destaques ou abra Ver todos 
 ### Personalização
 
 Em Perfil → Personalizar, o botão Usar aplica imediatamente o item adquirido e mantém a coleção aberta. A opção Em uso identifica a escolha atual de cada categoria. Novos resgates continuam exigindo confirmação. A validação visual incluiu desktop e viewport de 390 × 844, com aplicação e restauração de uma capa.
+
+## Carteiras e extrato
+
+Em **Motorista → Carteiras**, o cartão Flashub Rewards mostra o saldo geral fornecido pelas carteiras gerais. As carteiras de operadora permanecem independentes. O atalho de benefícios de cada rede abre sua seleção e o botão do cartão filtra o extrato. Quem ainda não participa do programa geral encontra o acesso a Programas.
+
+O extrato usa as movimentações disponíveis no perfil. Entradas e saídas totalizam os créditos e débitos da seleção. Trocar a aba do extrato filtra as linhas e mantém esses totais. A opção de privacidade oculta os valores na tela durante a visita. O extrato não recalcula nem altera saldos e conserva as datas de validade dos lançamentos.
+
+Execute `node --experimental-strip-types --test apps/web/tests/wallet-ledger.test.ts` com Node 24 para testar filtros, ordem, valores fracionários e seleção vazia. No Chrome, confira também a largura de 390 px, o foco do extrato, a troca de rede e a ocultação de pontos.
+
+## Formulário de acesso
+
+Os campos de entrada, cadastro e recuperação ficam bloqueados até que o React consiga processar o envio. O formulário declara POST para evitar que o envio nativo inclua campos na URL. O teste de login usa somente a conta de demonstração local. Nunca inclua URLs com parâmetros de autenticação em relatórios ou commits.

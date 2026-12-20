@@ -438,32 +438,17 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 @media(prefers-reduced-motion:reduce){.dark :is(button,a,input,select,summary){transition:none}}
 
 /* Motorista — saldo e extrato */
-.wallet-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:24px;align-items:start}
 .rewards-balance{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,3vw,32px);border:1px solid #456456;border-radius:20px;background:linear-gradient(120deg,#1d3830,#12221f);color:#f6fbf8}
 .rewards-balance:before{content:"";position:absolute;inset:0 0 auto auto;width:42%;height:115px;z-index:-1;background:repeating-linear-gradient(118deg,transparent 0 9px,#c2ef3245 9px 11px);mask-image:linear-gradient(to bottom left,black,transparent 78%)}
-.rewards-balance h2,.operator-wallet h3,.invite-steps h2{display:flex;align-items:center;gap:9px;font-weight:750}
+.rewards-balance h2,.invite-steps h2{display:flex;align-items:center;gap:9px;font-weight:750}
 .rewards-balance h2{color:var(--lime);margin-bottom:24px}
 .rewards-balance>p,.program-pass p{color:#cadad4;font-size:14px;line-height:1.55}
 .rewards-balance>strong{display:block;font-size:clamp(36px,4vw,52px);line-height:1.2;font-weight:800;letter-spacing:-.045em;margin:4px 0 12px}
 .rewards-balance small{font-size:17px;letter-spacing:0}
 .rewards-balance>.btn{margin-top:16px;border-color:#59746a;background:#162823;color:#e3ff9c}
-.operator-wallet{padding:18px;margin-bottom:12px;display:grid;gap:12px}
-.operator-wallet>strong{font-size:24px}
-.operator-wallet>div{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--quiet);font-size:14px}
-.driver-hint,.statement-row{display:flex;gap:12px;color:var(--quiet);font-size:14px;line-height:1.55}
-.driver-hint svg,.statement-row svg{flex:none;margin-top:2px}
-.statement{scroll-margin-top:18px;min-width:0}
-.statement:focus-visible{outline:2px solid var(--lime)}
-.statement .panel-head{flex-wrap:wrap;gap:12px;padding:20px}
-.statement .input{width:auto;max-width:100%;min-height:44px}
-.statement-row{padding:18px 20px;align-items:flex-start;border-bottom:1px solid var(--line)}
-.statement-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
-.statement-row b,.statement-empty h3{color:var(--paper);font-size:16px;font-weight:700}
-.statement-row strong{font-variant-numeric:tabular-nums}
+.driver-hint{display:flex;gap:12px;color:var(--quiet);font-size:14px;line-height:1.55}
+.driver-hint svg{flex:none;margin-top:2px}
 .credit{color:var(--lime)}.debit{color:#ffaaa5}
-.statement-empty{padding:clamp(24px,4vw,60px) 20px;text-align:center;display:grid;justify-items:center;gap:10px;color:var(--quiet);font-size:14px}
-.statement-empty svg{color:var(--lime);margin-bottom:6px}
-.statement-empty p{max-width:36ch;line-height:1.6}
 
 /* Programas e resgates */
 .dark .prog-seg-btn,.reward-filter button,.ranking-reset,.rk-tabs button{min-height:44px}
@@ -524,13 +509,13 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 .dark .fm-station-detail .fm-detail-highlights strong{overflow-wrap:anywhere}
 .dark .driver-shell :is(select,button,a,summary):focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
- .statement-row,.account-summary button,.ranking-pickers select,.reward-filter button{transition:background-color .16s,border-color .16s}
- .statement-row:hover,.ranking-pickers select:hover{background:#1b292a}
- .wallet-layout,.account-space>div,.rk-page,.program-pass,.reward-filter{animation:driver-reveal .18s ease-out}
+ .account-summary button,.ranking-pickers select,.reward-filter button{transition:background-color .16s,border-color .16s}
+ .ranking-pickers select:hover{background:#1b292a}
+ .account-space>div,.rk-page,.program-pass,.reward-filter{animation:driver-reveal .18s ease-out}
  @keyframes driver-reveal{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
 @media(max-width:820px){
- .wallet-layout,.invite-steps ol{grid-template-columns:minmax(0,1fr)}
+ .invite-steps ol{grid-template-columns:minmax(0,1fr)}
  .ranking-pickers{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
  .ranking-pickers label:last-child{grid-column:1/-1}
  .account-space nav select{display:block}
@@ -547,14 +532,11 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
  .rk-page .rk-toolbar{padding:12px}
  .rk-page .rk-tabs button{font-size:13px;padding-inline:6px}
  .ranking-pickers select{padding-inline:6px}
- .statement .input{width:100%}
- .statement-row{padding:14px;gap:8px}
  .account-space .achievements-counter{padding:6px 9px}
 }
 
 /* Conteúdo incorporado nos atalhos e formulários */
-.driver-shortcut .wallet-layout{grid-template-columns:minmax(0,1fr)}
-.driver-shortcut .wallet-page,.driver-shortcut .wallet-layout>*{min-width:0}
+.driver-shortcut .wallet-page{min-width:0}
 .account-space .profile-card-body,.account-space .profile-card-top{width:100%;min-width:0}
 .account-space .profile-data-row{font-size:13px}
 .account-space .profile-data-row dd{max-width:72%}
