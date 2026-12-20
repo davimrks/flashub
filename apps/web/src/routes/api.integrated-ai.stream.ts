@@ -76,8 +76,8 @@ export const action = withApi(async ({ request }) => {
 
 	const token = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
 	const access = await pocketbaseAsUser(request, token);
-	if (!access) return apiError(401, 'Entre na sua conta para usar o FlashMob Copilot.');
-	if (!['operator', 'admin'].includes(access.user.role)) return apiError(403, 'O FlashMob Copilot é exclusivo para gestores autorizados.');
+	if (!access) return apiError(401, 'Entre na sua conta para usar o Flashub Copilot.');
+	if (!['operator', 'admin'].includes(access.user.role)) return apiError(403, 'O Flashub Copilot é exclusivo para gestores autorizados.');
 	if (access.user.role === 'operator' && !access.user.company) return apiError(403, 'Sua conta ainda não está associada a uma empresa.');
 	if (access.user.role === 'operator') {
 		const company = await access.pocketbase.getRecord<EvRecord>('companies', access.user.company);

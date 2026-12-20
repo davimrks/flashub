@@ -9,7 +9,7 @@ export const navigation = [
  { label:'Indicações', path:'indicacoes', icon:UserRoundPlus },
  { label:'Unidades', path:'unidades', icon:MapPin, group:'GESTÃO' },
  { label:'Importar recargas', path:'importacao', icon:FileUp },
- { label:'FlashMob Copilot', path:'copilot', icon:Sparkles, badge:'IA' },
+ { label:'Flashub Copilot', path:'copilot', icon:Sparkles, badge:'IA' },
  { label:'Configurações', path:'configuracoes', icon:Settings2 },
 ];
 export const driverNavigation=[{label:'Início',icon:LayoutDashboard,id:'inicio'},{label:'Mapa',icon:MapPin,id:'mapa'},{label:'Carteiras',icon:Wallet,id:'carteiras'},{label:'Programas',icon:Award,id:'programas'},{label:'Benefícios',icon:Gift,id:'beneficios'},{label:'Rankings',icon:Trophy,id:'rankings'},{label:'Perfil',icon:UsersRound,id:'perfil'}];

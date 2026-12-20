@@ -17,7 +17,7 @@ export function DriverWallets({workspace}:{workspace:WorkspaceData}) {
  }
  function walletName(id:string){
   const wallet=r.wallets.find(w=>w.id===id);
-  return wallet?.scope==='general'?'FlashMob Rewards':r.programs.find(p=>p.id===wallet?.program)?.name||'Carteira do operador';
+  return wallet?.scope==='general'?'Flashub Rewards':r.programs.find(p=>p.id===wallet?.program)?.name||'Carteira do operador';
  }
  return <div className="wallet-page">
   <h1 className="page-title">Minhas carteiras</h1>
@@ -25,10 +25,10 @@ export function DriverWallets({workspace}:{workspace:WorkspaceData}) {
   <div className="wallet-layout">
    <div>
     <section className="rewards-balance">
-     <h2><Zap size={18} fill="currentColor"/> FlashMob Rewards</h2>
+     <h2><Zap size={18} fill="currentColor"/> Flashub Rewards</h2>
      <p>Saldo geral</p>
      <strong>{number(balance)} <small>{balance===1?'ponto':'pontos'}</small></strong>
-     <p>{general.length?'Suas recargas em todas as redes somam pontos neste saldo.':'Participe do FlashMob Rewards para somar pontos das próximas recargas em todas as redes.'}</p>
+     <p>{general.length?'Suas recargas em todas as redes somam pontos neste saldo.':'Participe do Flashub Rewards para somar pontos das próximas recargas em todas as redes.'}</p>
      {general[0] && <p>{tier(general[0].program,general[0].balance)}</p>}
      {!general.length&&<Link className="btn" to="/motorista?aba=programas">Ver programa</Link>}<button className="btn" onClick={()=>openStatement(general.length===1?general[0].id:'all')}>Ver extrato{general.length!==1?' completo':''}<ArrowDown size={16}/></button><Link className="garage-preview-link" to="/motorista?aba=perfil">Personalizar minha garagem →</Link>
     </section>

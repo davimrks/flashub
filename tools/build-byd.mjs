@@ -1,4 +1,4 @@
-// Original Flash Hub miniatures. No third-party geometry or textures.
+// Original Flashub miniatures. No third-party geometry or textures.
 // Run node tools/build-byd.mjs from the workspace root.
 import * as T from 'three';
 import {GLTFExporter} from 'three/examples/jsm/exporters/GLTFExporter.js';
@@ -158,7 +158,7 @@ for(const [model,[L,W,H,B,r,base,roof,back,belt,nose,spokes]] of Object.entries(
   assert(geometry.attributes.position.array.every(Number.isFinite));
   scene.add(new T.Mesh(geometry,m))
  }
- scene.name='Flash Hub '+model;
+ scene.name='Flashub '+model;
  scene.userData={type:'Original approximation',dimensions:[L,W,H],wheelbase:B};
  const data=await new GLTFExporter().parseAsync(scene,{binary:true});
  assert(data.byteLength<12000000);

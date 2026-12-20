@@ -55,7 +55,7 @@ export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;
  }
  return <main className="hub-page">
  <header className="perks-hero">
- <span className="perk-kicker"><Zap size={15} fill="currentColor"/> FLASHMOB REWARDS</span>
+ <span className="perk-kicker"><Zap size={15} fill="currentColor"/> FLASHUB REWARDS</span>
  <h1>Benefícios</h1><p>{station?'Ofertas exclusivas deste eletroposto.':'Carregue o carro. Aproveite a parada.'}</p>
  <div><b>{number(garage.balance)} pontos Flash</b><a href="#meus-vales"><Ticket size={18}/>Meus códigos · {coupons.filter(c=>c.status==='available').length}</a></div>
  </header>

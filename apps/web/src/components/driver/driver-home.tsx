@@ -27,7 +27,7 @@ export function DriverHome({ workspace, onTab, onJoin, busy }: { workspace: Work
 				<MapPreview onOpen={() => onTab('mapa')} />
 				<div className="home-summary">
 					<section className="points-pass">
-						<h2><Zap size={18} fill="currentColor" /> FlashMob Rewards</h2>
+						<h2><Zap size={18} fill="currentColor" /> Flashub Rewards</h2>
 						<p>Saldo da carteira geral</p>
 						<strong>{number(general)} <small>pontos</small></strong>
 						{!enrolledGeneral && <p>Ganhe pontos com recargas de todas as operadoras.</p>}

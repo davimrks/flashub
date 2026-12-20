@@ -8,7 +8,7 @@ export type MobilityNetwork = {
 /**
  * Redes de mobilidade elétrica de referência no mercado brasileiro.
  * Lista informativa para o operador iniciar o cadastro a partir de uma rede
- * conhecida — não representa parceria ou integração ativa com o EV Intelligence.
+ * conhecida — não representa parceria ou integração ativa com o Flashub.
  */
 export const MOBILITY_NETWORKS: MobilityNetwork[] = [
 	{

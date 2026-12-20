@@ -67,12 +67,12 @@ onRecordCreateRequest((e)=>{
 
 onMailerRecordPasswordResetSend((e)=>{
   const link=$app.settings().meta.appURL+'/_/#/auth/confirm-password-reset/'+e.meta.token;
-  e.message.from.name='EV Intelligence';e.message.subject='Defina sua senha — EV Intelligence';e.message.html='<h2>Acesse o EV Intelligence</h2><p>Use o link abaixo para definir uma nova senha.</p><p><a href="'+link+'">Definir minha senha</a></p><p>Se você não solicitou esta alteração, ignore esta mensagem.</p>';e.next();
+  e.message.from.name='Flashub';e.message.subject='Defina sua senha — Flashub';e.message.html='<h2>Acesse o Flashub</h2><p>Use o link abaixo para definir uma nova senha.</p><p><a href="'+link+'">Definir minha senha</a></p><p>Se você não solicitou esta alteração, ignore esta mensagem.</p>';e.next();
 },'users');
 
 onMailerRecordVerificationSend((e)=>{
   const link=$app.settings().meta.appURL+'/_/#/auth/confirm-verification/'+e.meta.token;
-  e.message.from.name='EV Intelligence';e.message.subject='Confirme seu e-mail — EV Intelligence';e.message.html='<h2>Bem-vindo ao EV Intelligence</h2><p>Confirme seu e-mail para associar recargas e utilizar benefícios com segurança.</p><p><a href="'+link+'">Confirmar meu e-mail</a></p>';e.next();
+  e.message.from.name='Flashub';e.message.subject='Confirme seu e-mail — Flashub';e.message.html='<h2>Bem-vindo ao Flashub</h2><p>Confirme seu e-mail para associar recargas e utilizar benefícios com segurança.</p><p><a href="'+link+'">Confirmar meu e-mail</a></p>';e.next();
 },'users');
 
 onRecordUpdateRequest(e=>{

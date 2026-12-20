@@ -10,7 +10,7 @@ export function PublicHeader() {
 	const destination = user?.role === 'admin' ? '/admin' : user?.role === 'operator' ? '/app/dashboard' : '/motorista';
 	return (
 		<header className="public-header">
-			<Link to="/" aria-label="FlashMob — início"><Brand /></Link>
+			<Link to="/" aria-label="Flashub — início"><Brand /></Link>
 			<nav className="flex items-center gap-3 sm:gap-5" aria-label="Navegação principal">
 				
 				<Link className="header-ghost" to={user ? destination : '/login'}>{user ? 'Meu ambiente' : 'Entrar'}</Link>

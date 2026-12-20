@@ -1,7 +1,7 @@
 import { UsersRound, Megaphone, Gift, MapPin, Sparkles, ShieldCheck } from 'lucide-react';
 
 /**
- * Didactic overview of what FlashMob does, shown below the profile selector.
+ * Didactic overview of what Flashub does, shown below the profile selector.
  * References real platform capabilities — no invented features.
  */
 const PILLARS = [
@@ -18,7 +18,7 @@ const PILLARS = [
 	{
 		icon: Gift,
 		title: 'Fidelidade e recompensas',
-		description: 'Programa próprio por operador e carteira geral FlashMob Rewards compartilhada.',
+		description: 'Programa próprio por operador e carteira geral Flashub Rewards compartilhada.',
 	},
 	{
 		icon: MapPin,
@@ -27,7 +27,7 @@ const PILLARS = [
 	},
 	{
 		icon: Sparkles,
-		title: 'FlashMob Copilot',
+		title: 'Flashub Copilot',
 		description: 'Assistente de IA que transforma seus dados em oportunidades de aquisição e fidelização.',
 	},
 	{
@@ -43,7 +43,7 @@ export function PlatformOverview() {
 			<div className="platform-overview-head">
 				<span className="landing-kicker"><span /> PARA OPERADORES</span>
 				<h2>Sua rede, do primeiro contato à próxima recarga.</h2>
-				<p>Conheça as ferramentas de gestão da FlashMob.</p>
+				<p>Conheça as ferramentas de gestão da Flashub.</p>
 			</div>
 			<div className="platform-pillars">
 				{PILLARS.map((p) => (

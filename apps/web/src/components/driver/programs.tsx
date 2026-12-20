@@ -27,7 +27,7 @@ export function DriverPrograms({ workspace, onConnect }: { workspace: WorkspaceD
 		setNotice('');
 		try {
 			await evAction('program_join', { program: general.id });
-			setNotice('Você está participando do FlashMob Rewards! Suas próximas recargas elegíveis pontuarão automaticamente.');
+			setNotice('Você está participando do Flashub Rewards! Suas próximas recargas elegíveis pontuarão automaticamente.');
 			revalidator.revalidate();
 		} catch (e) {
 			setError(errorText(e));
@@ -62,13 +62,13 @@ export function DriverPrograms({ workspace, onConnect }: { workspace: WorkspaceD
 			{notice && <p className="success-box mb-4" role="status">{notice}</p>}
 
 			<Link className="btn mb-4" to="/motorista?aba=beneficios"><Gift size={16}/>Explorar benefícios<ArrowRight size={16}/></Link>
-					{/* ===== FlashMob Rewards (general) ===== */}
+					{/* ===== Flashub Rewards (general) ===== */}
 					{general && (
 						<section className="rewards-balance program-pass">
 							
 							<div className="relative program-info">
 								<div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest text-[#c2ef32]">
-									<Zap size={15} /> FlashMob Rewards
+									<Zap size={15} /> Flashub Rewards
 								</div>
 								<p className="mt-5 text-xs text-[#aebbc3]">Saldo geral</p>
 								<p className="mt-2 text-[42px] font-extrabold tracking-[-.05em]">
@@ -77,7 +77,7 @@ export function DriverPrograms({ workspace, onConnect }: { workspace: WorkspaceD
 								<div className="program-join mt-5 flex flex-wrap items-center justify-between gap-3">
 									<p className="text-[11px] text-[#aebbc3]">
 										{enrolled
-											? 'Recargas em todas as redes geram pontos para o FlashMob Rewards.'
+											? 'Recargas em todas as redes geram pontos para o Flashub Rewards.'
 											: 'Participe para somar pontos de todas as operadoras.'}
 									</p>
 									{enrolled ? (

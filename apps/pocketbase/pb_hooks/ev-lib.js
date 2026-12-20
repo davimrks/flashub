@@ -182,7 +182,7 @@ module.exports = {
           if(action!=='garage_redeem'||!item.getBool('active'))fail('Este item não está disponível.');
           const cost=item.getInt('cost');
           if(d.version!==item.getInt('version')||d.cost!==cost)fail('O preço ou o item mudou. Atualize e confira antes de resgatar.');
-          if(cost>balance())fail('Pontos insuficientes no FlashMob Rewards.');
+          if(cost>balance())fail('Pontos insuficientes no Flashub Rewards.');
           ownership=make('garage_inventory',{user:actor.id,item:item.id,paid:cost});
           let remaining=cost;
           for(const w of wallets){
@@ -358,7 +358,7 @@ module.exports = {
       if(scope==='general'){
         let w=first('wallets','user = {:u} && program = {:p}',{u:actor.id,p:p.id});
         if(!w)w=make('wallets',{company:'',user:actor.id,driver:'',program:p.id,scope:'general',balance:0});
-        make('notifications',{company:'',user:actor.id,title:'Bem-vindo ao FlashMob Rewards!',body:'Você está participando. Suas próximas recargas elegíveis pontuarão automaticamente.',read:false});
+        make('notifications',{company:'',user:actor.id,title:'Bem-vindo ao Flashub Rewards!',body:'Você está participando. Suas próximas recargas elegíveis pontuarão automaticamente.',read:false});
         return {ok:true,enrolled:true,scope:'general'};
       }
       // Operator program: requires a driver record at that company (linkage).
@@ -430,7 +430,7 @@ module.exports = {
       patch(r,{status:'active'});
       if(!first('programs','company = {:c} && scope = "operator"',{c:r.id}))make('programs',{company:r.id,name:r.getString('name')+' Rewards',scope:'operator',status:'active',points_per_kwh:1,validity_days:365,referral_points:50});
       const u=first('users','company = {:c} && role = "operator"',{c:r.id});
-      if(u)make('notifications',{company:r.id,user:u.id,title:'Empresa aprovada',body:'Seu cadastro foi aprovado. Bem-vindo ao EV Intelligence!',read:false});
+      if(u)make('notifications',{company:r.id,user:u.id,title:'Empresa aprovada',body:'Seu cadastro foi aprovado. Bem-vindo ao Flashub!',read:false});
       audit('empresa.aprovada',r);return {ok:true};
     }
     if(action==='user_create') {

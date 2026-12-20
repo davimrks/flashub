@@ -1,4 +1,4 @@
-/* FlashMob map workspace */
+/* Flashub map workspace */
 .driver-shell.driver-shell-map{max-width:none;padding:20px 28px 100px}
 .driver-shell-map>header{max-width:1600px;margin:0 auto 18px}
 .fm-map{--fm-surface:#fff;--fm-muted:#6c787e;--fm-border:#dce3df;--fm-ink:#17251f;--fm-soft:#f3f6f3;--fm-accent:#c2ef32;--fm-accent-dark:#557710;max-width:1600px;margin:0 auto;color:var(--fm-ink);border:1px solid var(--fm-border);border-radius:18px;overflow:hidden;background:var(--fm-surface);box-shadow:0 14px 45px #152a2012}

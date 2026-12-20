@@ -36,7 +36,7 @@ export function GarageManager(){
   <Dialog open={!!draft} onOpenChange={v=>{if(!v&&!busy)setDraft(null)}}>
    {draft&&<DialogContent className="management-editor max-h-[90dvh] overflow-y-auto">
     <DialogTitle>{draft.id?'Editar item':'Cadastrar item'}</DialogTitle>
-    <DialogDescription>{draft.locked?'Este visual já foi resgatado. Nome, preço e disponibilidade podem mudar sem afetar quem o adquiriu.':'Escolha um modelo e uma cor. O valor será debitado uma única vez do FlashMob Rewards.'}</DialogDescription>
+    <DialogDescription>{draft.locked?'Este visual já foi resgatado. Nome, preço e disponibilidade podem mudar sem afetar quem o adquiriu.':'Escolha um modelo e uma cor. O valor será debitado uma única vez do Flashub Rewards.'}</DialogDescription>
     <form className="grid gap-4" onSubmit={e=>{e.preventDefault();void save()}}>
      <div className="garage-product"><Visual item={draft}/><b>{draft.name||'Novo item'}</b><strong>{number(draft.cost)} pts</strong></div>
      <label className="field">Nome<input required maxLength={60} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>

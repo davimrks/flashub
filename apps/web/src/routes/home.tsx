@@ -8,12 +8,12 @@ import { LandingFooter } from '@/components/home/landing-footer';
 
 export function meta({ matches, location }: Route.MetaArgs) {
 	return seo({ matches, location }, {
-		title: 'FlashMob — Inteligência comercial para eletropostos',
+		title: 'Flashub — Inteligência comercial para eletropostos',
 		description: 'A plataforma de eletromobilidade que conecta motoristas e operadores. Escolha seu perfil e transforme cada recarga em relacionamento.',
 		image: BRAND_IMAGE,
 		jsonLd: [
-			{ '@type': 'WebSite', name: 'FlashMob' },
-			{ '@type': 'Organization', name: 'FlashMob', description: 'Plataforma de inteligência comercial para eletromobilidade' },
+			{ '@type': 'WebSite', name: 'Flashub' },
+			{ '@type': 'Organization', name: 'Flashub', description: 'Plataforma de inteligência comercial para eletromobilidade' },
 		],
 	});
 }

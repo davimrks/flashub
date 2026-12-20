@@ -1,4 +1,4 @@
-# Miniaturas do Flash Hub
+# Miniaturas do Flashub
 
 As sete malhas GLB são modelagens originais e aproximadas para a garagem. O código em `tools/build-byd.mjs` gera os arquivos com Three.js a partir das proporções de comprimento, largura, altura e entre-eixos das fichas abaixo. Os detalhes da carroceria e dos acabamentos são interpretações. A fabricante não forneceu os modelos.
 

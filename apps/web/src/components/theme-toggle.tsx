@@ -1,2 +1,2 @@
-// FlashMob uses a permanent dark theme.
+// Flashub uses a permanent dark theme.
 export {};

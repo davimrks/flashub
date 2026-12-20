@@ -41,7 +41,7 @@ export function MapStationDetail({ station: s, distance, onClose }: { station: M
 				{s.price_notes && <DetailRow label="Observações do preço" value={s.price_notes} />}
 				{s.price_per_kwh ? <DetailRow label="Preço atualizado" value={s.price_updated ? formatDate(s.price_updated) : s.last_updated ? formatDate(s.last_updated) : 'Data não informada'} /> : null}
 				{s.price_source && <DetailRow label="Fonte do preço" value={s.price_source === 'automatic' ? 'Integração automática' : 'Atualização manual'} />}
-				<DetailRow label="Origem" value={s.source === 'openstreetmap' ? 'OpenStreetMap' : s.source === 'openchargemap' ? 'Open Charge Map' : s.source === 'ocpi' || s.source === 'api' ? 'Operadora' : 'Cadastro FlashMob'} />
+				<DetailRow label="Origem" value={s.source === 'openstreetmap' ? 'OpenStreetMap' : s.source === 'openchargemap' ? 'Open Charge Map' : s.source === 'ocpi' || s.source === 'api' ? 'Operadora' : 'Cadastro Flashub'} />
 				<DetailRow label="Confiabilidade" value={s.reliability === 'confirmed' ? 'Confirmado' : 'Pendente'} />
 				<DetailRow label="Última atualização" value={s.last_updated ? formatDate(s.last_updated) : 'Não informada'} />
 				<DetailRow label="Coordenadas" value={`${s.latitude.toFixed(7)}, ${s.longitude.toFixed(7)}`} />

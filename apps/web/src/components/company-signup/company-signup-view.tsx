@@ -64,7 +64,7 @@ export function CompanySignupView() {
 					</ul>
 				</div>
 				<div className="auth-art-content auth-art-footer flex items-center justify-between text-[10px] text-[#a7b1b9]">
-					<span>FlashMob © 2026</span>
+					<span>Flashub © 2026</span>
 					<span className="flex items-center gap-2">
 						<ShieldCheck size={13} /> Dados protegidos por perfil
 					</span>
@@ -107,7 +107,7 @@ export function CompanySignupView() {
 							<h2 className="text-3xl font-extrabold tracking-tight">Cadastre sua rede</h2>
 							<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
 								Preencha os dados da empresa e do responsável. A liberação acontece após
-								aprovação da administração da FlashMob.
+								aprovação da administração da Flashub.
 							</p>
 
 							<div className="mt-6 rounded-lg border border-border bg-secondary/40 p-4">

@@ -1,4 +1,4 @@
-/* FlashMob · dark surfaces and interaction tokens */
+/* Flashub · dark surfaces and interaction tokens */
 html.dark {
  color-scheme:dark; --night:#090e10; --surface:#101719; --raised:#182225; --line:#2c393d; 
  --quiet:#adbdb9; --paper:#f2f7f5; --lime:#c2ef32; --ink:#101608;
@@ -215,7 +215,7 @@ body:has(.cookie-banner){padding-bottom:var(--consent-height,160px)}
 .dark .map-picker-coords input{width:100%}
 .dark .map-picker-coords>*{min-width:0}
 
-/* FlashMob */
+/* Flashub */
 .dark .fm-map{--fm-accent:var(--lime);--fm-accent-dark:var(--lime);--fm-surface:var(--surface);--fm-soft:var(--raised);--fm-border:var(--line);--fm-ink:var(--paper);--fm-muted:var(--quiet)}
 .dark .charge-title{font-size:24px;font-weight:800;letter-spacing:-.055em;margin-bottom:16px}
 .dark .fm-map-quick{flex-wrap:wrap;gap:5px}
