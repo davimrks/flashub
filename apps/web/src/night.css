@@ -176,7 +176,7 @@ body:has(.cookie-banner){padding-bottom:var(--consent-height,160px)}
  .dark .fm-station-detail{bottom:var(--consent-height,0px);max-height:60dvh}
  .dark .fm-station-detail:has(details[open]){max-height:83dvh}
  .dark .fm-map-legend{bottom:32px}
- .dark .fm-map-stage{height:66dvh}
+ .dark .fm-map-stage{height:clamp(380px, calc(100dvh - 442px), 66dvh)}
  .dark .fm-map-toolbar .fm-toolbar-tag{display:none}
  .dark .import-steps{padding:12px 6px;gap:5px}.import-steps li{gap:4px}
 }
@@ -368,6 +368,7 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
   font-size:13px; line-height:1.4;
 }
 .position-tools span{padding:6px 10px}
+.map-options fieldset small{display:block;font-size:12px;line-height:1.4;color:var(--quiet);margin-top:7px}
 .position-tools button{min-height:44px;padding:0 11px;color:var(--lime);font-weight:750}
 .position-tools button:hover {text-decoration:underline}
 .fm-map-stage.adjusting .position-tools{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:95%}
@@ -922,3 +923,24 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 
 .dark .driver-nav{justify-content:center}
 @media(max-width:600px){.garage-tools{position:absolute;top:68px;right:0;display:flex;gap:6px}.garage-tools .btn:first-child span{display:none}.garage-tools .btn:first-child{min-width:44px;justify-content:center}.garage-hud .driver-identity{width:100%}}
+
+/* Motion is limited to interaction and one short reveal. */
+@media (prefers-reduced-motion: no-preference) {
+	.brand-mark, .brand-mark svg, .wallet-engraving {
+		transition: transform 320ms cubic-bezier(.2,.8,.25,1);
+	}
+	.brand:is(:hover,:focus-within) .brand-mark { transform: rotate(-9deg) scale(1.08); }
+	.brand:hover .brand-mark svg { transform: translate(1px,-1px) rotate(12deg); }
+	:is(.reward-surface, .operator-card):hover .wallet-engraving { transform: translateX(-3%) scale(1.08); }
+	.program-rewards .wallet-engraving { animation: flashub-arrive 620ms ease-out; }
+	@keyframes flashub-arrive { from { transform: translateX(12%); opacity: 0; } }
+	@media (hover: hover) {
+		:is(.operator-card,.perk-card,.conn-card,.rewards-action,.btn,.program-tools button,.program-tools a,.account-picker,.map-pills button) {
+			transition: translate 160ms ease-out, border-color 160ms, background-color 160ms, box-shadow 160ms;
+		}
+		:is(.operator-card,.perk-card,.conn-card,.rewards-action,.btn,.program-tools button,.program-tools a,.account-picker,.map-pills button):hover:not(:disabled) {
+			translate: 0 -2px;
+			box-shadow: 0 6px 16px #0002;
+		}
+	}
+}
