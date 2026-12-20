@@ -779,8 +779,8 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 }
 @media(max-width:760px){
  .prize-grid{grid-template-columns:minmax(0,1fr)}
- .dark .driver-nav{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));padding-inline:2px;gap:0}
- .dark .driver-nav button{min-width:0;font-size:clamp(10px,2.8vw,13px);padding-inline:0;letter-spacing:-.04em}
+ .dark .driver-nav{display:grid;width:100%;grid-template-columns:repeat(6,minmax(max-content,1fr));padding-inline:2px;gap:0}
+ .dark .driver-nav button{min-width:44px;font-size:clamp(10px,3vw,13px);padding-inline:1px;letter-spacing:-.035em}
  .prize-vacant{display:grid;justify-items:center;text-align:center;gap:10px}
  .garage-top,.garage aside,.prize-fields{padding:16px}
  .garage-top{padding-bottom:0}
