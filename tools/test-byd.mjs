@@ -15,7 +15,7 @@ for (const [brand, models] of Object.entries({
 			file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
 			'',
 		);
-		if (brand === 'byd' && ['song-plus', 'dolphin-mini'].includes(model)) {
+		if (['song-plus', 'dolphin-mini', 'ora-03', 'haval-h6'].includes(model)) {
 			assert.match(asset.extras.license, /^CC-BY-4.0/);
 			assert(asset.extras.author && asset.extras.source && asset.extras.changes);
 			assert(file.byteLength < 6000000);
@@ -35,7 +35,8 @@ for (const [brand, models] of Object.entries({
 			assert.equal(o.material.color.getHex(), o.material.name === 'BodyPaint' ? 0xd11372 : original);
 		});
 		assert(windows);
-		assert.equal(changed, 1);
+		if (model === 'song-plus') assert(changed >= 1);
+		else assert.equal(changed, 1);
 		assert(size.x > 1.6 && size.x < 2.6 && size.y > 1.4 && size.y < 2.1 && size.z > 3.7 && size.z < 5.6);
 		console.log(
 			model,

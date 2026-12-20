@@ -28,7 +28,7 @@ for (const [model, [L, W, H, B, r, base, roof, back, belt, nose, spokes]] of Obj
 	const ora = model.startsWith('ora-'),
 		haval = model === 'haval-h6';
 	const brand = ora || haval ? 'gwm' : 'byd';
-	if (['dolphin-mini', 'song-plus'].includes(model)) continue;
+	if (['dolphin-mini', 'song-plus', 'ora-03', 'haval-h6'].includes(model)) continue;
 	const out = 'apps/web/public/vehicles/' + brand + '/';
 	mkdirSync(out, { recursive: true });
 	const mini = model === 'dolphin-mini',

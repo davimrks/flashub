@@ -43,7 +43,6 @@ export async function loadCar(vehicle: Vehicle, signal: AbortSignal) {
 	// Never include evaluation meshes in the deployment or request them outside local development.
 	const samples: Record<string, [string, string]> = {
 		'BYD Seal': ['seal', 'Car_Paint'],
-		'BYD Song Plus': ['song-plus', 'CarPaint'],
 		'BYD Dolphin': ['dolphin', 'CarPaint_1'],
 		'BYD King': ['king', 'CarPaint'],
 		'BYD Atto 2': ['atto-2', 'Atto2phong1SG1'],

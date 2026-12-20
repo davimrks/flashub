@@ -1,43 +1,56 @@
 # Miniaturas do Flashub
 
-O seletor inclui seis BYD e três GWM. Os sete GLBs da distribuição cobrem cinco miniaturas e os dois modelos adaptados abaixo. King e Atto 2 usam a carroceria genérica quando não existe um modelo do administrador ou uma prévia disponível. A retirada de um modelo não exclui o veículo salvo. O motorista escolhe o substituto no perfil.
+O seletor inclui seis BYD e três GWM. Os sete GLBs da distribuição cobrem três miniaturas e os quatro modelos adaptados abaixo. King e Atto 2 usam a carroceria genérica quando não existe um modelo do administrador ou uma prévia disponível. A retirada de um modelo não exclui o veículo salvo. O motorista escolhe o substituto no perfil.
 
 ## Pesquisa de modelos para distribuição
 
-A consulta pública ao Sketchfab verificou disponibilidade para download, autoria declarada e licença por identificador. Os candidatos abaixo não foram importados como GLBs. O editor usa referências externas para inspecionar Seal, Dolphin, Ora 03 e Haval H6. A [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) permite uso comercial e adaptações com crédito, indicação de licença e de mudanças. A declaração do publicador não garante direitos sobre material de terceiros, marcas ou texturas. Antes de publicar uma conversão, conferir a origem, guardar a licença e testar a pintura e o desempenho.
+A consulta pública ao Sketchfab verificou disponibilidade para download, autoria declarada e licença por identificador. Foram baixados cinco GLBs pelo fluxo autenticado do Sketchfab. Conferimos autor, URL e licença em asset.extras com as páginas públicas. A verificação cobre a licença declarada e a correspondência dos arquivos. Não comprova por si só a titularidade de cada elemento. O editor usa referências externas para inspecionar Seal, Dolphin, Ora 03 e Haval H6. A [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) permite uso comercial e adaptações com crédito, indicação de licença e de mudanças. A declaração do publicador não garante direitos sobre material de terceiros, marcas ou texturas. Antes de publicar uma conversão, conferir a origem, guardar a licença e testar a pintura e o desempenho.
 
 | Veículo | Resultado | Próxima verificação |
 | --- | --- | --- |
 | Ora 5 EV | [CGTrader](https://www.cgtrader.com/3d-models/car/suv/2026-gwm-ora-5-ev-with-interior) e [3DExport](https://3dexport.com/3d-model-2026-gwm-ora-5-ev-with-interior-646812) apresentaram opções pagas. Não encontrei uma licença comercial gratuita. | Manter a miniatura original. O Ora 03 é outro veículo. |
-| Ora 03 | [Good Cat 03 ES11 por Nieve5677](https://sketchfab.com/3d-models/gwm-ora-good-cat-03-es11-97956f36470c4ec4aa5a85164d2e22f3), CC BY 4.0 | Conferir configuração, 482.967 faces antes da otimização. |
-| Haval H6 | [HEV 2024 por GARAGISTA](https://sketchfab.com/3d-models/haval-h6-hev-2024-5f4841ba0ea344b0b78f1938c6f3dd37) e [HEV 2025 por teenlin3](https://sketchfab.com/3d-models/haval-h6-2025-hev-d64c7c8ebc90403f9070c979b41385f2), CC BY 4.0 | Conferir a versão. Começar pelo 2024 com menos faces. |
+| Ora 03 | [Good Cat 03 ES11 por Nieve5677](https://sketchfab.com/3d-models/gwm-ora-good-cat-03-es11-97956f36470c4ec4aa5a85164d2e22f3), CC BY 4.0 | Instalado. A carroceria usa a superfície SteelBlue e o teto permanece contrastante. |
+| Haval H6 | [HEV 2024 por GARAGISTA](https://sketchfab.com/3d-models/haval-h6-hev-2024-5f4841ba0ea344b0b78f1938c6f3dd37) e [HEV 2025 por teenlin3](https://sketchfab.com/3d-models/haval-h6-2025-hev-d64c7c8ebc90403f9070c979b41385f2), CC BY 4.0 | Instalado o HEV 2024. O GLB registra o nome anterior vinishows-1753d1 e o mesmo identificador da publicação. |
 | Seal | [Performance AWD 2024 por Nazh Design](https://sketchfab.com/3d-models/2024-byd-seal-performance-awd-96ec5c34852f4c3090a755d4445f5e98), CC BY 4.0 | O autor informa conversão SKP. Verificar licença da fonte. |
 | Dolphin | [Premium Long Range 2024 por Nazh Design](https://sketchfab.com/3d-models/2024-byd-dolphin-premium-long-range-8d30880667524cf3abb9e3e66c5299b5), CC BY 4.0 | Mesma ressalva da conversão SKP. Conferir diferenças de acabamento. |
-| Song Plus / Seal U DM-i | [Song Plus por MattDoesBlender](https://sketchfab.com/3d-models/byd-song-plus-6cf3e9a4c5b0421ba98777973395f2c2), CC BY 4.0, sem ano confirmado | O [Seal U de 007](https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-c1ed22a7638a4cc3b9a4ad0b73d071f2) foi publicado depois do de Ddiaz com diferença de apenas duas faces e licença diferente. Não usar sem confirmar a cadeia de direitos. |
+| Song Plus / Seal U DM-i | [Song Plus por MattDoesBlender](https://sketchfab.com/3d-models/byd-song-plus-6cf3e9a4c5b0421ba98777973395f2c2), CC BY 4.0, sem ano confirmado. Instalado como Song Plus sem atribuir um ano. | O [Seal U de 007](https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-c1ed22a7638a4cc3b9a4ad0b73d071f2) foi publicado depois do de Ddiaz com diferença de apenas duas faces e licença diferente. Não usar sem confirmar a cadeia de direitos. |
 | King / Seal 5 DM-i | [Chazor por UZBEK 3D](https://sketchfab.com/3d-models/chazor-byd-c6aa9cb089bd4692a00b2d0ac6b0c038), CC BY 4.0 | Variante candidata. Confirmar frente, traseira e versão brasileira antes de associar. |
 | Atto 2 / Yuan Up | O arquivo gratuito identificado exige uso não comercial. | Manter a aproximação até encontrar uma alternativa autorizada. |
 
 ## Modelos adaptados do Sketchfab
 
-Duas malhas usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mantemos os créditos no GLB e na garagem. Cada modelo recebeu ajustes de geometria, pintura e vidros.
+Quatro malhas usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mantemos os créditos no GLB e na garagem. Cada modelo recebeu ajustes de geometria, pintura e vidros.
 
 - [2024 BYD Dolphin Mini](https://sketchfab.com/3d-models/2024-byd-dolphin-mini-c4a97baaadda487faa7ed90ecd1b057d) por [tonielpro520](https://sketchfab.com/tonielpro520). A pintura usa a superfície Carro_Pintura.
-- [2023 BYD Song Plus](https://sketchfab.com/3d-models/2023-byd-song-plus-46546075cf4a40d4b75f010685168b9f) por [Nazh Design](https://sketchfab.com/NazhDesign). O arquivo de origem do ZIP contém uma malha com cores por vértice. O conversor separa a carroceria branca, acabamentos, vidros e lanternas. Essa separação é uma aproximação.
+- Song Plus de MattDoesBlender, Ora 03 de Nieve5677 e Haval H6 de GARAGISTA. Links de origem na tabela acima. Os modelos foram simplificados, orientados para a câmera e ajustados em escala, vidros e pintura. O catálogo administrativo tem prioridade. Os créditos da garagem exibem os autores, a fonte e a licença.
+- A pesquisa adicional pelo Ora 5 encontrou também a oferta paga da [3DModels](https://3dmodels.org/3d-models/gwm-ora-5-2026/). Não há substituição pelo Ora 03.
+- Seal e Dolphin de Nazh Design permanecem fora da distribuição. Os arquivos confirmam CC BY, mas não identificam a licença do SKP de origem.
 
-Para reproduzir com gltfpack 0.25.0, use os arquivos originais como mini.glb e song.glb em uma pasta temporária. Execute a partir da raiz e ajuste os caminhos de entrada e saída.
+### Reprodução e integridade
+
+SHA-256 dos originais baixados antes da otimização
+
+    97de40b044a7f6661c8e6f64bae7eafd43adf8fc073c98ba2d1d9539537e5949  byd_song_plus.glb
+    1ccb4d46a49e499a5859af482351146efbb3049f667269be8f2b7ec63f426f63  gwm_ora_good_cat_03_es11.glb
+    44dd521db2a3dd78ce13a9c911be97003111f7b6f19d480259a0d9e0a1f180f1  haval_h6_hev_2024.glb
+    257eea5b706f8af75ca38280fe3a8546faed77810d77422ca9950d88677c2717  2024_byd_seal_performance_awd.glb
+    a486806bcc3ffb9c2c13990fc76f0e79a35ffe12383975e7127f8e02a42c1616  2024_byd_dolphin_premium_long_range.glb
+
+Para reproduzir com gltfpack 0.25.0, use os arquivos originais como mini.glb e os três GLBs instalados em uma pasta temporária. Execute a partir da raiz e ajuste os caminhos de entrada e saída.
 
     gltfpack -i mini.glb -o mini-packed.glb -si 0.8 -km -noq -ke
     node tools/prepare-sketchfab.mjs dolphin-mini mini.glb mini-packed.glb
-    node tools/song-plus.mjs song.glb song-mesh.glb
-    gltfpack -i song-mesh.glb -o song-packed.glb -si 0.55 -km -noq
-    node tools/prepare-sketchfab.mjs song-plus song.glb song-packed.glb
+    gltfpack -i byd_song_plus.glb -o song-plus-packed.glb -si 0.23 -km -ke -noq
+    gltfpack -i gwm_ora_good_cat_03_es11.glb -o ora-03-packed.glb -si 0.23 -km -ke -noq
+    gltfpack -i haval_h6_hev_2024.glb -o haval-h6-packed.glb -si 0.23 -km -ke -noq
+    node tools/prepare-fleet.mjs .
     node tools/test-byd.mjs
 
 O catálogo do administrador mantém prioridade. O modelo local funciona sem sessão do Sketchfab. O visualizador externo nos créditos exige internet.
 
 ## Miniaturas originais
 
-As outras cinco malhas GLB são modelagens originais e aproximadas para a garagem. O código em `tools/build-byd.mjs` gera os arquivos com Three.js a partir das proporções de comprimento, largura, altura e entre-eixos de fichas técnicas e estimativas visuais. Os detalhes da carroceria e dos acabamentos são interpretações. As malhas são interpretações próprias, sem arquivos CAD de fábrica.
+As outras três malhas GLB são modelagens originais e aproximadas para a garagem. O código em `tools/build-byd.mjs` gera os arquivos com Three.js a partir das proporções de comprimento, largura, altura e entre-eixos de fichas técnicas e estimativas visuais. Os detalhes da carroceria e dos acabamentos são interpretações. As malhas são interpretações próprias, sem arquivos CAD de fábrica.
 
 - [Dolphin Mini](https://www.byd.com/content/dam/byd-site/br/fichas-tecnicas-2026/356.1575.7802.4%20-%20FICHA%20TECNICA%20DOLPHIN%20MINI_v4.pdf#page=2)
 - [Dolphin](https://www.byd.com/content/dam/byd-site/br/fichas-t%C3%A9cnicas---update-2025/agosto/Ficha_Tecnica_Dolphin_08_09_2025.pdf#page=2)
@@ -71,7 +84,7 @@ As variantes geradas localmente incluem para-brisa curvo translúcido, bancos, e
 
 ## Garagem interativa
 
-O painel central exibe a marca do cabeçalho. A lousa usa uma ilustração de convites e o carregador mostra potência nominal e dois conectores em uma textura estática, sem telemetria. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
+A lousa usa um roteiro pontilhado e uma silhueta urbana. A oficina recebeu luminárias, uma planta e um terminal com cobertura iluminada. O painel central exibe a marca do cabeçalho. A lousa usa uma ilustração de convites e o carregador mostra potência nominal e dois conectores em uma textura estática, sem telemetria. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
 
 A restauração não altera os registros do veículo, itens adquiridos ou iluminação selecionada. Para revisar, abra Perfil, confira as posições de Indicações, Conquistas, Meu perfil e Conexões, gire a câmera e restaure o ângulo. Validação visual no Chrome em 1280 × 800 e 390 × 844. As carrocerias geradas continuam aproximadas.
 
@@ -87,6 +100,6 @@ Os cinco arquivos de Ddiaz Design têm licença [CC BY-NC-SA 4.0](https://creati
 | King | king.glb | [Seal 5 DM-i 2025](https://sketchfab.com/models/c3bdefa332384e95a9fd249d0abb25c3) |
 | Atto 2 | atto-2.glb | [Atto 2 2024](https://sketchfab.com/models/2e04b67017ed49e982a1f0737eb7f0ae) |
 
-Os arquivos originais foram simplificados com gltfpack 0.25.0 usando -si 0.35 -km -ke. O carregador ajusta escala e material de pintura. Na ausência dos arquivos, continuam disponíveis o Song Plus 2023 atribuído a Nazh Design e as aproximações locais. King e Atto 2 usam a carroceria genérica na ausência de um modelo licenciado.
+Os arquivos originais foram simplificados com gltfpack 0.25.0 usando -si 0.35 -km -ke. O carregador ajusta escala e material de pintura. Na ausência dos arquivos, continuam disponíveis as aproximações locais. A prévia antiga de Song Plus foi desativada para que o modelo de MattDoesBlender seja exibido também no desenvolvimento. King e Atto 2 usam a carroceria genérica na ausência de um modelo licenciado.
 
 O catálogo em apps/web/src/lib/vehicle-colors.ts registra uma edição de referência, a fonte e os tons aproximados por modelo. As amostras RGB não são códigos de oficina. Os nomes comerciais equivalentes identificam representações para a garagem. Não há seleção de ano ou acabamento. Uma cor anterior fora da paleta permanece no registro até que o motorista escolha uma nova pintura e salve. O seletor livre é reservado ao cadastro manual de modelos desconhecidos. A restrição da paleta é feita na interface.

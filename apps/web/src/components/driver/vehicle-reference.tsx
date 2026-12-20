@@ -19,9 +19,9 @@ const references: Record<string, Reference> = {
 	'BYD Dolphin Mini': ['c4a97baaadda487faa7ed90ecd1b057d', 'Dolphin Mini 2024', 'tonielpro520'],
 	'BYD Dolphin': ['8d30880667524cf3abb9e3e66c5299b5', 'Dolphin Premium Long Range 2024', 'Nazh Design'],
 	'BYD Seal': ['96ec5c34852f4c3090a755d4445f5e98', 'Seal Performance AWD 2024', 'Nazh Design'],
-	'BYD Song Plus': ['46546075cf4a40d4b75f010685168b9f', 'Song Plus 2023', 'Nazh Design'],
+	'BYD Song Plus': ['6cf3e9a4c5b0421ba98777973395f2c2', 'Song Plus', 'MattDoesBlender'],
 	'GWM Ora 03': ['97956f36470c4ec4aa5a85164d2e22f3', 'Ora Good Cat 03 ES11', 'Nieve5677'],
-	'GWM Haval H6': ['5f4841ba0ea344b0b78f1938c6f3dd37', 'Haval H6 HEV 2024', 'GARAGISTA'],
+	'GWM Haval H6': ['5f4841ba0ea344b0b78f1938c6f3dd37', 'Haval H6 HEV 2024', 'GARAGISTA (vinishows-1753d1)'],
 };
 
 export function VehicleReference({ vehicle }: { vehicle: Vehicle }) {
@@ -71,7 +71,7 @@ export function GarageReference({
 	preview: boolean;
 }) {
 	const name = vehicle.brand + ' ' + vehicle.model;
-	if (!preview && name !== 'BYD Dolphin Mini' && name !== 'BYD Song Plus') return null;
+	if (!preview && !installed) return null;
 	const row = preview ? previews[name] : references[name];
 	if (!row) return null;
 	const [id, title, author] = row;
@@ -81,24 +81,24 @@ export function GarageReference({
 			<DialogTrigger asChild>
 				<button
 					type="button"
-					aria-label={installed ? 'Créditos e modelo original no Sketchfab' : 'Ver BYD no Sketchfab'}
+					aria-label={installed ? 'Créditos e modelo original no Sketchfab' : 'Ver no Sketchfab'}
 					className="btn"
 				>
 					{installed ? 'Créditos' : 'Ver 3D'}
 				</button>
 			</DialogTrigger>
 			<DialogContent className="w-[94vw] max-w-5xl max-h-[92dvh] overflow-y-auto">
-				<DialogTitle>BYD {title}</DialogTitle>
+				<DialogTitle>{vehicle.brand} {title}</DialogTitle>
 				<DialogDescription>
 					{installed
 						? 'Na garagem, adaptamos a geometria, os vidros e a pintura.'
 						: 'Gire e aproxime o carro no Sketchfab.'}{' '}
-					A pintura original do modelo aparece apenas nesta visualização.
+					A garagem usa uma versão simplificada com pintura personalizada. Aqui está o modelo original.
 				</DialogDescription>
 				<iframe
 					{...{ credentialless: '' }}
 					className="w-full h-[min(56dvh,58vw)] rounded-xl"
-					title={'BYD ' + title}
+					title={vehicle.brand + ' ' + title}
 					src={url + '/embed?autostart=1'}
 					allowFullScreen
 					allow="autoplay; fullscreen"
