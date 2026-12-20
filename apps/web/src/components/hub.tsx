@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Gift,MapPin} from 'lucide-react';
+import {Gift,MapPin,Coffee,Citrus,Car,Croissant} from 'lucide-react';
 import {evAction,errorText} from '@/lib/ev';
 import './hub.css';
 
@@ -14,7 +14,8 @@ export function useHub(manage=false){
  return ()=>{active=false}},[manage,rev]);
  return {...data,error,busy,reload:()=>refresh(i=>i+1)};
 }
-export function Cover({theme='lime',photo,label}:{theme?:string;photo?:string;label:string}){
- return <div className={'perk-cover '+theme}>{photo?<img src={photo} alt="" loading="lazy"/>:<Gift size={75} strokeWidth={1.4}/>}<span><MapPin size={14}/>{label}</span></div>
+export function Cover({theme='lime',photo,label,title=''}:{theme?:string;photo?:string;label:string;title?:string}){
+ const Icon=/café|cappuccino|espresso/i.test(title)?Coffee:/suco|vitamina/i.test(title)?Citrus:/lavagem|estética automotiva/i.test(title)?Car:/pão|pães|sanduíche/i.test(title)?Croissant:Gift;
+ return <div className={'perk-cover '+theme}>{photo?<img src={photo} alt="" loading="lazy"/>:<Icon size={75} strokeWidth={1.4}/>}<span><MapPin size={14}/>{label}</span></div>
 }
 export const untilLabel=(v:string)=>v.split('-').reverse().join('/');

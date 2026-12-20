@@ -62,3 +62,27 @@ O teste de premiações usa um banco temporário e cobre também parceiros, vale
 ## Publicação
 
 O repositório privado guarda código e modelos, sem dados da instalação. O envio de commits não publica o site. Antes de disponibilizar o serviço, configure domínio, HTTPS, SMTP, credenciais de servidor, cópias de segurança e restauração. Valide os acessos com perfis separados e as regras dos prêmios antes de abrir uma campanha real.
+
+## Demonstração local de benefícios
+
+A base local de desenvolvimento recebeu dois vínculos de operadora para o motorista de demonstração, com carteiras de saldo inicial zero. Os parceiros e ofertas são fictícios, válidos apenas no teste até 31/12/2027. Cada oferta começou com 25 unidades gratuitas. Estes dados não são semeados em uma instalação nova.
+
+| Ponto | Comércio de teste | Oferta | Rede |
+| --- | --- | --- | --- |
+| ParkShopping, Brasília | Café Aurora | Cappuccino da casa | Flash Hub Demo |
+| ParkShopping, Brasília | Pão da Vila | Dupla de pães de queijo | Voltz Sul Demo |
+| Iguatemi, São Paulo | Pit Stop Verde | Suco natural | Voltz Sul Demo |
+| Eldorado, São Paulo | Estúdio Brilho | Lavagem externa | Flash Hub Demo |
+
+Em Benefícios → Comércios, escolha um dos três destaques ou abra Ver todos para filtrar o catálogo completo por nome, endereço ou cidade. Em Operadoras, confira as duas ofertas por rede. O saldo exibido pertence à operadora selecionada. Os cartões usam a foto cadastrada ou uma ilustração conforme o benefício.
+
+### Retirar dados de teste
+
+- O administrador abre Benefícios, escolhe o ponto, exclui cada oferta sem resgates e depois o respectivo comércio. Uma oferta com vales fica inativa para preservar o histórico. Pause o parceiro se ainda houver ofertas vinculadas.
+- Na gestão de Fidelidade e recompensas, o gestor pode excluir ofertas da própria operadora. Ele não pode excluir cadastros de comércios compartilhados nem gerenciar outras redes.
+- Desvincular remove somente o vínculo de demonstração e a carteira de operadora vazia. Sessões, movimentações ou vales impedem a remoção. A empresa, o perfil e o programa permanecem cadastrados.
+- Os testes isolados de PocketBase cobrem escopo de gestor, bloqueio entre empresas, exclusão, arquivamento e remoção de vínculos. Não apague a base para repetir o teste.
+
+### Personalização
+
+Em Perfil → Personalizar, o botão Usar aplica imediatamente o item adquirido e mantém a coleção aberta. A opção Em uso identifica a escolha atual de cada categoria. Novos resgates continuam exigindo confirmação. A validação visual incluiu desktop e viewport de 390 × 844, com aplicação e restauração de uma capa.

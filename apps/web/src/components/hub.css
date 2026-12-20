@@ -98,7 +98,7 @@
  .perk-selector header h2{font-size:15px}
  .perk-selector header button{font-size:12px;flex-shrink:0}
  .perk-options button.perk-choice{padding:12px}
- .perk-controls>div[role=group]{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+ .perk-controls>div[role=group]{display:flex;flex-wrap:wrap;gap:6px}
  .perk-controls>div[role=group]>button{flex-shrink:0}
 }
 
@@ -107,3 +107,5 @@
 .hub-page .perks-hero>div{margin-top:12px}
 @container(min-width:820px){.hub-page .perks-hero{padding-right:360px}.hub-page .perks-hero>div{position:absolute;right:24px;top:50%;transform:translateY(-50%);margin:0}}
 @container(max-width:540px){.hub-page .perks-hero{padding:16px}.hub-page .perks-hero>div{font-size:12px}.hub-page .perks-hero :is(a,b){padding:9px}}
+
+.dark .station-browser label input:focus-visible{outline:none!important;box-shadow:none}

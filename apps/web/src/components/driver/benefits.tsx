@@ -103,7 +103,7 @@ export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;
  {hub.error&&<button className="error-box" onClick={hub.reload}>{hub.error} Tentar novamente</button>}
  {hub.busy?<p role="status">Buscando parceiros…</p>:visible.length||skins.length?<div className="perk-grid">{visible.map(({x,o,m,p,w,missing})=>
  <article className="perk" key={x.id}>
- <Cover theme={o?.theme} photo={o?.photo} label={m?.place||p?.name||'Geral'}/>
+ <Cover title={x.name} theme={o?.theme} photo={o?.photo} label={m?.place||p?.name||'Geral'}/>
  <div className="perk-copy">
  <small>{m?.name||x.financier} {m?.city&&' · '+m.city}</small>
  <h2>{x.name}</h2><p>{x.description}</p>
@@ -116,7 +116,7 @@ export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;
  <small>Garagem · {categories[i.kind]}</small><h2>{i.name}</h2><p>{i.kind==='cover'?'Uma nova capa para o seu perfil.':i.kind==='light'?'Mude a luz da sua garagem.':'Dê um toque pessoal ao seu avatar.'}</p>
  <div className="perk-cost"><b>{i.owned?'Na coleção':i.cost?number(i.cost)+' pts':'Grátis'}</b><span>Permanente</span></div>
  <span className="btn">{i.owned?'Personalizar':'Ver na loja'} <ArrowRight size={16}/></span></div></Link>)}
-</div>:!hub.error&&!(scope==='operator'&&!operator)&&!(scope==='merchant'&&!station)&&(scope==='merchant'?!failed&&places&&<p className="perk-empty">{local?'Este eletroposto ainda não tem ofertas de comércios.':station?'Este ponto está indisponível. Selecione outro no mapa.':'Escolha um eletroposto para ver as ofertas dos parceiros locais.'}</p>:scope==='operator'&&!operators.length?null:<p className="perk-empty">{scope==='operator'&&!operator?'Escolha uma operadora para ver os benefícios.':'Nenhuma oferta disponível nesta seleção.'}</p>)}
+</div>:!hub.error&&!(scope==='operator'&&!operator)&&!(scope==='merchant'&&!station)&&(scope==='merchant'?!failed&&places&&<p className="perk-empty">{local?'Este eletroposto ainda não tem ofertas de comércios.':station?'Este ponto está indisponível. Selecione outro no mapa.':'Escolha um eletroposto para ver as ofertas dos parceiros locais.'}</p>:<p className="perk-empty">Nenhuma oferta disponível nesta seleção.</p>)}
  {garage.error&&<button onClick={garage.reload}>Recarregar loja</button>}
  <section id="meus-vales"><h2>Meus códigos</h2>
  {!coupons.length&&<p>Seus códigos aparecem aqui depois do resgate.</p>}
