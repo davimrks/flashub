@@ -1,0 +1,125 @@
+.hub-page .perk-controls > .perk-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	justify-content: space-between;
+	align-items: center;
+}
+.perk-toolbar > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.perk-toolbar .perk-layout {
+	margin-left: auto;
+	gap: 2px;
+	border-radius: 15px;
+	background: #111d1f;
+	padding: 3px;
+	border: 1px solid #344446;
+}
+.perk-toolbar .perk-layout button {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	padding: 0 13px;
+	border-radius: 11px;
+	border: 0;
+	background: transparent;
+}
+.perk-toolbar .perk-layout button[aria-pressed='true'] {
+	background: #2e412b;
+	color: #d4fa78;
+}
+.hub-page[data-layout='list'] .perk-grid {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 10px;
+}
+.hub-page[data-layout='list'] .perk {
+	display: grid;
+	grid-template-columns: minmax(150px, 21%) minmax(0, 1fr);
+	align-items: stretch;
+}
+.hub-page[data-layout='list'] .perk :is(.perk-cover, .skin-scene) {
+	height: 100%;
+	min-height: 125px;
+	min-width: 0;
+	overflow: hidden;
+	position: relative;
+}
+.hub-page[data-layout='list'] .perk-copy {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 24px;
+	row-gap: 5px;
+	align-content: center;
+	overflow-wrap: anywhere;
+}
+.hub-page[data-layout='list'] .perk-copy > * {
+	grid-column: 1;
+}
+.hub-page[data-layout='list'] .perk-copy .btn {
+	grid-column: 2;
+	grid-row: 1/5;
+	align-self: center;
+	margin: 0;
+	min-height: 44px;
+}
+.hub-page[data-layout='list'] .perk-copy .perk-cost {
+	justify-content: flex-start;
+	margin: 4px 0 0;
+}
+@media (max-width: 760px) {
+	.hub-page[data-layout='list'] .perk {
+		grid-template-columns: 28% minmax(0, 1fr);
+	}
+	.hub-page[data-layout='list'] .perk-copy {
+		display: flex;
+		padding: 12px;
+		gap: 6px;
+	}
+	.hub-page[data-layout='list'] .perk-copy h2 {
+		font-size: 16px;
+	}
+	.hub-page[data-layout='list'] .perk-copy .btn {
+		width: 100%;
+		margin-top: auto;
+		padding-inline: 5px;
+		font-size: 13px;
+	}
+	.hub-page[data-layout='list'] .perk-cover span {
+		left: 4px;
+		right: 4px;
+		font-size: 10px;
+		padding: 4px;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.hub-page[data-layout='list'] .skin-scene > * {
+		scale: 0.62;
+	}
+	.hub-page .perk-toolbar > div:first-child button {
+		min-height: 44px;
+		font-size: 12px;
+		padding: 8px 11px;
+	}
+}
+
+@media (max-width: 600px) {
+	.hub-page .perk-controls > .perk-toolbar {
+		gap: 6px;
+	}
+	.perk-toolbar > div[aria-label='Filtrar benefícios'] {
+		flex: 1 1 100%;
+		flex-wrap: wrap;
+		padding-block: 3px;
+	}
+	.perk-toolbar > div[aria-label='Filtrar benefícios'] button {
+		white-space: nowrap;
+	}
+	.hub-page .perk-controls {
+		margin-bottom: 0;
+	}
+}

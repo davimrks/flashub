@@ -1,8 +1,19 @@
+import './benefit-layout.css';
 import { normalizeMapText } from '@/lib/map-catalogue';
 import type { MapStation } from '@/lib/map-stations';
 import { useEffect, useState } from 'react';
 import { Link, useRevalidator, useSearchParams } from 'react-router';
-import { ArrowRight, Ticket, Check, Zap, ChevronRight, Search, MapPin } from 'lucide-react';
+import {
+	LayoutGrid,
+	List,
+	ArrowRight,
+	Ticket,
+	Check,
+	Zap,
+	ChevronRight,
+	Search,
+	MapPin,
+} from 'lucide-react';
 import { evAction, errorText, number, date } from '@/lib/ev';
 import type { WorkspaceData } from '@/lib/workspace-data';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog';
@@ -22,6 +33,22 @@ export function BenefitsContent({
 		garage = useInventory();
 	const [params, setParams] = useSearchParams(),
 		station = params.get('ponto') || '';
+	const [listMode, setListMode] = useState(false);
+	useEffect(() => {
+		try {
+			setListMode(localStorage.getItem('flashub.benefits.layout') === 'list');
+		} catch {
+			/* Storage is optional. */
+		}
+	}, []);
+	function changeLayout(list: boolean) {
+		setListMode(list);
+		try {
+			localStorage.setItem('flashub.benefits.layout', list ? 'list' : 'cards');
+		} catch {
+			/* Keep the selection in memory. */
+		}
+	}
 	const [selected, select] = useState(''),
 		[busy, wait] = useState(false);
 	const [failure, fail] = useState(''),
@@ -245,7 +272,7 @@ export function BenefitsContent({
 		</div>
 	);
 	return (
-		<main className="hub-page">
+		<main className="hub-page" data-layout={listMode ? 'list' : 'cards'}>
 			<header className="perks-hero">
 				<span className="perk-kicker">
 					<Zap size={15} fill="currentColor" /> FLASHUB REWARDS
@@ -267,18 +294,30 @@ export function BenefitsContent({
 				</div>
 			</header>
 			<section className="perk-controls">
-				<div role="group" aria-label="Filtrar benefícios">
-					{[
-						['all', 'Todos'],
-						['merchant', 'Comércios'],
-						['operator', 'Operadoras'],
-						['general', 'Flashub'],
-						['now', 'Tenho saldo'],
-					].map(([k, v]) => (
-						<button key={k} aria-pressed={scope === k} onClick={() => choose(k)}>
-							{v}
+				<div className="perk-toolbar">
+					<div role="group" aria-label="Filtrar benefícios">
+						{[
+							['all', 'Todos'],
+							['merchant', 'Comércios'],
+							['operator', 'Operadoras'],
+							['general', 'Flashub'],
+							['now', 'Tenho saldo'],
+						].map(([k, v]) => (
+							<button key={k} aria-pressed={scope === k} onClick={() => choose(k)}>
+								{v}
+							</button>
+						))}
+					</div>
+					<div className="perk-layout" role="group" aria-label="Visualização dos benefícios">
+						<button aria-pressed={!listMode} onClick={() => changeLayout(false)}>
+							<LayoutGrid size={17} />
+							Cards
 						</button>
-					))}
+						<button aria-pressed={listMode} onClick={() => changeLayout(true)}>
+							<List size={18} />
+							Lista
+						</button>
+					</div>
 				</div>
 				{scope === 'merchant' &&
 					(failed ? (
