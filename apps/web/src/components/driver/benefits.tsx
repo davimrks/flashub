@@ -1,4 +1,6 @@
-import {useState} from 'react';
+import {normalizeMapText} from '@/lib/map-catalogue';
+import type {MapStation} from '@/lib/map-stations';
+import {useEffect,useState} from 'react';
 import {Link,useRevalidator,useSearchParams} from 'react-router';
 import {ArrowRight,Ticket,Check,Zap} from 'lucide-react';
 import {evAction,errorText,number,date} from '@/lib/ev';
@@ -10,18 +12,38 @@ import {useInventory,Visual,categories} from '../garage-items';
 export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;onPrograms:()=>void}){
  const r=workspace.records,rv=useRevalidator(),hub=useHub(),garage=useInventory();
  const [params,setParams]=useSearchParams(),station=params.get('ponto')||'';
- const [scope,filter]=useState('all'),[selected,select]=useState(''),[busy,wait]=useState(false);
+ const [selected,select]=useState(''),[busy,wait]=useState(false);
  const [failure,fail]=useState(''),[code,show]=useState(''),[key,operation]=useState('');
- const places=[...new Map(hub.merchants.map(m=>[m.station,m])).values()];
- const local=places.find(m=>m.station===station);
+ const scope=station?'merchant':params.get('tipo')||'all';
+ const operators=hub.operators||[];
+ const operator=operators.length===1?operators[0].id:params.get('rede')||'';
+ const [places,setPlaces]=useState<MapStation[]|null>(null),[term,search]=useState('');
+ const [failed,setFailed]=useState(false),[attempt,retry]=useState(0);
+ useEffect(()=>{
+  if(scope!=='merchant')return;
+  const c=new AbortController();
+  setFailed(false);setPlaces(null);
+  fetch('/api/map/stations?catalogue=1',{method:'POST',signal:c.signal})
+   .then(res=>{if(!res.ok)throw Error();return res.json() as Promise<{stations:MapStation[]}>})
+   .then(({stations})=>{if(!c.signal.aborted)setPlaces(Array.from(new Map(stations.map(s=>[s.source_id,s])).values()).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')))})
+   .catch(()=>{if(!c.signal.aborted)setFailed(true)});
+  return ()=>c.abort();
+ },[scope,attempt]);
+ function choose(tipo:string,extra:Record<string,string>={}){
+  search('');setParams({aba:'beneficios',tipo,...extra});
+ }
+ const local=places?.find(s=>s.id===station);
+ const matches=places?.filter(s=>s.id===station||normalizeMapText([s.name,s.city,s.state,s.address,s.operator_name].join(' ')).includes(normalizeMapText(term)));
  const cards=r.rewards.flatMap(x=>{
   const o=hub.offers.find(o=>o.reward===x.id),m=hub.merchants.find(m=>m.id===o?.merchant);
-  const p=r.programs.find(p=>p.id===x.program),w=r.wallets.find(w=>w.program===x.program);
-  if(x.status!=='active'||(x.station_id&&(!m||m.station!==x.station_id))||(station&&m?.station!==station))return [];
+  const p=r.programs.find(p=>p.id===x.program),w=r.wallets.find(w=>w.program===x.program&&w.user===workspace.user?.id);
+  if(x.status!=='active'||(x.station_id&&(!m||m.station!==x.station_id)))return [];
+  if(scope==='merchant'&&(!local||m?.station!==station))return [];
+  if(scope==='operator'&&(p?.scope!=='operator'||!operators.some(v=>v.id===operator&&v.id===p.company)))return [];
   return [{x,o,m,p,w,missing:Math.max(0,x.points_cost-(w?.balance||0))}]
  });
- const visible=cards.filter(({p,x,w,missing})=>scope==='all'||scope===p?.scope||(scope==='now'&&w&&!missing&&x.stock>0));
- const skins=station||scope==='operator'?[]:garage.items.filter(i=>i.active&&(scope!=='now'||i.cost<=garage.balance&&!i.owned));
+ const visible=cards.filter(({p,x,w,missing})=>scope==='merchant'||scope==='all'||scope===p?.scope||(scope==='now'&&w&&!missing&&x.stock>0));
+ const skins=scope==='merchant'||scope==='operator'?[]:garage.items.filter(i=>i.active&&(scope!=='now'||i.cost<=garage.balance&&!i.owned));
  const item=cards.find(c=>c.x.id===selected);
  const coupons=r.redemptions.filter(c=>c.user===workspace.user?.id||r.wallets.some(w=>w.id===c.wallet&&w.user===workspace.user?.id));
  async function redeem(){
@@ -38,11 +60,16 @@ export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;
  <div><b>{number(garage.balance)} pontos Flash</b><a href="#meus-vales"><Ticket size={18}/>Meus códigos · {coupons.filter(c=>c.status==='available').length}</a></div>
  </header>
  <section className="perk-controls">
- <label>Eletroposto<select value={station} onChange={e=>{setParams({aba:'beneficios',...(e.target.value?{ponto:e.target.value}:{})});filter('all')}}>
- <option value="">Todos os pontos e benefícios gerais</option>
- {station&&!local&&<option value={station}>Eletroposto selecionado no mapa</option>}
- {places.map(m=><option value={m.station} key={m.station}>{m.place} · {m.city} · {m.street}</option>)}</select></label>
- <div>{[['all','Todos'],['now','Tenho saldo'],['general','FlashMob'],['operator','Operadoras']].map(([k,v])=><button key={k} aria-pressed={scope===k} onClick={()=>filter(k)}>{v}</button>)}</div>
+ <div role="group" aria-label="Filtrar benefícios">{[['all','Todos'],['merchant','Comércios'],['operator','Operadoras'],['general','Flashub'],['now','Tenho saldo']].map(([k,v])=><button key={k} aria-pressed={scope===k} onClick={()=>choose(k)}>{v}</button>)}</div>
+ {scope==='merchant'&&(failed?<button onClick={()=>retry(i=>i+1)}>Falha ao consultar o mapa. Tentar novamente</button>:!places?<p role="status">Consultando o mapa…</p>:<>
+ <label>Buscar no mapa<input type="search" placeholder="Nome, cidade ou endereço" value={term} onChange={e=>search(e.target.value)}/></label>
+ <label>Eletroposto<select value={local?.id||''} onChange={e=>choose('merchant',{ponto:e.target.value})}>
+ <option value="">{matches?.length?'Selecione um eletroposto':'Nenhum eletroposto encontrado'}</option>
+ {matches?.map(s=><option value={s.id} key={s.id}>{[s.name,s.city,s.state,s.address].filter(Boolean).join(' · ')}</option>)}</select></label>
+ </>)}
+ {scope==='operator'&&!hub.busy&&!hub.error&&(operators.length?<label>Suas operadoras<select value={operator} onChange={e=>choose('operator',{rede:e.target.value})}>
+ <option value="" disabled>Selecione a operadora</option>
+ {operators.map(op=><option key={op.id} value={op.id}>{op.name}</option>)}</select></label>:<p>Você ainda não tem operadoras vinculadas. <button onClick={onPrograms}>Ver programas</button></p>)}
  </section>
  {hub.error&&<button className="error-box" onClick={hub.reload}>{hub.error} Tentar novamente</button>}
  {hub.busy?<p role="status">Buscando parceiros…</p>:visible.length||skins.length?<div className="perk-grid">{visible.map(({x,o,m,p,w,missing})=>
@@ -60,7 +87,7 @@ export function BenefitsContent({workspace,onPrograms}:{workspace:WorkspaceData;
  <small>Garagem · {categories[i.kind]}</small><h2>{i.name}</h2><p>{i.kind==='cover'?'Uma nova capa para o seu perfil.':i.kind==='light'?'Mude a luz da sua garagem.':'Dê um toque pessoal ao seu avatar.'}</p>
  <div className="perk-cost"><b>{i.owned?'Na coleção':i.cost?number(i.cost)+' pts':'Grátis'}</b><span>Permanente</span></div>
  <span className="btn">{i.owned?'Personalizar':'Ver na loja'} <ArrowRight size={16}/></span></div></Link>)}
-</div>:!hub.error&&<p className="perk-empty">{station?'Nenhuma oferta para este ponto nesta seleção.':'Nenhuma oferta de comércio nesta seleção.'} {station&&<Link to="/motorista?aba=beneficios" onClick={()=>filter('all')}>Ver todos os pontos →</Link>}</p>}
+</div>:!hub.error&&(scope==='merchant'?!failed&&places&&<p className="perk-empty">{local?'Este eletroposto ainda não tem ofertas de comércios.':station?'Este ponto está indisponível. Selecione outro no mapa.':'Escolha um eletroposto para ver as ofertas dos parceiros locais.'}</p>:scope==='operator'&&!operators.length?null:<p className="perk-empty">{scope==='operator'&&!operator?'Escolha uma operadora para ver os benefícios.':'Nenhuma oferta disponível nesta seleção.'}</p>)}
  {garage.error&&<button onClick={garage.reload}>Recarregar loja</button>}
  <section id="meus-vales"><h2>Meus códigos</h2>
  {!coupons.length&&<p>Seus códigos aparecem aqui depois do resgate.</p>}

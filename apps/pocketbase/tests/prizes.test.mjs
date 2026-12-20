@@ -79,6 +79,8 @@ writeFileSync(join(migrations,'1797600008_test.js'),"migrate(app=>{const $app=ap
  denied(()=>call(admin,'offer_save',{...offer,station:other.id}));
  denied(()=>call(admin,'offer_save',{...offer,until:'2020-01-01'}));
  call(admin,'offer_save',offer);
+ check(call(a,'hub_list').operators.map(o=>o.name).join(',')==='Alpha,Beta','both operator links');
+ check(call(b,'hub_list').operators.map(o=>o.name).join(',')==='Alpha','no unrelated operators');
  const shown=call(a,'hub_list').offers[0];
  const coupon={reward:shown.reward,station:station.id,points:1,key:'hub',wallet:app.findFirstRecordByFilter('wallets','user={:u} && scope="general"',{u:a.id}).id};
  denied(()=>call(a,'redeem',{...coupon,station:other.id}));

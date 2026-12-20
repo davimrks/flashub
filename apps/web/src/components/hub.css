@@ -68,3 +68,8 @@
 @media(min-width:761px){.garage-stage .car-launch{bottom:26px;max-width:34%}}
 @media(max-width:760px){.perk-controls>div{display:grid;grid-template-columns:1fr 1fr}.perk-controls button{font-size:13px}}
 @media(max-width:355px){.dark .driver-nav button{font-size:8px}}
+
+.hub-page .perk-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.perk-controls>div{grid-column:1/-1}
+.perk-controls label{min-width:0}
+.perk-controls :is(input,select){width:100%;min-width:0;text-overflow:ellipsis}

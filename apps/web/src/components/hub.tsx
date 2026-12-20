@@ -7,7 +7,7 @@ export type Merchant={id:string;name:string;station:string;place:string;city:str
 export type Offer={id:string;reward:string;merchant:string;theme:string;photo:string;until:string;terms:string;live:boolean};
 export const themes={lime:'Elétrico',sky:'Oceano',sun:'Solar',iris:'Aurora'};
 export function useHub(manage=false){
- const [data,set]=useState<{merchants:Merchant[];offers:Offer[]}>({merchants:[],offers:[]});
+ const [data,set]=useState<{operators:{id:string;name:string}[];merchants:Merchant[];offers:Offer[]}>({operators:[],merchants:[],offers:[]});
  const [error,fail]=useState(''),[busy,wait]=useState(true),[rev,refresh]=useState(0);
  useEffect(()=>{let active=true;wait(true);fail('');
  evAction('hub_list',{manage}).then(result=>{if(active)set(result as unknown as typeof data)}).catch(e=>{if(active)fail(errorText(e))}).finally(()=>{if(active)wait(false)});

@@ -111,7 +111,18 @@ module.exports = {
         const live=!!validateOffer(r,o,m,s);
         if(manage||live)offers.push({id:o.id,reward:r.id,merchant:m.id,terms:o.getString('terms'),until:o.getString('until'),theme:o.getString('theme'),photo:o.getString('photo'),live});
       });
-      return {merchants,offers};
+      const linked={},operators=[];
+      const include=row=>{
+        const id=row.getString('company');
+        if(!id||linked[id])return;
+        linked[id]=true;
+        const company=first('companies','id={:id} && status="active"',{id});
+        if(company)operators.push({id,name:company.getString('name')});
+      };
+      list('drivers','user={:u}',{u:actor.id}).forEach(include);
+      list('wallets','user={:u} && scope="operator"',{u:actor.id}).forEach(include);
+      operators.sort((a,b)=>a.name.localeCompare(b.name));
+      return {merchants,offers,operators};
     }
     if(['merchant_save','offer_save','offer_toggle'].includes(action)){
       if(!isAdmin)throw new ForbiddenError('Apenas a administração pode gerenciar benefícios locais.');
