@@ -3,7 +3,7 @@ import { drives } from '@/lib/rankings';
 import {GarageReference} from './vehicle-reference';
 import {loadCar} from './vehicle-asset';
 import {useSearchParams} from 'react-router';
-import {VehicleEditor,fallbackCar,retiredVehicle,type Vehicle} from './vehicle';
+import {VehicleEditor,modelLabel,fallbackCar,retiredVehicle,type Vehicle} from './vehicle';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {useRevalidator} from 'react-router';
 import {Plus,Minus,CarFront,ShoppingBag,Check,Medal,UserRound,UsersRound,RotateCcw,Coins,Palette,Plug,ChevronLeft} from 'lucide-react';
@@ -118,7 +118,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
     <button className="btn btn-primary" onClick={()=>showMode(false)}><Palette size={18}/>Personalizar</button>
    </div>
   </header>
-  <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{retired?'Escolher outro carro':car?.brand?car.brand+' '+car.model+(car.drive?' · '+drives[car.drive]:''):'Cadastrar carro'}</button>{car&&<GarageReference preview={localPreview} installed={!!author} vehicle={car}/>}</div>
+  <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{retired?'Escolher outro carro':car?.brand?car.brand+' '+modelLabel(car.brand,car.model)+(car.drive?' · '+drives[car.drive]:''):'Cadastrar carro'}</button>{car&&<GarageReference preview={localPreview} installed={!!author} vehicle={car}/>}</div>
   {editing&&car&&<VehicleEditor actual={actual&&(!bundled||!!author)} bundled={bundled&&!author} initial={car} onClose={()=>editCar(false)} onSave={v=>{setAuthor('');setLocalPreview(false);setCar(v);editCar(false);setNotice('Carro salvo na garagem.')}}/>}
   <footer className="garage-foot">
    <div><h1>Minha garagem</h1><p role="status">{garageStatus()}</p></div>

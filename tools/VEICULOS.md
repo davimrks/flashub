@@ -1,6 +1,6 @@
 # Miniaturas do Flashub
 
-O seletor inclui sete BYD e três GWM. Os oito GLBs da distribuição cobrem três miniaturas e os cinco modelos adaptados abaixo. King e Atto 2 usam a carroceria genérica quando não existe um modelo do administrador ou uma prévia disponível. A retirada de um modelo não exclui o veículo salvo. O motorista escolhe o substituto no perfil.
+O seletor inclui sete BYD e três GWM. Os oito GLBs da distribuição cobrem três miniaturas e os cinco modelos adaptados abaixo. King e Atto 2 DM-i Flex usam a carroceria genérica quando não existe um modelo do administrador ou uma prévia disponível. A retirada de um modelo não exclui o veículo salvo. O motorista escolhe o substituto no perfil.
 
 ## Song Pro e Song Plus
 
@@ -22,7 +22,7 @@ A consulta pública ao Sketchfab verificou disponibilidade para download, autori
 | Dolphin | [Premium Long Range 2024 por Nazh Design](https://sketchfab.com/3d-models/2024-byd-dolphin-premium-long-range-8d30880667524cf3abb9e3e66c5299b5), CC BY 4.0 | Mesma ressalva da conversão SKP. Conferir diferenças de acabamento. |
 | Song Plus / Seal U DM-i | [Song Plus por MattDoesBlender](https://sketchfab.com/3d-models/byd-song-plus-6cf3e9a4c5b0421ba98777973395f2c2), CC BY 4.0, sem ano confirmado. Associado ao Song Pro conforme a observação acima. | O [Seal U de 007](https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-c1ed22a7638a4cc3b9a4ad0b73d071f2) foi publicado depois do de Ddiaz com diferença de apenas duas faces e licença diferente. Não usar sem confirmar a cadeia de direitos. |
 | King / Seal 5 DM-i | [Chazor por UZBEK 3D](https://sketchfab.com/3d-models/chazor-byd-c6aa9cb089bd4692a00b2d0ac6b0c038), CC BY 4.0 | Variante candidata. Confirmar frente, traseira e versão brasileira antes de associar. |
-| Atto 2 / Yuan Up | O arquivo gratuito identificado exige uso não comercial. | Manter a aproximação até encontrar uma alternativa autorizada. |
+| Atto 2 DM-i Flex | O catálogo usa a versão brasileira híbrida plug-in flex. O arquivo de referência anterior retrata outra versão. | Manter a aproximação até encontrar um arquivo autorizado do DM-i Flex. |
 
 ## Revisão de procedência do Seal U e do Ora 5
 

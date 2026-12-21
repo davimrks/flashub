@@ -8,6 +8,8 @@ import { errorText, evAction } from '@/lib/ev';
 
 export const bodies = { hatch: 'Hatch', sedan: 'Sedã', suv: 'SUV', pickup: 'Picape' };
 export type Vehicle = { drive?: Drive; brand: string; model: string; body: keyof typeof bodies; color: string };
+export const modelLabel = (brand: string, model: string) =>
+  brand === 'BYD' && model === 'Atto 2' ? 'Atto 2 DM-i Flex' : model;
 export const fallbackCar: Vehicle = { brand: '', model: '', body: 'sedan', color: '#c1d4de' };
 // Stylized silhouettes. Multipliers are relative to the base mesh.
 export const cars = [
@@ -174,7 +176,7 @@ export function VehicleEditor({
 												? 'King (Seal 5 DM-i)'
 												: c[1] === 'Song Plus'
 													? 'Song Plus (Seal U DM-i)'
-													: c[1]}{' '}
+													: modelLabel(c[0], c[1])}{' '}
 											· {drives[catalog[c[0] + ' ' + c[1]]] || bodies[c[2]]}
 										</option>
 									))}
@@ -212,7 +214,7 @@ export function VehicleEditor({
 							<input type="color" value={v.color} onChange={(e) => input('color', e.target.value)} />
 						</label>
 					) : null}
-					{v.model && <p className="col-span-full text-sm" role="status">{drive ? 'Categoria · ' + drives[drive] : manual ? 'Modelo fora do catálogo. Suas recargas entram apenas na comparação geral, sem prêmios.' : 'Consultando categoria…'}</p>}
+					{v.model && <p className="col-span-full text-sm" role="status">{drive ? 'Categoria · ' + (v.brand === 'BYD' && v.model === 'Atto 2' ? 'Híbrido plug-in flex' : drives[drive]) : manual ? 'Modelo fora do catálogo. Suas recargas entram apenas na comparação geral, sem prêmios.' : 'Consultando categoria…'}</p>}
           {manual && retiredVehicle(v) && (
 						<p role="status">Este modelo saiu do catálogo. Escolha outro veículo.</p>
 					)}

@@ -4,8 +4,10 @@
 
 O motorista sem veículo entra na escolha do carro ao abrir a área autenticada. O catálogo do servidor classifica os modelos e fornece os rótulos ao formulário. A comparação livre começa na categoria do motorista e permite Todos. Um veículo manual sem correspondência exata no catálogo participa só da comparação geral.
 
-- 100% elétricos incluem BYD [Dolphin Mini](https://www.byd.com/br/car/dolphin-mini), [Dolphin](https://www.byd.com/br/car/dolphin.html), [Seal](https://www.byd.com/br/car/seal), [Atto 2 EV](https://www.byd.com/uk/configurator/atto-2), GWM [Ora 03](https://www.gwmmotors.com.br/pt/media-center/news/2025/gwm-brasil-apresenta-linha-2026-do-ora-03-com-nova-identidade-visual-e-mais-tecnologia) e [Ora 5 BEV](https://www.gwmmotors.com.br/pt/media-center/news/2026/gwm-inicia-vendas-do-ora-5-bev45-que-tem-autonomia-de-ate-345-km).
+- 100% elétricos incluem BYD [Dolphin Mini](https://www.byd.com/br/car/dolphin-mini), [Dolphin](https://www.byd.com/br/car/dolphin.html), [Seal](https://www.byd.com/br/car/seal), GWM [Ora 03](https://www.gwmmotors.com.br/pt/media-center/news/2025/gwm-brasil-apresenta-linha-2026-do-ora-03-com-nova-identidade-visual-e-mais-tecnologia) e [Ora 5 BEV](https://www.gwmmotors.com.br/pt/media-center/news/2026/gwm-inicia-vendas-do-ora-5-bev45-que-tem-autonomia-de-ate-345-km).
 - Híbridos incluem BYD [King](https://www.byd.com/br/car/king.html), Song Plus DM-i, Song Pro DM-i e GWM Haval H6 híbrido. Outras motorizações de mesmo nome precisam de um identificador de versão antes da inclusão.
+
+O [ATTO 2 DM-i Flex](https://www.byd.com/br/car/atto2) do catálogo brasileiro entra na categoria híbrida. A correção vale para o veículo salvo e para as recargas associadas ao identificador do ATTO 2.
 
 O administrador escolhe uma categoria por disputa. Para premiar ambas, publique duas disputas com orçamentos separados. O servidor aplica a categoria salva antes de pontuar, ordenar, desempatar e calcular a evolução. O modelo exibido é o da última sessão considerada. Perfis privados de terceiros revelam somente a categoria.
 
@@ -19,11 +21,19 @@ O servidor recalcula a experiência das carteiras do motorista sem criar lançam
 
 | Bronze | Prata | Ouro | Diamante | Mestre | Lendário |
 | --- | --- | --- | --- | --- | --- |
-| 300 | 600 | 1.050 | 1.650 | 2.400 | 3.600 |
+| 500 | 1.200 | 3.000 | 7.500 | 18.000 | 42.000 |
 
 O brasão ao redor da foto evolui nos níveis quadrados perfeitos. A madeira começa em 1, bronze em 4, prata em 9, ouro em 16, platina em 25, diamante em 36, ametista em 49 e estelar em 64. As séries estelares seguintes mudam de cor e número, sem criar novas imagens. A faixa do brasão cresce a cada nível e o saldo de XP aparece na barra do perfil. A animação de brilho da capa respeita a preferência de movimento reduzido.
 
 O nível 1 exige 200 XP para avançar. Cada etapa seguinte custa mais 50 XP. Para chegar ao nível N são necessárias pelo menos N menos uma recargas confirmadas. O excedente é preservado e não há teto de nível configurado. O XP é separado do saldo de resgate. O cartão da garagem abre o detalhamento em tela cheia e dá acesso à edição e à vitrine por raridade.
+
+## Rebalanceamento do XP de conquistas
+
+A recompensa vai de 500 a 42.000 XP conforme a raridade. A meta foi manter Bronze e Prata úteis no início e oferecer saltos maiores nas raridades altas. Com a experiência no início de cada nível e recargas suficientes para avançar, Diamante leva do nível 40 ao 43, Mestre leva do 100 ao 103 e Lendário leva do 100 ao 107. Os saltos dependem do saldo inicial e da quantidade de recargas confirmadas.
+
+O bônus de XP é recalculado a partir das medalhas conquistadas, sem lançamentos duplicados nem aumento nos pontos de carteira. Na demonstração, o mesmo histórico de quatro medalhas passou de 2.036 XP para 3.236 XP e do nível 7 para o 9. O teste automatizado cobre o avanço com Mestre no nível 100.
+
+A garagem usa o ATTO 2 DM-i Flex brasileiro com a paleta oficial aproximada. A retirada da referência visual do elétrico evita confusão. A miniatura genérica fica disponível quando não há um GLB cadastrado. A classificação é corrigida também para sessões anteriores com o identificador `BYD Atto 2`. A base local tinha zero sessões desse modelo e zero disputas publicadas. Se uma instalação tiver disputas já apuradas com esse modelo, valide os resultados antes de reapurar.
 
 ## Verificação inicial
 

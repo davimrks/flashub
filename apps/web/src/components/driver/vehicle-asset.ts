@@ -46,7 +46,6 @@ export async function loadCar(vehicle: Vehicle, signal: AbortSignal) {
 		'BYD Seal': ['seal', 'Car_Paint'],
 		'BYD Dolphin': ['dolphin', 'CarPaint_1'],
 		'BYD King': ['king', 'CarPaint'],
-		'BYD Atto 2': ['atto-2', 'Atto2phong1SG1'],
 	};
 	const sample =
 		import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(location.hostname) && !record

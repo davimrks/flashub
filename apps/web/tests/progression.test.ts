@@ -26,7 +26,12 @@ test('progressão sem teto, com saldo excedente e bônus por medalha', () => {
   assert.equal(experience(1, 1000, 0, []).earned, 820);
   assert.equal(experience(1, 1000, 0, []).needsCharge, true);
   assert.equal(experience(10000, 2501550000, 0, []).level, 10001);
-  assert.deepEqual([1,2,3,4,5,6].map(medalXP), [300,600,1050,1650,2400,3600]);
+  assert.deepEqual([1,2,3,4,5,6].map(medalXP), [500,1200,3000,7500,18000,42000]);
+  assert.equal(rules.catalog['BYD Atto 2'], 'hybrid');
+  const highLevel = experience(1000, 250 * 99 * 106 / 10 - 20000, 0, []);
+  const master = experience(1000, highLevel.energy, 0, [{xp:medalXP(5), unlocked:true}]);
+  assert.equal(highLevel.level, 100);
+  assert.equal(master.level, 103);
   assert.equal(experience(1, 10, 1, [{xp: 100, unlocked:true},{xp:200, unlocked:false}]).total, 170);
 });
 

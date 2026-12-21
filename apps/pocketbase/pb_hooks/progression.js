@@ -2,7 +2,7 @@ const catalog = {
   'BYD Dolphin Mini': 'ev',
   'BYD Dolphin': 'ev',
   'BYD Seal': 'ev',
-  'BYD Atto 2': 'ev',
+  'BYD Atto 2': 'hybrid',
   'BYD King': 'hybrid',
   'BYD Song Plus': 'hybrid',
   'BYD Song Pro': 'hybrid',
@@ -18,7 +18,7 @@ function vehicleName(car) {
 }
 
 function medalXP(level) {
-  return [300, 600, 1050, 1650, 2400, 3600][level - 1] || 0;
+  return [500, 1200, 3000, 7500, 18000, 42000][level - 1] || 0;
 }
 
 function experience(charges, kwh, stations, medals) {

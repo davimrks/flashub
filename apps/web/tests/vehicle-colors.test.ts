@@ -31,5 +31,6 @@ test('pintura do BYD fica restrita ao modelo selecionado', () => {
 	assert.ok(!paints['BYD Song Plus'].colors['Inkstone Blue']);
 	assert.deepEqual(Object.keys(paints['BYD Song Pro'].colors), ['Branco', 'Cinza', 'Azul', 'Preto']);
 	assert.ok(!paints['BYD Song Plus'].colors.Azul);
-	assert.ok(paints['BYD Atto 2'].colors['Hiking Green']);
+	assert.deepEqual(Object.keys(paints['BYD Atto 2'].colors).sort(),
+    ['Malachite Darkcyan (GS)', 'Obsidian Black', 'Skiing White', 'Time Grey']);
 });

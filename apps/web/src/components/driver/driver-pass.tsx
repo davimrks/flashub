@@ -4,7 +4,7 @@ import { fetchAchievements, type AchievementStatus } from '@/lib/achievements';
 import { drives } from '@/lib/rankings';
 import { Identity, type Item } from '../garage-items';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '../ui/dialog';
-import type { Vehicle } from './vehicle';
+import { modelLabel, type Vehicle } from './vehicle';
 import type { ProfileView } from './profile-overview';
 import './progression.css';
 
@@ -48,7 +48,15 @@ export function DriverPass({ items, name, photo, tone, car, navigate }: Props) {
 				<div className="pass-inner">
 					<DialogTitle>Meu perfil</DialogTitle>
 					<DialogDescription>
-						{car && [car.brand + ' ' + car.model, car.drive && drives[car.drive]].filter(Boolean).join(' · ')}
+						{car &&
+							[
+								car.brand + ' ' + modelLabel(car.brand, car.model),
+								car.drive === 'hybrid' && car.brand === 'BYD' && car.model === 'Atto 2'
+									? 'Híbrido plug-in'
+									: car.drive && drives[car.drive],
+							]
+								.filter(Boolean)
+								.join(' · ')}
 					</DialogDescription>
 					{identity}
 					{xp && status ? (

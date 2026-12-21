@@ -10,7 +10,6 @@ import type { Vehicle } from './vehicle';
 type Reference = readonly [id: string, title: string, author: string];
 const previews: Record<string, Reference> = {
 	'BYD Song Plus': ['e3a2ef09dcc547ccafe1687328ec05f0', 'Seal U DM-i 2024', 'Ddiaz Design'],
-	'BYD Atto 2': ['2e04b67017ed49e982a1f0737eb7f0ae', 'Atto 2 2024', 'Ddiaz Design'],
 	'BYD King': ['c3bdefa332384e95a9fd249d0abb25c3', 'Seal 5 DM-i 2025', 'Ddiaz Design'],
 	'BYD Dolphin': ['e8f3cf54c0e545b1b290d7a55ca77fca', 'Dolphin 2024', 'Ddiaz Design'],
 	'BYD Seal': ['2e82d2aaaa3d47debf39b1160d3fe376', 'Seal 2024', 'Ddiaz Design'],

@@ -1,8 +1,5 @@
 // Approximate sRGB samples for manufacturer exterior paint names.
-export const paints: Record<
-	string,
-	{ version: string; source: string; colors: Record<string, string> }
-> = {
+export const paints: Record<string, { version: string; source: string; colors: Record<string, string> }> = {
 	'BYD Dolphin Mini': {
 		version: 'Brasil · 2024',
 		source:
@@ -50,7 +47,8 @@ export const paints: Record<
 	},
 	'BYD Song Pro': {
 		version: 'DM-i GL · Brasil 2026',
-		source: 'https://www.byd.com/material/byd-site/br/fichas-tecnicas-2026/356.1575.7802.4%20-%20FICHA%20TECNICA%20SONG%20PRO%20GL_v4.pdf#page=6',
+		source:
+			'https://www.byd.com/material/byd-site/br/fichas-tecnicas-2026/356.1575.7802.4%20-%20FICHA%20TECNICA%20SONG%20PRO%20GL_v4.pdf#page=6',
 		colors: {
 			Branco: '#f5f5f4',
 			Cinza: '#727981',
@@ -70,14 +68,14 @@ export const paints: Record<
 		},
 	},
 	'BYD Atto 2': {
-		version: 'EV · Reino Unido',
+		version: 'DM-i Flex GL e GS · Brasil',
 		source:
-			'https://www.byd.com/material/byd-site/byd-uk/specifications/ATTO%202%20EV%20UK%20Leaflet.pdf#page=6',
+			'https://www.byd.com/material/byd-site/br/product/atto-2-dmi/Ficha%20Tecnica%20-%20BYD%20Atto%202%20DM-i%20Flex%20-%20v1.pdf#page=6',
 		colors: {
 			'Time Grey': '#727981',
-			'Hiking Green': '#9eac83',
 			'Skiing White': '#eff1f1',
 			'Obsidian Black': '#15181c',
+			'Malachite Darkcyan (GS)': '#1d4250',
 		},
 	},
 	'GWM Ora 03': {

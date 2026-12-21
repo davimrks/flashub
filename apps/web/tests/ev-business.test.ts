@@ -363,10 +363,10 @@ test('importação fixa modelo, soma estações distintas e não duplica XP', ()
   assert.equal(f.db.sessions[0].getString('rank_vehicle'),'BYD Seal');
   assert.equal(f.db.sessions[1].getString('rank_vehicle'),'BYD King');
   const xp = () => f.execute('achievements_status',{},f.u).xp as {total:number};
-  assert.equal(xp().total,420);
-  assert.equal(xp().total,420);
+  assert.equal(xp().total,620);
+  assert.equal(xp().total,620);
   f.execute('cancel_session',{id:f.db.sessions[0].id});
-  assert.equal(xp().total,380);
+  assert.equal(xp().total,580);
 });
 
 test('o bônus da medalha entra uma única vez no Flashub e não aumenta a carteira de rede', () => {
