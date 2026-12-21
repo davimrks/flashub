@@ -81,7 +81,17 @@ function fixture() {
 			});
 		},
 	};
-	const sandbox = {
+	const progression = { exports: {} };
+  runInContext(
+    readFileSync(new URL('../../pocketbase/pb_hooks/progression.js', import.meta.url), 'utf8'),
+    createContext({ module: progression }),
+  );
+  const sandbox = {
+    __hooks: '.',
+    require: (path: string) => {
+      assert.equal(path, './progression.js');
+      return progression.exports;
+    },
 		module: {
 			exports: {} as {
 				execute: (
@@ -339,4 +349,22 @@ test('Orçamento bloqueia concessão comercial fora do limite', () => {
 	assert.equal(campaign.getInt('spent'), 0);
 	assert.equal(part.getString('status'), 'pending');
 	assert.equal(f.db.points.filter((p) => p.getString('key').startsWith('campaign:')).length, 0);
+});
+
+test('importação fixa modelo, soma estações distintas e não duplica XP', () => {
+  const f = fixture();
+  const car = f.add('hub_vehicles', {owner:f.u.id, brand:'BYD', model:'Seal'});
+  const unit = f.add('units', {company:f.co.id, name:'A'});
+  f.add('achievements',{category:'charges',level:1,threshold:1,name:'Iniciante'});
+  const first = {...f.row,unit:unit.id};
+  f.execute('import_sessions',{rows:[first]});
+  car.set('model','King');
+  f.execute('import_sessions',{rows:[first,{...first,external_id:'second'}]});
+  assert.equal(f.db.sessions[0].getString('rank_vehicle'),'BYD Seal');
+  assert.equal(f.db.sessions[1].getString('rank_vehicle'),'BYD King');
+  const xp = () => f.execute('achievements_status',{},f.u).xp as {total:number};
+  assert.equal(xp().total,220);
+  assert.equal(xp().total,220);
+  f.execute('cancel_session',{id:f.db.sessions[0].id});
+  assert.equal(xp().total,180);
 });

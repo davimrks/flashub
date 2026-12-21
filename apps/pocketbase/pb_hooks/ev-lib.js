@@ -17,13 +17,14 @@ function syncAchievements(app, userId) {
   defs.sort((a,b)=>{const ca=a.getString('category'),cb=b.getString('category');if(ca!==cb)return ca<cb?-1:1;return a.getInt('level')-b.getInt('level');});
   const general=first('programs','scope = "general" && status = "active"');
   const newlyUnlocked=[];
+  const { experience, medalXP } = require(__hooks + '/progression.js');
   const result=defs.map(def=>{
     const cat=def.getString('category');
     const threshold=def.getInt('threshold');
     const current=statFor(cat);
     const met=current>=threshold;
     const existing=first('user_achievements','user = {:u} && achievement = {:a}',{u:userId,a:def.id});
-    let unlockedAt='';
+    let unlockedAt=existing?existing.getString('unlocked_at'):'';
     if(met){
       if(!existing){
         const ua=make('user_achievements',{user:userId,achievement:def.id,unlocked_at:new Date().toISOString()});
@@ -45,9 +46,9 @@ function syncAchievements(app, userId) {
         unlockedAt=existing.getString('unlocked_at');
       }
     }
-    return {id:def.id,category:cat,level:def.getInt('level'),threshold,name:def.getString('name'),description:def.getString('description'),points_reward:def.getInt('points_reward'),current,unlocked:met,unlocked_at:unlockedAt};
+    return {id:def.id,category:cat,xp:medalXP(def.getInt('level')),level:def.getInt('level'),threshold,name:def.getString('name'),description:def.getString('description'),points_reward:def.getInt('points_reward'),current,unlocked:met||!!existing,unlocked_at:unlockedAt};
   });
-  return {stats:{charges,kwh,stations},achievements:result,newlyUnlocked,totalUnlocked:result.filter(a=>a.unlocked).length,totalAvailable:result.length};
+  return {xp:experience(charges,kwh,stations,result),stats:{charges,kwh,stations},achievements:result,newlyUnlocked,totalUnlocked:result.filter(a=>a.unlocked).length,totalAvailable:result.length};
 }
 module.exports = {
   syncAchievements: syncAchievements,
@@ -86,6 +87,8 @@ module.exports = {
     const validateRel=(name,id)=>{if(id)owned(name,id);return id||'';};
     if(action==='achievements_status') {return syncAchievements(app,actor.id);}
     if(action==='notifications_read') {list('notifications','user = {:u} && read = false',{u:actor.id}).forEach(n=>patch(n,{read:true}));return {ok:true};}
+    const { catalog, vehicleName } = require(__hooks + '/progression.js');
+    const vehicleFor = uid => vehicleName(first('hub_vehicles','owner={:u}',{u:uid}));
     if(action==='vehicle_get'||action==='vehicle_save'){
       let car=first('hub_vehicles','owner={:u}',{u:actor.id});
       if(action==='vehicle_save'){
@@ -93,7 +96,7 @@ module.exports = {
         if(!data.brand||!data.model||!/^#[0-9a-f]{6}$/i.test(data.color)||!['suv','hatch','sedan','pickup'].includes(data.body))fail('Confira marca, modelo, carroceria e cor.');
         car=car?patch(car,data):make('hub_vehicles',data);
       }
-      return {vehicle:car?{brand:car.getString('brand'),model:car.getString('model'),color:car.getString('color'),body:car.getString('body')}:null};
+      return {catalog,vehicle:car?{drive:catalog[vehicleName(car)]||'',brand:car.getString('brand'),model:car.getString('model'),color:car.getString('color'),body:car.getString('body')}:null};
     }
     const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
     const published=s=>s.getBool('published')&&!s.getBool('deleted');
@@ -284,7 +287,8 @@ module.exports = {
       const cents=d.cents;
       if(!Array.isArray(cents)||!cents.length||cents.some(v=>!Number.isSafeInteger(v)||v<=0)||!Number.isSafeInteger(cents.reduce((a,b)=>a+b,0)))fail('Preencha cada colocação com um valor válido.');
       if(clean(d.note).length>1800)fail('Use até 1.800 caracteres nas instruções.');
-      const rules=JSON.stringify({title,start:new Date(start).toISOString(),end:new Date(end).toISOString(),metric:d.metric,ties:d.ties,cents,note:clean(d.note)});
+      if(!['ev','hybrid'].includes(d.drive))fail('Escolha a motorização da disputa.');
+      const rules=JSON.stringify({drive:d.drive,title,start:new Date(start).toISOString(),end:new Date(end).toISOString(),metric:d.metric,ties:d.ties,cents,note:clean(d.note)});
       if(rules.length>12000)fail('Reduza o número de colocações ou o tamanho das instruções.');
       const fields={rules,published:d.published===true,version:old?d.version+1:1};
       const saved=old?patch(old,fields):make('ranking_prizes',fields);
@@ -292,17 +296,22 @@ module.exports = {
       return {prize:prizeView(saved)};
     }
     if(action==='rankings') {
+      const myVehicle = vehicleFor(actor.id);
+      let drive = d.drive || catalog[myVehicle] || 'all';
       let prize=null;
       if(d.prize){
         const row=first('ranking_prizes','id = {:id} && published = true',{id:clean(d.prize)});
         if(!row)fail('Premiação indisponível.');
         prize=prizeView(row);
+        drive=prize.drive;
+        if(!['ev','hybrid'].includes(drive))fail('Disputa sem categoria definida.');
         if(Date.parse(prize.start)>Date.now())return {upcoming:true,total:0,entries:[],me:null,prize};
         const cut=Math.min(Date.now(),Date.parse(prize.end));
         const previous=Date.parse(prize.start)-1;
         d={scope:'global',metric:prize.metric,start:prize.start,end:new Date(cut).toISOString(),
           prevStart:new Date(previous-(cut-Date.parse(prize.start))).toISOString(),prevEnd:new Date(previous).toISOString()};
       }
+      if(!['ev','hybrid','all'].includes(drive))fail('Categoria inválida.');
       const scope=['global','operator','regional'].includes(d.scope)?d.scope:'global';
       const metric=['kwh','units','co2','economy','charges'].includes(d.metric)?d.metric:'kwh';
       const start=clean(d.start);const end=clean(d.end);
@@ -338,7 +347,23 @@ module.exports = {
       const partsFrom=(sessions)=>{
         const parts={};
         const ensure=(key,userId,dr)=>{if(!parts[key]){let name='',avatar='',state='',publicProfile=false;if(userId){const u=getUser(userId);if(u){name=u.getString('name');avatar=u.getString('avatar');state=u.getString('state');publicProfile=u.getBool('public_profile');}}else{name=dr?dr.name:'';}parts[key]={key,userId:userId||'',name,avatar,state,publicProfile,kwh:0,units:{},charges:0};}return parts[key];};
-        sessions.forEach(s=>{const drId=s.getString('driver');if(!drId)return;const dr=driverMap[drId];if(!dr)return;const userId=dr.user;if(prize&&(!userId||!getUser(userId)||getUser(userId).getString('role')!=='driver'))return;const key=userId||('d:'+drId);const p=ensure(key,userId,dr);p.kwh+=s.getFloat('kwh');p.charges+=1;const u=s.getString('unit');if(u)p.units[u]=true;});
+        sessions.forEach(s => {
+          const dr = driverMap[s.getString('driver')];
+          if (!dr) return;
+          const userId = dr.user;
+          const vehicle = s.getString('rank_vehicle');
+          if (drive !== 'all' && catalog[vehicle] !== drive) return;
+          if (prize && (!userId || !getUser(userId) || getUser(userId).getString('role') !== 'driver')) return;
+          const p = ensure(userId || ('d:' + s.getString('driver')), userId, dr);
+          if (!p.last || s.getString('occurred') > p.last) {
+            p.last = s.getString('occurred');
+            p.vehicle = vehicle;
+          }
+          p.kwh += s.getFloat('kwh');
+          p.charges++;
+          const unit = s.getString('unit');
+          if (unit) p.units[unit] = true;
+        });
         let arr=Object.values(parts);
         if(scope==='regional')arr=arr.filter(p=>p.state.trim().toUpperCase()===actorState.trim().toUpperCase());
         // Remove floating-point noise before comparing aggregated energy.
@@ -366,7 +391,7 @@ module.exports = {
       const prev=prevStart&&prevEnd?partsFrom(fetchSessions(prevStart,Math.min(utc(prevEnd),utc(start)-1))):[];
       const prevPos={};prev.forEach((p,i)=>{prevPos[p.key]=p.position;});
       const meKey=actor.id;
-      const toEntry=(p)=>{const pos=p.position;const prevPosition=prevPos[p.key]||null;const trend=!prevPosition?'new':prevPosition>pos?'up':prevPosition<pos?'down':'same';const isMe=p.userId===meKey;const showProfile=isMe||p.publicProfile;return {position:pos,tied:!!p.tied,tiebreak:prize?null:tieOf(p),tieScores:prize?prize.ties.map(k=>k==='units'?Object.keys(p.units).length:p[k]):[],key:showProfile?p.key:'anon-'+cur.indexOf(p),userId:showProfile?p.userId:'',name:showProfile?(p.name||'Participante'):'Participante anônimo',avatar:showProfile?p.avatar:'',score:scoreOf(p),isMe,prevPosition,trend};};
+      const toEntry=(p)=>{const pos=p.position;const prevPosition=prevPos[p.key]||null;const trend=!prevPosition?'new':prevPosition>pos?'up':prevPosition<pos?'down':'same';const isMe=p.userId===meKey;const showProfile=isMe||p.publicProfile;return {vehicle:showProfile?p.vehicle:'',drive:catalog[p.vehicle]||'',position:pos,tied:!!p.tied,tiebreak:prize?null:tieOf(p),tieScores:prize?prize.ties.map(k=>k==='units'?Object.keys(p.units).length:p[k]):[],key:showProfile?p.key:'anon-'+cur.indexOf(p),userId:showProfile?p.userId:'',name:showProfile?(p.name||'Participante'):'Participante anônimo',avatar:showProfile?p.avatar:'',score:scoreOf(p),isMe,prevPosition,trend};};
       const entries=cur.slice(0,100).map(toEntry);
       const meIdx=cur.findIndex(p=>p.userId===meKey);
       const me=meIdx>=0?toEntry(cur[meIdx],meIdx):null;
@@ -387,7 +412,7 @@ module.exports = {
         }
       }
       const leader=entries[0]||null;
-      return {entries,me,prize,total:cur.length,leader,networks,network:actorCompany,start,end,updatedAt:new Date().toISOString(),series};
+      return {drive,myVehicle,entries,me,prize,total:cur.length,leader,networks,network:actorCompany,start,end,updatedAt:new Date().toISOString(),series};
     }
     if(action==='enroll') {
       if(!actor.getBool('verified'))fail('Confirme seu e-mail antes de associar recargas e benefícios.');
@@ -527,7 +552,8 @@ module.exports = {
         const status=row.status==='cancelled'?'cancelled':'confirmed';if(!['confirmed','cancelled'].includes(row.status))fail('Linha '+(index+1)+': status deve ser confirmed ou cancelled.');
         const previous=dr?list('sessions','driver = {:d} && status = "confirmed" && occurred <= {:at}',{d:dr.id,at:date.toISOString()}):[];
         const last=previous.map(s=>s.getString('occurred')).sort().pop();
-        const s=make('sessions',{company:cid,external_id:external,driver:dr?dr.id:'',unit,occurred:date.toISOString(),kwh:num(row.kwh),amount:num(row.amount),status,reactivated:!!last&&(date.getTime()-new Date(last).getTime())>60*86400000});imported++;if(!dr){unmatched++;return;}if(status!=='confirmed')return;if(dr.getString('user'))affectedUsers[dr.getString('user')]=true;
+        const rank_vehicle=dr&&dr.getString('user')?vehicleFor(dr.getString('user')):'';
+        const s=make('sessions',{rank_vehicle,company:cid,external_id:external,driver:dr?dr.id:'',unit,occurred:date.toISOString(),kwh:num(row.kwh),amount:num(row.amount),status,reactivated:!!last&&(date.getTime()-new Date(last).getTime())>60*86400000});imported++;if(!dr){unmatched++;return;}if(status!=='confirmed')return;if(dr.getString('user'))affectedUsers[dr.getString('user')]=true;
         const programs=list('programs','status = "active" && (company = {:c} || scope = "general")',{c:cid});programs.forEach(p=>{if(p.getString('scope')==='general'){const du=dr.getString('user');if(du&&!first('wallets','user = {:u} && program = {:p}',{u:du,p:p.id}))return;}credit(dr,p,Math.floor(s.getFloat('kwh')*p.getFloat('points_per_kwh')),'session:'+s.id+':'+p.id,'Recarga confirmada',s.id);});
         const program=programs.filter(p=>p.getString('scope')==='operator')[0];
         const referral=first('referrals','referred = {:d} && status = "pending"',{d:dr.id});if(referral&&previous.length===0&&program&&date.getTime()>=new Date(referral.getString('created')).getTime()){ const ref=find('drivers',referral.getString('referrer'));credit(ref,program,program.getInt('referral_points'),'referral:sender:'+referral.id,'Indicação convertida',s.id);credit(dr,program,program.getInt('referral_points'),'referral:receiver:'+referral.id,'Primeira recarga por indicação',s.id);patch(referral,{status:'approved',session:s.id});audit('indicacao.convertida',referral);}
