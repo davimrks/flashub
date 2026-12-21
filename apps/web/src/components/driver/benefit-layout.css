@@ -282,3 +282,124 @@
 	.hub-page .perk-copy { padding: 14px; }
 	.hub-page .benefit-group > h2 { font-size: 21px; }
 }
+
+.benefit-wallets {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(215px, 1fr);
+	gap: 10px;
+	overflow-x: auto;
+	scroll-snap-type: x proximity;
+	padding: 3px;
+}
+.benefit-wallets button {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	scroll-snap-align: start;
+	text-align: left;
+	padding: 12px 15px;
+	color: #bdd0cd;
+	background: #122025;
+	border-radius: 15px;
+	border: 1px solid #2b4144;
+	font-size: 13px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.benefit-wallets button:hover { border-color: var(--lime); }
+.benefit-wallets strong { display: block; color: white; font-size: 18px; }
+.benefit-wallets button > svg { margin-left: auto; flex: none; }
+.hub-page :is(.perk-choice, .benefit-wallets) .network-mark[style] {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	border-radius: 13px;
+	background: color-mix(in srgb, var(--network) 28%, #0d161a);
+	color: color-mix(in srgb, var(--network) 32%, white);
+	border: 1px solid color-mix(in srgb, var(--network) 62%, #29363a);
+	font-weight: 800;
+	overflow: hidden;
+}
+.network-mark img { width: 100%; height: 100%; object-fit: contain; background: white; }
+.station-tools, .station-tools button, .station-option a, .station-tools label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.hub-page .station-tools label {
+	display: flex;
+	flex: 1;
+	background: #0e191e;
+	padding: 0 14px;
+	border: 1px solid #35484d;
+	border-radius: 12px;
+	color: #adc4c7;
+}
+.station-tools label:focus-within { border-color: var(--lime); }
+.station-tools input { background: transparent; border: 0; min-width: 0; min-height: 46px; font-size: 16px; color: white; }
+.station-tools > button { min-height: 44px; justify-content: center; }
+.hub-page .station-results {
+	max-height: min(52dvh, 450px);
+	overflow-y: auto;
+	padding: 4px;
+	scroll-padding-block: 4px;
+}
+.station-option {
+	display: grid;
+	grid-template-rows: 1fr auto;
+	background: #101b1e;
+	border: 1px solid #34484b;
+	border-radius: 16px;
+}
+.station-results .station-option button.perk-choice {
+	border: 0;
+	border-radius: 16px 16px 0 0;
+}
+.station-option:has(button[aria-pressed=true]), .station-option:hover { border-color: var(--lime); }
+.station-option a {
+	min-height: 44px;
+	border-top: 1px solid #28393c;
+	margin: 0 15px;
+	color: #c3dedb;
+	font-weight: 650;
+}
+.station-option a svg:last-child { margin-left: auto; }
+.station-option a:hover { color: var(--lime); }
+.station-picker > p { font-size: 13px; }
+@container (max-width: 560px) {
+	.benefit-wallets { grid-auto-columns: minmax(136px,1fr); gap: 6px; }
+	.benefit-wallets button { font-size: 12px; gap: 7px; padding: 9px; }
+	.benefit-wallets button > svg { display: none; }
+	.benefit-wallets .network-mark[style] { width: 29px; height: 32px; border-radius: 9px; }
+	.benefit-wallets strong { font-size: 15px; }
+	.station-tools { flex-wrap: wrap; gap: 6px; }
+	.station-picker header h2 { font-size: 16px; }
+}
+
+.balance-toggle { display: none; }
+@container (max-width: 560px) {
+	.benefit-wallets[data-compact="true"], .benefit-intro:has(.balance-toggle) p { display: none; }
+	.benefit-intro:has(.balance-toggle) > div:first-child {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.benefit-intro .balance-toggle {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		gap: 3px;
+		font-size: 12px;
+		color: var(--lime);
+	}
+	.balance-toggle[aria-expanded=true] svg { rotate: 90deg; }
+	.hub-page:has(.station-picker) { gap: 10px; }
+	.hub-page .station-picker { gap: 6px; }
+	.hub-page .station-tools label { flex: 1 1 0; padding-inline: 9px; gap: 5px; }
+	.hub-page .station-tools label input { font-size: 14px; }
+	.hub-page .station-tools > button { width: auto; padding: 8px 10px; border-radius: 12px; }
+	.station-results .station-option button.perk-choice { padding: 10px; }
+}

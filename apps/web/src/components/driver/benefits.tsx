@@ -1,5 +1,6 @@
 import './benefit-layout.css';
-import { normalizeMapText } from '@/lib/map-catalogue';
+import { BenefitStations, NetworkMark } from './benefit-stations';
+import { operatorColor } from './reward-cards';
 import type { MapStation } from '@/lib/map-stations';
 import { useEffect, useState } from 'react';
 import { Link, useRevalidator, useSearchParams } from 'react-router';
@@ -11,8 +12,6 @@ import {
 	Check,
 	Zap,
 	ChevronRight,
-	Search,
-	MapPin,
 } from 'lucide-react';
 import { evAction, errorText, number, date } from '@/lib/ev';
 import type { WorkspaceData } from '@/lib/workspace-data';
@@ -34,6 +33,7 @@ export function BenefitsContent({
 	const [params, setParams] = useSearchParams(),
 		station = params.get('ponto') || '';
 	const [listMode, setListMode] = useState(false);
+	const [showBalances, toggleBalances] = useState(false);
 	useEffect(() => {
 		try {
 			setListMode(localStorage.getItem('flashub.benefits.layout') === 'list');
@@ -61,9 +61,15 @@ export function BenefitsContent({
 			? type
 			: 'all';
 	const operators = hub.operators || [];
-	const operator = operators.length === 1 ? operators[0].id : params.get('rede') || '';
-	const [places, setPlaces] = useState<MapStation[] | null>(null),
-		[term, search] = useState('');
+	const operator = operators.find(op => op.id === params.get('rede'))?.id || (operators.length === 1 ? operators[0].id : '');
+	const wallets = r.wallets.filter(w => w.user === workspace.user?.id && w.scope === 'operator');
+	const balanceFor = (id: string) => wallets.filter(w => w.company === id).reduce((sum, w) => sum + w.balance, 0);
+	const network = (id: string, name: string) => {
+		const brand = r.brands?.find(b => b.company === id);
+		const program = r.programs.find(p => p.company === id && p.scope === 'operator');
+		return <NetworkMark name={name} color={operatorColor(brand?.color, program?.name || name)} logo={brand?.logo} id={brand?.id} />;
+	};
+	const [places, setPlaces] = useState<MapStation[] | null>(null);
 	const [failed, setFailed] = useState(false),
 		[attempt, retry] = useState(0);
 	useEffect(() => {
@@ -90,11 +96,10 @@ export function BenefitsContent({
 		return () => c.abort();
 	}, [scope, attempt]);
 	function choose(tipo: string, extra: Record<string, string> = {}) {
-		search('');
+		toggleBalances(false);
 		setParams({ aba: 'beneficios', tipo, ...extra });
 	}
 	const local = places?.find((s) => s.id === station);
-	const [browsing, browse] = useState(false);
 	const counts = new Map<string, number>();
 	const cards = r.rewards.flatMap((x) => {
 		const o = hub.offers.find((o) => o.reward === x.id),
@@ -107,47 +112,17 @@ export function BenefitsContent({
 			p?.scope === 'operator' && p.status === 'active' && operators.some((v) => v.id === p.company);
 		if (x.stock > 0) {
 			if (m) counts.set(m.station, (counts.get(m.station) || 0) + 1);
-			if (!m && linked) counts.set(p.company, (counts.get(p.company) || 0) + 1);
+			if (linked) counts.set(p.company, (counts.get(p.company) || 0) + 1);
 		}
 		if (scope === 'merchant' && (!local || m?.station !== station)) return [];
-		if (scope === 'operator' && (m || !linked || p.company !== operator)) return [];
+		if (scope === 'operator' && (!linked || (operator && p.company !== operator))) return [];
 		if (!m && p?.scope === 'operator' && !linked) return [];
 		return [{ x, o, m, p, w, missing: Math.max(0, x.points_cost - (w?.balance || 0)) }];
 	});
-	const sorted = [...(places || [])].sort((a, b) => (counts.get(b.id) || 0) - (counts.get(a.id) || 0));
-	const filtered = sorted.filter((s) =>
-		normalizeMapText([s.name, s.city, s.state, s.address, s.operator_name].join(' ')).includes(
-			normalizeMapText(term),
-		),
-	);
-	const countLabel = (n: number) => (n === 1 ? '1 oferta' : n ? n + ' ofertas' : 'Sem ofertas');
-	function pointButton(s: MapStation) {
-		const n = counts.get(s.id) || 0;
-		return (
-			<button
-				key={s.id}
-				className="perk-choice"
-				aria-pressed={station === s.id}
-				onClick={() => {
-					choose('merchant', { ponto: s.id });
-					browse(false);
-				}}
-			>
-				<span className="network-mark">
-					<MapPin size={21} />
-				</span>
-				<span>
-					<b>{s.name}</b>
-					<small>{[s.city, s.state, s.address].filter(Boolean).join(' · ')}</small>
-					<em className={n ? '' : 'muted'}>{countLabel(n)}</em>
-				</span>
-				{s.id === station ? <Check /> : <ChevronRight />}
-			</button>
-		);
-	}
 	const visible = cards.filter(
 		({ p, x, w, missing, m }) =>
 			scope === 'merchant' ||
+			scope === 'operator' ||
 			scope === 'all' ||
 			(!m && scope === p?.scope) ||
 			(scope === 'now' && w && !missing && x.stock > 0),
@@ -220,6 +195,7 @@ export function BenefitsContent({
 							{m?.name || x.financier} {m?.city && ' · ' + m.city}
 						</small>
 						<h2>{x.name}</h2>
+						{m && scope === 'operator' && <small>Somente em {m.place} · {p?.name}</small>}
 						<p>{x.description}</p>
 						{o?.until && <small className="perk-until">Até {untilLabel(o.until)}</small>}
 						<div className="perk-cost">
@@ -285,11 +261,17 @@ export function BenefitsContent({
 			<header className="benefit-intro">
 				<div>
 					<h1>Benefícios</h1>
+					{scope === 'merchant' && wallets.length > 0 && (
+						<button className="balance-toggle" aria-expanded={showBalances} aria-controls="other-balances"
+							onClick={() => toggleBalances(!showBalances)}>
+							{showBalances ? 'Ocultar saldos' : 'Outras carteiras'} <ChevronRight size={16} />
+						</button>
+					)}
 					<p>
 						{scope === 'merchant'
-							? local ? 'Ofertas exclusivas deste eletroposto.' : 'Escolha um eletroposto para descobrir os parceiros locais.'
+							? local ? 'Ofertas exclusivas deste eletroposto.' : 'Descubra ofertas nos eletropostos do mapa.'
 							: scope === 'operator'
-								? 'Escolha uma rede para usar o saldo da operadora.'
+								? 'Escolha uma rede. Ofertas locais valem apenas no ponto indicado.'
 								: scope === 'now'
 									? 'Veja o que cabe no saldo de cada carteira.'
 									: scope === 'general'
@@ -308,6 +290,22 @@ export function BenefitsContent({
 					</a>
 				</div>
 			</header>
+			{scope !== 'operator' && wallets.length > 0 && (
+				<nav id="other-balances" className="benefit-wallets" aria-label="Carteiras de operadoras" data-compact={scope === 'merchant' && !showBalances}>
+					{wallets.map(w => {
+						const op = operators.find(entry => entry.id === w.company);
+						const label = r.programs.find(p => p.id === w.program)?.name || op?.name || 'Carteira da rede';
+						return (
+							<button key={w.id}
+								onClick={() => op ? choose('operator', { rede: op.id }) : onPrograms()}>
+								{network(w.company, op?.name || label)}
+								<span>{label}<strong>{number(w.balance)} pts</strong></span>
+								<ChevronRight size={16} />
+							</button>
+						);
+					})}
+				</nav>
+			)}
 			<section className="perk-controls">
 				<div className="perk-toolbar">
 					<div role="group" aria-label="Filtrar benefícios">
@@ -342,43 +340,12 @@ export function BenefitsContent({
 					) : !places ? (
 						<p role="status">Consultando o mapa…</p>
 					) : (
-						<section className="perk-selector">
-							<header>
-								<h2>{local ? 'Eletroposto selecionado' : 'Escolha onde recarregar'}</h2>
-								<button
-									onClick={() => {
-										search('');
-										browse(true);
-									}}
-								>
-									{local ? 'Trocar eletroposto' : 'Ver todos (' + places.length + ')'}{' '}
-									<ChevronRight size={16} />
-								</button>
-							</header>
-							<div className="perk-options">
-								{(local ? [local] : sorted.slice(0, 3)).map(pointButton)}
-							</div>
-							<Dialog open={browsing} onOpenChange={browse}>
-								<DialogContent className="station-browser">
-									<DialogTitle>Escolha o eletroposto</DialogTitle>
-									<DialogDescription>Os pontos com mais ofertas aparecem primeiro.</DialogDescription>
-									<label>
-										<Search size={18} />
-										<input
-											type="search"
-											aria-label="Filtrar eletropostos"
-											placeholder="Nome, cidade ou endereço"
-											value={term}
-											onChange={(e) => search(e.target.value)}
-										/>
-									</label>
-									<div className="perk-options">
-										{filtered.map(pointButton)}
-										{!filtered.length && <p>Nenhum ponto encontrado. Tente outra cidade.</p>}
-									</div>
-								</DialogContent>
-							</Dialog>
-						</section>
+						<BenefitStations
+							stations={places}
+							counts={counts}
+							selected={local}
+							onSelect={id => choose('merchant', id ? { ponto: id } : {})}
+						/>
 					))}
 				{scope === 'operator' &&
 					!hub.busy &&
@@ -387,6 +354,7 @@ export function BenefitsContent({
 						<section className="perk-selector">
 							<header>
 								<h2>Suas operadoras</h2>
+								{operator && operators.length > 1 && <button onClick={() => choose('operator')}>Ver todas</button>}
 							</header>
 							<div className="perk-options">
 								{operators.map((op) => (
@@ -394,38 +362,13 @@ export function BenefitsContent({
 										className="perk-choice"
 										key={op.id}
 										aria-pressed={op.id === operator}
-										onClick={() => choose('operator', { rede: op.id })}
+										onClick={() => choose('operator', op.id === operator ? {} : { rede: op.id })}
 									>
-										<span
-											className="network-mark"
-											style={{
-												backgroundColor: ['#c2ef32', '#81d9ff', '#ffbd79', '#dcbdff'][
-													op.name.charCodeAt(0) % 4
-												],
-											}}
-										>
-											{op.name
-												.split(' ')
-												.slice(0, 2)
-												.map((v: string) => v[0])
-												.join('')}
-										</span>
+										{network(op.id, op.name)}
 										<span>
 											<b>{op.name}</b>
-											<small>
-												{number(
-													r.wallets
-														.filter(
-															(w) =>
-																w.company === op.id &&
-																w.user === workspace.user?.id &&
-																w.scope === 'operator',
-														)
-														.reduce((sum, w) => sum + w.balance, 0),
-												)}{' '}
-												pontos
-											</small>
-											<em>{countLabel(counts.get(op.id) || 0)}</em>
+											<small>{number(balanceFor(op.id))} pontos</small>
+											<em>{counts.get(op.id) ? number(counts.get(op.id) || 0) + (counts.get(op.id) === 1 ? ' oferta' : ' ofertas') : 'Sem ofertas'}</em>
 										</span>
 										{op.id === operator ? <Check /> : <ChevronRight />}
 									</button>
@@ -464,7 +407,7 @@ export function BenefitsContent({
 				)
 			) : (
 				!hub.error &&
-				!(scope === 'operator' && !operator) &&
+				!(scope === 'operator' && !operators.length) &&
 				!(scope === 'merchant' && !station) &&
 				(scope === 'merchant' ? (
 					!failed &&
