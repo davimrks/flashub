@@ -36,16 +36,21 @@ if not exist "apps\pocketbase\pocketbase.exe" (
   exit /b
 )
 
+set "NODE_ENV=development"
+set "HOST=127.0.0.1"
+set "PORT=13001"
+set "POCKETBASE_URL=http://127.0.0.1:18091"
 echo Abrindo o banco de dados...
-start "PocketBase (nao feche)" cmd /k "cd /d %~dp0apps\pocketbase && pocketbase.exe serve --http=127.0.0.1:8090 --hooksWatch=false"
-timeout /t 5 >nul
-
+curl.exe -fsS "%POCKETBASE_URL%/api/health" -o NUL 2>nul || start "Flashub API" /D "%~dp0apps\pocketbase" "%~dp0apps\pocketbase\pocketbase.exe" serve --http=127.0.0.1:18091 --hooksWatch=false
+curl.exe -fsS --retry 12 --retry-delay 1 --retry-connrefused "%POCKETBASE_URL%/api/health" -o NUL 2>nul || goto erro
 echo Abrindo o site...
-start "Site (nao feche)" cmd /k "cd /d %~dp0apps\web && set NODE_ENV=development&& node --conditions=development --env-file-if-exists=.env server.ts"
-timeout /t 8 >nul
+set "SITE=http://127.0.0.1:%PORT%"
+curl.exe -fsS "%SITE%/login" -o NUL 2>nul || start "Flashub Web" /D "%~dp0apps\web" node.exe --conditions=development --env-file-if-exists=.env server.ts
+curl.exe -fsS --retry 30 --retry-delay 1 --retry-connrefused "%SITE%/login" -o NUL 2>nul || goto erro
+start "" "%SITE%/motorista"
+exit /b 0
 
-start http://localhost:3000
-echo.
-echo Pronto. Se o navegador nao abriu, acesse http://localhost:3000
-echo Para encerrar, feche as duas janelas pretas "nao feche".
+:erro
+echo O Flashub nao respondeu. Confira as janelas Flashub API e Flashub Web.
 pause
+exit /b 1

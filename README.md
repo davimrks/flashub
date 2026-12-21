@@ -4,6 +4,10 @@ Plataforma de eletromobilidade para motoristas, operadoras e administração. Re
 
 ## Executar no Windows
 
+Com as dependências e credenciais locais já configuradas, abra `iniciar.bat`. Ele verifica a API em 127.0.0.1:18091 e o [site local](http://127.0.0.1:13001/motorista), inicia os serviços ausentes e aguarda a resposta antes de abrir o navegador. Mantenha as janelas dos dois serviços abertas enquanto estiver usando o site.
+
+### Inicialização manual
+
 Ambiente testado com Node.js 24.16 e PocketBase 0.40.6. Use o pacote Windows amd64 do PocketBase em `apps/pocketbase/pocketbase.exe`. O executável, o banco e as contas locais ficam fora do Git.
 
 1. Execute `npm ci` na raiz.
