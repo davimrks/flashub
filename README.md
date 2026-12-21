@@ -240,6 +240,7 @@ A ordem abaixo é uma proposta de implementação. As linhas descrevem trabalho 
 
 ## Documentação e manutenção
 
+- [Página pública, tela de entrada e teste de cadastro móvel](docs/pagina-publica-e-cadastro.md)
 - [Painel do motorista e navegação](docs/painel-motorista.md)
 - [Diagnóstico e recuperação no Windows](docs/inicio-automatico-windows.md)
 - [Regras de categoria e XP](docs/categorias-e-experiencia.md)

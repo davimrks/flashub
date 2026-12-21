@@ -1,3 +1,4 @@
+import { LoginEnergy } from './login-energy';
 import { SignupVehicle } from './signup-vehicle';
 import { DriverPhoto, portrait } from '../driver/driver-photo';
 import { useEffect, useState } from 'react';
@@ -12,10 +13,12 @@ export function AuthForm() {
 	const [ready, setReady] = useState(false);
 	useEffect(() => setReady(true), []);
 	const [identity, setIdentity] = useState('');
-	const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login');
+	const [params] = useSearchParams();
+	const [mode, setMode] = useState<'login' | 'signup' | 'reset'>(
+		params.get('modo') === 'cadastro' ? 'signup' : 'login',
+	);
 	const [message, setMessage] = useState('');
 	const navigate = useNavigate();
-	const [params] = useSearchParams();
 	const { login, signup } = useAuth();
 	const form = useFormSubmission({
 		resetOnSuccess: false,
@@ -23,7 +26,11 @@ export function AuthForm() {
 			setMessage('');
 			try {
 				const email = String(v.email).trim();
-				const map = params.get('next') === '/motorista?aba=mapa';
+				const requested = params.get('next');
+				const driverDestination =
+					requested && /^\/motorista\?aba=(?:mapa|programas|beneficios)$/.test(requested)
+						? requested
+						: '/motorista';
 				if (mode === 'reset') {
 					await pb.collection('users').requestPasswordReset(email);
 					setMessage('Se este e-mail estiver cadastrado, você receberá um link para definir a senha.');
@@ -40,15 +47,11 @@ export function AuthForm() {
 						signup_vehicle: v.signup_vehicle || '',
 						signup_color: v.signup_color || '',
 					});
-					const requested = params.get('next');
-					navigate(
-						requested?.startsWith('/convite/') ? requested : map ? '/motorista?aba=mapa' : '/motorista',
-					);
+					navigate(requested?.startsWith('/convite/') ? requested : driverDestination);
 					return;
 				}
 				await login(email, String(v.password));
 				const user = pb.authStore.record;
-				const requested = params.get('next');
 				navigate(
 					requested?.startsWith('/convite/')
 						? requested
@@ -56,9 +59,7 @@ export function AuthForm() {
 							? '/admin'
 							: user?.role === 'operator'
 								? '/app/dashboard'
-								: map
-									? '/motorista?aba=mapa'
-									: '/motorista',
+								: driverDestination,
 				);
 			} catch (e) {
 				setMessage(
@@ -86,7 +87,7 @@ export function AuthForm() {
 				<Link to="/">
 					<Brand />
 				</Link>
-				<img src="/recarga.svg" alt="Ilustração de uma estação de recarga à noite" />
+				<LoginEnergy />
 				<p>
 					<ShieldCheck size={18} /> Acesso protegido por perfil
 				</p>
@@ -96,6 +97,7 @@ export function AuthForm() {
 					<Link className="mobile-word" to="/">
 						<Brand />
 					</Link>
+					<LoginEnergy compact />
 					<span className="icon-box mb-6">
 						<LockKeyhole size={21} />
 					</span>
@@ -122,12 +124,7 @@ export function AuthForm() {
 									<small>Você decide em Meus dados se quer exibir sua foto e seu nome no ranking.</small>
 									<label className="field">
 										Nome completo
-										<input
-											name="name"
-											autoComplete="name"
-											placeholder="Como podemos chamar você?"
-											required
-										/>
+										<input name="name" autoComplete="name" placeholder="Como podemos chamar você?" required />
 										{fieldError('name')}
 									</label>
 									<label className="field">
@@ -177,7 +174,7 @@ export function AuthForm() {
 								</label>
 							)}
 							{mode === 'signup' && <SignupVehicle />}
-						{Object.entries(form.fieldErrors)
+							{Object.entries(form.fieldErrors)
 								.filter(([key]) => !['name', 'phone', 'email', 'password'].includes(key))
 								.map(([key, text]) => (
 									<p className="text-xs text-destructive" key={key}>
@@ -211,18 +208,12 @@ export function AuthForm() {
 						{mode === 'login' ? (
 							<>
 								É motorista e ainda não tem conta?{' '}
-								<button
-									className="font-bold text-foreground underline"
-									onClick={() => switchMode('signup')}
-								>
+								<button className="font-bold text-foreground underline" onClick={() => switchMode('signup')}>
 									Criar conta de motorista
 								</button>
 							</>
 						) : (
-							<button
-								className="font-bold text-foreground underline"
-								onClick={() => switchMode('login')}
-							>
+							<button className="font-bold text-foreground underline" onClick={() => switchMode('login')}>
 								Voltar para entrar
 							</button>
 						)}

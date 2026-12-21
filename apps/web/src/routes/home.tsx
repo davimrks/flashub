@@ -1,32 +1,27 @@
 import type { Route } from './+types/home';
 import { seo } from '@/lib/seo';
-import { BRAND_IMAGE } from '@/constants/brand';
-import { PublicHeader } from '@/components/home/public-header';
-import { ProfileSelector } from '@/components/home/profile-selector';
-import { PlatformOverview } from '@/components/home/platform-overview';
-import { LandingFooter } from '@/components/home/landing-footer';
+import { FlashubShowcase } from '@/components/home/flashub-showcase';
 
 export function meta({ matches, location }: Route.MetaArgs) {
-	return seo({ matches, location }, {
-		title: 'Flashub — Inteligência comercial para eletropostos',
-		description: 'A plataforma de eletromobilidade que conecta motoristas e operadores. Escolha seu perfil e transforme cada recarga em relacionamento.',
-		image: BRAND_IMAGE,
-		jsonLd: [
-			{ '@type': 'WebSite', name: 'Flashub' },
-			{ '@type': 'Organization', name: 'Flashub', description: 'Plataforma de inteligência comercial para eletromobilidade' },
-		],
-	});
+	return seo(
+		{ matches, location },
+		{
+			title: 'Flashub — Recargas, pontos e benefícios',
+			description:
+				'Encontre eletropostos, acompanhe suas recargas e troque pontos por benefícios. Conheça as ferramentas do Flashub para motoristas e operadoras.',
+			image: '/flashub-recarga-noturna.webp',
+			jsonLd: [
+				{ '@type': 'WebSite', name: 'Flashub' },
+				{
+					'@type': 'Organization',
+					name: 'Flashub',
+					description: 'Plataforma de inteligência comercial para eletromobilidade',
+				},
+			],
+		},
+	);
 }
 
 export default function HomePage() {
-	return (
-		<div className="public-site">
-			<div className="landing">
-				<PublicHeader />
-				<ProfileSelector />
-				<PlatformOverview />
-				<LandingFooter />
-			</div>
-		</div>
-	);
+	return <FlashubShowcase />;
 }
