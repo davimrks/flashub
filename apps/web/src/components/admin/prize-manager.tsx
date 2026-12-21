@@ -4,7 +4,7 @@ import {type Prize,metricNames,phase,total,when,usePrizes,PrizeBoard} from '@/co
 import {evAction,errorText} from '@/lib/ev';
 import type {RankingMetric} from '@/lib/rankings';
 
-const empty:Prize={title:'',start:'',end:'',cents:[0,0,0],metric:'kwh',ties:['charges','units'],published:false,version:0,id:'',note:''};
+const empty:Prize={drive:"ev",title:'',start:'',end:'',cents:[0,0,0],metric:'kwh',ties:['charges','units'],published:false,version:0,id:'',note:''};
 const local=(iso:string)=>{
  if(!iso)return '';
  const d=new Date(iso);
@@ -38,6 +38,11 @@ function PrizeEditor({initial,now,close}:{initial:Prize;now:number;close:(saved?
     <label className="field">Nome da premiação<input value={p.title} maxLength={90} placeholder="Ex. Desafio de janeiro" onChange={e=>update({title:e.target.value})}/></label>
     <div className="period-fields">{(['start','end'] as const).map(k=><label key={k} className="field">{k==='start'?'Início':'Fim'}<input type="datetime-local" value={local(p[k])} onChange={e=>update({[k]:e.target.value?new Date(e.target.value).toISOString():''})}/></label>)}</div>
     <p>Horário local · {Intl.DateTimeFormat().resolvedOptions().timeZone}. Após o início, as regras publicadas ficam bloqueadas.</p>
+    <label className="field">Categoria de veículos
+      <select value={p.drive} onChange={e=>update({drive:e.target.value as Prize['drive']})}>
+        <option value="ev">100% elétrico</option><option value="hybrid">Híbrido</option>
+      </select>
+    </label>
     <label className="field">Classificar pelo maior resultado em<select value={p.metric} onChange={e=>update({metric:e.target.value as RankingMetric,ties:[]})}>{Object.entries(metricNames).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
     <h2>2. Escolha os desempates</h2>
     <p>Use até dois critérios, em ordem. Se o empate persistir, a posição fica compartilhada para análise.</p>
@@ -63,7 +68,7 @@ export function PrizeManager(){
   <button className="btn btn-primary mb-5" onClick={()=>setEditing(empty)}><Plus size={17}/>Nova premiação</button>
   {notice&&<p role="status" className="success-box mb-4">{notice}</p>}
   {loading?<p>Carregando…</p>:error?<div role="alert">{error}<button className="btn" onClick={retry}>Tentar de novo</button></div>:list.length?list.map(p=><article className="panel prize-record" key={p.id}>
-   <div><span className="race-state">{phase(p,now)}</span><h2>{p.title}</h2><p>{when(p.start)} até {when(p.end)}</p></div><b>{total(p)}</b>
+   <div><span className="race-state">{phase(p,now)}</span><h2>{p.title} · {p.drive==='ev'?'100% elétrico':'Híbrido'}</h2><p>{when(p.start)} até {when(p.end)}</p></div><b>{total(p)}</b>
    <button className="btn" onClick={()=>setEditing(p)}>{p.published&&Date.parse(p.start)<=now?<><Eye size={16}/>Ver regras</>:<><Pencil size={16}/>Editar</>}</button>
   </article>):<div className="panel prize-vacant"><div className="prize-cup"><Trophy/></div><div><h2>Crie a primeira disputa</h2><p>Defina o período, os desempates e os valores por lugar. Salve uma prévia antes de publicar.</p></div></div>}
  </div>;

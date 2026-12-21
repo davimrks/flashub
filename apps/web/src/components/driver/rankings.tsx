@@ -5,7 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Building2, Check, Zap, MapPin, Leaf, TrendingDown, Repeat2, Trophy, Crown, ChevronUp, ChevronDown, Minus, Sparkles, Info, TrendingUp, Users, Clock, Target, Medal, Search, X, List } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
-import { SCOPES, METRICS, PERIOD_PRESETS, fetchRankings, formatScore, type RankingScope, type RankingMetric, type RankingView, type PeriodPreset, type RankingResult, type RankingEntry } from '@/lib/rankings';
+import { drives, type Drive, SCOPES, METRICS, PERIOD_PRESETS, fetchRankings, formatScore, type RankingScope, type RankingMetric, type RankingView, type PeriodPreset, type RankingResult, type RankingEntry } from '@/lib/rankings';
 import { errorText } from '@/lib/ev';
 import { POCKETBASE_API_URL } from '@/lib/pocketbase-client';
 import { EmptyState } from '@/components/empty-state';
@@ -145,6 +145,7 @@ function Podium({
 								{entry.isMe && <span className="rk-podium-you">Você</span>}
 							</div>
 							<p className="rk-podium-name">{entry.isMe ? 'Você' : entry.name}</p>
+            <small className="rank-car">{[entry.vehicle, entry.drive && drives[entry.drive]].filter(Boolean).join(' · ')}</small>
 							<p className="rk-podium-score">{formatScore(metric, entry.score)}</p>
 							<div className={`rk-podium-block ${meta.ring} ${heights[place]}`}>
 								<Icon size={immersive ? 22 : 18} className="rk-podium-medal-icon" />
@@ -170,6 +171,7 @@ function LeaderboardRow({
 			<Avatar entry={entry} size={38} />
 			<div className="rk-row-main">
 				<p className="rk-row-name">{entry.isMe ? 'Você' : entry.name}</p>
+            <small className="rank-car">{[entry.vehicle, entry.drive && drives[entry.drive]].filter(Boolean).join(' · ')}</small>
         {entry.prizeCents&&!entry.tied&&<small className="place-award">{(entry.prizeCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</small>}
         {!!entry.criteria?.length&&<small>Desempate · {entry.criteria.join(' · ')}</small>}
         {entry.tied&&<small>Posição compartilhada</small>}
@@ -366,6 +368,7 @@ export function DriverRankings({
   const prizeId=params.get('premio');
   const races=usePrizes();
   const {now}=races;
+  const [drive, setDrive] = useState<Drive>();
   const [scope, setScope] = useState<RankingScope>('global');
   const [regularMetric, setMetric] = useState<RankingMetric>('kwh');
   const [view, setView] = useState<RankingView>('general');
@@ -392,7 +395,7 @@ export function DriverRankings({
     setError('');
     setVisible(10);
     const request=prizeId?evAction('rankings',{prize:prizeId}) as unknown as Promise<RankingResult>:fetchRankings({
-      network:scope==="operator"?network:undefined,
+      drive, network:scope==="operator"?network:undefined,
       scope,
       metric:regularMetric,
       preset,
@@ -414,7 +417,7 @@ export function DriverRankings({
     return () => {
       active = false;
     };
-  }, [scope, regularMetric, preset, customStart, customEnd,network,retry,prizeId]);
+  }, [scope, regularMetric, preset, customStart, customEnd,network,retry,prizeId,drive]);
   const startsAt=data?.upcoming?data.prize?.start:undefined;
   useEffect(()=>{if(startsAt&&Date.parse(startsAt)<=now)setRetry(n=>n+1)},[startsAt,now]);
   const me = data?.me ?? null;
@@ -425,8 +428,9 @@ export function DriverRankings({
   const leader = data?.leader ?? entries[0] ?? null;
   
   const showEstimate = metric === 'co2' || metric === 'economy';
-  const hasActiveFilters = scope !== 'global' || metric !== 'kwh' || preset !== '30d' || !!customStart || !!customEnd;
+  const hasActiveFilters = !!drive || scope !== 'global' || metric !== 'kwh' || preset !== '30d' || !!customStart || !!customEnd;
   const clearFilters = () => {
+    setDrive(undefined);
     setScope('global');setNetwork('');
     setMetric('kwh');
     setPreset('30d');
@@ -486,7 +490,17 @@ export function DriverRankings({
 				</div>
 			</header>
 
-			<RankingPrizes source={races} current={prizeId?data?.prize:undefined} expanded={!!prizeId||params.get('aba')==='premiacoes'}/>
+			{!prizeId && <section className="drive-panel">
+        <div><strong>{data?.myVehicle || 'Comparar veículos'}</strong>
+          <p>{(drive ?? data?.drive) === 'all' ? 'Comparação geral, sem premiação.' : 'Vale o carro salvo ao importar a recarga.'}</p>
+        </div>
+        <div className="drive-options" role="group" aria-label="Motorização">
+          {(['ev','hybrid','all'] as const).map(key =>
+            <button key={key} aria-pressed={(drive ?? data?.drive) === key} onClick={()=>setDrive(key)}>{drives[key]}</button>
+          )}
+        </div>
+      </section>}
+      <RankingPrizes source={races} current={prizeId?data?.prize:undefined} expanded={!!prizeId||params.get('aba')==='premiacoes'}/>
       {prizeId&&<Link className="ranking-return" to="/motorista?aba=rankings">← Voltar ao ranking livre</Link>}
       {prizeId?data?.prize&&<div className="prize-ranking">
         {me&&<div className="race-me"><b>{me.position}º lugar</b><p>{me.tied?'Empate em análise':data.prize.cents[me.position-1]?'Valor previsto para a posição · '+(data.prize.cents[me.position-1]/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Fora das posições premiadas'}</p></div>}

@@ -10,7 +10,12 @@ export type RankingMetric = 'kwh' | 'units' | 'co2' | 'economy' | 'charges';
 export type RankingView = 'general' | 'evolution' | 'podium';
 export type PeriodPreset = 'today' | '7d' | '30d' | 'month' | 'year' | 'custom';
 
+export const drives = { ev: '100% elétrico', hybrid: 'Híbrido', all: 'Todos' };
+export type Drive = keyof typeof drives;
+
 export type RankingEntry = {
+  vehicle?: string;
+  drive?: Drive;
 	position: number;
 	tied?: boolean;
 	tiebreak?: number;
@@ -35,6 +40,8 @@ export type RankingPoint = {
 };
 
 export type RankingResult = {
+  drive?: Drive;
+  myVehicle?: string;
 	prize?:import('@/components/prizes').Prize;
 	upcoming?:boolean;
 	entries: RankingEntry[];
@@ -120,6 +127,7 @@ export function formatScore(metric: RankingMetric, score: number): string {
 }
 
 export async function fetchRankings(params: {
+  drive?: Drive;
 	network?: string;
 	scope: RankingScope;
 	metric: RankingMetric;
@@ -128,6 +136,6 @@ export async function fetchRankings(params: {
 	customEnd?: string;
 }): Promise<RankingResult> {
 	const { start, end, prevStart, prevEnd } = computePeriod(params.preset, params.customStart, params.customEnd);
-	const res = await evAction('rankings', { scope: params.scope, network:params.network, metric: params.metric, start, end, prevStart, prevEnd });
+	const res = await evAction('rankings', { drive:params.drive, scope: params.scope, network:params.network, metric: params.metric, start, end, prevStart, prevEnd });
 	return res as unknown as RankingResult;
 }

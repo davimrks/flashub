@@ -1,6 +1,7 @@
 import {BenefitsContent} from './benefits';
 import { useAuth } from '@/hooks/use-auth';
-import { useState } from 'react';
+import { VehicleEditor, fallbackCar } from './vehicle';
+import { useEffect, useState } from 'react';
 import { Link, useRevalidator, useSearchParams } from 'react-router';
 import { Bell, ArrowUpRight, LogOut } from 'lucide-react';
 import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription } from '@/components/ui/dialog';
@@ -17,6 +18,16 @@ import { evAction,errorText } from '@/lib/ev';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
 import type { WorkspaceData } from '@/lib/workspace-data';
 export function DriverView({workspace}:{workspace:WorkspaceData}) {
+ const [needsCar, setNeedsCar] = useState(false);
+ const user = workspace.user;
+ useEffect(() => {
+   let active = true;
+   if (user?.role === 'driver') {
+     evAction('vehicle_get').then(r => { if (active) setNeedsCar(!r.vehicle); })
+       .catch(e => { if (active) setError(errorText(e)); });
+   }
+   return () => { active = false; };
+ }, [user?.id, user?.role]);
  const [notifications,setNotifications]=useState(false);
  const [params,changeParams]=useSearchParams();
  const tab=params.get('aba')==='carteiras'?'programas':params.get('aba')==='premiacoes'?'rankings':driverNavigation.find(n=>n.id===params.get('aba'))?.id || 'inicio';
@@ -25,6 +36,8 @@ export function DriverView({workspace}:{workspace:WorkspaceData}) {
  const form=useFormSubmission({submit:async(v)=>{setBusy(true);setError('');try{await evAction('join_campaign',{campaign,referral:v.referral,code:v.code});setCampaign('');setNotice('Você está participando! O benefício será liberado após uma recarga elegível.');revalidator.revalidate();}catch(e){setError(errorText(e));throw e;}finally{setBusy(false);}}});
  async function verify(){try{await pb.collection('users').requestVerification(workspace.user!.email);setNotice('Link enviado. Após confirmar, clique em Atualizar acesso.');}catch(e){setError(errorText(e));}}
  async function refresh(){setBusy(true);try{await pb.collection('users').authRefresh();revalidator.revalidate();}catch(e){setError(errorText(e));}finally{setBusy(false);}}
+ if (needsCar) return <VehicleEditor required initial={fallbackCar} bundled={false} actual={false}
+   onClose={logout} onSave={() => { setNeedsCar(false); setTab('perfil'); }} />;
  return <div className={`driver-shell ${tab === 'mapa' ? 'driver-shell-map' : ''}`}><header className="mb-7 flex items-center justify-between"><Link to="/motorista"><Brand dark/></Link><div className="flex items-center gap-1">{['admin','operator'].includes(workspace.user?.role||'')&&<Link to={workspace.user?.role==='admin'?'/admin':'/app/dashboard'} className="btn-quiet" aria-label="Ambiente de gestão"><ArrowUpRight size={17}/></Link>}<button className="btn-quiet relative !p-2" aria-label="Notificações" onClick={()=>setNotifications(true)}><Bell size={18}/>{workspace.records.notifications?.some(n=>!n.read)&&<span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary"/>}</button><Link to="/login" replace onClick={logout} title="Sair da conta" aria-label="Sair da conta" className="session-exit"><LogOut size={17}/><span>Sair</span></Link></div></header>{tab==='inicio'&&<div className="driver-welcome"><h1>Olá, {workspace.user?.name?.split(' ')[0]||'motorista'}</h1></div>}{!workspace.user?.verified&&<details className="verify-note"><summary>Confirme seu e-mail para conectar benefícios</summary><p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">A confirmação protege suas recargas e carteiras.</p><div className="mt-3 flex gap-2"><button className="btn !py-2" onClick={verify}>Reenviar link</button><button className="btn !py-2" onClick={refresh} disabled={busy}>Atualizar acesso</button></div></details>}{(error||workspace.error)&&<p className="error-box mb-5" role="alert">{error||workspace.error}</p>}{notice&&<p className="success-box mb-5" role="status">{notice}</p>}
  {tab==='inicio'?<DriverHome workspace={workspace} onTab={value=>{if(value==='indicacoes'){setProfileView('referrals');setTab('perfil');}else setTab(value);}} onJoin={id=>{setTab('mapa');setError('');setCampaign(id);}} busy={busy}/>:tab==='mapa'?<>
  <DriverMap/>

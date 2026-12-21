@@ -1,12 +1,13 @@
 import { paints } from '@/lib/vehicle-colors';
 import './vehicle-colors.css';
 import { VehicleReference } from './vehicle-reference';
-import { useState } from 'react';
+import { drives, type Drive } from '@/lib/rankings';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { errorText, evAction } from '@/lib/ev';
 
 export const bodies = { hatch: 'Hatch', sedan: 'Sedã', suv: 'SUV', pickup: 'Picape' };
-export type Vehicle = { brand: string; model: string; body: keyof typeof bodies; color: string };
+export type Vehicle = { drive?: Drive; brand: string; model: string; body: keyof typeof bodies; color: string };
 export const fallbackCar: Vehicle = { brand: '', model: '', body: 'sedan', color: '#c1d4de' };
 // Stylized silhouettes. Multipliers are relative to the base mesh.
 export const cars = [
@@ -30,18 +31,25 @@ export const retiredVehicle = (v: Vehicle) =>
 
 export function VehicleEditor({
 	initial,
+  required = false,
 	onClose,
 	onSave,
 	actual,
 	bundled,
 }: {
-	bundled: boolean;
+	required?: boolean;
+  bundled: boolean;
 	actual: boolean;
 	initial: Vehicle;
 	onClose: () => void;
 	onSave: (v: Vehicle) => void;
 }) {
-	const retired = retiredVehicle(initial);
+	const [catalog, setCatalog] = useState<Record<string, Drive>>({});
+  useEffect(() => {
+    evAction('vehicle_get').then(r => setCatalog(r.catalog as Record<string, Drive>))
+      .catch(() => fail('Não foi possível consultar as categorias. Recarregue a página.'));
+  }, []);
+  const retired = retiredVehicle(initial);
 	const [v, set] = useState(retired ? fallbackCar : initial),
 		[manual, custom] = useState(!retired && !!initial.brand && !variant(initial));
 	const [busy, wait] = useState(false),
@@ -50,19 +58,20 @@ export function VehicleEditor({
 	const palette = paints[Object.keys(paints).find((name) => name.toLowerCase() === key) || ''];
 	const selectedPaint =
 		palette && Object.entries(palette.colors).find(([, hex]) => hex === v.color.toLowerCase());
-	const valid = palette ? !!selectedPaint : manual && !retiredVehicle(v);
+	const drive = catalog[v.brand + ' ' + v.model];
+  const valid = palette ? !!selectedPaint && !!drive : manual && !retiredVehicle(v) && !!v.brand.trim() && !!v.model.trim();
 	const input = (k: keyof Vehicle, value: string) => set({ ...v, [k]: value });
 	return (
 		<Dialog
 			open
 			onOpenChange={(open) => {
-				if (!open && !busy) onClose();
+				if (!open && !busy && !required) onClose();
 			}}
 		>
-			<DialogContent className="car-dialog">
-				<DialogTitle>Meu carro</DialogTitle>
+			<DialogContent className={required ? "car-dialog [&>button]:hidden" : "car-dialog"}>
+				<DialogTitle>{required ? 'Escolha seu primeiro carro' : 'Meu carro'}</DialogTitle>
 				<DialogDescription>
-					{retired
+					{required ? 'O carro define em qual categoria suas recargas vão competir.' : retired
 						? 'Seu ' +
 							initial.brand +
 							' ' +
@@ -166,7 +175,7 @@ export function VehicleEditor({
 												: c[1] === 'Song Plus'
 													? 'Song Plus (Seal U DM-i)'
 													: c[1]}{' '}
-											· {bodies[c[2]]}
+											· {drives[catalog[c[0] + ' ' + c[1]]] || bodies[c[2]]}
 										</option>
 									))}
 							</select>
@@ -203,14 +212,16 @@ export function VehicleEditor({
 							<input type="color" value={v.color} onChange={(e) => input('color', e.target.value)} />
 						</label>
 					) : null}
-					{manual && retiredVehicle(v) && (
+					{v.model && <p className="col-span-full text-sm" role="status">{drive ? 'Categoria · ' + drives[drive] : manual ? 'Modelo fora do catálogo. Suas recargas entram apenas na comparação geral, sem prêmios.' : 'Consultando categoria…'}</p>}
+          {manual && retiredVehicle(v) && (
 						<p role="status">Este modelo saiu do catálogo. Escolha outro veículo.</p>
 					)}
 					{error && <p role="alert">{error}</p>}
 					<button disabled={busy || !valid} className="btn btn-primary">
 						{busy ? 'Salvando…' : 'Salvar na garagem'}
 					</button>
-				</form>
+				  {required && <button type="button" disabled={busy} className="btn" onClick={onClose}>Sair da conta</button>}
+        </form>
 			</DialogContent>
 		</Dialog>
 	);
