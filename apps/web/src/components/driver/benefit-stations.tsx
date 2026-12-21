@@ -1,3 +1,4 @@
+import { demoMark } from '@/lib/demo-mark';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowUpRight, Check, ChevronRight, Crosshair, MapPin, Plane, Search, ShoppingBag } from 'lucide-react';
@@ -15,7 +16,7 @@ export function NetworkMark({ name, color, id, logo, place = '' }: {
 	place?: string;
 }) {
 	const [broken, setBroken] = useState('');
-	const url = id && logo ? POCKETBASE_API_URL + '/api/files/station_operators/' + id + '/' + encodeURIComponent(logo) : '';
+	const url = id && logo ? POCKETBASE_API_URL + '/api/files/station_operators/' + id + '/' + encodeURIComponent(logo) : demoMark(name);
 	const Icon = /aeroporto/i.test(place) ? Plane : /shopping/i.test(place) ? ShoppingBag : MapPin;
 	return (
 		<span className="network-mark" aria-hidden="true" style={{ '--network': color } as React.CSSProperties}>

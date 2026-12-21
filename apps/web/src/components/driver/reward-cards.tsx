@@ -1,3 +1,4 @@
+import { demoMark } from '@/lib/demo-mark';
 import { number, type EvRecord } from '@/lib/ev';
 import { POCKETBASE_API_URL } from '@/lib/pocketbase-client';
 import { useState, type ReactNode } from 'react';
@@ -58,7 +59,7 @@ export function OperatorCard({
 			brand.id +
 			'/' +
 			encodeURIComponent(brand.logo)
-		: '';
+		: demoMark(name);
 	const [broken, setBroken] = useState('');
 	const description =
 		brand?.description?.trim() || 'Use os pontos desta carteira nos benefícios da rede.';

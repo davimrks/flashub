@@ -174,7 +174,7 @@ export function BenefitsContent({
 			includeSkins: true,
 		},
 		{
-			title: 'Operadoras',
+			title: scope === 'operator' ? 'Exclusivos da rede' : 'Operadoras',
 			hint: 'Use o saldo da carteira da rede indicada.',
 			offers: visible.filter(({ m, p }) => !m && p?.scope === 'operator'),
 			includeSkins: false,
@@ -390,9 +390,9 @@ export function BenefitsContent({
 			{hub.busy ? (
 				<p role="status">Buscando parceiros…</p>
 			) : visible.length || skins.length ? (
-				scope === 'all' ? (
+				scope === 'all' || scope === 'operator' ? (
 					<>
-						{groups.map(({ title, hint, offers, includeSkins }) =>
+						{(scope === 'operator' ? [groups[2], groups[0]] : groups).map(({ title, hint, offers, includeSkins }) =>
 							offers.length || (includeSkins && skins.length) ? (
 								<section key={title} className="benefit-group">
 									<h2>{title} <span>{offers.length + (includeSkins ? skins.length : 0)}</span></h2>
