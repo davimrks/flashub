@@ -511,3 +511,39 @@
   .wallet-page .operator-heading > span { order: 4; flex-basis: 100%; margin-left: 44px; }
   .sort-programs { width: 100%; }
 }
+
+.program-ledger-shortcut,.ledger-more button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  min-height: 48px;
+  border: 1px solid #456053;
+  border-radius: 14px;
+  background: #182924;
+  padding: 10px 14px;
+  color: #edf6ec;
+}
+.program-ledger-shortcut {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 18px;
+}
+.program-ledger-shortcut > span { flex: 1; min-width: 0; }
+.program-ledger-shortcut strong,.program-ledger-shortcut small {display: block}
+.program-ledger-shortcut small,.ledger-more p {color: #c1d2c5;font-size: 13px}
+.program-ledger-shortcut > svg,.ledger-more svg {color: var(--lime);flex: none}
+.program-ledger-shortcut:hover,.ledger-more button:hover {border-color: var(--lime)}
+.ledger-more {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid #374943;
+  margin-top: 12px;
+  padding-top: 12px;
+  scroll-margin-bottom: 100px;
+}
+.ledger-more button[aria-expanded=true] svg {transform: rotate(180deg)}

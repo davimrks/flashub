@@ -15,3 +15,11 @@ O cartão do Início acompanha o gesto horizontal em telas de toque. Arrastar à
 Ver programas envia a carteira exibida para a aba Programas. A operadora fica destacada e centralizada, com o extrato filtrado. A seleção é validada contra as carteiras disponíveis. A entrada comum em Programas mantém a visão de todas as carteiras. Quando a carteira geral reúne mais de uma conta, o extrato mantém a opção agregada existente.
 
 Na verificação, a tarefa Flashub Local estava parada e foi reativada sem alterar sua configuração. No Chrome com toque simulado em 390 px foram conferidos os dois sentidos, rolagem vertical, retorno à carteira geral e abertura das duas redes com extrato correspondente. Em 1280 px foi conferida a seleção por seta. As verificações de tipos, lint, compilação e 23 testes passaram. Não foi utilizado celular físico.
+
+## Extrato em Programas e capas da garagem
+
+O botão Extrato de pontos aparece no topo da aba Programas e leva ao resumo da carteira selecionada. O resumo mostra até quatro movimentações recentes. O controle Ver extrato completo alterna entre a lista inteira e o resumo. A troca de carteira, de filtro ou o atalho do programa retorna à prévia. Totais de entradas e saídas usam todos os lançamentos da seleção. O extrato ampliado ainda usa todos os registros já carregados pelo aplicativo.
+
+O padrão da capa se move no cartão de identidade compacto e no perfil ampliado. O circuito desloca as linhas em ciclos curtos e as outras capas percorrem um trajeto suave. O movimento usa CSS e respeita a preferência do sistema por movimento reduzido. A foto, o texto e os emblemas ficam fixos.
+
+O Chrome foi testado a 390 e 1280 px. A lista de demonstração passou de quatro para 22 registros e voltou ao resumo. Também foram verificados a troca de carteira, o estado sem saídas, a continuidade do circuito e da onda e o modo de movimento reduzido. O teste de capas usou respostas de demonstração no navegador, sem gravar mudanças no inventário.

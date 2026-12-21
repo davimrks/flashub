@@ -27,13 +27,13 @@ As rotas exigem uma sessão com permissões compatíveis. Hoje o modelo de usuá
 | **Início** | Abrir o mapa, alternar carteiras por setas ou gesto lateral, continuar no programa selecionado, consultar atividade, indicações, programas, missões e bônus temporários. |
 | **Minhas recargas** | Consultar energia, gasto total, médias por recarga e dia da semana mais frequente. O gráfico mostra até 12 recargas recentes. Toque, foco ou mouse revelam data, hora, kWh e valor. Os totais usam todo o histórico confirmado. |
 | **Mapa** | Pesquisar por unidade, endereço, cidade ou rede, localizar o aparelho com permissão, explorar grupos por zoom, conferir legenda e ficha do ponto, conectores, potência, disponibilidade, preços, horários e parceiros cadastrados. |
-| **Programas** | Consultar Flashub Rewards e programas de rede, aderir quando elegível, ver saldo, taxa por kWh e validade, ocultar pontos, fixar redes e ordenar por nome ou saldo. O extrato permite separar carteiras, entradas e saídas. |
+| **Programas** | Consultar Flashub Rewards e programas de rede, aderir quando elegível, ver saldo, taxa por kWh e validade, ocultar pontos, fixar redes e ordenar por nome ou saldo. O extrato tem atalho no topo, prévia de quatro movimentações, expansão para o histórico e filtros por carteira, entrada e saída. |
 | **Benefícios** | Alternar cartões e lista, consultar ofertas do Flashub, da operadora e do comércio, selecionar um ponto, conferir condições, saldo e estoque, resgatar e consultar códigos emitidos. |
 | **Rankings** | Selecionar motorização, abrangência, período e métrica. Consultar classificação, evolução, pódio, distância para a posição acima e regras das disputas premiadas. |
 | **Perfil** | Editar dados e foto, cadastrar veículo e cor, abrir o cartão em tela cheia, acompanhar nível e conquistas por raridade, acessar indicações, conexões, loja e coleção. |
 | **Garagem 3D** | Explorar o ambiente com rotação e zoom, acessar atalhos, experimentar itens, adquirir personalizações e equipar itens próprios. O carregador da cena é decorativo. |
 
-A escolha do carro é solicitada ao motorista sem veículo cadastrado. O catálogo inclui BYD Dolphin Mini, Dolphin, Atto 2, Seal, King, Song Pro e Song Plus, além de GWM Ora 03, Ora 5 e Haval H6. A pintura depende da edição cadastrada. Há modelos aproximados e carrocerias genéricas. Consulte [origem, versões e limitações dos veículos](tools/VEICULOS.md).
+A escolha do carro é solicitada ao motorista sem veículo cadastrado. O catálogo inclui BYD Dolphin Mini, Dolphin, Atto 2 DM-i Flex, Seal, King, Song Pro e Song Plus, além de GWM Ora 03, Ora 5 e Haval H6. A pintura depende da edição cadastrada. Há modelos aproximados e carrocerias genéricas. Consulte [origem, versões e limitações dos veículos](tools/VEICULOS.md).
 
 ## Ferramentas internas existentes
 
@@ -90,7 +90,7 @@ A busca consulta o catálogo visível além da área enquadrada. Os filtros perm
 
 ### 4. Rankings e prêmios
 
-- A categoria deriva da versão do veículo. Dolphin Mini, Dolphin, Seal, Atto 2 EV, Ora 03 e Ora 5 BEV são elétricos no catálogo. King, Song Pro, Song Plus e Haval H6 são híbridos.
+- A categoria deriva da versão do veículo. Dolphin Mini, Dolphin, Seal, Ora 03 e Ora 5 BEV são elétricos no catálogo. King, Song Pro, Song Plus, Atto 2 DM-i Flex e Haval H6 são híbridos. A versão brasileira do ATTO 2 é híbrida plug-in flex. [Ficha da BYD Brasil](https://www.byd.com/br/car/atto2)
 - A importação grava o veículo em `sessions.rank_vehicle`. Trocas posteriores não transferem recargas antigas entre categorias. Sem categoria reconhecida, a sessão fica apenas na comparação geral.
 - A comparação livre permite todos os veículos. Cada disputa com prêmio tem **uma única motorização**, período, métrica, ordem de desempate e valores por colocação. Para premiar as duas categorias, crie duas disputas com orçamentos separados.
 - As métricas incluem energia, recargas, unidades distintas, economia estimada e CO₂ evitado estimado. Regras publicadas ficam bloqueadas no início da disputa. Empate persistente exige análise. Perfis privados podem aparecer anonimizados.
@@ -103,8 +103,8 @@ A busca consulta o catálogo visível além da área enquadrada. Os filtros perm
 | Recarga confirmada | 20 |
 | Cada kWh inteiro acumulado | 1 |
 | Cada unidade distinta identificada | 40 |
-| Bronze / Prata / Ouro | 300 / 600 / 1.050 |
-| Diamante / Mestre / Lendário | 1.650 / 2.400 / 3.600 |
+| Bronze / Prata / Ouro | 500 / 1.200 / 3.000 |
+| Diamante / Mestre / Lendário | 7.500 / 18.000 / 42.000 |
 
 O nível 1 começa em zero. O primeiro avanço custa 200 XP e cada etapa acrescenta 50 XP ao custo anterior. Para alcançar o nível N são necessárias ao menos N − 1 recargas confirmadas. O excedente é preservado, sem teto de nível configurado. O brasão evolui ao redor da foto. Cada medalha também pode liberar um bônus único na carteira geral, definido separadamente do XP.
 

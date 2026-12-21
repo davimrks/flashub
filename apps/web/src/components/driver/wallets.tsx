@@ -1,5 +1,5 @@
 import { Popover, PopoverTrigger, PopoverContent } from '../ui/popover';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
 	ArrowDownLeft,
@@ -19,6 +19,8 @@ import type { WorkspaceData } from '@/lib/workspace-data';
 import { directions, summarizeLedger, type Direction } from '@/lib/wallet-ledger';
 import { operatorColor } from './reward-cards';
 import './wallets.css';
+
+const PREVIEW_ROWS = 4;
 function tier(program: EvRecord | undefined, balance: number) {
 	if (!program?.tiers) return null;
 	const levels = String(program.tiers)
@@ -39,6 +41,8 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 	const [filter, setFilter] = useState(initialWallet);
 	const [direction, setDirection] = useState<Direction>('Todas');
 	const [hidden, hide] = useState(false);
+	const [expanded, setExpanded] = useState(false);
+	const rowsId = useId();
 	const ledger = useRef<HTMLElement>(null);
 	const selected = wallets.some((w) => w.id === filter) ? filter : 'all';
 	const accountName = (wallet: EvRecord) =>
@@ -58,13 +62,18 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 			color:
 				w.scope === 'general'
 					? '#c2ef32'
-					: operatorColor(workspace.records.brands?.find((b) => b.company === w.company)?.color, accountName(w)),
+					: operatorColor(
+							workspace.records.brands?.find((b) => b.company === w.company)?.color,
+							accountName(w),
+						),
 			detail: (hidden ? '••••' : number(w.balance)) + ' pts',
 		})),
 	];
 	const current = options.find((o) => o.id === selected) || options[0];
 	const labels = new Map(wallets.map((w) => [w.id, accountName(w)]));
 	const { rows, credits, debits } = summarizeLedger(points, selected, direction);
+	const hasMore = rows.length > PREVIEW_ROWS;
+	const visibleRows = expanded ? rows : rows.slice(0, PREVIEW_ROWS);
 	const format = (value: number) => (hidden ? '••••' : number(value));
 	const level = (wallet: EvRecord) =>
 		tier(
@@ -72,6 +81,7 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 			wallet.balance,
 		);
 	function select(id: string) {
+		setExpanded(false);
 		setFilter(id);
 		setDirection('Todas');
 	}
@@ -110,7 +120,9 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 		statement: (
 			<section ref={ledger} tabIndex={-1} className="points-ledger" aria-label="Extrato de pontos">
 				<header>
-					<h2><ReceiptText aria-hidden="true" size={20} /> Extrato de pontos</h2>
+					<h2>
+						<ReceiptText aria-hidden="true" size={20} /> Extrato de pontos
+					</h2>
 					<span className="ledger-count">
 						{rows.length} {rows.length === 1 ? 'registro' : 'registros'}
 					</span>
@@ -150,8 +162,15 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 					{(['Entradas', 'Saídas'] as const).map((title, index) => {
 						const total = index ? debits : credits;
 						return (
-							<button type="button" key={title} aria-pressed={direction === title}
-								onClick={() => setDirection(direction === title ? 'Todas' : title)}>
+							<button
+								type="button"
+								key={title}
+								aria-pressed={direction === title}
+								onClick={() => {
+									setDirection(direction === title ? 'Todas' : title);
+									setExpanded(false);
+								}}
+							>
 								<span>
 									{index ? <ArrowUpRight /> : <ArrowDownLeft />}
 									{title}
@@ -165,14 +184,21 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 				</div>
 				<div className="ledger-tabs" role="group" aria-label="Tipo de movimentação">
 					{directions.map((key) => (
-						<button key={key} aria-pressed={direction === key} onClick={() => setDirection(key)}>
+						<button
+							key={key}
+							aria-pressed={direction === key}
+							onClick={() => {
+								setDirection(key);
+								setExpanded(false);
+							}}
+						>
 							{key}
 						</button>
 					))}
 				</div>
-				<div aria-live="polite" className="ledger-rows" key={selected + direction}>
+				<div id={rowsId} aria-live="polite" className="ledger-rows" key={selected + direction}>
 					{rows.length ? (
-						rows.map((p) => {
+						visibleRows.map((p) => {
 							const credit = p.amount > 0;
 							return (
 								<div key={p.id} className="ledger-entry" data-credit={credit}>
@@ -218,6 +244,25 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 						</div>
 					)}
 				</div>
+				{hasMore && (
+					<footer className="ledger-more">
+						<p>
+							Mostrando {visibleRows.length} de {rows.length} movimentações
+						</p>
+						<button
+							type="button"
+							aria-expanded={expanded}
+							aria-controls={rowsId}
+							onClick={(event) => {
+								const control = event.currentTarget;
+								setExpanded(!expanded);
+								if (expanded) requestAnimationFrame(() => control.scrollIntoView({ block: 'nearest' }));
+							}}
+						>
+							{expanded ? 'Mostrar só as recentes' : 'Ver extrato completo'} <ChevronDown size={17} />
+						</button>
+					</footer>
+				)}
 			</section>
 		),
 	};
