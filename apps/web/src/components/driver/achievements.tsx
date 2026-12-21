@@ -62,14 +62,15 @@ function Medal({entry,onClick}:{entry:AchievementEntry;onClick:()=>void}){
  const tier=TIER_LABEL[tierClass(entry.level)];
  return <button type="button" className="badge-step" onClick={onClick} aria-label={entry.name+' · '+tier+(entry.unlocked?' · desbloqueada':' · bloqueada')} style={{'--metal':finishes[Math.min(5,Math.max(0,entry.level-1))][0]} as CSSProperties}>
  <Crest entry={entry}/>
- <small>{tier}</small><b>{entry.name}</b>
+ <small>{tier} · +{entry.xp} XP</small><b>{entry.name}</b>
  <progress value={Math.min(entry.current,entry.threshold)} max={entry.threshold} aria-label="Progresso"/>
  <span>{entry.unlocked?'Conquistada':numberForCard(entry.current)+' / '+achievementValue(entry.category,entry.threshold)}</span>
  </button>
 }
 
 export function DriverAchievements() {
-	const [status, setStatus] = useState<AchievementStatus | null>(null);
+	const [tierFilter, setTierFilter] = useState('');
+  const [status, setStatus] = useState<AchievementStatus | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState('');
 	const [selected, setSelected] = useState<AchievementEntry | null>(null);
@@ -147,10 +148,16 @@ export function DriverAchievements() {
 					<div className="achievements-progress-bar" style={{ width: `${progress}%` }} />
 				</div>
 
-				{CATEGORY_ORDER.map((catKey) => {
+				<div className="drive-options medal-options" role="group" aria-label="Filtrar conquistas por nível">
+          {Object.entries({ '': 'Todas', ...TIER_LABEL }).map(([id,label]) =>
+            <button key={id} aria-pressed={id===tierFilter} onClick={()=>setTierFilter(id)}>{label}</button>
+          )}
+        </div>
+        {CATEGORY_ORDER.map((catKey) => {
 					const cat = ACHIEVEMENT_CATEGORIES[catKey];
 					const Icon = cat.icon;
-					const items = status.achievements.filter((a) => a.category === catKey);
+					const items = status.achievements.filter((a) => a.category === catKey && (!tierFilter || tierClass(a.level)===tierFilter));
+          if (!items.length) return null;
 					const stat = catKey === 'charges' ? status.stats.charges : catKey === 'energy' ? status.stats.kwh : status.stats.stations;
 					const unlockedCount = items.filter((a) => a.unlocked).length;
 					return (
@@ -187,7 +194,7 @@ export function DriverAchievements() {
 						{selected && (
 							<div className="flex flex-col items-center gap-3 text-center">
 								<Crest entry={selected}/>
-         <DialogTitle className="text-center">{selected.name}</DialogTitle>
+         <DialogTitle className="text-center">{selected.name} · +{selected.xp} XP</DialogTitle>
 								<DialogDescription className="text-center">
 									{ACHIEVEMENT_CATEGORIES[selected.category].label} · {TIER_LABEL[tierClass(selected.level)]}
 								</DialogDescription>

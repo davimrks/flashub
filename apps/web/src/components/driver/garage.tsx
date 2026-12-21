@@ -1,3 +1,5 @@
+import { DriverPass } from './driver-pass';
+import { drives } from '@/lib/rankings';
 import {GarageReference} from './vehicle-reference';
 import {loadCar} from './vehicle-asset';
 import {useSearchParams} from 'react-router';
@@ -110,13 +112,13 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
    {stops.map(({view,name,icon:Icon})=><button data-stop={view} key={view} onClick={()=>onNavigate(view)}><Icon size={16}/>{name}</button>)}
   </div>
   <header className="garage-hud">
-   <Identity items={visible} name={name} photo={photo} onPhoto={()=>onNavigate('data')}/>
+   <DriverPass items={visible} name={name} photo={photo} tone={tone} car={car} navigate={onNavigate}/>
    <div className="garage-tools">
     <button className="btn shop-launch" onClick={()=>showMode(true)}><ShoppingBag size={18}/>Loja</button>
     <button className="btn btn-primary" onClick={()=>showMode(false)}><Palette size={18}/>Personalizar</button>
    </div>
   </header>
-  <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{retired?'Escolher outro carro':car?.brand?car.brand+' '+car.model:'Cadastrar carro'}</button>{car&&<GarageReference preview={localPreview} installed={!!author} vehicle={car}/>}</div>
+  <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{retired?'Escolher outro carro':car?.brand?car.brand+' '+car.model+(car.drive?' · '+drives[car.drive]:''):'Cadastrar carro'}</button>{car&&<GarageReference preview={localPreview} installed={!!author} vehicle={car}/>}</div>
   {editing&&car&&<VehicleEditor actual={actual&&(!bundled||!!author)} bundled={bundled&&!author} initial={car} onClose={()=>editCar(false)} onSave={v=>{setAuthor('');setLocalPreview(false);setCar(v);editCar(false);setNotice('Carro salvo na garagem.')}}/>}
   <footer className="garage-foot">
    <div><h1>Minha garagem</h1><p role="status">{garageStatus()}</p></div>

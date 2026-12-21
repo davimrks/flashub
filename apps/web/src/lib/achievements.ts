@@ -7,6 +7,7 @@ export type AchievementEntry = {
 	id: string;
 	category: AchievementCategory;
 	level: number;
+	xp: number;
 	threshold: number;
 	name: string;
 	description: string;
@@ -24,6 +25,8 @@ export type NewAchievement = {
 };
 
 export type AchievementStatus = {
+  xp: { level: number; total: number; earned: number; required: number; bonus: number;
+    energy: number; needsCharge: boolean; remaining: number };
 	stats: { charges: number; kwh: number; stations: number };
 	achievements: AchievementEntry[];
 	newlyUnlocked: NewAchievement[];

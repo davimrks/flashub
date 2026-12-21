@@ -34,9 +34,9 @@ export function Visual({item}:{item:Item}){
  const Icon=icons[item.design as keyof typeof icons]||Lightbulb;
  return <span className={'item-visual finish-'+item.design} style={{'--tint':item.color} as CSSProperties}>{item.kind!=='cover'&&<Icon size={23}/>}</span>
 }
-export function Identity({items,name,photo,onPhoto}:{photo?:string;onPhoto?:()=>void;items:Item[];name:string}){
+export function Identity({items,name,photo,onPhoto,level}:{level?:number;photo?:string;onPhoto?:()=>void;items:Item[];name:string}){
  const cover=items.find(i=>i.kind==='cover')||standard('cover');
  const badge=items.find(i=>i.kind==='badge')||standard('badge');
  const face=photo?<img alt="Foto do motorista" src={photo}/>:<span>{name.slice(0,1).toUpperCase()}</span>;
- return <div className={'driver-identity finish-'+cover.design} style={{'--tint':cover.color} as CSSProperties}>{onPhoto?<button className="identity-photo" aria-label="Editar foto de perfil" onClick={onPhoto}>{face}</button>:<span className="identity-photo">{face}</span>}<div><b>{name}</b><small>{photo?badge.name:"Adicionar foto"}</small></div><Visual item={badge}/></div>;
+ return <div className={'driver-identity finish-'+cover.design} style={{'--tint':cover.color} as CSSProperties}>{onPhoto?<button className="identity-photo" aria-label="Editar foto de perfil" onClick={onPhoto}>{face}</button>:<span className="identity-photo">{face}</span>}<div><b>{name}</b><small>{level?'Nível '+level+' · '+badge.name:photo?badge.name:'Adicionar foto'}</small></div><Visual item={badge}/></div>;
 }

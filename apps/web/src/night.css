@@ -960,7 +960,7 @@ html.dark body::before {
 	height: min(70vh, 700px);
 	top: -16vh;
 	right: 0;
-	background: radial-gradient(ellipse, #99e62c14, #27bec117 39%, transparent 71%);
+	background: radial-gradient(ellipse, #a3e6352b, #27bec12a 39%, transparent 71%);
 }
 .garage-stage .garage-world button[data-stop] {
 	border-radius: 12px;
@@ -970,9 +970,10 @@ html.dark body::before {
 }
 .garage-stage .garage-world button[data-stop] svg { color: var(--finish); }
 @media (prefers-reduced-motion: no-preference) {
-	html.dark body::before { animation: ambient-light 18s ease-in-out infinite alternate; }
+	html.dark body::before { animation: ambient-light 11s ease-in-out infinite alternate; }
 	@keyframes ambient-light {
-		from { transform: translate3d(12%, -8%, 0); opacity: .68; }
+		from { transform: translate3d(12%, -8%, 0); opacity: .74; }
+		50% { transform: translate3d(-12%, 29%, 0) scale(1.14); opacity: 1; }
 		to { transform: translate3d(-44%, 25%, 0); opacity: 1; }
 	}
 	.dark :is(.wallet-page, .benefit-intro, .perk-selector, .garage-world.loaded canvas) {
