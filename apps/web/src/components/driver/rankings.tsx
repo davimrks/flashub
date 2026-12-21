@@ -1,3 +1,5 @@
+import { CarFront, BatteryCharging, Fuel, Layers, ArrowUpRight } from 'lucide-react';
+import './rank-focus.css';
 import { Link,useSearchParams } from 'react-router';
 import { RankingPrizes, usePrizes } from '@/components/prizes';
 import { evAction } from '@/lib/ev';
@@ -181,28 +183,6 @@ function LeaderboardRow({
 			<div className="rk-row-trend"><TrendPill entry={entry} compact /></div>
 		</div>;
 }
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  hint,
-  accent
-}: {
-  icon: typeof Users;
-  label: string;
-  value: string;
-  hint?: string;
-  accent?: string;
-}) {
-  return <div className={`rk-stat ${accent ?? ''}`}>
-			<div className="rk-stat-icon"><Icon size={16} /></div>
-			<div className="rk-stat-body">
-				<span className="rk-stat-label">{label}</span>
-				<span className="rk-stat-value">{value}</span>
-				{hint && <span className="rk-stat-hint">{hint}</span>}
-			</div>
-		</div>;
-}
 function timeAgo(iso?: string): string {
   if (!iso) return '—';
   const diff = Date.now() - new Date(iso).getTime();
@@ -368,6 +348,9 @@ export function DriverRankings({
   const prizeId=params.get('premio');
   const races=usePrizes();
   const {now}=races;
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [vehicle,setVehicle]=useState('');
+  const [ownDrive,setOwnDrive]=useState<Drive>();
   const [drive, setDrive] = useState<Drive>();
   const [scope, setScope] = useState<RankingScope>('global');
   const [regularMetric, setMetric] = useState<RankingMetric>('kwh');
@@ -405,6 +388,8 @@ export function DriverRankings({
     request.then(res => {
       if (active) {
         setData(res);
+        if(res.myVehicle) setVehicle(res.myVehicle);
+        if(!drive && !prizeId && res.drive) setOwnDrive(res.drive);
         if(scope==="operator")setNetworks(res.networks??[]);
         setLoading(false);
       }
@@ -426,9 +411,9 @@ export function DriverRankings({
     prizeCents:data.prize!.cents[e.position-1]
   })):data?.entries??[],[data]);
   const leader = data?.leader ?? entries[0] ?? null;
-  
+
   const showEstimate = metric === 'co2' || metric === 'economy';
-  const hasActiveFilters = !!drive || scope !== 'global' || metric !== 'kwh' || preset !== '30d' || !!customStart || !!customEnd;
+  const hasActiveFilters = (!!drive && drive!==ownDrive) || scope !== 'global' || metric !== 'kwh' || preset !== '30d' || !!customStart || !!customEnd;
   const clearFilters = () => {
     setDrive(undefined);
     setScope('global');setNetwork('');
@@ -465,7 +450,7 @@ export function DriverRankings({
     icon: typeof Trophy;
   }[] = [{
     id: 'general',
-    label: 'Ranking geral',
+    label: 'Classificação',
     icon: Trophy
   }, {
     id: 'evolution',
@@ -480,7 +465,7 @@ export function DriverRankings({
 			{/* Header — centered title block */}
 			<header className="rk-header">
 				<div className="rk-header-titles">
-					
+
 					<h1 className="page-title">Rankings</h1>
 					<p className="page-subtitle">{prizeId?'Confira sua posição e as regras da disputa.':'Compare suas recargas ou escolha uma disputa com prêmios.'}</p>
 				</div>
@@ -491,14 +476,18 @@ export function DriverRankings({
 			</header>
 
 			{!prizeId && <section className="drive-panel">
-        <div><strong>{data?.myVehicle || 'Comparar veículos'}</strong>
-          <p>{(drive ?? data?.drive) === 'all' ? 'Comparação geral, sem premiação.' : 'Vale o carro salvo ao importar a recarga.'}</p>
+        <div className="rank-car-info">
+          <CarFront size={32}/><div><small>Seu veículo</small><strong>{vehicle || 'Comparar veículos'}</strong>
+          <p>{ownDrive && ownDrive!=='all'?drives[ownDrive]:'Comparação livre'}</p></div>
         </div>
-        <div className="drive-options" role="group" aria-label="Motorização">
-          {(['ev','hybrid','all'] as const).map(key =>
-            <button key={key} aria-pressed={(drive ?? data?.drive) === key} onClick={()=>setDrive(key)}>{drives[key]}</button>
-          )}
+        <div className="class-options" role="group" aria-label="Motorização">
+          {(['ev','hybrid','all'] as const).map(key=>{
+            const Icon = {ev:BatteryCharging,hybrid:Fuel,all:Layers}[key];
+            return <button key={key} aria-pressed={(drive ?? data?.drive ?? ownDrive) === key} onClick={()=>setDrive(key)}>
+              <Icon size={22}/>{drives[key]}</button>
+          })}
         </div>
+        <small>{(drive ?? data?.drive ?? ownDrive)==='all'?'Comparação entre todas as motorizações, sem premiação.':'Conta o veículo registrado na importação de cada recarga.'}</small>
       </section>}
       <RankingPrizes source={races} current={prizeId?data?.prize:undefined} expanded={!!prizeId||params.get('aba')==='premiacoes'}/>
       {prizeId&&<Link className="ranking-return" to="/motorista?aba=rankings">← Voltar ao ranking livre</Link>}
@@ -506,9 +495,15 @@ export function DriverRankings({
         {me&&<div className="race-me"><b>{me.position}º lugar</b><p>{me.tied?'Empate em análise':data.prize.cents[me.position-1]?'Valor previsto para a posição · '+(data.prize.cents[me.position-1]/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Fora das posições premiadas'}</p></div>}
       </div>:<>
 
-			<div className="rk-toolbar panel">
+			<div className="compact-ranking">
+        <button className="rank-settings" aria-expanded={filtersOpen} aria-controls="ranking-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
+          <span><b>{metricTitles[metric]} · {PERIOD_PRESETS.find(p=>p.id===preset)?.label}</b>
+          <small>{scope==='global'?'Todas as redes':scope==='regional'?'Meu estado':networks.find(n=>n.id===network)?.name || 'Minha rede'}</small></span>
+          <span>Filtros {filtersOpen?<ChevronUp size={18}/>:<ChevronDown size={18}/>}</span>
+        </button>
+        <div id="ranking-filters" className="rk-toolbar panel" data-open={filtersOpen}>
 				<div className="ranking-pickers">
-          <RankChoice<RankingScope> label="Comparar com" value={scope} items={SCOPES.map(s=>({...s,icon:s.id==='regional'?MapPin:s.id==='operator'?Building2:Users,label:s.id==='global'?'Todos':s.id==='regional'?'Meu estado':'Minha rede'}))} onPick={setScope}/>
+          <RankChoice<RankingScope> label="Abrangência" value={scope} items={SCOPES.map(s=>({...s,icon:s.id==='regional'?MapPin:s.id==='operator'?Building2:Users,label:s.id==='global'?'Todas as redes':s.id==='regional'?'Meu estado':'Minha rede'}))} onPick={setScope}/>
           <RankChoice<PeriodPreset> label="Período" value={preset} items={PERIOD_PRESETS.map(p=>({...p,description:periodHints[p.id],icon:CalendarDays}))} onPick={setPreset}/>
           <RankChoice<RankingMetric> label="Classificar por" value={metric} items={METRICS.map(m=>({...m,icon:METRIC_ICONS[m.id],label:metricTitles[m.id]}))} onPick={setMetric}/>
           {scope==='operator'&&networks.length>0&&<RankChoice label="Operadora" value={network||networks[0].id} items={networks.map(n=>({id:n.id,label:n.name,icon:Building2}))} onPick={setNetwork}/>}
@@ -526,14 +521,15 @@ export function DriverRankings({
 					</div>}
 			</div>
 
-			<ClassificationGuide metric={metric} scope={scope}/></>}
+			</div>
+      <ClassificationGuide metric={metric} scope={scope}/></>}
       {data?.start&&data.end&&<p className="rank-period">{new Date(data.start).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} até {new Date(data.end).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</p>}
       {/* Tabs */}
-			<div className="rk-tabs">
+			<div className="rk-tabs" role="group" aria-label="Visualização do ranking">
 				{tabs.map(t => {
         const Icon = t.icon;
         return <button key={t.id} aria-pressed={view===t.id} className={`rk-tab ${view === t.id ? 'active' : ''}`} onClick={() => setView(t.id)}>
-							<Icon size={15} /> {t.label}
+							<Icon size={20} /> {t.label}
 						</button>;
       })}
 			</div>
@@ -558,33 +554,26 @@ export function DriverRankings({
             {preset!=='year' && <button className="btn" onClick={()=>setPreset('year')}>Ver este ano</button>}
           </div>}
         </div> : <>
-					{me&&leader&&leader.score>0&&<div className="rank-pace">
-             <div><strong>{me.position===1?'Você está na liderança':me.position+'º lugar · '+formatScore(metric,me.score)}</strong>
-              <span>{me.position===1?stats.total+' participantes':'Líder · '+formatScore(metric,leader.score)}</span></div>
-             <progress aria-label="Sua pontuação em relação à liderança" value={me.score} max={leader.score}/>
-             <p>{rankingSummary(me,stats.total)}</p>
-           </div>}
-					<div className="rk-stats">
-						<StatCard icon={Crown} label="Líder" value={leader ? formatScore(metric, leader.score) : '—'} hint={leader && !leader.isMe ? leader.name : undefined} accent="rk-stat-gold" />
-						<StatCard icon={Target} label="Sua posição" value={me ? `${me.position}º` : '—'} hint={me ? `de ${stats.total}` : 'sem recargas'} accent="rk-stat-me" />
-						<StatCard icon={Zap} label="Sua pontuação" value={me ? formatScore(metric, me.score) : '—'} hint={me?.tied?'Posição compartilhada':stats.gapToNext==='—'?undefined:stats.gapToNext} />
-						<StatCard icon={stats.variation === null ? Minus : stats.variation > 0 ? ChevronUp : stats.variation < 0 ? ChevronDown : Minus} label="Variação" value={!me?'—':stats.variation === null ? 'Nova' : stats.variation === 0 ? 'Estável' : stats.variation > 0 ? `+${stats.variation}` : `${stats.variation}`} hint={stats.variation===1?'posição ganha':stats.variation===-1?'posição perdida':stats.variation && stats.variation > 0 ? 'posições ganhas' : stats.variation && stats.variation < 0 ? 'posições perdidas' : undefined} accent={stats.variation && stats.variation > 0 ? 'rk-stat-up' : stats.variation && stats.variation < 0 ? 'rk-stat-down' : ''} />
-					</div>
+					{me && leader && <section className="race-snapshot" aria-label="Seu desempenho">
+            <div className="my-place"><strong>{me.position}º</strong><div><b>{me.tied?'Posição compartilhada':'Sua posição'}</b>
+              <span>de {stats.total} participantes</span></div></div>
+            <div className="pace-track">
+              <div><b>Você · {formatScore(metric,me.score)}</b><span>Líder · {formatScore(metric,leader.score)}</span></div>
+              <progress value={me.score} max={leader.score||1} aria-label="Progresso até a liderança"/>
+              <span>{me.position===1?'Você está na liderança':stats.gapToNext==='—'?'Confira a classificação completa':stats.gapToNext==='Critério de desempate'?'Mesma pontuação, posição definida no desempate':stats.gapToNext+' para a posição acima'}</span>
+            </div>
+            <div className="rank-shift">{stats.variation===null || !stats.variation ? <Minus size={17}/> : stats.variation>0 ? <ArrowUpRight size={17}/> : <TrendingDown size={17}/>} <b>{stats.variation===null?'Nova entrada':stats.variation===0?'Posição mantida':(stats.variation>0?'Subiu ':'Caiu ')+Math.abs(stats.variation)+(Math.abs(stats.variation)===1?' posição':' posições')}</b>
+              <span>{stats.variation===null?'Sem posição anterior':'Desde o período anterior'}</span></div>
+          </section>}
 
-					{/* Motivational banner */}
+
 					{(!me||!leader?.score)&&<div className="rk-motivational">
 						<Info size={16} className="rk-motiv-icon" />
 						<p>{rankingSummary(me, stats.total)}</p>
 					</div>}
 
 					{view === 'general' && <div className="rk-general">
-							{top3.length > 0 && <section className="rk-section rk-podium-section">
-									<div className="rk-section-head rk-section-head-center">
-										<span className="eyebrow"><Trophy size={12} /> Pódio</span>
-										<span className="rk-section-count">Até o 3º lugar</span>
-									</div>
-									<Podium entries={top3} metric={metric} />
-								</section>}
+
 							<section className="rk-section">
 								<div className="rk-section-head">
 									<span className="eyebrow"><List size={12} /> Classificação geral</span>
