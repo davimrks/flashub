@@ -363,8 +363,21 @@ test('importação fixa modelo, soma estações distintas e não duplica XP', ()
   assert.equal(f.db.sessions[0].getString('rank_vehicle'),'BYD Seal');
   assert.equal(f.db.sessions[1].getString('rank_vehicle'),'BYD King');
   const xp = () => f.execute('achievements_status',{},f.u).xp as {total:number};
-  assert.equal(xp().total,220);
-  assert.equal(xp().total,220);
+  assert.equal(xp().total,420);
+  assert.equal(xp().total,420);
   f.execute('cancel_session',{id:f.db.sessions[0].id});
-  assert.equal(xp().total,180);
+  assert.equal(xp().total,380);
+});
+
+test('o bônus da medalha entra uma única vez no Flashub e não aumenta a carteira de rede', () => {
+  const f = fixture();
+  f.joinGeneral();
+  f.add('achievements', {category: 'charges', level: 1, threshold: 1, name: 'Iniciante', points_reward: 30});
+  f.execute('import_sessions', {rows: [f.row]});
+  f.execute('achievements_status', {}, f.u);
+  f.execute('achievements_status', {}, f.u);
+  const balance = (scope: string) => f.db.wallets.find(w => w.getString('scope') === scope)?.getFloat('balance');
+  assert.equal(balance('general'), 50);
+  assert.equal(balance('operator'), 40);
+  assert.equal(f.db.points.filter(p => p.getString('key').startsWith('achievement:')).length, 1);
 });

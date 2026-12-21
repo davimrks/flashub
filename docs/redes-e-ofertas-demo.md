@@ -4,7 +4,7 @@ Em Benefícios → Operadoras, Exclusivos da rede reúne resgates sem comércio.
 
 ## Operação local
 
-Foram cadastradas quatro ofertas de demonstração nos programas de teste ativos. Cada rede tem um resgate gratuito e outro de 50 pontos, com estoque inicial de 25. São simulações sem valor comercial. Nenhum vínculo foi criado com comércios ou redes reais. Os símbolos das duas operadoras fictícias são ilustrativos e dão lugar à identidade cadastrada quando disponível.
+Na primeira carga foram cadastradas quatro ofertas de demonstração nos programas de teste ativos. Cada rede tem um resgate gratuito e outro de 50 pontos, com estoque inicial de 25. São simulações sem valor comercial. Nenhum vínculo foi criado com comércios ou redes reais. Os símbolos das duas operadoras fictícias são ilustrativos e dão lugar à identidade cadastrada quando disponível.
 
 As cinco imagens do mapa vieram dos endereços oficiais abaixo. Foram ajustadas para PNG de 256 px com proporções preservadas e gravadas no campo logo de station_operators. A Shell usa o símbolo institucional. A origem da imagem não comprova parceria nem autorização para campanha publicitária.
 
@@ -16,6 +16,8 @@ As cinco imagens do mapa vieram dos endereços oficiais abaixo. Foram ajustadas 
 
 O Git guarda o código e este registro operacional. A carga local de imagens e ofertas não é uma migração automática de produção. Nenhum crédito foi concedido.
 
-## Verificação
+Os preços iniciais foram substituídos na [simulação de progressão](./simulacao-progressao.md).
+
+## Verificação inicial
 
 Os cinco arquivos responderam HTTP 200 como image/png. Em Chrome com 390 e 1280 px, a aba mostrou quatro ofertas exclusivas e quatro comerciais. Cada operadora selecionada exibiu quatro ofertas. Nenhum voucher foi consumido.

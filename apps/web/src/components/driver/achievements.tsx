@@ -136,7 +136,7 @@ export function DriverAchievements() {
 						</span>
 						<div>
 							<h2 className="section-title">Progresso geral</h2>
-							<p className="text-[10px] text-muted-foreground">Toque em um brasão para ver a meta e o bônus.</p>
+							<p className="text-[10px] text-muted-foreground">Toque em um brasão para ver a meta e os pontos. XP aumenta seu nível. Pontos Flashub servem para resgates.</p>
 						</div>
 					</div>
 					<div className="achievements-counter">
@@ -217,7 +217,7 @@ export function DriverAchievements() {
 							{selected.points_reward > 0 && (
 								<div className="medal-detail-row">
 									<dt>Recompensa</dt>
-									<dd>+{selected.points_reward} pontos de bônus</dd>
+									<dd>+{selected.points_reward} pontos na carteira Flashub Rewards</dd>
 								</div>
 							)}
 							<div className="medal-detail-row">
@@ -259,7 +259,7 @@ export function DriverAchievements() {
 								<p className="mt-1 text-xs text-muted-foreground">{celebrate.description}</p>
 								{celebrate.points_reward > 0 && (
 									<p className="mt-3 inline-flex rounded-lg bg-[#eff8d8] px-3 py-1.5 text-xs font-bold text-[#426713]">
-										+{celebrate.points_reward} pontos de bônus
+										+{celebrate.points_reward} pontos na carteira Flashub Rewards
 									</p>
 								)}
 							</div>

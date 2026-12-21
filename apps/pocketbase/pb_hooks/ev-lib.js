@@ -41,7 +41,7 @@ function syncAchievements(app, userId) {
             patch(w,{balance:w.getFloat('balance')+reward});
           }
         }
-        make('notifications',{company:'',user:userId,title:'Nova conquista desbloqueada!',body:def.getString('name')+(def.getInt('points_reward')>0?' · '+def.getInt('points_reward')+' pontos de bônus':''),read:false});
+        make('notifications',{company:'',user:userId,title:'Nova conquista desbloqueada!',body:def.getString('name')+(general&&def.getInt('points_reward')>0?' · '+def.getInt('points_reward')+' pontos na carteira Flashub Rewards':''),read:false});
       }else{
         unlockedAt=existing.getString('unlocked_at');
       }

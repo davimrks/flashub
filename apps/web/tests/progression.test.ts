@@ -26,7 +26,7 @@ test('progressão sem teto, com saldo excedente e bônus por medalha', () => {
   assert.equal(experience(1, 1000, 0, []).earned, 820);
   assert.equal(experience(1, 1000, 0, []).needsCharge, true);
   assert.equal(experience(10000, 2501550000, 0, []).level, 10001);
-  assert.deepEqual([1,2,3,4,5,6].map(medalXP), [100,200,350,550,800,1200]);
+  assert.deepEqual([1,2,3,4,5,6].map(medalXP), [300,600,1050,1650,2400,3600]);
   assert.equal(experience(1, 10, 1, [{xp: 100, unlocked:true},{xp:200, unlocked:false}]).total, 170);
 });
 

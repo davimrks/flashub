@@ -18,7 +18,7 @@ function vehicleName(car) {
 }
 
 function medalXP(level) {
-  return [100, 200, 350, 550, 800, 1200][level - 1] || 0;
+  return [300, 600, 1050, 1650, 2400, 3600][level - 1] || 0;
 }
 
 function experience(charges, kwh, stations, medals) {
