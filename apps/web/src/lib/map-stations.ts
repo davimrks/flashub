@@ -101,8 +101,8 @@ export const STATUS_LABEL: Record<StationStatus, string> = {
 const OPERATOR_PALETTE: { match: RegExp; color: string }[] = [
 	{ match: /tupi/i, color: '#e11d2a' },
 	{ match: /turbo\s*station/i, color: '#16a34a' },
-	{ match: /yellot/i, color: '#06b6d4' },
-	{ match: /isofen/i, color: '#7c3aed' },
+	{ match: /yellot/i, color: '#7c3aed' },
+	{ match: /isofen/i, color: '#06b6d4' },
 	{ match: /shell/i, color: '#facc15' },
 	{ match: /ion/i, color: '#1d4ed8' },
 	{ match: /engie/i, color: '#0ea5e9' },

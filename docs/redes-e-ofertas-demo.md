@@ -21,3 +21,9 @@ Os preços iniciais foram substituídos na [simulação de progressão](./simula
 ## Verificação inicial
 
 Os cinco arquivos responderam HTTP 200 como image/png. Em Chrome com 390 e 1280 px, a aba mostrou quatro ofertas exclusivas e quatro comerciais. Cada operadora selecionada exibiu quatro ofertas. Nenhum voucher foi consumido.
+
+## Correção de cores
+
+Isofen Mobi usa azul-turquesa `#06b6d4` e YellotMob usa roxo `#7c3aed`. A migração 1797600014 troca somente as cores antigas dessas redes e dos pontos que ainda as usam. As logos e cores personalizadas permanecem registradas. O mapa e os cartões também reconhecem as marcas na ausência de uma cor cadastrada.
+
+A migração foi validada em base vazia e aplicada à base local após backup e reinício monitorado do PocketBase. Duas redes e cinco pontos tiveram a cor corrigida. O Chrome confirmou ambas as cores na lista de filtros.
