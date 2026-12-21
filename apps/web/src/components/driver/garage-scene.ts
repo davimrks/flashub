@@ -142,7 +142,7 @@ export function garageScene(
 		box(side * 1.375, 1.77, -2.91, 0.025, 2.84, 0.018, neon);
 		box(side * 0.94, signY, -2.878, 0.62, 0.018, 0.022, neon);
 	}
-	// Reuse the filled SVG path and theme of the header mark.
+	// Reuse the SVG path, stroke and theme of the header mark.
 	const mark = document.querySelector<HTMLElement>('.brand-mark');
 	const path = mark?.querySelector('svg path')?.getAttribute('d');
 	const lime = mark ? getComputedStyle(mark).backgroundColor : '#c2ef32';
@@ -159,8 +159,11 @@ export function garageScene(
 		ctx.scale(200 / 24, 200 / 24);
 		ctx.translate(-12, -12);
 		const bolt = new Path2D(path);
-		ctx.fillStyle = getComputedStyle(mark).color;
+		ctx.fillStyle = ctx.strokeStyle = getComputedStyle(mark).color;
+		ctx.lineCap = ctx.lineJoin = 'round';
+		ctx.lineWidth = 1.6;
 		ctx.fill(bolt);
+		ctx.stroke(bolt);
 		const texture = new T.CanvasTexture(sign);
 		texture.colorSpace = T.SRGBColorSpace;
 		mesh(

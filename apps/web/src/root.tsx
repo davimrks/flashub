@@ -17,9 +17,9 @@ import { CookieBanner } from '@/components/cookie-banner';
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet, precedence: 'default' },
 	{ rel: 'stylesheet', href: night, precedence: 'default' },
-	{ rel: 'icon', href: '/flashub-mark.svg', type: 'image/svg+xml' },
+	{ rel: 'icon', href: '/favicon.png', type: 'image/png' },
 	{ rel: 'manifest', href: '/manifest.webmanifest' },
-	{ rel: 'apple-touch-icon', href: '/flashub-mark.png' },
+	{ rel: 'apple-touch-icon', href: '/favicon.png' },
 	// Google Fonts is loaded on demand by <ConsentFonts /> inside <CookieBanner />
 	// only after the visitor grants analytics consent, so no third-party cookies
 	// are set before the visitor decides.
