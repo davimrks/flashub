@@ -24,6 +24,12 @@ A consulta pública ao Sketchfab verificou disponibilidade para download, autori
 | King / Seal 5 DM-i | [Chazor por UZBEK 3D](https://sketchfab.com/3d-models/chazor-byd-c6aa9cb089bd4692a00b2d0ac6b0c038), CC BY 4.0 | Variante candidata. Confirmar frente, traseira e versão brasileira antes de associar. |
 | Atto 2 / Yuan Up | O arquivo gratuito identificado exige uso não comercial. | Manter a aproximação até encontrar uma alternativa autorizada. |
 
+## Revisão de procedência do Seal U e do Ora 5
+
+A busca na API pública do Sketchfab com download habilitado retornou três resultados para BYD Seal U. As edições [EV](https://sketchfab.com/models/dda5d96fa79e42c290a279168126f247) e [DM-i](https://sketchfab.com/models/e3a2ef09dcc547ccafe1687328ec05f0) de Ddiaz Design declaram CC BY-NC-SA 4.0. A [outra edição DM-i](https://sketchfab.com/models/c1ed22a7638a4cc3b9a4ad0b73d071f2) declara CC BY, sem informar a origem da malha. Foram encontradas 179.890 faces contra 179.892 na publicação anterior de Ddiaz. Essa semelhança não prova identidade. A origem continua sem confirmação independente. O arquivo anterior de produção foi mantido.
+
+As buscas GWM Ora 5, Ora 05 e Ora 5 EV não trouxeram modelos para download no Sketchfab. Os catálogos consultados oferecem versões pagas. Mantida a miniatura com pintura personalizável. O resultado representa a disponibilidade observada na revisão.
+
 ## Modelos adaptados do Sketchfab
 
 Cinco malhas usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mantemos os créditos no GLB e na garagem. Cada modelo recebeu ajustes de geometria, pintura e vidros.
@@ -91,7 +97,7 @@ As variantes geradas localmente incluem para-brisa curvo translúcido, bancos, e
 
 ## Garagem interativa
 
-A lousa usa um roteiro pontilhado e uma silhueta urbana. A oficina recebeu luminárias, uma planta e um terminal com cobertura iluminada. O painel central exibe a marca do cabeçalho. A lousa usa uma ilustração de convites e o carregador mostra potência nominal e dois conectores em uma textura estática, sem telemetria. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
+A lousa centraliza um convite entre dois motoristas. O carregador usa uma faixa de luz na cor do perfil, com menos elementos e um mostrador de potência simplificado. A oficina recebeu luminárias, uma planta e um terminal com cobertura iluminada. O painel central exibe a marca do cabeçalho. A lousa usa uma ilustração de convites e o carregador mostra potência nominal e dois conectores em uma textura estática, sem telemetria. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
 
 A restauração não altera os registros do veículo, itens adquiridos ou iluminação selecionada. Para revisar, abra Perfil, confira as posições de Indicações, Conquistas, Meu perfil e Conexões, gire a câmera e restaure o ângulo. Validação visual no Chrome em 1280 × 800 e 390 × 844. As carrocerias geradas continuam aproximadas.
 

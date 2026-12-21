@@ -113,24 +113,22 @@ export function garageScene(
 	const accent = new T.PointLight(initial, 6, 6);
 	accent.position.set(0, 2, -2);
 	room.add(accent);
-	const wall = mat('#233039');
+	const wall = mat('#18242a');
 	// Workshop floor and floating plinth
 	box(0, -0.23, 0, 9.7, 0.44, 6.8, black, 0.12);
 
 	for (let i = 0; i < 8; i++)
 		for (let j = 0; j < 6; j++) box((i - 3.5) * 1.2, 0, (j - 2.5) * 1.12, 1.188, 0.06, 1.107, floor);
 	for (const x of [-1.68, 1.68]) box(x, 0.036, 0.4, 0.046, 0.012, 6, steel);
-	for (let i = 0; i < 9; i++)
-		box(-3.12, 0.038, -0.8 + i * 0.35, 0.56, 0.012, 0.13, neon).rotation.y = -0.45;
 	for (const x of [-4.7, 4.7]) box(x, 1.65, -3.17, 0.22, 3.3, 0.28, black);
 	box(0, 1.64, -3.2, 9.5, 3.25, 0.2, wall);
-	for (let i = 0; i < 19; i++) box(-4.5 + i * 0.5, 1.65, -3.075, 0.035, 3.2, 0.05, black);
+	for (let i = 0; i < 7; i++) box(-4.5 + i * 1.5, 1.65, -3.075, 0.035, 3.2, 0.05, black);
 	box(0, 3.28, -3.06, 9.68, 0.19, 0.53, steel, 0.04);
 	box(0, 3.16, -2.83, 9.55, 0.055, 0.06, led);
 	box(0, 0.21, -3, 9.4, 0.23, 0.15, black);
 	box(0, 0.34, -2.93, 9.2, 0.035, 0.03, neon);
 	box(-4.7, 1.55, -1.45, 0.18, 3.1, 3.45, wall);
-	for (let i = 0; i < 6; i++) box(-4.58, 1.57, -2.8 + i * 0.55, 0.08, 2.73, 0.07, i % 2 ? steel : led);
+	for (let i = 0; i < 3; i++) box(-4.58, 1.57, -2.8 + i * 1.1, 0.04, 2.73, 0.04, led);
 	// Dark staggered grille. The two light tracks follow the driver's accent.
 	const signY = 2.55,
 		signHeight = 0.91;
@@ -183,63 +181,45 @@ export function garageScene(
 	board.width = 768;
 	board.height = 680;
 	const chalk = board.getContext('2d')!;
-	const slate = chalk.createLinearGradient(0, 0, 680, 680);
-	slate.addColorStop(0, '#344740');
-	slate.addColorStop(1, '#11241f');
+	const slate = chalk.createRadialGradient(384, 320, 35, 384, 340, 490);
+	slate.addColorStop(0, '#203940');
+	slate.addColorStop(1, '#0a1418');
 	chalk.fillStyle = slate;
-	chalk.fillRect(0, 0, 768, 680);
-	chalk.fillStyle = 'rgba(242,255,231,.09)';
-	for (let i = 0; i < 6500; i++)
-		chalk.fillRect((i * 337.73) % 768, (i * i * 7.03) % 680, 1 + (i % 8), 1);
-	chalk.lineWidth = 7;
+	chalk.fillRect(0, 0, board.width, board.height);
+	chalk.translate(board.width / 2, board.height / 2);
 	chalk.lineCap = 'round';
-	chalk.strokeStyle = '#f9e59b';
-	chalk.setLineDash([10, 20]);
+	chalk.lineJoin = 'round';
+	// Keep the route, the two drivers and the invitation on one optical axis.
+	chalk.lineWidth = 4;
+	chalk.strokeStyle = '#7caaa965';
 	chalk.beginPath();
-	chalk.moveTo(285, 279);
-	chalk.bezierCurveTo(350, 330, 290, 620, 545, 475);
-	chalk.quadraticCurveTo(690, 385, 603, 220);
+	chalk.arc(0, 0, 243, 0, Math.PI * 2);
 	chalk.stroke();
+	chalk.lineWidth = 7;
+	chalk.strokeStyle = '#94d8c5';
+	chalk.setLineDash([5, 18]);
+	chalk.stroke(new Path2D('M-202 48 C-225 -51 -164 -131 -91 -150 M91 -150 C164 -131 225 -51 202 48 M-80 179 Q0 222 80 179'));
 	chalk.setLineDash([]);
-	for (const [x, y] of [
-		[285, 191],
-		[445, 485],
-		[581, 208],
-	]) {
+	for (const x of [-167, 167]) {
 		chalk.save();
-		chalk.translate(x, y);
-		chalk.rotate(((x % 5) - 2) * 0.065);
-		chalk.strokeStyle = '#eefff7';
-		chalk.fillStyle = '#294439';
+		chalk.translate(x, 125);
+		chalk.fillStyle = '#102329';
+		chalk.strokeStyle = '#cdece5';
 		chalk.beginPath();
-		chalk.arc(0, 0, 88, 0, Math.PI * 2);
+		chalk.arc(0, 0, 78, 0, 2 * Math.PI);
 		chalk.fill();
 		chalk.stroke();
 		chalk.beginPath();
-		chalk.arc(0, -24, 26, 0, Math.PI * 2);
+		chalk.arc(0, -20, 22, 0, 2 * Math.PI);
 		chalk.stroke();
-		chalk.beginPath();
-		chalk.moveTo(-49, 48);
-		chalk.bezierCurveTo(-45, 1, 45, 1, 49, 48);
-		chalk.stroke();
+		chalk.stroke(new Path2D('M-40 39 C-30 -5 30 -5 40 39'));
 		chalk.restore();
 	}
-	// Hand-drawn paper plane and a dotted flight path.
-	chalk.strokeStyle = '#f6f5de';
-	chalk.lineJoin = 'round';
-	chalk.stroke(
-		new Path2D('M361 95 L523 39 L480 157 L432 118 L410 146 L410 108 Z M410 108 L523 39 L432 118'),
-	);
-	chalk.setLineDash([6, 16]);
-	chalk.strokeStyle = '#b1df89';
-	chalk.stroke(new Path2D('M412 149 Q376 193 393 242'));
-	chalk.setLineDash([]);
-	// A sketched skyline grounds the invitation route without text or extra symbols.
-	chalk.strokeStyle = '#6b968e';
-	chalk.lineWidth = 4;
-	chalk.stroke(new Path2D('M42 616h55v-48h47v48h30v-96h34v96h59v-56h52v56h207q52-96 106 0h22v-72h45v72h36'));
-	chalk.strokeStyle = '#b1df89';
-	chalk.stroke(new Path2D('M58 631h642 M518 617q43-62 95 0'));
+	chalk.fillStyle = lime;
+	chalk.fill(new Path2D('M-128 -97 L132 -183 L56 45 L-8 -31 L-50 12 L-49 -63 Z'));
+	chalk.strokeStyle = '#162c26';
+	chalk.lineWidth = 8;
+	chalk.stroke(new Path2D('M-54 -63 L105 -163 L-9 -33'));
 	const slateMap = new T.CanvasTexture(board);
 	slateMap.colorSpace = T.SRGBColorSpace;
 	mesh(
@@ -254,7 +234,7 @@ export function garageScene(
 	box(-2.55, 0.635, -2.51, 0.15, 0.03, 0.03, led);
 	// The workshop extends beyond the frame so the entire viewport is inside the bay.
 	const graphite = mat('#1d272b', 0.32);
-	floor.roughness = 0.6;
+	floor.roughness = 0.47;
 	box(0, -0.083, 2, 65, 0.2, 56, floor);
 	for (let x = -15; x <= 15; x++) box(x * 1.2, 0.019, 3, 0.012, 0.002, 25, black);
 	for (let z = -3; z < 14; z++) box(0, 0.019, z * 1.12, 40, 0.002, 0.012, black);
@@ -270,7 +250,7 @@ export function garageScene(
 		box(x, 2.65, -3.04, 0.16, 5.3, 0.22, graphite);
 		box(x, 1.7, -2.915, 0.034, 2.65, 0.036, led);
 	}
-	for (let i = 0; i < 21; i++) box(6.05, 0.15 + i * 0.172, -3, 2.58, 0.152, 0.08, steel);
+	box(6.05, 1.91, -3, 2.58, 3.74, 0.08, graphite);
 	for (let i = 0; i < 5; i++) {
 		box(-4.69, 2.38, 1 + i * 1.65, 0.1, 4.8, 0.11, steel);
 		box(-4.68, 1.3, 1.8 + i * 1.65, 0.1, 0.05, 1.48, neon);
@@ -379,26 +359,19 @@ export function garageScene(
 	// Dual DC dispenser. Its screen is a static texture, with no per-frame canvas work.
 	const kiosk = new T.Group();
 	room.add(kiosk);
-	kiosk.position.set(-2.55, 0, 1.22);
+	kiosk.position.set(-3.03, 0, 1.22);
 	kiosk.rotation.y = 0.2;
 
-	const enamel = mat('#101c29', 0.58);
-	const ice = new T.MeshBasicMaterial({ color: '#65ecff' });
-	// Side-lit canopy and inset cable guides.
-	box(0, 2.19, 0.045, 1.06, 0.09, 0.72, enamel, 0.04, kiosk);
-	box(0, 2.167, 0.403, 0.93, 0.014, 0.008, ice, 0, kiosk);
-	for (const side of [-1, 1]) {
-		box(side * 0.445, 1.79, 0, 0.08, 0.65, 0.22, steel, 0.03, kiosk);
-		box(side * 0.445, 1.79, 0.114, 0.025, 0.51, 0.01, ice, 0, kiosk);
-	}
-	const bezel = mat('#36434a', 0.78);
+	const enamel = mat('#10191d', 0.46);
+	// Recessed status strip follows the driver's accent.
+	const bezel = mat('#223037', 0.72);
+	box(0, 2.14, 0.008, 0.83, 0.105, 0.55, enamel, 0.045, kiosk);
+	box(0, 2.138, 0.284, 0.62, 0.014, 0.008, neon, 0, kiosk);
 	box(0, 0.09, 0, 0.96, 0.16, 0.69, rubber, 0.05, kiosk);
 	box(0, 0.19, 0, 0.84, 0.06, 0.57, bezel, 0.02, kiosk);
 	box(0, 1.17, 0, 0.82, 1.96, 0.53, enamel, 0.086, kiosk);
 	box(0, 1.54, 0.235, 0.735, 1.15, 0.1, bezel, 0.04, kiosk);
 	box(0, 1.54, 0.268, 0.704, 1.12, 0.06, black, 0.03, kiosk);
-	box(0, 2.128, -0.02, 0.82, 0.072, 0.54, bezel, 0.032, kiosk);
-	box(0, 2.066, 0.303, 0.56, 0.015, 0.008, neon, 0, kiosk);
 	// Recessed contactless reader below the glass.
 	box(-0.135, 1.07, 0.301, 0.3, 0.125, 0.02, rubber, 0.012, kiosk);
 	for (let i = 0; i < 3; i++)
@@ -428,40 +401,26 @@ export function garageScene(
 	lcd.fillText('DC', 425, 51);
 	lcd.textAlign = 'center';
 	lcd.lineCap = 'round';
-	for (const [r, weight, color] of [
-		[175, 5, '#31505d'],
-		[153, 16, lime],
-		[129, 3, '#50848a'],
-	] as const) {
-		lcd.beginPath();
-		lcd.arc(256, 274, r, Math.PI * 0.76, Math.PI * 2.24);
-		lcd.strokeStyle = color;
-		lcd.lineWidth = weight;
-		lcd.stroke();
-	}
-	for (let tick = 0; tick <= 32; tick++) {
-		const angle = Math.PI * (0.76 + 1.48 * tick / 32);
-		lcd.beginPath();
-		lcd.arc(256, 274, 178, angle, angle + 0.023);
-		lcd.strokeStyle = tick % 4 ? '#568293' : '#aaf7ff';
-		lcd.lineWidth = tick % 4 ? 12 : 24;
-		lcd.stroke();
-	}
-	lcd.font = 'bold 117px Arial';
+	lcd.beginPath();
+	lcd.arc(256, 270, 168, Math.PI * 0.77, Math.PI * 2.23);
+	lcd.strokeStyle = lime;
+	lcd.lineWidth = 11;
+	lcd.stroke();
+	lcd.font = 'bold 132px Arial';
 	lcd.fillStyle = 'white';
 	lcd.fillText('150', 256, 310);
 	lcd.font = 'bold 49px Arial';
 	lcd.fillStyle = lime;
 	lcd.fillText('kW', 256, 382);
 	for (const [i, x] of [128, 384].entries()) {
-		lcd.fillStyle = i ? '#183942' : '#1d453e';
+		lcd.fillStyle = '#142a2e';
 		lcd.beginPath();
 		lcd.roundRect(x - 116, 472, 232, 150, 23);
 		lcd.fill();
 		lcd.fillStyle = '#f5ffff';
 		lcd.font = 'bold 55px Arial';
 		lcd.fillText('0' + (i + 1), x, 540);
-		lcd.fillStyle = '#8dd9e7';
+		lcd.fillStyle = '#a8d1cc';
 		lcd.font = 'bold 40px Arial';
 		lcd.fillText('CCS2', x, 597);
 	}
@@ -484,10 +443,9 @@ export function garageScene(
 		0.338,
 		kiosk,
 	).rotation.x = Math.PI / 2;
-	for (let i = 0; i < 11; i++) box(0, 0.31 + i * 0.043, 0.268, 0.55, 0.022, 0.017, black, 0, kiosk);
+	for (let i = 0; i < 5; i++) box(0, 0.32 + i * 0.035, 0.268, 0.53, 0.014, 0.012, black, 0, kiosk);
 	for (const d of [-1, 1]) {
 		box(0.385 * d, 1.15, 0.227, 0.04, 1.76, 0.058, bezel, 0.013, kiosk);
-		box(0.382 * d, 1.55, 0.26, 0.012, 0.86, 0.008, neon, 0, kiosk);
 		box(0.38 * d, 0.685, 0.262, 0.011, 0.72, 0.01, steel, 0, kiosk);
 		box(0.415 * d, 1.29, 0.05, 0.105, 0.32, 0.23, black, 0.036, kiosk);
 		tube(
@@ -577,7 +535,7 @@ export function garageScene(
 			mesh(new T.PlaneGeometry(1.4, 0.85), shadow, x, -0.01, z, car).rotation.x = -Math.PI / 2;
 		}
 	for (const [x, z, width, depth] of [
-		[-2.55, 1.22, 2.1, 1.3],
+		[-3.03, 1.22, 2.1, 1.3],
 		[2.92, -1.62, 3, 1.38],
 	]) {
 		mesh(new T.PlaneGeometry(width, depth), shadow, x, 0.043, z).rotation.x = -Math.PI / 2;
@@ -821,10 +779,10 @@ export function garageScene(
 		drag = false,
 		scale = 0;
 	const spots = [
-		new T.Vector3(-2.85, 2.78, -2.45),
+		new T.Vector3(-2.85, 3.03, -2.45),
 		new T.Vector3(2.92, 2.25, -1.62),
 		new T.Vector3(0, 2.16, 0.5),
-		new T.Vector3(-2.55, 0.66, 1.5),
+		new T.Vector3(-3.03, 0.66, 1.5),
 	];
 	const projected = new T.Vector3();
 	const signEdge = new T.Vector3(0, 0, -2.78);
@@ -882,7 +840,7 @@ export function garageScene(
 		height = host.clientHeight;
 		if (!height || !width) return;
 		const portrait = width < height;
-		const half = portrait ? 3.15 : Math.max(3.86, (1.97 * width) / height);
+		const half = portrait ? 3.78 : Math.max(3.86, (1.97 * width) / height);
 		camera.aspect = width / height;
 		camera.fov = (2 * Math.atan(half / camera.aspect / (portrait ? 9 : 8)) * 180) / Math.PI;
 		camera.updateProjectionMatrix();
