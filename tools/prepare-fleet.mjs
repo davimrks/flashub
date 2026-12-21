@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 for (const [model, uid, body, glass] of [
-	['song-plus', '6cf3e9a4c5b0421ba98777973395f2c2', 'BYD_Song_Plus_Car_Paint_shader.001', 'BYD_Song_Plus_Car_Glass_FrontWindowShield_shader.001'],
+	['song-pro', '6cf3e9a4c5b0421ba98777973395f2c2', 'BYD_Song_Plus_Car_Paint_shader.001', 'BYD_Song_Plus_Car_Glass_FrontWindowShield_shader.001'],
 	['ora-03', '97956f36470c4ec4aa5a85164d2e22f3', '0100_SteelBlue', '0102_RoyalBlue'],
 	['haval-h6', '5f4841ba0ea344b0b78f1938c6f3dd37', 'mat1', 'mat4'],
 ]) {
@@ -13,7 +13,7 @@ for (const [model, uid, body, glass] of [
 	const doc = JSON.parse(input.toString('utf8', 20, end));
 	const credits = doc.asset.extras;
 	assert(credits.author && credits.source.endsWith(uid) && credits.license.startsWith('CC-BY-4.0 '));
-	if (model === 'song-plus') {
+	if (model === 'song-pro') {
 		for (const material of doc.materials) {
 			if (/Glass_(Headlamp|ReerLight)/.test(material.name)) {
 				material.alphaMode = 'BLEND';
@@ -53,6 +53,6 @@ for (const [model, uid, body, glass] of [
 	const output = Buffer.concat([input.subarray(0, 20), padded, input.subarray(end)]);
 	output.writeUInt32LE(output.length, 8);
 	output.writeUInt32LE(padded.length, 12);
-	const brand = model === 'song-plus' ? 'byd' : 'gwm';
+	const brand = model === 'song-pro' ? 'byd' : 'gwm';
 	writeFileSync('apps/web/public/vehicles/' + brand + '/' + model + '.glb', output);
 }

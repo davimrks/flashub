@@ -48,6 +48,16 @@ export const paints: Record<
 			'Cosmos Black': '#18191e',
 		},
 	},
+	'BYD Song Pro': {
+		version: 'DM-i GL · Brasil 2026',
+		source: 'https://www.byd.com/material/byd-site/br/fichas-tecnicas-2026/356.1575.7802.4%20-%20FICHA%20TECNICA%20SONG%20PRO%20GL_v4.pdf#page=6',
+		colors: {
+			Branco: '#f5f5f4',
+			Cinza: '#727981',
+			Azul: '#37546e',
+			Preto: '#171a20',
+		},
+	},
 	'BYD Song Plus': {
 		version: 'DM-i · Brasil 2025',
 		source:

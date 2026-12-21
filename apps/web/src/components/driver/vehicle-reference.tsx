@@ -19,7 +19,8 @@ const references: Record<string, Reference> = {
 	'BYD Dolphin Mini': ['c4a97baaadda487faa7ed90ecd1b057d', 'Dolphin Mini 2024', 'tonielpro520'],
 	'BYD Dolphin': ['8d30880667524cf3abb9e3e66c5299b5', 'Dolphin Premium Long Range 2024', 'Nazh Design'],
 	'BYD Seal': ['96ec5c34852f4c3090a755d4445f5e98', 'Seal Performance AWD 2024', 'Nazh Design'],
-	'BYD Song Plus': ['6cf3e9a4c5b0421ba98777973395f2c2', 'Song Plus', 'MattDoesBlender'],
+	'BYD Song Plus': ['46546075cf4a40d4b75f010685168b9f', 'Song Plus 2023', 'Nazh Design'],
+	'BYD Song Pro': ['6cf3e9a4c5b0421ba98777973395f2c2', 'Song Pro', 'MattDoesBlender'],
 	'GWM Ora 03': ['97956f36470c4ec4aa5a85164d2e22f3', 'Ora Good Cat 03 ES11', 'Nieve5677'],
 	'GWM Haval H6': ['5f4841ba0ea344b0b78f1938c6f3dd37', 'Haval H6 HEV 2024', 'GARAGISTA (vinishows-1753d1)'],
 };
@@ -28,12 +29,11 @@ export function VehicleReference({ vehicle }: { vehicle: Vehicle }) {
 	const [open, show] = useState(false);
 	const name = vehicle.brand + ' ' + vehicle.model;
 	const row =
-		references[name] ??
 		(import.meta.env.DEV &&
 		typeof window !== 'undefined' &&
 		['127.0.0.1', 'localhost'].includes(window.location.hostname)
 			? previews[name]
-			: undefined);
+			: undefined) ?? references[name];
 	if (!row) return null;
 	const [id, title, author] = row;
 	return (
@@ -93,7 +93,8 @@ export function GarageReference({
 					{installed
 						? 'Na garagem, adaptamos a geometria, os vidros e a pintura.'
 						: 'Gire e aproxime o carro no Sketchfab.'}{' '}
-					A garagem usa uma versão simplificada com pintura personalizada. Aqui está o modelo original.
+					A garagem usa uma versão simplificada com pintura personalizada.
+					{name === 'BYD Song Pro' && ' O autor publicou esta referência com o título Byd Song Plus.'}
 				</DialogDescription>
 				<iframe
 					{...{ credentialless: '' }}

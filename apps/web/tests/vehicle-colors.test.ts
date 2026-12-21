@@ -10,6 +10,7 @@ test('paletas identificam edição e origem, sem amostras repetidas', () => {
 		'BYD King',
 		'BYD Seal',
 		'BYD Song Plus',
+		'BYD Song Pro',
 		'GWM Haval H6',
 		'GWM Ora 03',
 		'GWM Ora 5',
@@ -28,5 +29,7 @@ test('pintura do BYD fica restrita ao modelo selecionado', () => {
 	assert.ok(!paints['BYD Dolphin'].colors['Glacier Blue']);
 	assert.ok(paints['BYD King'].colors['Inkstone Blue']);
 	assert.ok(!paints['BYD Song Plus'].colors['Inkstone Blue']);
+	assert.deepEqual(Object.keys(paints['BYD Song Pro'].colors), ['Branco', 'Cinza', 'Azul', 'Preto']);
+	assert.ok(!paints['BYD Song Plus'].colors.Azul);
 	assert.ok(paints['BYD Atto 2'].colors['Hiking Green']);
 });

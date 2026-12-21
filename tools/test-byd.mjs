@@ -7,7 +7,7 @@ globalThis.self = globalThis;
 globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() {} });
 for (const [brand, models] of Object.entries({
 	gwm: ['ora-03', 'ora-5', 'haval-h6'],
-	byd: ['dolphin', 'dolphin-mini', 'seal', 'song-plus'],
+	byd: ['dolphin', 'song-pro', 'dolphin-mini', 'seal', 'song-plus'],
 }))
 	for (const model of models) {
 		const file = await readFile('apps/web/public/vehicles/' + brand + '/' + model + '.glb');
@@ -15,8 +15,10 @@ for (const [brand, models] of Object.entries({
 			file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
 			'',
 		);
-		if (['song-plus', 'dolphin-mini', 'ora-03', 'haval-h6'].includes(model)) {
+		if (['song-plus', 'song-pro', 'dolphin-mini', 'ora-03', 'haval-h6'].includes(model)) {
 			assert.match(asset.extras.license, /^CC-BY-4.0/);
+			if (model === 'song-pro') assert.match(asset.extras.source, /6cf3e9a4c5b0421ba98777973395f2c2/);
+			if (model === 'song-plus') assert.match(asset.extras.source, /46546075cf4a40d4b75f010685168b9f/);
 			assert(asset.extras.author && asset.extras.source && asset.extras.changes);
 			assert(file.byteLength < 6000000);
 		}
@@ -35,7 +37,7 @@ for (const [brand, models] of Object.entries({
 			assert.equal(o.material.color.getHex(), o.material.name === 'BodyPaint' ? 0xd11372 : original);
 		});
 		assert(windows);
-		if (model === 'song-plus') assert(changed >= 1);
+		if (model === 'song-pro') assert(changed >= 1);
 		else assert.equal(changed, 1);
 		assert(size.x > 1.6 && size.x < 2.6 && size.y > 1.4 && size.y < 2.1 && size.z > 3.7 && size.z < 5.6);
 		console.log(

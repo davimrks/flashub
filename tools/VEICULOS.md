@@ -1,6 +1,13 @@
 # Miniaturas do Flashub
 
-O seletor inclui seis BYD e três GWM. Os sete GLBs da distribuição cobrem três miniaturas e os quatro modelos adaptados abaixo. King e Atto 2 usam a carroceria genérica quando não existe um modelo do administrador ou uma prévia disponível. A retirada de um modelo não exclui o veículo salvo. O motorista escolhe o substituto no perfil.
+O seletor inclui sete BYD e três GWM. Os oito GLBs da distribuição cobrem três miniaturas e os cinco modelos adaptados abaixo. King e Atto 2 usam a carroceria genérica quando não existe um modelo do administrador ou uma prévia disponível. A retirada de um modelo não exclui o veículo salvo. O motorista escolhe o substituto no perfil.
+
+## Song Pro e Song Plus
+
+O cadastro preserva os nomes e as cores já salvos. A correção separa dois SUVs sem migrar os perfis automaticamente.
+
+- **Song Pro** usa o arquivo antes associado ao Plus. O autor MattDoesBlender publicou a malha como Byd Song Plus. O vínculo ao Pro segue a identificação visual do responsável pelo Flashub, sem certificação da versão pelo autor. O nome da publicação e a licença CC BY foram preservados nos créditos. A paleta segue a [ficha do Song Pro GL 2026](https://www.byd.com/material/byd-site/br/fichas-tecnicas-2026/356.1575.7802.4%20-%20FICHA%20TECNICA%20SONG%20PRO%20GL_v4.pdf#page=6).
+- **Song Plus** usa o Seal U DM-i de Ddiaz Design na prévia local não comercial. O build público retoma o [Song Plus 2023 de Nazh Design](https://sketchfab.com/models/46546075cf4a40d4b75f010685168b9f) sob CC BY 4.0, com separação da pintura e ajustes de vidros. O arquivo compactado está no histórico de 57b5cfe. A malha do Seal U permanece fora da distribuição.
 
 ## Pesquisa de modelos para distribuição
 
@@ -13,16 +20,16 @@ A consulta pública ao Sketchfab verificou disponibilidade para download, autori
 | Haval H6 | [HEV 2024 por GARAGISTA](https://sketchfab.com/3d-models/haval-h6-hev-2024-5f4841ba0ea344b0b78f1938c6f3dd37) e [HEV 2025 por teenlin3](https://sketchfab.com/3d-models/haval-h6-2025-hev-d64c7c8ebc90403f9070c979b41385f2), CC BY 4.0 | Instalado o HEV 2024. O GLB registra o nome anterior vinishows-1753d1 e o mesmo identificador da publicação. |
 | Seal | [Performance AWD 2024 por Nazh Design](https://sketchfab.com/3d-models/2024-byd-seal-performance-awd-96ec5c34852f4c3090a755d4445f5e98), CC BY 4.0 | O autor informa conversão SKP. Verificar licença da fonte. |
 | Dolphin | [Premium Long Range 2024 por Nazh Design](https://sketchfab.com/3d-models/2024-byd-dolphin-premium-long-range-8d30880667524cf3abb9e3e66c5299b5), CC BY 4.0 | Mesma ressalva da conversão SKP. Conferir diferenças de acabamento. |
-| Song Plus / Seal U DM-i | [Song Plus por MattDoesBlender](https://sketchfab.com/3d-models/byd-song-plus-6cf3e9a4c5b0421ba98777973395f2c2), CC BY 4.0, sem ano confirmado. Instalado como Song Plus sem atribuir um ano. | O [Seal U de 007](https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-c1ed22a7638a4cc3b9a4ad0b73d071f2) foi publicado depois do de Ddiaz com diferença de apenas duas faces e licença diferente. Não usar sem confirmar a cadeia de direitos. |
+| Song Plus / Seal U DM-i | [Song Plus por MattDoesBlender](https://sketchfab.com/3d-models/byd-song-plus-6cf3e9a4c5b0421ba98777973395f2c2), CC BY 4.0, sem ano confirmado. Associado ao Song Pro conforme a observação acima. | O [Seal U de 007](https://sketchfab.com/3d-models/2024-byd-seal-u-dm-i-c1ed22a7638a4cc3b9a4ad0b73d071f2) foi publicado depois do de Ddiaz com diferença de apenas duas faces e licença diferente. Não usar sem confirmar a cadeia de direitos. |
 | King / Seal 5 DM-i | [Chazor por UZBEK 3D](https://sketchfab.com/3d-models/chazor-byd-c6aa9cb089bd4692a00b2d0ac6b0c038), CC BY 4.0 | Variante candidata. Confirmar frente, traseira e versão brasileira antes de associar. |
 | Atto 2 / Yuan Up | O arquivo gratuito identificado exige uso não comercial. | Manter a aproximação até encontrar uma alternativa autorizada. |
 
 ## Modelos adaptados do Sketchfab
 
-Quatro malhas usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mantemos os créditos no GLB e na garagem. Cada modelo recebeu ajustes de geometria, pintura e vidros.
+Cinco malhas usam a licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Mantemos os créditos no GLB e na garagem. Cada modelo recebeu ajustes de geometria, pintura e vidros.
 
 - [2024 BYD Dolphin Mini](https://sketchfab.com/3d-models/2024-byd-dolphin-mini-c4a97baaadda487faa7ed90ecd1b057d) por [tonielpro520](https://sketchfab.com/tonielpro520). A pintura usa a superfície Carro_Pintura.
-- Song Plus de MattDoesBlender, Ora 03 de Nieve5677 e Haval H6 de GARAGISTA. Links de origem na tabela acima. Os modelos foram simplificados, orientados para a câmera e ajustados em escala, vidros e pintura. O catálogo administrativo tem prioridade. Os créditos da garagem exibem os autores, a fonte e a licença.
+- Song Pro com referência de MattDoesBlender, Song Plus de Nazh Design, Ora 03 de Nieve5677 e Haval H6 de GARAGISTA. Links de origem na tabela acima. Os modelos foram simplificados, orientados para a câmera e ajustados em escala, vidros e pintura. O catálogo administrativo tem prioridade. Os créditos da garagem exibem os autores, a fonte e a licença.
 - A pesquisa adicional pelo Ora 5 encontrou também a oferta paga da [3DModels](https://3dmodels.org/3d-models/gwm-ora-5-2026/). Não há substituição pelo Ora 03.
 - Seal e Dolphin de Nazh Design permanecem fora da distribuição. Os arquivos confirmam CC BY, mas não identificam a licença do SKP de origem.
 
@@ -40,7 +47,7 @@ Para reproduzir com gltfpack 0.25.0, use os arquivos originais como mini.glb e o
 
     gltfpack -i mini.glb -o mini-packed.glb -si 0.8 -km -noq -ke
     node tools/prepare-sketchfab.mjs dolphin-mini mini.glb mini-packed.glb
-    gltfpack -i byd_song_plus.glb -o song-plus-packed.glb -si 0.23 -km -ke -noq
+    gltfpack -i byd_song_plus.glb -o song-pro-packed.glb -si 0.23 -km -ke -noq
     gltfpack -i gwm_ora_good_cat_03_es11.glb -o ora-03-packed.glb -si 0.23 -km -ke -noq
     gltfpack -i haval_h6_hev_2024.glb -o haval-h6-packed.glb -si 0.23 -km -ke -noq
     node tools/prepare-fleet.mjs .
@@ -100,6 +107,6 @@ Os cinco arquivos de Ddiaz Design têm licença [CC BY-NC-SA 4.0](https://creati
 | King | king.glb | [Seal 5 DM-i 2025](https://sketchfab.com/models/c3bdefa332384e95a9fd249d0abb25c3) |
 | Atto 2 | atto-2.glb | [Atto 2 2024](https://sketchfab.com/models/2e04b67017ed49e982a1f0737eb7f0ae) |
 
-Os arquivos originais foram simplificados com gltfpack 0.25.0 usando -si 0.35 -km -ke. O carregador ajusta escala e material de pintura. Na ausência dos arquivos, continuam disponíveis as aproximações locais. A prévia antiga de Song Plus foi desativada para que o modelo de MattDoesBlender seja exibido também no desenvolvimento. King e Atto 2 usam a carroceria genérica na ausência de um modelo licenciado.
+Os arquivos originais foram simplificados com gltfpack 0.25.0 usando -si 0.35 -km -ke. O carregador ajusta escala e material de pintura. Na ausência dos arquivos, continuam disponíveis as aproximações locais. O Song Plus usa o Seal U apenas no desenvolvimento local. King e Atto 2 usam a carroceria genérica na ausência de um modelo licenciado.
 
 O catálogo em apps/web/src/lib/vehicle-colors.ts registra uma edição de referência, a fonte e os tons aproximados por modelo. As amostras RGB não são códigos de oficina. Os nomes comerciais equivalentes identificam representações para a garagem. Não há seleção de ano ou acabamento. Uma cor anterior fora da paleta permanece no registro até que o motorista escolha uma nova pintura e salve. O seletor livre é reservado ao cadastro manual de modelos desconhecidos. A restrição da paleta é feita na interface.
