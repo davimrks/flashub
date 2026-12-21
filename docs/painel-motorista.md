@@ -23,3 +23,9 @@ O botão Extrato de pontos aparece no topo da aba Programas e leva ao resumo da 
 O padrão da capa se move no cartão de identidade compacto e no perfil ampliado. O circuito desloca as linhas em ciclos curtos e as outras capas percorrem um trajeto suave. O movimento usa CSS e respeita a preferência do sistema por movimento reduzido. A foto, o texto e os emblemas ficam fixos.
 
 O Chrome foi testado a 390 e 1280 px. A lista de demonstração passou de quatro para 22 registros e voltou ao resumo. Também foram verificados a troca de carteira, o estado sem saídas, a continuidade do circuito e da onda e o modo de movimento reduzido. O teste de capas usou respostas de demonstração no navegador, sem gravar mudanças no inventário.
+
+## Cabeçalho de Programas e posições no ranking
+
+O título de Programas ocupa uma linha própria com o controle de privacidade. O Extrato de pontos é a primeira ação da linha seguinte. Em telas estreitas, Benefícios e Conexões ficam lado a lado abaixo do atalho. O Chrome confirmou o título em uma linha e a abertura do extrato com quatro registros em 320, 390, 768, 1024 e 1280 px.
+
+Os três primeiros recebem acabamentos de ouro, prata e bronze com números escuros. As demais colocações usam um acabamento neutro. O reflexo discreto e o realce ao passar o mouse foram conferidos no navegador, junto com a preferência por movimento reduzido.

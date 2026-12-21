@@ -215,3 +215,71 @@
 		scroll-margin-block: 80px;
 	}
 }
+
+/* Placement stays readable against each finish, including while it moves. */
+.rk-row-pos :is(.rk-pos-num, .rk-pos-medal) {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--place-edge, #344641);
+  border-radius: 9px;
+  background: var(--place-surface, #1c2b27);
+  color: var(--place-ink, #c8dad0);
+  line-height: 1;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.rk-pos-medal.rk-gold {
+  --place-edge: #f1cf76;
+  --place-surface: linear-gradient(145deg, #fff1bd, #dfb54c 66%, #b98a25);
+  --place-ink: #302006;
+}
+.rk-pos-medal.rk-silver {
+  --place-edge: #c2d5de;
+  --place-surface: linear-gradient(145deg, #f2f8fa, #b2c5cf 66%, #8fa7b8);
+  --place-ink: #14242d;
+  --place-delay: .85s;
+}
+.rk-pos-medal.rk-bronze {
+  --place-edge: #e2a77e;
+  --place-surface: linear-gradient(145deg, #ffdfbb, #df9c70 66%, #b77753);
+  --place-ink: #371c11;
+  --place-delay: 1.7s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rk-row:hover .rk-pos-num {border-color: #809789; color: #f1f8f4}
+  .rk-row:hover .rk-pos-medal {border-color: #fff0cb; box-shadow: 0 4px 12px #0005}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rk-row-pos :is(.rk-pos-num, .rk-pos-medal) {
+    transition: transform 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+  }
+  .rk-pos-medal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(108deg, transparent 28%, #fff5 50%, transparent 72%);
+    animation: placement-reflection 9s linear var(--place-delay, 0s) infinite both;
+  }
+  @keyframes placement-reflection {
+    0% { transform: translateX(-115%); }
+    18%, 100% { transform: translateX(115%); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .rk-row:hover .rk-row-pos :is(.rk-pos-num, .rk-pos-medal) {
+    transform: translateY(-2px);
+  }
+  .rk-row:hover .rk-pos-medal::after {
+    animation: placement-hover 480ms ease-out both;
+  }
+  @keyframes placement-hover {
+    from { transform: translateX(-115%); }
+    to { transform: translateX(115%); }
+  }
+}
