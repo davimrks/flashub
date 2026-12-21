@@ -1,13 +1,33 @@
-# Início automático no Windows
+# Flashub Local no Windows
 
-O iniciador manual abria dois processos independentes. Depois de reiniciar o Windows, eles não tinham como voltar sem intervenção. Na máquina local não havia tarefa de inicialização do Flashub. Nos dez dias consultados não apareceu evento de falha de aplicativo do Node ou PocketBase. Isso explica a interrupção após reinicialização, mas não prova a causa de cada parada anterior.
+## Diagnóstico
 
-A tarefa **Flashub Local** foi registrada pelo instalador em tools/install-flashub.ps1 para a sessão interativa do usuário atual, com privilégios limitados, inclusive na bateria. Usa o Node instalado e o caminho atual do projeto. O Agendador tenta recuperar o monitor se ele encerrar com erro. Depois de mover o projeto, revise o caminho da tarefa antes de registrar a nova localização.
+O iniciador manual abria processos independentes. A primeira tarefa automática dependia de login e registrou duas vezes o resultado 3221225786 (0xC000013A), compatível com interrupção do console. O código não identifica quem ou o que interrompeu o processo. O monitor estava parado e não havia um próximo horário agendado. Encerrar o monitor deixava o site e a API sem recuperação.
 
-O monitor tools/flashub-local.mjs inicia a API local na porta 18091 e aguarda a saúde da API antes de iniciar o site na porta 13001. Confere periodicamente a API e a página de login. Após uma queda com porta liberada, volta a iniciar o serviço. Os eventos ficam em .cache/flashub-health.log fora do Git. Não encerra processos em portas ocupadas, não recria uma base ausente e não corrige falhas de compilação.
+## Instalação
 
-## Verificação e limites
+Inicialize a base e configure o ambiente conforme o [README](../README.md). Em PowerShell como administrador, dentro do projeto, execute:
 
-A tarefa foi iniciada no Agendador e os dois processos foram interrompidos de forma controlada. O monitor recuperou ambos, a API ficou saudável e a página de login respondeu HTTP 200 após a atualização de componentes. Houve um erro transitório da aplicação durante a edição. O navegador voltou a autenticar e carregar dados. O Windows não foi reiniciado para o teste. O site é local e fica disponível após entrar na conta, enquanto o computador estiver acordado.
+```powershell
+.\tools\install-flashub.ps1
+```
 
-Para manutenção, desabilite e encerre a tarefa no Agendador antes de parar os processos, evitando que sejam recriados. Para retomar, habilite e execute a tarefa. Para remover a inicialização automática, exclua apenas a tarefa Flashub Local. Não remova a pasta de dados.
+Use a mesma conta que tem acesso aos arquivos do projeto. Se a elevação usar outra identidade, informe a conta de destino em `-Account 'COMPUTADOR\usuario'`. O registro exige elevação, a execução usa permissões limitadas. O modo S4U não armazena senha. Mantenha o projeto e as dependências em disco local, acessíveis à conta da tarefa. Se a política da máquina não permitir S4U, a alternativa `-InteractiveOnly` exige entrada na conta.
+
+A tarefa **Flashub Local** dispara na inicialização do Windows, na entrada da conta e a cada minuto. O Agendador ignora disparos quando a instância já está em execução. A repetição independente recupera o próprio monitor se ele parar. O monitor consulta a saúde da API na porta 18091 e o login na 13001 a cada 20 segundos em operação normal. Reinicia processos ausentes se a porta estiver livre. Não encerra um serviço desconhecido em porta ocupada, não cria uma base vazia e não corrige erros de compilação. Os eventos locais ficam em `.cache/flashub-health.log`.
+
+## Verificação
+
+```powershell
+Get-ScheduledTask -TaskName 'Flashub Local' | Select-Object State, Triggers
+Get-ScheduledTaskInfo -TaskName 'Flashub Local'
+Get-Content .cache/flashub-health.log -Tail 12
+Invoke-RestMethod http://127.0.0.1:18091/api/health
+(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:13001/login).StatusCode
+```
+
+Na implantação local, a tarefa interativa foi parada e o disparo periódico a recuperou. O registro final foi confirmado em S4U com três gatilhos e nível limitado. Durante a troca um processo interativo antigo sobreviveu ao novo registro e competiu pela porta web. Ele foi encerrado e o instalador passou a parar a tarefa anterior antes de substituí-la. Após a recuperação, API e site responderam em sessão 0 com o mesmo processo pai. O teste não incluiu reiniciar fisicamente a máquina.
+
+## Manutenção
+
+Para manutenção, desabilite e encerre a tarefa no Agendador antes de encerrar os serviços. Confirme os processos pelas portas e pelos caminhos. Faça backup consistente de `apps/pocketbase/pb_data` com a API parada. Para retomar, habilite e execute a tarefa. Para retirar o início automático, exclua a tarefa e preserve os dados. Se mover o projeto, remova o registro antigo e instale novamente. A aplicação depende de o PC estar acordado e dos arquivos e portas estarem disponíveis. O acesso é local.
