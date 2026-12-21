@@ -152,23 +152,23 @@ export function DriverPrograms({
 					{privacy}
 				</header>
 				<nav className="program-tools" aria-label="Atalhos dos programas">
-					<Link to="/motorista?aba=beneficios">
-						<Gift size={17} />
-						Benefícios
-					</Link>
-					<button onClick={onConnect}>
-						<Plug size={17} />
-						Conexões
-					</button>
-				</nav>
-				<button type="button" className="program-ledger-shortcut" onClick={() => openLedger(selected)}>
+          <button type="button" className="program-ledger-shortcut" onClick={() => openLedger(selected)}>
 					<ReceiptText size={22} aria-hidden="true" />
 					<span>
 						<strong>Extrato de pontos</strong>
-						<small>Veja os pontos ganhos e usados em cada carteira</small>
+						<small>Entradas e saídas por carteira</small>
 					</span>
 					<ChevronRight size={19} aria-hidden="true" />
 				</button>
+          <Link to="/motorista?aba=beneficios">
+            <Gift size={17} aria-hidden="true" />
+            Benefícios
+          </Link>
+          <button type="button" onClick={onConnect}>
+            <Plug size={17} aria-hidden="true" />
+            Conexões
+          </button>
+        </nav>
 			</div>
 			{error && <p className="error-box mb-4">{error}</p>}
 			{notice && (

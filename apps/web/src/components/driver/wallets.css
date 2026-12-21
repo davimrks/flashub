@@ -26,8 +26,18 @@
 .points-ledger header {
 	justify-content: space-between;
 }
+.program-bar {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 20px;
+}
 .wallet-heading {
-	margin-bottom: 22px;
+  margin: 0;
+  gap: 16px;
+}
+.wallet-heading h1 {
+  flex: none;
+  margin: 0;
 }
 .wallet-heading button {
 	color: var(--wallet-muted);
@@ -47,32 +57,31 @@
 	min-width: 0;
 }
 
-.wallet-page .wallet-heading {
-	margin-bottom: 12px;
-}
 .program-tools {
-	display: flex;
-	gap: 7px;
-	margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  gap: 8px;
 }
 .program-tools :is(button, a) {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 7px;
-	padding: 0 16px;
-	min-height: 44px;
-	font-size: 14px;
-	font-weight: 650;
-	background: #152123;
-	border: 1px solid #334447;
-	border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+  background: #152123;
+  border: 1px solid #334447;
+  border-radius: 13px;
 }
 .program-tools svg {
-	color: var(--lime);
+  color: var(--lime);
+  flex: none;
 }
 .program-tools :is(button, a):hover {
-	border-color: var(--lime);
+  border-color: var(--lime);
 }
 .wallet-page .program-directory .operator-card:has(.operator-actions) footer {
 	display: grid;
@@ -94,12 +103,17 @@
 	text-decoration: underline;
 }
 @container (max-width:490px) {
-	.program-tools :is(button, a) {
-		font-size: 12px;
-		gap: 4px;
-		padding: 0 4px;
-		flex: 1;
-	}
+ .program-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .program-tools :is(button, a) {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .program-tools .program-ledger-shortcut {
+    grid-column: 1 / -1;
+    padding-inline: 12px;
+  }
 	.program-joined {
 		width: 100%;
 	}
@@ -313,9 +327,6 @@
 	.wallet-desktop {
 		grid-template-columns: 1fr;
 	}
-	.wallet-heading {
-		margin-bottom: 14px;
-	}
 	.points-ledger {
 		padding: 18px;
 	}
@@ -344,21 +355,6 @@
 }
 
 @container (min-width:780px) {
-	.program-bar {
-		display: flex;
-		align-items: center;
-		gap: 24px;
-		margin-bottom: 18px;
-	}
-	.program-bar .wallet-heading {
-		flex: 1;
-		margin: 0;
-		justify-content: flex-start;
-		gap: 24px;
-	}
-	.program-bar .program-tools {
-		margin: 0;
-	}
 	.program-rewards {
 		padding: 20px 24px;
 	}
@@ -512,7 +508,7 @@
   .sort-programs { width: 100%; }
 }
 
-.program-ledger-shortcut,.ledger-more button {
+.ledger-more button {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -524,16 +520,27 @@
   padding: 10px 14px;
   color: #edf6ec;
 }
-.program-ledger-shortcut {
-  width: 100%;
+.program-tools .program-ledger-shortcut {
+  justify-content: flex-start;
+  gap: 12px;
   min-width: 0;
-  margin-bottom: 18px;
+  text-align: left;
+  background: #192c26;
+  border-color: #42604e;
 }
-.program-ledger-shortcut > span { flex: 1; min-width: 0; }
-.program-ledger-shortcut strong,.program-ledger-shortcut small {display: block}
-.program-ledger-shortcut small,.ledger-more p {color: #c1d2c5;font-size: 13px}
-.program-ledger-shortcut > svg,.ledger-more svg {color: var(--lime);flex: none}
-.program-ledger-shortcut:hover,.ledger-more button:hover {border-color: var(--lime)}
+.program-ledger-shortcut > span {
+  flex: 1;
+  min-width: 0;
+}
+.program-ledger-shortcut strong,
+.program-ledger-shortcut small {
+  display: block;
+  line-height: 1.35;
+}
+.program-ledger-shortcut small,
+.ledger-more p {color: #c1d2c5; font-size: 13px; font-weight: 400}
+.ledger-more svg {color: var(--lime); flex: none}
+.ledger-more button:hover {border-color: var(--lime)}
 .ledger-more {
   grid-column: 1/-1;
   display: flex;
