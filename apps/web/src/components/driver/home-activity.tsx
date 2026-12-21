@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowUpRight, Zap } from 'lucide-react';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog';
 import { money, number, type EvRecord } from '@/lib/ev';
@@ -21,6 +22,14 @@ export function HomeActivity({
 	const energy = latest.reduce((sum, s) => sum + Number(s.kwh), 0);
 	const total = latest.reduce((sum, s) => sum + Number(s.amount), 0);
 	const recent = latest.slice(0, 12).reverse();
+	const [selected, setSelected] = useState('');
+	const [hover, setHover] = useState('');
+	const active = recent.find((s) => s.id === (hover || selected)) ?? latest[0];
+	const weekdays = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+	const frequencies = Array<number>(7).fill(0);
+	for (const session of latest) frequencies[new Date(session.occurred).getDay()]++;
+	const peak = Math.max(...frequencies);
+	const days = weekdays.filter((_, i) => frequencies[i] === peak);
 	const max = Math.max(1, ...recent.map((s) => s.kwh));
 	const stamp = (value: string) =>
 		new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -104,13 +113,34 @@ export function HomeActivity({
 								{latest.length} {latest.length === 1 ? 'confirmada' : 'confirmadas'} · {money(total)}
 							</span>
 						</div>
-						<div className="charge-bars" aria-hidden="true">
+						<div className="charge-inspector" aria-live="polite">
+							<span>
+								{active.id === latest[0].id ? 'Última recarga' : 'Recarga'}
+								<small>{stamp(active.occurred)}</small>
+							</span>
+							<b>{number(active.kwh)} kWh</b>
+							<b>{money(active.amount)}</b>
+						</div>
+						<div
+							className="charge-bars"
+							role="group"
+							aria-label="Energia por recarga"
+							onMouseLeave={() => setHover('')}
+						>
 							{recent.map((s) => (
-								<span
+								<button
 									key={s.id}
-									title={stamp(s.occurred) + ' · ' + number(s.kwh) + ' kWh'}
-									style={{ height: (100 * s.kwh) / max + '%' }}
-								/>
+									aria-label={stamp(s.occurred) + ' · ' + number(s.kwh) + ' kWh · ' + money(s.amount)}
+									aria-pressed={s.id === active.id}
+									onMouseEnter={() => setHover(s.id)}
+									onClick={() => setSelected(s.id)}
+									onFocus={() => {
+										setHover('');
+										setSelected(s.id);
+									}}
+								>
+									<span style={{ height: Math.max(3, (100 * s.kwh) / max) + '%' }} />
+								</button>
 							))}
 						</div>
 						<small>
@@ -118,9 +148,24 @@ export function HomeActivity({
 								? 'Energia da última recarga'
 								: 'Energia por recarga · ' + recent.length + ' mais recentes'}
 						</small>
-						<p>
-							Última em {stamp(latest[0].occurred)} · {number(latest[0].kwh)} kWh
-						</p>
+						<dl className="charge-averages">
+							<div>
+								<dt>Média de energia</dt>
+								<dd>{number(energy / latest.length)} kWh</dd>
+							</div>
+							<div>
+								<dt>Gasto médio</dt>
+								<dd>{money(total / latest.length)}</dd>
+							</div>
+							<div>
+								<dt>{days.length === 1 ? 'Dia mais frequente' : 'Dias mais frequentes'}</dt>
+								<dd>{days.length === 7 ? 'Todos os dias' : days.join(' · ')}</dd>
+								<small>
+									{peak} {peak === 1 ? 'recarga' : 'recargas'}
+									{days.length > 1 ? ' por dia' : ''}
+								</small>
+							</div>
+						</dl>
 					</>
 				) : (
 					<p>A primeira recarga confirmada aparecerá aqui.</p>

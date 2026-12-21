@@ -103,23 +103,6 @@
 	display: inline;
 	font-size: 17px;
 }
-.charge-bars {
-	display: flex;
-	align-items: end;
-	gap: 6px;
-	height: 72px;
-	margin: 15px 0 8px;
-	border-bottom: 1px solid #394945;
-}
-.charge-bars span {
-	flex: 1;
-	max-width: 55px;
-	border-radius: 6px 6px 0 0;
-	background: linear-gradient(#53d5bf, #286662);
-}
-.charge-bars span:last-child {
-	background: var(--lime);
-}
 .charge-detail li {
 	padding: 12px 0;
 	border-top: 1px solid #314340;
@@ -143,4 +126,197 @@
 	.home-program {
 		gap: 8px;
 	}
+}
+
+.wallet-deck {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	isolation: isolate;
+}
+.wallet-deck:has(.deck-back) {
+	padding-bottom: 9px;
+}
+.deck-back {
+	position: absolute;
+	inset: 14px 12px 0;
+	border-radius: 20px;
+	z-index: -1;
+}
+.wallet-deck header,
+.deck-controls,
+.charge-inspector {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.wallet-deck .home-rewards {
+	padding: 18px 20px;
+	min-width: 0;
+}
+.wallet-deck h2 {
+	margin: 0;
+	overflow-wrap: anywhere;
+	line-height: 1.2;
+}
+.wallet-deck h2 > svg,
+.wallet-deck .network-mark {
+	flex: none;
+}
+.wallet-deck .network-mark {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 9px;
+	overflow: hidden;
+}
+.wallet-deck .wallet-engraving {
+	stroke: currentColor;
+	opacity: 0.18;
+}
+.deck-controls {
+	gap: 1px;
+	flex: none;
+	font-weight: 700;
+	font-size: 12px;
+}
+.deck-controls button {
+	width: 40px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	border-radius: 12px;
+}
+.deck-controls button:hover {
+	background: #0002;
+}
+.deck-controls button:focus-visible {
+	outline-color: currentColor;
+}
+.deck-balance {
+	padding-block: 7px;
+}
+.wallet-deck .rewards-action {
+	margin-top: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.deck-balance {
+		animation: deck-in 0.24s ease-out;
+	}
+	@keyframes deck-in {
+		from {
+			opacity: 0.5;
+			transform: translateX(8px);
+		}
+	}
+}
+.charge-inspector {
+	font-size: 14px;
+	background: #233126;
+	border: 1px solid #3e5234;
+	border-radius: 12px;
+	padding: 10px 14px;
+	flex-wrap: wrap;
+}
+.charge-inspector span {
+	font-weight: 700;
+}
+.charge-inspector small {
+	font-weight: 500;
+}
+.charge-inspector b:first-of-type {
+	color: #d0f790;
+}
+.charge-bars {
+	display: flex;
+	align-items: end;
+	height: 76px;
+	margin: 10px 0 6px;
+	border-bottom: 1px solid #394945;
+}
+.charge-bars button {
+	display: flex;
+	flex: 1;
+	max-width: 65px;
+	height: 100%;
+	align-items: flex-end;
+	padding: 0 2px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+.charge-bars button span {
+	width: 100%;
+	border-radius: 5px 5px 0 0;
+	background: linear-gradient(#a3b57b, #526448);
+}
+.charge-bars button:last-child span {
+	background: var(--lime);
+}
+.charge-bars button:is(:hover, :focus-visible, [aria-pressed='true']) span {
+	box-shadow: inset 0 0 0 2px #f0ffb4;
+}
+.charge-bars button:not(:last-child)[aria-pressed='true'] span {
+	background: #eff5dd;
+}
+.charge-averages {
+	display: grid;
+	grid-template-columns: 1fr 1fr 1.2fr;
+	gap: 12px;
+	margin-top: 16px;
+	border-top: 1px solid #32403c;
+	padding-top: 14px;
+}
+.charge-averages dt {
+	color: #c3cec8;
+	font-size: 13px;
+}
+.charge-averages dd {
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.35;
+	margin-top: 4px;
+}
+.charge-averages div + div {
+	border-left: 1px solid #34423e;
+	padding-left: 12px;
+}
+@media (max-width: 1050px) {
+	.charge-averages {
+		grid-template-columns: 1fr 1fr;
+	}
+	.charge-averages div:last-child {
+		grid-column: span 2;
+		border: 0;
+		padding: 0;
+	}
+	.charge-averages div:last-child small {
+		display: inline;
+	}
+	.charge-averages div:last-child dd {
+		display: inline;
+		margin-right: 8px;
+	}
+	.charge-inspector {
+		padding: 10px;
+		font-size: 13px;
+	}
+	.charge-inspector small {
+		font-size: 12px;
+	}
+}
+@media (max-width: 460px) {
+	.wallet-deck .home-rewards {
+		padding: 16px;
+	}
+	.wallet-deck h2 {
+		font-size: 16px;
+	}
+}
+
+.wallet-deck,
+.charge-summary {
+	scroll-margin-bottom: 100px;
 }

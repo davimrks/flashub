@@ -1,4 +1,4 @@
-import { RewardsCard } from './reward-cards';
+import { WalletDeck } from './wallet-deck';
 import { Gift, ArrowRight, Repeat2, Flag, Check, Wallet, UserRoundPlus } from 'lucide-react';
 import { HomeActivity } from './home-activity';
 import { MapPreview } from '@/components/driver/map-preview';
@@ -17,10 +17,6 @@ export function DriverHome({
 	busy: boolean;
 }) {
 	const r = workspace.records;
-	const general = r.wallets
-		.filter((w) => w.scope === 'general')
-		.reduce((t, w) => t + Number(w.balance || 0), 0);
-	const enrolledGeneral = r.wallets.some((w) => w.scope === 'general');
 	const own = r.wallets.filter((w) => w.scope === 'operator');
 	const memberships = new Set(r.wallets.map((w) => w.program));
 	const programs = r.programs
@@ -75,16 +71,7 @@ export function DriverHome({
 			<div className="home-grid">
 				<MapPreview onOpen={() => onTab('mapa')} />
 				<div className="home-summary">
-					<RewardsCard className="home-rewards">
-						<p>Saldo da carteira geral</p>
-						<strong>
-							{number(general)} <small>pontos</small>
-						</strong>
-						{!enrolledGeneral && <p>Ganhe pontos com recargas de todas as operadoras.</p>}
-						<button className="rewards-action" onClick={() => onTab('programas')}>
-							{enrolledGeneral ? 'Ver programas' : 'Participar'} <ArrowRight size={17} />
-						</button>
-					</RewardsCard>
+					<WalletDeck records={r} open={() => onTab('programas')} />
 					<section className="activity-ledger panel">
 						<h2 className="section-title">Sua atividade</h2>
 						{indicators.map(({ label, value, destination, icon: Icon }) => (
