@@ -944,3 +944,61 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 		}
 	}
 }
+
+/* Ambient light stays behind interactive surfaces. Only transform and opacity move. */
+html.dark, .dark :is(.station-results, .benefit-wallets, .garage-shop, .management-nav) {
+	scrollbar-color: #699382 #101a1c;
+	scrollbar-width: thin;
+}
+html.dark body { isolation: isolate; }
+html.dark body::before {
+	content: '';
+	position: fixed;
+	z-index: -1;
+	pointer-events: none;
+	width: min(92vw, 1050px);
+	height: min(70vh, 700px);
+	top: -16vh;
+	right: 0;
+	background: radial-gradient(ellipse, #99e62c14, #27bec117 39%, transparent 71%);
+}
+.garage-stage .garage-world button[data-stop] {
+	border-radius: 12px;
+	background: #0c161ae8;
+	border-color: #b3d1d343;
+	font-weight: 640;
+}
+.garage-stage .garage-world button[data-stop] svg { color: var(--finish); }
+@media (prefers-reduced-motion: no-preference) {
+	html.dark body::before { animation: ambient-light 18s ease-in-out infinite alternate; }
+	@keyframes ambient-light {
+		from { transform: translate3d(12%, -8%, 0); opacity: .68; }
+		to { transform: translate3d(-44%, 25%, 0); opacity: 1; }
+	}
+	.dark :is(.wallet-page, .benefit-intro, .perk-selector, .garage-world.loaded canvas) {
+		animation: surface-arrive 240ms cubic-bezier(.2,.72,.25,1);
+	}
+	@keyframes surface-arrive {
+		from { opacity: .35; transform: translateY(5px); }
+	}
+	.garage-stage .garage-world.loaded button[data-stop] { animation: stop-ready 340ms ease-out; }
+	@keyframes stop-ready { from { opacity: 0; scale: .94; } }
+	@supports (animation-timeline: scroll()) {
+		.dark body::after {
+			content: '';
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 2px;
+			background: linear-gradient(90deg, #44c6b7, var(--lime));
+			z-index: 30;
+			pointer-events: none;
+			transform-origin: left;
+			transform: scaleX(0);
+			animation: page-progress linear both;
+			animation-timeline: scroll(root);
+		}
+		@keyframes page-progress { to { transform: scaleX(1); } }
+	}
+}
