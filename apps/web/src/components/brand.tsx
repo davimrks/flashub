@@ -1,4 +1,4 @@
-import { Zap } from 'lucide-react';
+import { FLASHUB_MARK } from '@/constants/brand';
 
 /**
  * Flashub brand mark — a volt-green flash inside a rounded tile, paired with
@@ -9,7 +9,9 @@ export function Brand({ dark = false }: { dark?: boolean }) {
 	return (
 		<div className="brand" style={dark ? { color: 'var(--ink)' } : undefined}>
 			<span className="brand-mark">
-				<Zap size={20} fill="currentColor" strokeWidth={1.6} />
+				<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+					<path fill="currentColor" d={FLASHUB_MARK} />
+				</svg>
 			</span>
 			<span>
 				Flash<span className="font-medium">ub</span>

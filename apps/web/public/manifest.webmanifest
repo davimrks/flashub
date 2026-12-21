@@ -1,1 +1,25 @@
-{"name":"Flashub","short_name":"Flashub","description":"Recargas, pontos e benefícios conectados.","lang":"pt-BR","start_url":"/motorista","scope":"/","display":"standalone","background_color":"#171d22","theme_color":"#171d22","icons":[{"src":"https://images.hostinger.com/08856818-a598-4fcd-ba2f-b03e3aa88477/3080b4cd-033a-415e-89ee-75c5871f764b.png?width=192","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"https://images.hostinger.com/08856818-a598-4fcd-ba2f-b03e3aa88477/3080b4cd-033a-415e-89ee-75c5871f764b.png?width=512","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "name": "Flashub",
+  "short_name": "Flashub",
+  "description": "Recargas, pontos e benefícios conectados.",
+  "lang": "pt-BR",
+  "start_url": "/motorista",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#171d22",
+  "theme_color": "#171d22",
+  "icons": [
+    {
+      "src": "/flashub-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/flashub-mark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
