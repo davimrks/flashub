@@ -122,11 +122,6 @@ function Podium({
     entry,
     place: entry.position
   }));
-  const heights: Record<number, string> = {
-    1: immersive ? 'h-36' : 'h-28',
-    2: immersive ? 'h-24' : 'h-20',
-    3: immersive ? 'h-16' : 'h-14'
-  };
   const sizes: Record<number, number> = {
     1: immersive ? 76 : 64,
     2: immersive ? 60 : 52,
@@ -149,9 +144,10 @@ function Podium({
 							<p className="rk-podium-name">{entry.isMe ? 'Você' : entry.name}</p>
             <small className="rank-car">{[entry.vehicle, entry.drive && drives[entry.drive]].filter(Boolean).join(' · ')}</small>
 							<p className="rk-podium-score">{formatScore(metric, entry.score)}</p>
-							<div className={`rk-podium-block ${meta.ring} ${heights[place]}`}>
-								<Icon size={immersive ? 22 : 18} className="rk-podium-medal-icon" />
+							<div className={`rk-podium-block ${meta.ring}`}>
+								<Icon size={19} className="rk-podium-medal-icon" aria-hidden="true" />
 								<span className="rk-podium-place">{place}º</span>
+								<small className="rk-podium-finish">{meta.label}</small>
 							</div>
 						</div>;
       })}

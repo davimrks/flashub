@@ -233,18 +233,18 @@
   font-variant-numeric: tabular-nums;
   overflow: hidden;
 }
-.rk-pos-medal.rk-gold {
+.rk-gold {
   --place-edge: #f1cf76;
   --place-surface: linear-gradient(145deg, #fff1bd, #dfb54c 66%, #b98a25);
   --place-ink: #302006;
 }
-.rk-pos-medal.rk-silver {
+.rk-silver {
   --place-edge: #c2d5de;
   --place-surface: linear-gradient(145deg, #f2f8fa, #b2c5cf 66%, #8fa7b8);
   --place-ink: #14242d;
   --place-delay: .85s;
 }
-.rk-pos-medal.rk-bronze {
+.rk-bronze {
   --place-edge: #e2a77e;
   --place-surface: linear-gradient(145deg, #ffdfbb, #df9c70 66%, #b77753);
   --place-ink: #371c11;
@@ -282,4 +282,63 @@
     from { transform: translateX(-115%); }
     to { transform: translateX(115%); }
   }
+}
+.rk-page .rk-podium-stage {
+  gap: clamp(6px, 2vw, 20px);
+}
+.rk-page .rk-podium-col { min-width: 0; }
+.rk-podium-col .rank-car { text-align: center; }
+.rk-page .rk-podium-score {
+  color: #edf5ef;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rk-page .rk-podium-block {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(67px, 9vw, 86px);
+  background: var(--place-surface);
+  color: var(--place-ink);
+  border: 1px solid var(--place-edge);
+  border-bottom-width: 3px;
+  border-radius: 14px 14px 6px 6px;
+  box-shadow: inset 0 1px 0 #fff7, 0 6px 16px #0004;
+}
+.rk-page .rk-podium-1 .rk-podium-block { min-height: clamp(96px, 15vw, 128px); }
+.rk-page .rk-podium-2 .rk-podium-block { min-height: clamp(80px, 12vw, 106px); }
+.rk-page .rk-podium-block :is(.rk-podium-place, .rk-podium-medal-icon) { color: inherit; }
+.rk-page .rk-podium-block::before { z-index: -1; }
+.rk-page .rk-podium-finish {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .01em;
+}
+.rk-page .rk-podium-col .rk-avatar {
+  max-width: 100%;
+  max-height: 100%;
+}
+.rk-page .rk-podium-col .rk-podium-avatar-wrap {
+  max-width: 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rk-podium-col:hover .rk-podium-block { box-shadow: inset 0 1px 0 #fff8, 0 7px 20px #0007; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .rk-podium-col :is(.rk-podium-block, .rk-podium-avatar-wrap) {
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+  }
+  .rk-podium-col:hover :is(.rk-podium-block, .rk-podium-avatar-wrap) { transform: translateY(-3px); }
+  .rk-podium-col:hover .rk-podium-block::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, #fff6 50%, transparent 70%);
+    animation: placement-hover 550ms ease-out both;
+  }
+}
+@media (max-width: 420px) {
+  .rk-page .rk-podium { padding-inline: 0; }
+  .rk-page .rk-podium-col .rank-car { font-size: 11px; }
+  .rk-page .rk-podium-col .rk-avatar { max-width: 58px; max-height: 58px; }
 }

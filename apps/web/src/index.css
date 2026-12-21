@@ -501,8 +501,7 @@
 .rk-podium{padding:8px 4px 0;width:100%;max-width:680px;margin:0 auto}
 .rk-podium-stage{display:flex;align-items:flex-end;justify-content:center;gap:14px}
 .rk-podium-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;flex:1;max-width:200px}
-.rk-crown{color:var(--lime);margin-bottom:6px;animation:rk-float 3s ease-in-out infinite}
-@keyframes rk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.rk-crown{color:var(--lime);margin-bottom:6px}
 .rk-podium-avatar-wrap{position:relative}
 .rk-podium-you{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);background:var(--lime);color:var(--ink);font-size:8px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap}
 .rk-podium-name{margin-top:10px;font-size:12px;font-weight:800;letter-spacing:-.01em;text-align:center;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:hsl(var(--foreground))}
@@ -615,7 +614,6 @@
 	.rk-leaderboard-head{padding:10px 12px;gap:9px}
 	.rk-col-score{min-width:70px}
 }
-@media(prefers-reduced-motion:reduce){.rk-crown{animation:none}}
 
 
 /* ===== Profile — light-mode contrast refinements ===== */
