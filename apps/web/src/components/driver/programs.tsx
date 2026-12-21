@@ -1,6 +1,6 @@
 import { useWalletLedger } from './wallets';
 import { RewardsCard, OperatorCard } from './reward-cards';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import {
 	Pin,
@@ -19,15 +19,30 @@ import { evAction, errorText, number } from '@/lib/ev';
 import type { WorkspaceData } from '@/lib/workspace-data';
 
 export function DriverPrograms({
+	initialWallet,
 	workspace,
 	onConnect,
 }: {
 	workspace: WorkspaceData;
+	initialWallet: string;
 	onConnect: () => void;
 }) {
 	const r = workspace.records;
-	const { hidden, format, level, openLedger, selected, privacy, statement, accountName } =
-		useWalletLedger(workspace);
+	const { hidden, format, level, openLedger, selected, privacy, statement, accountName } = useWalletLedger(
+		workspace,
+		initialWallet,
+	);
+	const page = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (initialWallet === 'all') return;
+		const frame = requestAnimationFrame(() => {
+			const card = page.current?.querySelector<HTMLElement>(
+				'.operator-card[data-selected="true"],[data-archived-target="true"]',
+			);
+			card?.scrollIntoView({ block: 'center', behavior: 'instant' });
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [initialWallet]);
 	const revalidator = useRevalidator();
 	const [busy, setBusy] = useState('');
 	const [error, setError] = useState('');
@@ -130,7 +145,7 @@ export function DriverPrograms({
 	}
 
 	return (
-		<div className="wallet-page">
+		<div className="wallet-page" ref={page}>
 			<div className="program-bar">
 				<header className="wallet-heading">
 					<h1 className="page-title">Programas</h1>
@@ -328,7 +343,12 @@ export function DriverPrograms({
 						<section className="mt-5">
 							<h2>Carteiras de programas inativos</h2>
 							{archived.map((w) => (
-								<button className="btn w-full" key={w.id} onClick={() => openLedger(w.id)}>
+								<button
+									className="btn w-full"
+									data-archived-target={selected === w.id}
+									key={w.id}
+									onClick={() => openLedger(w.id)}
+								>
 									{accountName(w)} · {format(w.balance)} pts · Ver extrato
 								</button>
 							))}

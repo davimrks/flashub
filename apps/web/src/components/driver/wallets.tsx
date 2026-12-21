@@ -32,11 +32,11 @@ function tier(program: EvRecord | undefined, balance: number) {
 	return levels.length ? levels.find((level) => balance >= level.threshold)?.name || 'Essencial' : null;
 }
 
-export function useWalletLedger(workspace: WorkspaceData) {
+export function useWalletLedger(workspace: WorkspaceData, initialWallet: string) {
 	const { wallets, programs, points } = workspace.records;
 
 	const [picker, setPicker] = useState(false);
-	const [filter, setFilter] = useState('all');
+	const [filter, setFilter] = useState(initialWallet);
 	const [direction, setDirection] = useState<Direction>('Todas');
 	const [hidden, hide] = useState(false);
 	const ledger = useRef<HTMLElement>(null);

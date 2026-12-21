@@ -12,7 +12,7 @@ export function DriverHome({
 	busy,
 }: {
 	workspace: WorkspaceData;
-	onTab: (v: string) => void;
+	onTab: (v: string, wallet?: string) => void;
 	onJoin: (id: string) => void;
 	busy: boolean;
 }) {
@@ -71,7 +71,7 @@ export function DriverHome({
 			<div className="home-grid">
 				<MapPreview onOpen={() => onTab('mapa')} />
 				<div className="home-summary">
-					<WalletDeck records={r} open={() => onTab('programas')} />
+					<WalletDeck records={r} open={(wallet) => onTab('programas', wallet)} />
 					<section className="activity-ledger panel">
 						<h2 className="section-title">Sua atividade</h2>
 						{indicators.map(({ label, value, destination, icon: Icon }) => (
