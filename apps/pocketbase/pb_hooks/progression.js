@@ -17,6 +17,15 @@ function vehicleName(car) {
   return Object.keys(catalog).find(name => name.toLowerCase() === key) || '';
 }
 
+function signupVehicle(key, color) {
+  if (!Object.prototype.hasOwnProperty.call(catalog, key) || !/^#[0-9a-f]{6}$/i.test(color)) return null;
+  const [brand, ...parts] = key.split(' ');
+  const model = parts.join(' ');
+  const hatch = ['Dolphin Mini', 'Dolphin', 'Ora 03'].includes(model);
+  const sedan = ['Seal', 'King'].includes(model);
+  return { brand, model, color, body: hatch ? 'hatch' : sedan ? 'sedan' : 'suv' };
+}
+
 function medalXP(level) {
   return [500, 1200, 3000, 7500, 18000, 42000][level - 1] || 0;
 }
@@ -33,4 +42,4 @@ function experience(charges, kwh, stations, medals) {
     needsCharge: charges === completed, remaining: Math.max(0, required - earned) };
 }
 
-module.exports = { catalog, vehicleName, medalXP, experience };
+module.exports = { signupVehicle, catalog, vehicleName, medalXP, experience };

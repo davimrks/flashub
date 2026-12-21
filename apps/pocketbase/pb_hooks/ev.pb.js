@@ -58,12 +58,31 @@ onRecordEnrich((e)=>{
   e.next();
 },'users');
 
-onRecordCreateRequest((e)=>{
-  if(!e.record.getString('role'))e.record.set('role','driver');
-  if(e.record.getString('role')==='driver'&&!e.record.getUnsavedFiles('avatar').length)throw new BadRequestError('Escolha uma foto de perfil.');
-  if(e.record.getString('role')==='driver')e.record.set('public_profile',false);
-  e.next();
-},'users');
+onRecordCreateRequest((e) => {
+  if (!e.record.getString('role')) e.record.set('role', 'driver');
+  if (e.record.getString('role') !== 'driver') return e.next();
+  if (!e.record.getUnsavedFiles('avatar').length) throw new BadRequestError('Escolha uma foto de perfil.');
+  e.record.set('public_profile', false);
+  const body = e.requestInfo().body;
+  const key = String(body.signup_vehicle || '');
+  if (!key) return e.next();
+
+  const { signupVehicle } = require(__hooks + '/progression.js');
+  const car = signupVehicle(key, String(body.signup_color || ''));
+  if (!car) throw new BadRequestError('Escolha um carro e uma cor disponíveis no catálogo.');
+  const app = e.app;
+  // PocketBase sends the create response after this transaction commits.
+  app.runInTransaction(txApp => {
+    e.app = txApp;
+    try {
+      e.next();
+      const record = new Record(txApp.findCollectionByNameOrId('hub_vehicles'), { ...car, owner: e.record.id });
+      txApp.save(record);
+    } finally {
+      e.app = app;
+    }
+  });
+}, 'users');
 
 onMailerRecordPasswordResetSend((e)=>{
   const link=$app.settings().meta.appURL+'/_/#/auth/confirm-password-reset/'+e.meta.token;

@@ -1005,3 +1005,32 @@ html.dark body::before {
 		@keyframes page-progress { to { transform: scaleX(1); } }
 	}
 }
+
+.signup-vehicle,.driver-car-prompt {
+  border: 1px solid #41584d;
+  border-radius: 14px;
+  background: #15231f;
+}
+.signup-vehicle summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.signup-vehicle summary svg,.driver-car-prompt > svg { color: var(--lime); flex: none; }
+.signup-vehicle summary span { margin-left: auto; font-size: 12px; font-weight: 500; color: #c2d1c7; }
+.signup-vehicle-fields { display: grid; gap: 10px; padding: 0 12px 12px; }
+.signup-vehicle-fields p,.driver-car-prompt p { color: #c2d1c7; font-size: 13px; }
+.driver-car-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  margin-bottom: 14px;
+}
+.driver-car-prompt > div { flex: 1 1 210px; }
+.driver-car-prompt a { min-height: 44px; }

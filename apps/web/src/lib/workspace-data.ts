@@ -4,7 +4,7 @@ import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
 import { evAction } from '@/lib/ev';
 import type { EvRecord } from '@/lib/ev';
 export const workspaceCollections=['drivers','sessions','campaigns','units','segments','coupons','programs','wallets','points','rewards','redemptions','referrals','participations','missions','audit_logs','chargers','integrations'] as const;
-export type WorkspaceData={user:EvRecord|null;company:EvRecord|null;now:number;error:string|null;records:Record<string,EvRecord[]>};
+export type WorkspaceData={needsVehicle?:boolean;user:EvRecord|null;company:EvRecord|null;now:number;error:string|null;records:Record<string,EvRecord[]>};
 export function blankWorkspace():WorkspaceData{return {user:null,company:null,now:1794836119000,error:null,records:Object.fromEntries(workspaceCollections.map(c=>[c,[]]))};}
 export async function loadWorkspace():Promise<WorkspaceData> {
  const initial=requireAuth() as EvRecord;
@@ -27,9 +27,11 @@ export async function loadDriver():Promise<WorkspaceData> {
  const initial=requireAuth() as EvRecord;const refreshed=await pb.collection('users').authRefresh().catch(()=>null);const user=(refreshed?.record||initial) as EvRecord;const data=blankWorkspace();data.user=user;data.now=Date.now();
  try {if(user.verified)await evAction('enroll');
  const names=['drivers','sessions','campaigns','coupons','programs','wallets','points','rewards','redemptions','referrals','participations','missions','notifications'];
+ const vehicle=user.role==='driver'?evAction('vehicle_get').then(result=>!result.vehicle).catch(()=>undefined):undefined;
  const brands=evAction('operator_brands').then(result=>result.brands as EvRecord[]).catch(()=>[]);
  const rows=await Promise.all(names.map(c=>pb.collection(c).getFullList<EvRecord>({sort:'-created'})));names.forEach((c,i)=>{data.records[c]=rows[i];});
  data.records.brands=await brands;
+ data.needsVehicle=await vehicle;
  }catch{data.error='Não foi possível carregar seus dados. Tente novamente após confirmar o e-mail.';}
  return data;
 }

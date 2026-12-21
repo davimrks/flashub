@@ -33,7 +33,7 @@ As rotas exigem uma sessão com permissões compatíveis. Hoje o modelo de usuá
 | **Perfil** | Editar dados e foto, cadastrar veículo e cor, abrir o cartão em tela cheia, acompanhar nível e conquistas por raridade, acessar indicações, conexões, loja e coleção. |
 | **Garagem 3D** | Explorar o ambiente com rotação e zoom, acessar atalhos, experimentar itens, adquirir personalizações e equipar itens próprios. O carregador da cena é decorativo. |
 
-A escolha do carro é solicitada ao motorista sem veículo cadastrado. O catálogo inclui BYD Dolphin Mini, Dolphin, Atto 2 DM-i Flex, Seal, King, Song Pro e Song Plus, além de GWM Ora 03, Ora 5 e Haval H6. A pintura depende da edição cadastrada. Há modelos aproximados e carrocerias genéricas. Consulte [origem, versões e limitações dos veículos](tools/VEICULOS.md).
+Motoristas podem escolher o carro ao criar a conta ou cadastrar depois em Perfil → Garagem. O carro salvo é requisito para aderir a programas, participar de campanhas e resgatar benefícios ou personalizações. O catálogo inclui BYD Dolphin Mini, Dolphin, Atto 2 DM-i Flex, Seal, King, Song Pro e Song Plus, além de GWM Ora 03, Ora 5 e Haval H6. A pintura depende da edição cadastrada. Há modelos aproximados e carrocerias genéricas. Consulte [origem, versões e limitações dos veículos](tools/VEICULOS.md).
 
 ## Ferramentas internas existentes
 
@@ -171,7 +171,7 @@ Abra [Flashub](http://127.0.0.1:13001/) ou [Entrar](http://127.0.0.1:13001/login
 1. No [painel técnico do PocketBase](http://127.0.0.1:18091/_/), use o superusuário configurado na instalação. Crie uma conta separada em `users` com papel `admin` para a gestão do Flashub. Não compartilhe credenciais técnicas.
 2. Configure envio de e-mail e URL da aplicação no PocketBase para testar verificação e recuperação de senha.
 3. Cadastre uma empresa de teste, aprove o cadastro pela gestão e confira a relação do operador com a empresa. Prepare uma unidade, um programa ativo e seus parâmetros de crédito.
-4. Cadastre um motorista com foto, escolha um veículo, confirme o e-mail e vincule o motorista à rede de teste. Para testar os pontos gerais, faça a adesão antes da importação.
+4. Cadastre um motorista com foto, escolha um veículo no cadastro ou na Garagem, confirme o e-mail e vincule o motorista à rede de teste. Para testar os pontos gerais, faça a adesão antes da importação.
 5. Importe uma sessão identificada e confira o histórico, o extrato da rede, a carteira geral, XP e ranking. No mapa, publique um ponto e cadastre um parceiro para testar uma oferta local.
 
 ### 5. Iniciar automaticamente com o computador

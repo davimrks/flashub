@@ -46,6 +46,8 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
  const retired = car && retiredVehicle(car);
  const [params,change]=useSearchParams();
  const requested=params.get('item');
+ const requestedCar=params.get('veiculo')==='1';
+ const openedFromLink=useRef(false);
  const inventory=useInventory();
  useEffect(()=>{
   let active=true;
@@ -59,6 +61,24 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   else setNotice('Item indisponível.');
   const next=new URLSearchParams(params);next.delete('item');change(next,{replace:true});
  },[requested,inventory.loading,inventory.items,params,change]);
+ useEffect(()=>{
+  if(!requestedCar){
+    openedFromLink.current=false;
+    return;
+  }
+  if(car && !openedFromLink.current){
+    openedFromLink.current=true;
+    editCar(true);
+  }
+ },[requestedCar,car]);
+ const closeEditor=()=>{
+  editCar(false);
+  if(requestedCar){
+    const next=new URLSearchParams(params);
+    next.delete('veiculo');
+    change(next,{replace:true});
+  }
+ };
  const {items,balance}=inventory;
  const equipped=kinds.map(k=>items.find(i=>i.kind===k&&i.equipped)??standard(k));
  const wearing=(item:Item)=>equipped.some(i=>i.kind===item.kind&&i.id===item.id);
@@ -119,7 +139,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
    </div>
   </header>
   <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{retired?'Escolher outro carro':car?.brand?car.brand+' '+modelLabel(car.brand,car.model)+(car.drive?' · '+drives[car.drive]:''):'Cadastrar carro'}</button>{car&&<GarageReference preview={localPreview} installed={!!author} vehicle={car}/>}</div>
-  {editing&&car&&<VehicleEditor actual={actual&&(!bundled||!!author)} bundled={bundled&&!author} initial={car} onClose={()=>editCar(false)} onSave={v=>{setAuthor('');setLocalPreview(false);setCar(v);editCar(false);setNotice('Carro salvo na garagem.')}}/>}
+  {editing&&car&&<VehicleEditor actual={actual&&(!bundled||!!author)} bundled={bundled&&!author} initial={car} onClose={closeEditor} onSave={v=>{setAuthor('');setLocalPreview(false);setCar(v);closeEditor();if(!requestedCar)revalidator.revalidate();setNotice('Carro salvo na garagem.')}}/>}
   <footer className="garage-foot">
    <div><h1>Minha garagem</h1><p role="status">{garageStatus()}</p></div>
    {ready&&<div className="car-controls"><button className="btn" aria-label="Afastar" onClick={()=>world.current?.zoom(.88)}><Minus size={17}/></button><button className="btn" aria-label="Aproximar" onClick={()=>world.current?.zoom(1.14)}><Plus size={17}/></button><button className="btn" aria-label="Restaurar ângulo da garagem" onClick={()=>world.current?.reset()}><RotateCcw size={17}/></button></div>}

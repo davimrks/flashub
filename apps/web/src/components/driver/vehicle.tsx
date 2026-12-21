@@ -33,13 +33,11 @@ export const retiredVehicle = (v: Vehicle) =>
 
 export function VehicleEditor({
 	initial,
-  required = false,
 	onClose,
 	onSave,
 	actual,
 	bundled,
 }: {
-	required?: boolean;
   bundled: boolean;
 	actual: boolean;
 	initial: Vehicle;
@@ -67,13 +65,13 @@ export function VehicleEditor({
 		<Dialog
 			open
 			onOpenChange={(open) => {
-				if (!open && !busy && !required) onClose();
+				if (!open && !busy) onClose();
 			}}
 		>
-			<DialogContent className={required ? "car-dialog [&>button]:hidden" : "car-dialog"}>
-				<DialogTitle>{required ? 'Escolha seu primeiro carro' : 'Meu carro'}</DialogTitle>
+			<DialogContent className="car-dialog">
+				<DialogTitle>Meu carro</DialogTitle>
 				<DialogDescription>
-					{required ? 'O carro define em qual categoria suas recargas vão competir.' : retired
+					{retired
 						? 'Seu ' +
 							initial.brand +
 							' ' +
@@ -222,7 +220,7 @@ export function VehicleEditor({
 					<button disabled={busy || !valid} className="btn btn-primary">
 						{busy ? 'Salvando…' : 'Salvar na garagem'}
 					</button>
-				  {required && <button type="button" disabled={busy} className="btn" onClick={onClose}>Sair da conta</button>}
+
         </form>
 			</DialogContent>
 		</Dialog>

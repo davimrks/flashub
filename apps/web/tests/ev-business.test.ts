@@ -36,7 +36,7 @@ class Row {
 		return { name: this.name };
 	}
 }
-function fixture() {
+function fixture(withVehicle = true) {
 	const db: Record<string, Row[]> = {};
 	const app = {
 		findCollectionByNameOrId: (name: string) => ({ name }),
@@ -153,6 +153,7 @@ function fixture() {
 		name: 'Motorista em memória',
 		email: 'motorista@example.invalid',
 	});
+	if (withVehicle) add('hub_vehicles', { owner: u.id, brand: 'BYD', model: 'Seal', body: 'sedan', color: '#ffffff' });
 	const dr = add('drivers', {
 		company: co.id,
 		user: u.id,
@@ -279,6 +280,7 @@ test('Carteira de outro motorista e programa incorreto são bloqueados', () => {
 	f.execute('import_sessions', { rows: [f.row] });
 	const w = f.db.wallets.find((w) => w.getString('scope') === 'operator')!;
 	const stranger = f.add('users', { role: 'driver', verified: true });
+ f.add('hub_vehicles', { owner: stranger.id, brand: 'BYD', model: 'Seal', body: 'sedan', color: '#ffffff' });
 	const reward = f.add('rewards', {
 		company: f.co.id,
 		program: f.p.id,
@@ -353,7 +355,7 @@ test('Orçamento bloqueia concessão comercial fora do limite', () => {
 
 test('importação fixa modelo, soma estações distintas e não duplica XP', () => {
   const f = fixture();
-  const car = f.add('hub_vehicles', {owner:f.u.id, brand:'BYD', model:'Seal'});
+  const car = f.db.hub_vehicles[0];
   const unit = f.add('units', {company:f.co.id, name:'A'});
   f.add('achievements',{category:'charges',level:1,threshold:1,name:'Iniciante'});
   const first = {...f.row,unit:unit.id};
@@ -380,4 +382,16 @@ test('o bônus da medalha entra uma única vez no Flashub e não aumenta a carte
   assert.equal(balance('general'), 50);
   assert.equal(balance('operator'), 40);
   assert.equal(f.db.points.filter(p => p.getString('key').startsWith('achievement:')).length, 1);
+});
+
+test('motoristas sem carro podem consultar e ficam bloqueados nas ações de participação e resgate', () => {
+  const f = fixture(false);
+  assert.equal(f.execute('vehicle_get', {}, f.u).vehicle, null);
+  assert.ok(f.execute('garage_list', {}, f.u));
+  for (const action of ['program_join', 'join_campaign', 'redeem', 'garage_redeem']) {
+    assert.throws(() => f.execute(action, {}, f.u), /Cadastre seu carro/);
+  }
+  assert.equal((f.db.wallets || []).length, 0);
+  f.execute('vehicle_save', {brand:'BYD', model:'Dolphin', body:'hatch', color:'#ffffff'}, f.u);
+  assert.equal(f.joinGeneral().enrolled, true);
 });

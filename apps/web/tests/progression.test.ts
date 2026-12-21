@@ -63,3 +63,14 @@ test('classificação e série histórica usam o veículo da sessão e respeitam
   assert.equal(prize.leader.userId,'');
   assert.throws(()=>rank({drive:'invalid'}),/Categoria/);
 });
+
+test('veículo opcional do cadastro usa o catálogo e valida a cor', () => {
+  const car = rules.signupVehicle('BYD Atto 2', '#1d4250');
+  assert.equal(car.brand, 'BYD');
+  assert.equal(car.model, 'Atto 2');
+  assert.equal(car.body, 'suv');
+  assert.equal(rules.signupVehicle('BYD Seal', '#ffffff').body, 'sedan');
+  assert.equal(rules.signupVehicle('GWM Ora 03', '#ffffff').body, 'hatch');
+  assert.equal(rules.signupVehicle('constructor', '#ffffff'), null);
+  assert.equal(rules.signupVehicle('BYD Seal', 'azul'), null);
+});

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import type { WorkspaceData } from '@/lib/workspace-data';
 import { ProfileOverview, type ProfileView } from '@/components/driver/profile-overview';
@@ -29,8 +30,12 @@ export function DriverProfile({ workspace, initialView, onViewChange }: { worksp
  };
  const back = ()=>navigate('overview');
  const pages = [['overview','Garagem'],['data','Dados pessoais'],['achievements','Conquistas'],['referrals','Indicações'],['connections','Conexões']] as const;
+ const [params] = useSearchParams();
+ const showGarage = params.get('veiculo') === '1';
+ useEffect(() => { if (showGarage) setView('overview'); }, [showGarage]);
  function content(){
 
+	if (showGarage) return <ProfileOverview workspace={workspace} onNavigate={navigate} />;
 	if (view === 'data') return <ProfileDataForm workspace={workspace} onBack={back} />;
 	if (view === 'connections') return <DriverConnections workspace={workspace} onBack={back} />;
 	if (view === 'achievements')
@@ -47,6 +52,6 @@ export function DriverProfile({ workspace, initialView, onViewChange }: { worksp
 		);
 	return <ProfileOverview workspace={workspace} onNavigate={navigate} />;
  }
- if(view==="overview")return content();
+ if(showGarage || view==="overview")return content();
  return <div className="account-space"><nav aria-label="Meu perfil"><select aria-label="Ir para outra área do perfil" value={view} onChange={e=>navigate(e.target.value as ProfileView)}>{pages.map(([key,title])=><option key={key} value={key}>{title}</option>)}</select>{pages.map(([key,title])=><button key={key} aria-current={view===key?"page":undefined} onClick={()=>navigate(key)}>{title}</button>)}</nav>{content()}</div>;
 }

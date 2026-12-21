@@ -1,3 +1,4 @@
+import { SignupVehicle } from './signup-vehicle';
 import { DriverPhoto, portrait } from '../driver/driver-photo';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -36,6 +37,8 @@ export function AuthForm() {
 						name: v.name,
 						phone: v.phone,
 						role: 'driver',
+						signup_vehicle: v.signup_vehicle || '',
+						signup_color: v.signup_color || '',
 					});
 					const requested = params.get('next');
 					navigate(
@@ -173,7 +176,8 @@ export function AuthForm() {
 									{mode === 'signup' && <small>Use pelo menos 8 caracteres.</small>}
 								</label>
 							)}
-							{Object.entries(form.fieldErrors)
+							{mode === 'signup' && <SignupVehicle />}
+						{Object.entries(form.fieldErrors)
 								.filter(([key]) => !['name', 'phone', 'email', 'password'].includes(key))
 								.map(([key, text]) => (
 									<p className="text-xs text-destructive" key={key}>

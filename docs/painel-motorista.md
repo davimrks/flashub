@@ -29,3 +29,11 @@ O Chrome foi testado a 390 e 1280 px. A lista de demonstração passou de quatro
 O título de Programas ocupa uma linha própria com o controle de privacidade. O Extrato de pontos é a primeira ação da linha seguinte. Em telas estreitas, Benefícios e Conexões ficam lado a lado abaixo do atalho. O Chrome confirmou o título em uma linha e a abertura do extrato com quatro registros em 320, 390, 768, 1024 e 1280 px.
 
 Os três primeiros recebem acabamentos de ouro, prata e bronze com números escuros. As demais colocações usam um acabamento neutro. O reflexo discreto e o realce ao passar o mouse foram conferidos no navegador, junto com a preferência por movimento reduzido.
+
+## Pódio, cadastro do veículo e marca
+
+O pódio usa as mesmas cores da classificação. Os degraus exibem a colocação e o acabamento em texto. Ao passar o mouse, o avatar e o degrau sobem ligeiramente e um reflexo atravessa a superfície. Em movimento reduzido, o acabamento permanece estático. O Chrome foi conferido em 320, 390 e 1280 px, com os degraus acima da navegação fixa ao final da rolagem.
+
+O cadastro de motorista oferece modelo e cor de forma opcional. A mesma operação grava a conta e o veículo escolhido. Sem veículo, a navegação continua disponível e o aviso leva ao editor da Garagem. O servidor bloqueia adesão a programas, ingresso em campanhas, resgate de benefícios e resgate de itens da Garagem. Depois de salvar um carro, continuam valendo as demais regras da ação, incluindo verificação de e-mail onde exigida. O PocketBase foi testado em uma base temporária com cadastro com carro, cadastro sem carro, modelo inválido e bloqueios antes e depois do registro. [Hooks do PocketBase](https://pocketbase.io/docs/js-event-hooks/)
+
+A marca do Flashub combina o raio com uma abertura angular que sugere a letra F. O desenho aparece nos cabeçalhos, na placa da Garagem e nos ícones do navegador e da tela inicial. O SVG e a versão PNG estão no diretório público do site.

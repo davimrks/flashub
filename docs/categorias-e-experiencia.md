@@ -2,7 +2,7 @@
 
 ## Regra de participação
 
-O motorista sem veículo entra na escolha do carro ao abrir a área autenticada. O catálogo do servidor classifica os modelos e fornece os rótulos ao formulário. A comparação livre começa na categoria do motorista e permite Todos. Um veículo manual sem correspondência exata no catálogo participa só da comparação geral.
+O motorista pode escolher um modelo e uma cor no cadastro ou salvar o carro depois em Perfil → Garagem. Consultas ficam disponíveis enquanto o veículo estiver pendente. O servidor exige o carro salvo para adesões, campanhas e novos resgates. O catálogo do servidor classifica os modelos e fornece os rótulos ao formulário. A comparação livre começa na categoria do motorista e permite Todos. Um veículo manual sem correspondência exata no catálogo participa só da comparação geral.
 
 - 100% elétricos incluem BYD [Dolphin Mini](https://www.byd.com/br/car/dolphin-mini), [Dolphin](https://www.byd.com/br/car/dolphin.html), [Seal](https://www.byd.com/br/car/seal), GWM [Ora 03](https://www.gwmmotors.com.br/pt/media-center/news/2025/gwm-brasil-apresenta-linha-2026-do-ora-03-com-nova-identidade-visual-e-mais-tecnologia) e [Ora 5 BEV](https://www.gwmmotors.com.br/pt/media-center/news/2026/gwm-inicia-vendas-do-ora-5-bev45-que-tem-autonomia-de-ate-345-km).
 - Híbridos incluem BYD [King](https://www.byd.com/br/car/king.html), Song Plus DM-i, Song Pro DM-i e GWM Haval H6 híbrido. Outras motorizações de mesmo nome precisam de um identificador de versão antes da inclusão.

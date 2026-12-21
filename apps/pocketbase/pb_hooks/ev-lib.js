@@ -88,9 +88,13 @@ module.exports = {
     if(action==='achievements_status') {return syncAchievements(app,actor.id);}
     if(action==='notifications_read') {list('notifications','user = {:u} && read = false',{u:actor.id}).forEach(n=>patch(n,{read:true}));return {ok:true};}
     const { catalog, vehicleName } = require(__hooks + '/progression.js');
-    const vehicleFor = uid => vehicleName(first('hub_vehicles','owner={:u}',{u:uid}));
+    const savedVehicle = uid => first('hub_vehicles','owner={:u}',{u:uid});
+    const vehicleFor = uid => vehicleName(savedVehicle(uid));
+    if (role === 'driver' && ['program_join','join_campaign','redeem','garage_redeem'].includes(action) && !savedVehicle(actor.id)) {
+      fail('Cadastre seu carro em Perfil → Garagem para continuar.');
+    }
     if(action==='vehicle_get'||action==='vehicle_save'){
-      let car=first('hub_vehicles','owner={:u}',{u:actor.id});
+      let car=savedVehicle(actor.id);
       if(action==='vehicle_save'){
         const data={owner:actor.id,brand:clean(d.brand),model:clean(d.model),color:clean(d.color),body:clean(d.body)};
         if(!data.brand||!data.model||!/^#[0-9a-f]{6}$/i.test(data.color)||!['suv','hatch','sedan','pickup'].includes(data.body))fail('Confira marca, modelo, carroceria e cor.');
