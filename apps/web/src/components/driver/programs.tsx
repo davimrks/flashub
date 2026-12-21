@@ -3,6 +3,7 @@ import { RewardsCard, OperatorCard } from './reward-cards';
 import { useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
 import {
+	Pin,
 	ReceiptText,
 	Gift,
 	Check,
@@ -44,6 +45,30 @@ export function DriverPrograms({
 		(w) => w.scope === 'operator' && !operatorPrograms.some((p) => p.id === w.program),
 	);
 	const [query, setQuery] = useState('');
+	const preference = 'flashub:programs:' + workspace.user?.id;
+	const [order, setOrder] = useState(() => {
+		try {
+			return localStorage.getItem(preference + ':order') === 'name' ? 'name' : 'balance';
+		} catch {
+			return 'balance';
+		}
+	});
+	const [pinned, setPinned] = useState<string[]>(() => {
+		try {
+			return (localStorage.getItem(preference) || '').split(',').filter(Boolean);
+		} catch {
+			return [];
+		}
+	});
+	function pin(id: string) {
+		const next = pinned.includes(id) ? pinned.filter((key) => key !== id) : [...pinned, id];
+		setPinned(next);
+		try {
+			localStorage.setItem(preference, next.join(','));
+		} catch {
+			setNotice('Fixado apenas nesta sessão.');
+		}
+	}
 	const [mine, setMine] = useState(false);
 	const byProgram = new Map(
 		r.wallets.filter((w) => w.user === workspace.user?.id).map((w) => [w.program, w]),
@@ -65,7 +90,10 @@ export function DriverPrograms({
 		)
 		.sort(
 			(a, b) =>
-				Number(byProgram.has(b.id)) - Number(byProgram.has(a.id)) ||
+				Number(pinned.includes(b.id)) - Number(pinned.includes(a.id)) ||
+				(order === 'balance'
+					? (byProgram.get(b.id)?.balance || 0) - (byProgram.get(a.id)?.balance || 0)
+					: 0) ||
 				(a.name || '').localeCompare(b.name || '', 'pt-BR'),
 		);
 	async function joinGeneral() {
@@ -134,12 +162,9 @@ export function DriverPrograms({
 				<RewardsCard className="program-rewards">
 					<div className="program-overview">
 						<div>
-							<span>
-								Saldo geral {generalWallet && level(generalWallet) && ' · ' + level(generalWallet)}
-							</span>
+							<span>Saldo geral {generalWallet && level(generalWallet) && ' · ' + level(generalWallet)}</span>
 							<strong>
-								{format(generalBalance)}{' '}
-								<small>{!hidden && generalBalance === 1 ? 'ponto' : 'pontos'}</small>
+								{format(generalBalance)} <small>{!hidden && generalBalance === 1 ? 'ponto' : 'pontos'}</small>
 							</strong>
 						</div>
 						<div>
@@ -152,11 +177,7 @@ export function DriverPrograms({
 						<div>
 							<span>Validade</span>
 							<b>
-								{!general
-									? '—'
-									: general.validity_days
-										? general.validity_days + ' dias'
-										: 'Sem expiração'}
+								{!general ? '—' : general.validity_days ? general.validity_days + ' dias' : 'Sem expiração'}
 							</b>
 						</div>
 					</div>
@@ -173,9 +194,7 @@ export function DriverPrograms({
 									className="rewards-action"
 									onClick={() =>
 										openLedger(
-											r.wallets.filter((w) => w.scope === 'general').length === 1
-												? generalWallet.id
-												: 'all',
+											r.wallets.filter((w) => w.scope === 'general').length === 1 ? generalWallet.id : 'all',
 										)
 									}
 								>
@@ -199,6 +218,23 @@ export function DriverPrograms({
 							<h2>
 								Programas por operadora <small>{operatorPrograms.length}</small>
 							</h2>
+							<label className="sort-programs">
+								Ordenar por
+								<select
+									value={order}
+									onChange={(e) => {
+										setOrder(e.target.value);
+										try {
+											localStorage.setItem(preference + ':order', e.target.value);
+										} catch {
+											setNotice('Ordem alterada apenas nesta sessão.');
+										}
+									}}
+								>
+									<option value="balance">Maior saldo</option>
+									<option value="name">Nome de A a Z</option>
+								</select>
+							</label>
 						</header>
 						{operatorPrograms.length > 4 && (
 							<div className="program-search">
@@ -239,6 +275,17 @@ export function DriverPrograms({
 									const name = p.name || 'Programa da operadora';
 									return (
 										<OperatorCard
+											pin={
+												<button
+													className="pin-program"
+													aria-label={'Fixar ' + name}
+													aria-pressed={pinned.includes(p.id)}
+													onClick={() => pin(p.id)}
+												>
+													<Pin size={16} fill={pinned.includes(p.id) ? 'currentColor' : 'none'} />
+													{pinned.includes(p.id) ? 'Fixado' : 'Fixar'}
+												</button>
+											}
 											key={p.id}
 											name={name}
 											program={p}
@@ -293,7 +340,7 @@ export function DriverPrograms({
 								<Sparkles size={14} /> Campanhas ativas
 							</div>
 							<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-								Veja no Início as campanhas que oferecem pontos extras por tempo limitado.
+								Veja os bônus por tempo limitado no Início.
 							</p>
 						</section>
 					)}

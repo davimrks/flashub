@@ -36,6 +36,7 @@ function ink(hex: string) {
 }
 
 export function OperatorCard({
+	pin,
 	brand,
 	program,
 	name,
@@ -44,6 +45,7 @@ export function OperatorCard({
 	label,
 	selected,
 }: {
+	pin?: ReactNode;
 	brand?: EvRecord;
 	program?: EvRecord;
 	name: string;
@@ -87,6 +89,7 @@ export function OperatorCard({
 				)}
 				<h3>{name}</h3>
 				{label && <span>{label}</span>}
+				{pin}
 			</div>
 			<dl>
 				<div>
