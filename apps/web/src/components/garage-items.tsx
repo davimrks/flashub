@@ -40,5 +40,5 @@ export function Identity({items,name,photo,onPhoto,level}:{level?:number;photo?:
  const badge=items.find(i=>i.kind==='badge')||standard('badge');
  const portrait=photo?<img alt="Foto do motorista" src={photo}/>:<span>{name.slice(0,1).toUpperCase()}</span>;
  const face=level?<LevelCrest level={level}>{portrait}</LevelCrest>:portrait;
- return <div className={'driver-identity finish-'+cover.design} style={{'--tint':cover.color} as CSSProperties}>{onPhoto?<button className="identity-photo" aria-label="Editar foto de perfil" onClick={onPhoto}>{face}</button>:<span className="identity-photo">{face}</span>}<div><b>{name}</b><small>{level?'Nível '+level+' · '+badge.name:photo?badge.name:'Adicionar foto'}</small></div><Visual item={badge}/></div>;
+ return <div className="driver-identity" style={{'--tint':cover.color} as CSSProperties}><span className={'identity-pattern finish-'+cover.design} aria-hidden="true"/>{onPhoto?<button className="identity-photo" aria-label="Editar foto de perfil" onClick={onPhoto}>{face}</button>:<span className="identity-photo">{face}</span>}<div><b>{name}</b><small>{level?'Nível '+level+' · '+badge.name:photo?badge.name:'Adicionar foto'}</small></div><Visual item={badge}/></div>;
 }

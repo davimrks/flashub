@@ -172,29 +172,27 @@
 .driver-pass .driver-identity:has(.level-crest) .identity-photo {
 	margin: 5%;
 }
+.identity-pattern {
+  position: absolute;
+  z-index: -1;
+  inset: -16% -18%;
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-	.driver-identity::before {
-		content: '';
-		position: absolute;
-		z-index: -1;
-		inset: 0;
-		pointer-events: none;
-		background: linear-gradient(
-			110deg,
-			transparent 25%,
-			color-mix(in srgb, var(--tint) 18%, transparent),
-			#fff2 50%,
-			transparent 68%
-		);
-		animation: cover-shine 6s ease-in-out infinite;
-	}
-	@keyframes cover-shine {
-		0% {
-			transform: translateX(-90%);
-		}
-		75%,
-		100% {
-			transform: translateX(95%);
-		}
-	}
+  .identity-pattern {
+    animation: cover-drift 11s ease-in-out infinite alternate;
+  }
+  .identity-pattern.finish-circuit {
+    animation-timing-function: linear;
+    animation-duration: 2.4s;
+    animation-direction: normal;
+    animation-name: circuit-flow;
+  }
+  @keyframes circuit-flow {
+    to { transform: translateX(-12.46px); }
+  }
+  @keyframes cover-drift {
+    from { transform: translate3d(-9%, 5%, 0) scale(1); }
+    to { transform: translate3d(9%, -5%, 0) scale(1.13); }
+  }
 }
