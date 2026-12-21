@@ -340,7 +340,9 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 .network-list summary svg,.network-list label svg{margin-left:auto}
 .network-list[open] summary svg{transform:rotate(180deg)}
 .network-list label{margin:7px 0;padding:9px 12px;min-height:48px;border:1px solid #41514c;border-radius:13px;background:#182420;gap:11px;font-weight:700;overflow-wrap:anywhere}
-.network-list label i{flex:none;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #fff5}
+.network-list .filter-mark{flex:none;border:3px solid;border-radius:12px;overflow:hidden;display:grid}
+.network-list .network-mark{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--network)}
+.network-list .network-mark img{width:100%;height:100%;object-fit:contain}
 .network-list input{order:1;margin-left:auto;flex:none;accent-color:var(--lime);width:20px;height:20px;cursor:pointer}
 .network-list label:has(:checked){background:#23321f;border-color:var(--lime)}
 .network-list label:hover{border-color:#93ae8c}

@@ -1,8 +1,9 @@
+import { NetworkMark } from './benefit-stations';
 import { useState } from 'react';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { DEFAULT_MAP_FILTERS, type MapFilters } from '@/lib/map-catalogue';
 
-type Option = { id: string; label: string; color: string };
+type Option = { id: string; label: string; color: string; network: string; logo: string };
 
 function countActive(filters: MapFilters) {
 	return filters.connectors.length + filters.operators.length +
@@ -69,9 +70,9 @@ export function MapFiltersPanel({ filters, onChange, operators }: {
 			</fieldset>
 			<details className="network-list">
 				<summary>Rede ou operadora {filters.operators.length > 0 && <b>({filters.operators.length})</b>}<ChevronDown size={16}/></summary>
-				{operators.map(({ id, label, color }) => <label key={id}>
+				{operators.map(({ id, label, color, network, logo }) => <label key={id}>
 					<input type="checkbox" checked={filters.operators.includes(id)} onChange={() => toggle('operators', id)} />
-					<i aria-hidden="true" style={{ backgroundColor: color }} />
+					<span className="filter-mark" style={{borderColor: color}}><NetworkMark name={label} color={color} id={network} logo={logo} /></span>
 					<span>{label}</span>
 				</label>)}
 				{!operators.length && <p>Nenhuma operadora cadastrada.</p>}

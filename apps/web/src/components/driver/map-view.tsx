@@ -24,12 +24,12 @@ type GeocodeResult = { id: string; label: string; latitude: number; longitude: n
 const emptyCollection: StationCollection = { type: 'FeatureCollection', features: [] };
 
 function operatorOptions(stations: MapStation[]) {
-	const options = new Map<string, { id: string; label: string; color: string }>();
+	const options = new Map<string, { id: string; label: string; color: string; network: string; logo: string }>();
 	for (const station of stations) {
 		const label = station.operator_name.trim();
 		const id = normalizeMapText(label);
 		if (!id || id === 'operadora nao informada' || options.has(id)) continue;
-		options.set(id, { id, label, color: station.operator_color });
+		options.set(id, { id, label, color: station.operator_color, network: station.operator_id, logo: station.operator_logo });
 	}
 	return [...options.values()].sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
 }
