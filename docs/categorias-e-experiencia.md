@@ -19,10 +19,12 @@ O servidor recalcula a experiência das carteiras do motorista sem criar lançam
 
 | Bronze | Prata | Ouro | Diamante | Mestre | Lendário |
 | --- | --- | --- | --- | --- | --- |
-| 100 | 200 | 350 | 550 | 800 | 1.200 |
+| 300 | 600 | 1.050 | 1.650 | 2.400 | 3.600 |
+
+O brasão ao redor da foto evolui nos níveis quadrados perfeitos. A madeira começa em 1, bronze em 4, prata em 9, ouro em 16, platina em 25, diamante em 36, ametista em 49 e estelar em 64. As séries estelares seguintes mudam de cor e número, sem criar novas imagens. A faixa do brasão cresce a cada nível e o saldo de XP aparece na barra do perfil. A animação de brilho da capa respeita a preferência de movimento reduzido.
 
 O nível 1 exige 200 XP para avançar. Cada etapa seguinte custa mais 50 XP. Para chegar ao nível N são necessárias pelo menos N menos uma recargas confirmadas. O excedente é preservado e não há teto de nível configurado. O XP é separado do saldo de resgate. O cartão da garagem abre o detalhamento em tela cheia e dá acesso à edição e à vitrine por raridade.
 
-## Verificação
+## Verificação inicial
 
 22 testes Node passaram, incluindo importações repetidas, troca de carro, cancelamento, categorias de disputa, anonimato e nível 10.001. Foram usados registros isolados. Lint, tipos, build e conferência dos oito GLBs passaram. O Chrome local foi testado em 1280 × 844 e 390 × 844, com seleção de categoria, tela cheia medida, filtro Lendário e simulação de cadastro sem carro. Nenhuma competição real foi publicada.
