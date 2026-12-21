@@ -107,10 +107,10 @@ export function BenefitsContent({
 			p?.scope === 'operator' && p.status === 'active' && operators.some((v) => v.id === p.company);
 		if (x.stock > 0) {
 			if (m) counts.set(m.station, (counts.get(m.station) || 0) + 1);
-			if (linked) counts.set(p.company, (counts.get(p.company) || 0) + 1);
+			if (!m && linked) counts.set(p.company, (counts.get(p.company) || 0) + 1);
 		}
 		if (scope === 'merchant' && (!local || m?.station !== station)) return [];
-		if (scope === 'operator' && (!linked || p.company !== operator)) return [];
+		if (scope === 'operator' && (m || !linked || p.company !== operator)) return [];
 		if (!m && p?.scope === 'operator' && !linked) return [];
 		return [{ x, o, m, p, w, missing: Math.max(0, x.points_cost - (w?.balance || 0)) }];
 	});
@@ -146,10 +146,10 @@ export function BenefitsContent({
 		);
 	}
 	const visible = cards.filter(
-		({ p, x, w, missing }) =>
+		({ p, x, w, missing, m }) =>
 			scope === 'merchant' ||
 			scope === 'all' ||
-			scope === p?.scope ||
+			(!m && scope === p?.scope) ||
 			(scope === 'now' && w && !missing && x.stock > 0),
 	);
 	const skins =
@@ -184,15 +184,23 @@ export function BenefitsContent({
 			wait(false);
 		}
 	}
+	const availableCodes = coupons.filter(c => c.status === 'available').length;
 	const groups = [
 		{
+			title: 'Comércios',
+			hint: 'Cada oferta vale no eletroposto indicado.',
+			offers: visible.filter(({ m }) => !!m),
+			includeSkins: false,
+		},
+		{
 			title: 'Flashub',
+			hint: 'Use seus pontos Flashub para personalizar a garagem e o perfil.',
 			offers: visible.filter(({ m, p }) => !m && p?.scope !== 'operator'),
 			includeSkins: true,
 		},
-		{ title: 'Comércios', offers: visible.filter(({ m }) => !!m), includeSkins: false },
 		{
 			title: 'Operadoras',
+			hint: 'Use o saldo da carteira da rede indicada.',
 			offers: visible.filter(({ m, p }) => !m && p?.scope === 'operator'),
 			includeSkins: false,
 		},
@@ -205,7 +213,7 @@ export function BenefitsContent({
 						title={x.name}
 						theme={o?.theme}
 						photo={o?.photo}
-						label={m?.place || p?.name || 'Geral'}
+						label={m?.place || p?.name || 'Flashub'}
 					/>
 					<div className="perk-copy">
 						<small>
@@ -213,9 +221,10 @@ export function BenefitsContent({
 						</small>
 						<h2>{x.name}</h2>
 						<p>{x.description}</p>
+						{o?.until && <small className="perk-until">Até {untilLabel(o.until)}</small>}
 						<div className="perk-cost">
 							<b>{x.points_cost ? number(x.points_cost) + ' pts' : 'Grátis'}</b>
-							<span>{x.stock ? number(x.stock) + ' disponíveis' : 'Esgotado'}</span>
+							<span>{x.stock > 0 ? number(x.stock) + (x.stock === 1 ? ' disponível' : ' disponíveis') : 'Esgotado'}</span>
 						</div>
 						{w && x.points_cost > 0 && (
 							<>
@@ -238,7 +247,7 @@ export function BenefitsContent({
 								operation(crypto.randomUUID());
 							}}
 						>
-							Ver benefício <ArrowRight size={17} />
+							{w && !missing && x.stock > 0 ? 'Ver e resgatar' : 'Ver benefício'} <ArrowRight size={17} />
 						</button>
 					</div>
 				</article>
@@ -250,7 +259,7 @@ export function BenefitsContent({
 							<Visual item={i} />
 						</div>
 						<div className="perk-copy">
-							<small>Garagem · {categories[i.kind]}</small>
+							<small>Flashub · {categories[i.kind]}</small>
 							<h2>{i.name}</h2>
 							<p>
 								{i.kind === 'cover'
@@ -261,7 +270,7 @@ export function BenefitsContent({
 							</p>
 							<div className="perk-cost">
 								<b>{i.owned ? 'Na coleção' : i.cost ? number(i.cost) + ' pts' : 'Grátis'}</b>
-								<span>Permanente</span>
+								<span>{i.owned ? 'Permanente' : i.cost > garage.balance ? 'Faltam ' + number(i.cost - garage.balance) + ' pts' : 'Saldo suficiente'}</span>
 							</div>
 							<span className="btn">
 								{i.owned ? 'Personalizar' : 'Ver na loja'} <ArrowRight size={16} />
@@ -273,23 +282,29 @@ export function BenefitsContent({
 	);
 	return (
 		<main className="hub-page" data-layout={listMode ? 'list' : 'cards'}>
-			<header className="perks-hero">
-				<span className="perk-kicker">
-					<Zap size={15} fill="currentColor" /> FLASHUB REWARDS
-				</span>
-				<h1>Benefícios</h1>
-				<p>
-					{scope === 'merchant'
-						? 'Escolha um ponto para ver as ofertas dos comércios parceiros.'
-						: scope === 'operator'
-							? 'Selecione uma rede para ver o que seus pontos podem resgatar.'
-							: 'Carregue o carro. Aproveite a parada.'}
-				</p>
+			<header className="benefit-intro">
 				<div>
-					<b>{number(garage.balance)} pontos Flashub</b>
+					<h1>Benefícios</h1>
+					<p>
+						{scope === 'merchant'
+							? local ? 'Ofertas exclusivas deste eletroposto.' : 'Escolha um eletroposto para descobrir os parceiros locais.'
+							: scope === 'operator'
+								? 'Escolha uma rede para usar o saldo da operadora.'
+								: scope === 'now'
+									? 'Veja o que cabe no saldo de cada carteira.'
+									: scope === 'general'
+										? 'Personalize seu perfil e sua garagem com pontos Flashub.'
+										: 'Resgate ofertas locais e itens para a garagem.'}
+					</p>
+				</div>
+				<div className="balance-ticket">
+					<div>
+						<span><Zap size={16} fill="currentColor" /> Flashub Rewards</span>
+						<strong>{number(garage.balance)} <small>pts</small></strong>
+					</div>
 					<a href="#meus-vales">
-						<Ticket size={18} />
-						Meus códigos · {coupons.filter((c) => c.status === 'available').length}
+						<Ticket size={22} />
+						<span>Meus códigos <strong>{availableCodes}</strong></span>
 					</a>
 				</div>
 			</header>
@@ -301,7 +316,7 @@ export function BenefitsContent({
 							['merchant', 'Comércios'],
 							['operator', 'Operadoras'],
 							['general', 'Flashub'],
-							['now', 'Tenho saldo'],
+							['now', 'Posso resgatar'],
 						].map(([k, v]) => (
 							<button key={k} aria-pressed={scope === k} onClick={() => choose(k)}>
 								{v}
@@ -309,11 +324,11 @@ export function BenefitsContent({
 						))}
 					</div>
 					<div className="perk-layout" role="group" aria-label="Visualização dos benefícios">
-						<button aria-pressed={!listMode} onClick={() => changeLayout(false)}>
+						<button title="Ver em cards" aria-label="Cards" aria-pressed={!listMode} onClick={() => changeLayout(false)}>
 							<LayoutGrid size={17} />
 							Cards
 						</button>
-						<button aria-pressed={listMode} onClick={() => changeLayout(true)}>
+						<button title="Ver em lista" aria-label="Lista" aria-pressed={listMode} onClick={() => changeLayout(true)}>
 							<List size={18} />
 							Lista
 						</button>
@@ -434,10 +449,11 @@ export function BenefitsContent({
 			) : visible.length || skins.length ? (
 				scope === 'all' ? (
 					<>
-						{groups.map(({ title, offers, includeSkins }) =>
+						{groups.map(({ title, hint, offers, includeSkins }) =>
 							offers.length || (includeSkins && skins.length) ? (
-								<section key={title} className="mt-7">
-									<h2 className="mb-3 text-xl font-bold">{title}</h2>
+								<section key={title} className="benefit-group">
+									<h2>{title} <span>{offers.length + (includeSkins ? skins.length : 0)}</span></h2>
+									<p>{hint}</p>
 									{gridFor(offers, includeSkins)}
 								</section>
 							) : null,
@@ -457,16 +473,19 @@ export function BenefitsContent({
 							{local
 								? 'Este eletroposto ainda não tem ofertas de comércios.'
 								: station
-									? 'Este ponto está indisponível. Selecione outro no mapa.'
+									? 'Este ponto está indisponível. Escolha outro eletroposto.'
 									: 'Escolha um eletroposto para ver as ofertas dos parceiros locais.'}
 						</p>
 					)
 				) : (
-					<p className="perk-empty">Nenhuma oferta disponível nesta seleção.</p>
+					<div className="perk-empty">
+						<p>{scope === 'now' ? 'Nenhum resgate disponível com o saldo atual.' : 'Nenhuma oferta disponível nesta seleção.'}</p>
+						<button className="btn" onClick={() => choose('all')}>Ver todos os benefícios</button>
+					</div>
 				))
 			)}
 			{garage.error && <button onClick={garage.reload}>Recarregar loja</button>}
-			<section id="meus-vales">
+			<section id="meus-vales" tabIndex={-1}>
 				<h2>Meus códigos</h2>
 				{!coupons.length && <p>Seus códigos aparecem aqui depois do resgate.</p>}
 				{coupons.map((c) => (
