@@ -1,24 +1,24 @@
 // Approximate sRGB samples for manufacturer exterior paint names.
 export const paints: Record<string, { version: string; source: string; colors: Record<string, string> }> = {
 	'BYD Dolphin Mini': {
-		version: 'Brasil · 2024',
+		version: 'GL / GS · Brasil · rev. 09/07/2026',
 		source:
-			'https://www.byd.com/br/noticias-byd-brasil/BYD-Dolphin-Mini-chega-para-revolucionar-o-mercado-de-carros-no-Brasil',
+			'https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_DolphinMini_V2.pdf#page=6',
 		colors: {
 			'Sprout Green': '#a8d5bb',
-			'Polar Night Black': '#171a20',
-			'Peach Pink': '#e897b6',
+			'Obsidian Black': '#171a20',
+			'Glacier Blue': '#99bed1',
 			'Apricity White': '#f4f3ee',
 		},
 	},
 	'BYD Dolphin': {
-		version: 'Brasil · 2026',
+		version: 'GS · Brasil · rev. 09/07/2026',
 		source:
-			'https://prod.byd.com/material/byd-site/br/fichas-tecnicas-2026/356.1575.7802.5%20-%20Ficha%20T%C3%A9cnica%20-%20Dolphin%20-%20V2.pdf#page=6',
+			'https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_DolphinGS_V2.pdf#page=6',
 		colors: {
-			'Cheese White': '#f2f0df',
-			'Time Grey': '#727981',
-			'Obsidian Black': '#15181c',
+			'Dolphin Grey': '#727981',
+			'Sand White': '#f2f0df',
+			'Delan Black': '#15181c',
 		},
 	},
 	'BYD Seal': {

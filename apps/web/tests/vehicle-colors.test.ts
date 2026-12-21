@@ -31,6 +31,24 @@ test('pintura do BYD fica restrita ao modelo selecionado', () => {
 	assert.ok(!paints['BYD Song Plus'].colors['Inkstone Blue']);
 	assert.deepEqual(Object.keys(paints['BYD Song Pro'].colors), ['Branco', 'Cinza', 'Azul', 'Preto']);
 	assert.ok(!paints['BYD Song Plus'].colors.Azul);
-	assert.deepEqual(Object.keys(paints['BYD Atto 2'].colors).sort(),
-    ['Malachite Darkcyan (GS)', 'Obsidian Black', 'Skiing White', 'Time Grey']);
+	assert.deepEqual(Object.keys(paints['BYD Atto 2'].colors).sort(), [
+		'Malachite Darkcyan (GS)',
+		'Obsidian Black',
+		'Skiing White',
+		'Time Grey',
+	]);
+});
+
+test('Dolphin Mini GL/GS e Dolphin GS usam apenas a paleta das fichas atuais da BYD Brasil', () => {
+	assert.deepEqual(Object.keys(paints['BYD Dolphin Mini'].colors).sort(), [
+		'Apricity White',
+		'Glacier Blue',
+		'Obsidian Black',
+		'Sprout Green',
+	]);
+	assert.deepEqual(Object.keys(paints['BYD Dolphin'].colors).sort(), [
+		'Delan Black',
+		'Dolphin Grey',
+		'Sand White',
+	]);
 });

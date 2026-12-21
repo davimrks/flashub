@@ -116,3 +116,11 @@ Os cinco arquivos de Ddiaz Design têm licença [CC BY-NC-SA 4.0](https://creati
 Os arquivos originais foram simplificados com gltfpack 0.25.0 usando -si 0.35 -km -ke. O carregador ajusta escala e material de pintura. Na ausência dos arquivos, continuam disponíveis as aproximações locais. O Song Plus usa o Seal U apenas no desenvolvimento local. King e Atto 2 usam a carroceria genérica na ausência de um modelo licenciado.
 
 O catálogo em apps/web/src/lib/vehicle-colors.ts registra uma edição de referência, a fonte e os tons aproximados por modelo. As amostras RGB não são códigos de oficina. Os nomes comerciais equivalentes identificam representações para a garagem. Não há seleção de ano ou acabamento. Uma cor anterior fora da paleta permanece no registro até que o motorista escolha uma nova pintura e salve. O seletor livre é reservado ao cadastro manual de modelos desconhecidos. A restrição da paleta é feita na interface.
+
+### Dolphin Mini e Dolphin no Brasil
+
+O seletor do Dolphin Mini usa a ficha GL/GS revisada em 09/07/2026. As opções são Sprout Green, Obsidian Black, Glacier Blue e Apricity White. Peach Pink saiu da lista atual. [Ficha do Dolphin Mini, página 6](https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_DolphinMini_V2.pdf#page=6)
+
+O seletor do Dolphin usa a ficha GS indicada na página brasileira do modelo. As opções são Dolphin Grey, Sand White e Delan Black. O Dolphin SE tem uma ficha e uma paleta próprias. [Ficha do Dolphin GS, página 6](https://www.byd.com/material/__CN/byd-site/br/fichas-tecnicas-2026/update-13-07-2026/07-13-2026---ficha-txiunica/BYD_DolphinGS_V2.pdf#page=6)
+
+As listas registram opções de fábrica. As amostras de tela são aproximações e as cores de carros já cadastrados são preservadas até uma nova edição. As duas listas são verificadas por teste automatizado.
