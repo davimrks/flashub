@@ -320,3 +320,15 @@
 .charge-summary {
 	scroll-margin-bottom: 100px;
 }
+
+.wallet-deck:has(.deck-back) {
+	touch-action: pan-y pinch-zoom;
+	user-select: none;
+	overflow: clip;
+	border-radius: 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.wallet-deck[data-dragging='false'] .home-rewards {
+		transition: transform 200ms ease-out;
+	}
+}
