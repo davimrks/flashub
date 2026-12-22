@@ -1,19 +1,17 @@
 import { Link } from 'react-router';
 import { ArrowDownToLine, CalendarDays, Plus } from 'lucide-react';
 
-export function DashboardHeading({ guest, days, onDays, onExport, name, company }: { guest: boolean; days: number; onDays: (v: number) => void; onExport: () => void; name?: string; company?: string | null }) {
-	const first = name?.split(' ')[0];
+export function DashboardHeading({ guest, days, onDays, onExport, company }: { guest: boolean; days: number; onDays: (v: number) => void; onExport: () => void; company?: string | null }) {
 	return (
 		<>
 			<div className="hub-head-row">
 				<div className="hub-greeting">
-					<span className="eyebrow">PAINEL DO OPERADOR</span>
-					<h1>{first ? `Olá, ${first}` : 'Visão geral'}<span className="text-[#85a327]">.</span></h1>
-					<p>{company ? `Confira as recargas, os pontos e as campanhas de ${company}.` : 'Escolha um período para consultar os resultados da rede.'}</p>
+					<h1>{company || 'Visão geral da rede'}</h1>
+					<p>Acompanhe as recargas, os pontos e as campanhas no período selecionado.</p>
 				</div>
 				<div className="hub-head-actions">
-					<label className="btn !py-2">
-						<CalendarDays size={14} />
+					<label className="dashboard-period">
+						<CalendarDays size={16} aria-hidden="true" />
 						<select aria-label="Período dos indicadores" className="bg-transparent text-[11px] outline-none" value={days} onChange={(e) => onDays(Number(e.target.value))}>
 							<option value={30}>Últimos 30 dias</option>
 							<option value={90}>Últimos 90 dias</option>
@@ -21,7 +19,7 @@ export function DashboardHeading({ guest, days, onDays, onExport, name, company 
 						</select>
 					</label>
 					<button className="btn" onClick={onExport}><ArrowDownToLine size={14} /> Exportar</button>
-					<Link className="btn btn-primary" to="/app/campanhas"><Plus size={15} /> Nova campanha</Link>
+					<Link className="btn" to="/app/campanhas"><Plus size={15} /> Nova campanha</Link>
 				</div>
 			</div>
 			{guest && (

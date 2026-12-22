@@ -69,21 +69,19 @@ export function DriverHome({
 				</button>
 			</header>
 			<div className="home-grid">
+				<WalletDeck records={r} open={(wallet) => onTab('programas', wallet)} />
 				<MapPreview onOpen={() => onTab('mapa')} />
-				<div className="home-summary">
-					<WalletDeck records={r} open={(wallet) => onTab('programas', wallet)} />
-					<section className="activity-ledger panel">
-						<h2 className="section-title">Sua atividade</h2>
-						{indicators.map(({ label, value, destination, icon: Icon }) => (
-							<button key={label} onClick={() => onTab(destination)} aria-label={label + ' · ' + value}>
-								<Icon size={17} />
-								<span>{label}</span>
-								<strong>{value}</strong>
-								<ArrowRight size={15} />
-							</button>
-						))}
-					</section>
-				</div>
+				<section className="activity-ledger panel">
+					<h2 className="section-title">Sua atividade</h2>
+					{indicators.map(({ label, value, destination, icon: Icon }) => (
+						<button key={label} onClick={() => onTab(destination)} aria-label={label + ' · ' + value}>
+							<Icon size={17} />
+							<span>{label}</span>
+							<strong>{value}</strong>
+							<ArrowRight size={15} />
+						</button>
+					))}
+				</section>
 			</div>
 
 			<HomeActivity records={r} programs={programs} valid={valid} open={() => onTab('programas')} />

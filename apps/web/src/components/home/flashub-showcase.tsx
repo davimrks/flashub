@@ -24,19 +24,9 @@ export function FlashubShowcase() {
 			<PublicHeader />
 			<main id="conteudo">
 				<section className="flashub-hero" aria-labelledby="flashub-title">
-					<img
-						className="flashub-hero-photo"
-						alt=""
-						src="/flashub-recarga-noturna.webp"
-						width={1440}
-						height={960}
-						fetchPriority="high"
-					/>
 					<div className="flashub-hero-copy">
 						<h1 id="flashub-title">
-							Encontre onde recarregar.
-							<br />
-							<span>Ganhe pontos.</span>
+							Encontre onde recarregar. <span>Ganhe pontos.</span>
 						</h1>
 						<p>
 							Localize eletropostos, acompanhe suas recargas e use os pontos das redes participantes em
@@ -51,6 +41,16 @@ export function FlashubShowcase() {
 								Como funciona <ArrowDown size={16} aria-hidden="true" />
 							</a>
 						</div>
+					</div>
+					<div className="flashub-hero-frame" aria-hidden="true">
+						<img
+							className="flashub-hero-photo"
+							alt=""
+							src="/flashub-recarga-noturna.webp"
+							width={1440}
+							height={960}
+							fetchPriority="high"
+						/>
 					</div>
 				</section>
 

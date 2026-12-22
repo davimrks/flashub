@@ -27,6 +27,11 @@ export function Dashboard({ workspace, guest = false }: { workspace: WorkspaceDa
 	const data = metrics(r.drivers, r.sessions, r.campaigns, r.points, r.redemptions, workspace.now, days);
 	const recentSessions = [...r.sessions].sort((a, b) => b.occurred.localeCompare(a.occurred)).slice(0, 5);
 	const activeCampaigns = r.campaigns.filter((c) => c.status === 'active');
+	const next = !r.units.length
+		? { title: 'Cadastre a primeira unidade', description: 'Vincule as recargas ao ponto onde elas aconteceram.', to: '/app/unidades', action: 'Ver unidades' }
+		: !r.sessions.length
+			? { title: 'Importe as primeiras recargas', description: 'Confira os registros antes de confirmar o lote.', to: '/app/importacao', action: 'Importar recargas' }
+			: { title: data.inactive ? `${number(data.inactive)} motoristas inativos` : 'Confira a atividade da rede', description: data.inactive ? 'Consulte o histórico no CRM para acompanhar esses motoristas.' : 'Veja quem recarregou e quando foi a última visita.', to: '/app/crm', action: 'Abrir CRM' };
 
 	function exportReport() {
 		const rows = [['Indicador', 'Valor'], ['Motoristas', data.total], ['Novos clientes', data.newClients], ['Recorrentes', data.recurring], ['Inativos', data.inactive], ['Reativados', data.reactivated], ['Campanhas ativas', data.active], ['Pontos distribuídos', data.distributed], ['Resgates', data.redeemed], ['Custo incentivos', data.cost], ['Receita associada', data.revenue]];
@@ -41,11 +46,15 @@ export function Dashboard({ workspace, guest = false }: { workspace: WorkspaceDa
 
 	return (
 		<>
-			<DashboardHeading guest={guest} days={days} onDays={value=>{setDays(value);sessionStorage.setItem('fm-days',String(value))}} onExport={exportReport} name={workspace.user?.name} company={workspace.company?.name} />
+			<DashboardHeading guest={guest} days={days} onDays={value=>{setDays(value);sessionStorage.setItem('fm-days',String(value))}} onExport={exportReport} company={workspace.company?.name} />
 			{workspace.error && <div className="error-box mb-5">{workspace.error}</div>}
-			<section className="night-task"><div><h2>O que precisa de atenção hoje?</h2>
-				<p>{!r.units.length ? 'Cadastre a primeira unidade para organizar a sua rede.' : !r.sessions.length ? 'Importe as primeiras recargas para acompanhar a atividade.' : data.inactive ? number(data.inactive) + ' motoristas inativos no período. Consulte o histórico no CRM.' : 'Revise as recargas recentes e os indicadores da rede.'}</p></div>
-				<Link className="btn" to={!r.units.length ? '/app/unidades' : !r.sessions.length ? '/app/importacao' : '/app/crm'}>{!r.units.length ? 'Ver unidades' : !r.sessions.length ? 'Importar recargas' : 'Abrir CRM'} <ArrowRight size={16}/></Link></section>
+			<section className="dashboard-next" aria-labelledby="dashboard-next-title">
+				<div>
+					<h2 id="dashboard-next-title">{next.title}</h2>
+					<p>{next.description}</p>
+				</div>
+				<Link className="btn btn-primary" to={next.to}>{next.action} <ArrowRight size={16} aria-hidden="true" /></Link>
+			</section>
 			<MetricCards data={data} />
 
 			<div className="dashboard-bottom mb-6">

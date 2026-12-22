@@ -99,17 +99,16 @@ export function AuthForm() {
 					<Link className="mobile-word" to="/">
 						<Brand />
 					</Link>
-					<LoginEnergy compact />
 					<span className="icon-box mb-6">
 						<LockKeyhole size={21} />
 					</span>
-					<h2 className="text-3xl font-extrabold tracking-tight">
+					<h1 className="font-extrabold">
 						{mode === 'login'
 							? 'Entrar na Flashub'
 							: mode === 'signup'
 								? 'Criar conta de motorista'
 								: 'Recuperar senha'}
-					</h2>
+					</h1>
 					<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
 						{mode === 'login'
 							? 'Use o e-mail e a senha da sua conta.'

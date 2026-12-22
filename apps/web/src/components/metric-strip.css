@@ -1,0 +1,58 @@
+.metric-strip {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	background: hsl(var(--card));
+	overflow: hidden;
+	margin-block: 0 24px;
+}
+
+.metric-cell {
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	align-items: start;
+	gap: 5px;
+	padding: clamp(12px, 1.8vw, 22px);
+	min-width: 0;
+}
+
+.metric-cell + .metric-cell {
+	border-inline-start: 1px solid var(--line);
+}
+
+.metric-cell dt {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	color: hsl(var(--muted-foreground));
+	font-weight: 650;
+	font-size: 13px;
+	line-height: 1.35;
+}
+
+.metric-cell dt svg {
+	flex: none;
+	margin-block-start: 1px;
+}
+
+.metric-cell > dd {
+	font-size: clamp(23px, 2.8vw, 38px);
+	line-height: 1.13;
+	letter-spacing: -.035em;
+	font-weight: 780;
+}
+
+.metric-cell > .metric-detail {
+	color: hsl(var(--muted-foreground));
+	font-size: 12px;
+	line-height: 1.4;
+	letter-spacing: 0;
+	font-weight: 500;
+}
+
+@media (max-width: 680px) {
+	.metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.metric-cell:nth-child(odd) { border-inline-start: 0; }
+	.metric-cell:nth-child(n+3) { border-block-start: 1px solid var(--line); }
+}
