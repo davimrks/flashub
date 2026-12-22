@@ -18,15 +18,16 @@ function syncAchievements(app, userId) {
   const general=first('programs','scope = "general" && status = "active"');
   const newlyUnlocked=[];
   const { experience, medalXP } = require(__hooks + '/progression.js');
-  const result=defs.map(def=>{
+  const result=defs.flatMap(def=>{
     const cat=def.getString('category');
     const threshold=def.getInt('threshold');
     const current=statFor(cat);
-    const met=current>=threshold;
     const existing=first('user_achievements','user = {:u} && achievement = {:a}',{u:userId,a:def.id});
+    const active=def.getString('status')!=='inactive';
+    if(!active&&!existing)return [];
+    const met=current>=threshold&&active;
     let unlockedAt=existing?existing.getString('unlocked_at'):'';
-    if(met){
-      if(!existing){
+    if(met&&!existing){
         const ua=make('user_achievements',{user:userId,achievement:def.id,unlocked_at:new Date().toISOString()});
         unlockedAt=ua.getString('unlocked_at');
         newlyUnlocked.push({id:def.id,name:def.getString('name'),category:cat,points_reward:def.getInt('points_reward')});
@@ -42,11 +43,8 @@ function syncAchievements(app, userId) {
           }
         }
         make('notifications',{company:'',user:userId,title:'Nova conquista desbloqueada!',body:def.getString('name')+(general&&def.getInt('points_reward')>0?' · '+def.getInt('points_reward')+' pontos na carteira Flashub Rewards':''),read:false});
-      }else{
-        unlockedAt=existing.getString('unlocked_at');
-      }
     }
-    return {id:def.id,category:cat,xp:medalXP(def.getInt('level')),level:def.getInt('level'),threshold,name:def.getString('name'),description:def.getString('description'),points_reward:def.getInt('points_reward'),current,unlocked:met||!!existing,unlocked_at:unlockedAt};
+    return [{id:def.id,category:cat,xp:medalXP(def.getInt('level')),level:def.getInt('level'),threshold,name:def.getString('name'),description:def.getString('description'),points_reward:def.getInt('points_reward'),current,unlocked:met||!!existing,unlocked_at:unlockedAt}];
   });
   return {xp:experience(charges,kwh,stations,result),stats:{charges,kwh,stations},achievements:result,newlyUnlocked,totalUnlocked:result.filter(a=>a.unlocked).length,totalAvailable:result.length};
 }
@@ -444,9 +442,11 @@ module.exports = {
       if(!p||p.getString('status')!=='active')fail('Programa indisponível.');
       const scope=p.getString('scope');
       if(scope==='general'){
-        let w=first('wallets','user = {:u} && program = {:p}',{u:actor.id,p:p.id});
-        if(!w)w=make('wallets',{company:'',user:actor.id,driver:'',program:p.id,scope:'general',balance:0});
-        make('notifications',{company:'',user:actor.id,title:'Bem-vindo ao Flashub Rewards!',body:'Você está participando. Suas próximas recargas elegíveis pontuarão automaticamente.',read:false});
+        const w=first('wallets','user = {:u} && program = {:p}',{u:actor.id,p:p.id});
+        if(!w){
+          make('wallets',{company:'',user:actor.id,driver:'',program:p.id,scope:'general',balance:0});
+          make('notifications',{company:'',user:actor.id,title:'Bem-vindo ao Flashub Rewards!',body:'Você está participando. Suas próximas recargas elegíveis pontuarão automaticamente.',read:false});
+        }
         return {ok:true,enrolled:true,scope:'general'};
       }
       // Operator program: requires a driver record at that company (linkage).
@@ -454,9 +454,11 @@ module.exports = {
       if(!co||co.getString('status')!=='active')fail('Operador indisponível.');
       let dr=first('drivers','company = {:c} && user = {:u}',{c:co.id,u:actor.id});
       if(!dr){dr=first('drivers','company = {:c} && email = {:e}',{c:co.id,e:actor.getString('email')});if(dr){if(dr.getString('user')&&dr.getString('user')!==actor.id)fail('Cadastro já associado a outra conta.');patch(dr,{user:actor.id});}else{dr=make('drivers',{company:co.id,user:actor.id,name:actor.getString('name')||actor.getString('email'),email:actor.getString('email'),phone:actor.getString('phone'),referral_code:$security.randomString(10).toUpperCase()});}}
-      let w=first('wallets','driver = {:d} && program = {:p}',{d:dr.id,p:p.id});
-      if(!w)w=make('wallets',{company:co.id,driver:dr.id,user:actor.id,program:p.id,scope:'operator',balance:0});
-      make('notifications',{company:co.id,user:actor.id,title:'Vinculado ao operador',body:'Você agora participa do programa '+p.getString('name')+'.',read:false});
+      const w=first('wallets','driver = {:d} && program = {:p}',{d:dr.id,p:p.id});
+      if(!w){
+        make('wallets',{company:co.id,driver:dr.id,user:actor.id,program:p.id,scope:'operator',balance:0});
+        make('notifications',{company:co.id,user:actor.id,title:'Vinculado ao operador',body:'Você agora participa do programa '+p.getString('name')+'.',read:false});
+      }
       return {ok:true,enrolled:true,scope:'operator',company:co.id};
     }
     if(action==='join_campaign') {
