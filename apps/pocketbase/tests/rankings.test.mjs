@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
+const progression={exports:{}};
+vm.runInNewContext(readFileSync(new URL('../pb_hooks/progression.js',import.meta.url),'utf8'),{module:progression});
 const module={exports:{}};
-vm.runInNewContext(readFileSync(new URL('../pb_hooks/ev-lib.js',import.meta.url),'utf8'),{module,BadRequestError:Error});
+vm.runInNewContext(readFileSync(new URL('../pb_hooks/ev-lib.js',import.meta.url),'utf8'),{module,__hooks:'.',require:()=>progression.exports,BadRequestError:Error});
 const record=values=>({...values,getString:k=>String(values[k]??''),getFloat:k=>Number(values[k]??0),getBool:k=>Boolean(values[k])});
 const users=['a','b','c','d'].map(id=>record({id,name:id,state:id==='d'?'RJ':'SP',public_profile:id!=='b'}));
 const drivers=users.map(({id})=>record({id,user:id,company:id==='d'?'south':'north'}));
@@ -15,7 +17,7 @@ function charge(driver,kwh,unit='1',at=start,status='confirmed'){
 const sessions=[charge('a',0.1),charge('a',0.2,'2',end),charge('b',0.15),charge('b',0.15),charge('c',0.3),charge('d',1),charge('d',9,'1',start,'cancelled'),charge('c',0.1,'1','2026-04-30T23:59:59.999Z')];
 const app={
  findRecordById:(type,id)=>type==='companies'?record({id,name:id}):users.find(u=>u.id===id),
- findRecordsByFilter:(type,f,sort,limit,offset,p)=>type==='drivers'?drivers.filter(d=>!p.u||p.u===d.user):sessions.filter(s=>s.status==='confirmed'&&s.occurred>=p.s&&s.occurred<=p.e&&(!p.c||p.c===s.company))
+ findRecordsByFilter:(type,f,sort,limit,offset,p)=>type==='hub_vehicles'?[]:type==='drivers'?drivers.filter(d=>!p.u||p.u===d.user):sessions.filter(s=>s.status==='confirmed'&&s.occurred>=p.s&&s.occurred<=p.e&&(!p.c||p.c===s.company))
 };
 const rank=(options={})=>module.exports.execute(app,users[0],'rankings',{start,end,prevStart:'2026-04-30T00:00:00.000Z',prevEnd:start,...options});
 const globalRank=rank();

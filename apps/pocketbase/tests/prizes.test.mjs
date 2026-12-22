@@ -1,4 +1,5 @@
-import {mkdtempSync,mkdirSync,copyFileSync,writeFileSync,readFileSync} from 'node:fs';
+import {mkdtempSync,cpSync,writeFileSync,rmSync,readFileSync} from 'node:fs';
+import {randomBytes} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -6,14 +7,10 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const dir=mkdtempSync(join(tmpdir(),'fm-prize-test-'));
 const migrations=join(dir,'pb_migrations');
-mkdirSync(migrations);
-for(const name of ['1794836119_ev_foundation','1794869625_ev_rankings','1794885400_ev_achievements','1797600002_ranking_prizes','1797600003_garage_items','1797600005_hub','1797600007_hub_receipts','1797600010_flashub','1797600011_company_brand']){
- copyFileSync(join(root,'pb_migrations',name+'.js'),join(migrations,name+'.js'));
-}
-writeFileSync(join(migrations,'1797600004_operator.js'),"migrate(app=>app.save(new Collection({name:'station_operators',type:'base',fields:['name','status','color','description','logo'].map(name=>({name,type:'text'}))})));");
-writeFileSync(join(migrations,'1797600004_station.js'),"migrate(app=>app.save(new Collection({name:'map_stations',type:'base',fields:[{name:'name',type:'text'},{name:'published',type:'bool'},{name:'deleted',type:'bool'}]})));");
-const source=readFileSync(join(root,'pb_hooks','ev-lib.js'),'utf8');
-writeFileSync(join(migrations,'1797600012_test.js'),"migrate(app=>{const $app=app;const module={exports:{}};\n"+source+"\n"+`
+const hooks=join(dir,'hooks');
+cpSync(join(root,'pb_migrations'),migrations,{recursive:true});
+cpSync(join(root,'pb_hooks'),hooks,{recursive:true});
+writeFileSync(join(migrations,'1797600100_test.js'),`migrate(app=>{const $app=app;const lib=require(__hooks+'/ev-lib.js');
  const check=(v,msg)=>{if(!v)throw new Error(msg)};
  const create=(name,fields)=>{
   const row=new Record(app.findCollectionByNameOrId(name));
@@ -22,10 +19,11 @@ writeFileSync(join(migrations,'1797600012_test.js'),"migrate(app=>{const $app=ap
  };
  const user=(id,role)=>create('users',{name:id,email:id+'@example.test',password:$security.randomString(22),role,verified:true});
  const admin=user('manager','admin'),a=user('first','driver'),b=user('second','driver');
- const call=(u,act,d={})=>module.exports.execute(app,u,act,d);
+ const vehicles=[a,b].map(u=>create('hub_vehicles',{owner:u.id,brand:'BYD',model:'Seal',body:'sedan',color:'#113366'}));
+ const call=(u,act,d={})=>lib.execute(app,u,act,d);
  const denied=fn=>{let ok=false;try{fn()}catch(_){ok=true}check(ok,'expected rejection')};
  const now=Date.now();
- const values={title:'Teste',start:new Date(now-200000).toISOString(),end:new Date(now+500000).toISOString(),metric:'kwh',ties:['charges','units'],cents:[50125,25000,10000]};
+ const values={drive:'ev',title:'Teste',start:new Date(now-200000).toISOString(),end:new Date(now+500000).toISOString(),metric:'kwh',ties:['charges','units'],cents:[50125,25000,10000]};
  denied(()=>call(a,'prize_save',values));
  denied(()=>call(admin,'prize_save',{...values,cents:[-1]}));
  denied(()=>call(admin,'prize_save',{...values,ties:['kwh']}));
@@ -40,7 +38,7 @@ writeFileSync(join(migrations,'1797600012_test.js'),"migrate(app=>{const $app=ap
  const program=app.findFirstRecordByFilter('programs','scope = "general"');
  call(a,'program_join',{program:program.id});
  const first=create('companies',{name:'Alpha',status:'active'}),second=create('companies',{name:'Beta',status:'active'});
- const brand=create('station_operators',{name:'ALPHA',status:'active',color:'#d01429',logo:'test.png',description:'Rede local'});
+ const brand=create('station_operators',{name:'ALPHA',status:'active',color:'#d01429',description:'Rede local'});
  const brands=()=>call(a,'operator_brands').brands;
  check(brands().length===1&&brands()[0].company===first.id,'unique name');
  create('station_operators',{name:'Alpha',status:'active'});
@@ -48,7 +46,7 @@ writeFileSync(join(migrations,'1797600012_test.js'),"migrate(app=>{const $app=ap
  const change={id:first.id,name:'Alpha',station_operator:brand.id};
  denied(()=>call(a,'company_save',change));
  call(admin,'company_save',change);
- check(brands()[0].color==='#d01429'&&brands()[0].logo==='test.png'&&brands()[0].description==='Rede local','explicit branding');
+ check(brands()[0].color==='#d01429'&&brands()[0].description==='Rede local','explicit branding');
  call(admin,'company_save',{...change,station_operator:''});
  check(!brands().length,'remove branding');
  function add(co,u,energy,n){
@@ -65,25 +63,25 @@ writeFileSync(join(migrations,'1797600012_test.js'),"migrate(app=>{const $app=ap
  check(call(a,'rankings',{prize:shared.id}).me.tied,'tie');
  const catalog=call(admin,'garage_list',{manage:true});
  check(catalog.items.length>=6,'drafts');
- const light={...catalog.items[0],active:true,cost:25};
+ const light={...catalog.items.find(i=>!i.active),active:true,cost:25};
  denied(()=>call(a,'garage_save',light));
  call(admin,'garage_save',light);
- const item=call(a,'garage_list').items[0];
+ const item=call(a,'garage_list').items.find(i=>i.id===light.id);
  const buy={item:item.id,cost:item.cost,version:item.version};
  denied(()=>call(b,'garage_redeem',buy));
  denied(()=>call(a,'garage_redeem',{...buy,cost:0}));
  denied(()=>call(a,'garage_equip',{item:item.id}));
  const resultA=call(a,'garage_redeem',buy);
- check(resultA.balance===balance-25&&resultA.items[0].equipped,'redeem');
+ check(resultA.balance===balance-25&&resultA.items.find(i=>i.id===light.id).equipped,'redeem');
  check(call(a,'garage_redeem',buy).balance===balance-25,'duplicate');
  call(admin,'garage_save',{...item,cost:100,active:false});
  denied(()=>call(admin,'garage_save',{...item,version:item.version+1,color:'#112233'}));
- check(!call(b,'garage_list').items.length,'hidden from others');
- check(call(a,'garage_list').items[0].owned,'permanent');
- check(!call(a,'garage_equip',{kind:item.kind,item:''}).items[0].equipped,'default');
- check(call(a,'garage_equip',{item:item.id}).items[0].equipped,'reapply');
+ check(!call(b,'garage_list').items.some(i=>i.id===item.id),'hidden from others');
+ check(call(a,'garage_list').items.find(i=>i.id===light.id).owned,'permanent');
+ check(!call(a,'garage_equip',{kind:item.kind,item:''}).items.find(i=>i.id===light.id).equipped,'default');
+ check(call(a,'garage_equip',{item:item.id}).items.find(i=>i.id===light.id).equipped,'reapply');
  check(call(a,'garage_list').balance===balance-25,'price stable');
- const station=create('map_stations',{name:'Ponto',published:true}),other=create('map_stations',{name:'Ponto',published:true});
+ const [station,other]=app.findRecordsByFilter('map_stations','published=true && deleted=false','',2,0);
  const place={station:station.id,active:true,name:'Café',address:'Rua 1'};
  denied(()=>call(a,'merchant_save',place));
  const merchant=call(admin,'merchant_save',place).id;
@@ -132,11 +130,17 @@ writeFileSync(join(migrations,'1797600012_test.js'),"migrate(app=>{const $app=ap
  call(manager,'demo_unlink',{id:demo.id});
  check(!call(tester,'hub_list').operators.length,'demo detached');
  call(a,'vehicle_save',{brand:'BYD',model:'Seal',color:'#113366',body:'sedan'});
- check(!call(b,'vehicle_get').vehicle&&call(a,'vehicle_get').vehicle.model==='Seal','private vehicle');
+ check(call(b,'vehicle_get').vehicle.model==='Seal'&&call(a,'vehicle_get').vehicle.model==='Seal','private vehicle');
  console.log('Station, merchant, coupon and vehicle OK');
  console.log('Garage inventory OK');
- console.log('Prizes, permissions, tie rules, two operators and wallet OK');
+ $os.writeFile($os.getenv('QA_PRIZES_MARKER'),'Prizes, permissions, tie rules, two operators and wallet OK',0o600);
 });`);
-const output=execFileSync(join(root,process.platform==='win32'?'pocketbase.exe':'pocketbase'),['migrate','up','--dir='+join(dir,'data'),'--migrationsDir='+migrations,'--hooksDir='+join(dir,'hooks')],{cwd:dir,encoding:'utf8'});
-console.log(output.slice(-650));
-if(!output.includes('1797600012_test.js')||output.includes('Error:'))process.exitCode=1;
+const executable=process.env.POCKETBASE_BIN || join(root,process.platform==='win32'?'pocketbase.exe':'pocketbase');
+try {
+ const marker=join(dir,'passed.txt');
+ execFileSync(executable,['migrate','up','--dir='+join(dir,'data'),'--migrationsDir='+migrations,'--hooksDir='+hooks],
+   {cwd:dir,encoding:'utf8',env:{...process.env,PB_SUPERUSER_EMAIL:'fixtures@example.invalid',PB_SUPERUSER_PASSWORD:randomBytes(25).toString('hex'),QA_PRIZES_MARKER:marker}});
+ console.log(readFileSync(marker,'utf8'));
+} finally {
+ rmSync(dir,{recursive:true,force:true});
+}

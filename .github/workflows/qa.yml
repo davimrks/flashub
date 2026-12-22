@@ -1,0 +1,58 @@
+name: Homologação
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            pocketbase: linux
+            binary: pocketbase
+          - os: windows-latest
+            pocketbase: windows
+            binary: pocketbase.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: PocketBase de homologação
+        shell: pwsh
+        run: |
+          $version = '0.40.6'
+          $platform = '${{ matrix.pocketbase }}'
+          $file = "pocketbase_${version}_${platform}_amd64.zip"
+          $archive = Join-Path $env:RUNNER_TEMP $file
+          $folder = Join-Path $env:RUNNER_TEMP 'flashub-pocketbase'
+          Invoke-WebRequest -Uri "https://github.com/pocketbase/pocketbase/releases/download/v$version/$file" -OutFile $archive
+          Expand-Archive -Path $archive -DestinationPath $folder
+          $binary = Join-Path $folder '${{ matrix.binary }}'
+          if ($IsLinux) { chmod +x $binary }
+          "POCKETBASE_BIN=$binary" >> $env:GITHUB_ENV
+      - if: runner.os == 'Linux'
+        run: npx playwright-core install --with-deps chromium
+      - if: runner.os == 'Windows'
+        run: npx playwright-core install chromium
+      - run: npm run qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homologacao-${{ matrix.pocketbase }}
+          path: .cache/qa-results/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

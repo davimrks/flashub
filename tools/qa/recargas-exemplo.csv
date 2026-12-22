@@ -1,0 +1,7 @@
+external_id;driver_id;unit;occurred;kwh;amount;status
+qa-confirmada;MOTORISTA;UNIDADE;2026-01-10T13:00:00Z;5;10;confirmed
+qa-confirmada;MOTORISTA;UNIDADE;2026-01-10T13:00:00Z;5;10;confirmed
+qa-sem-motorista;desconhecido@example.invalid;UNIDADE;2026-01-10T14:00:00Z;8;16;confirmed
+qa-cancelada;MOTORISTA;UNIDADE;2026-01-10T15:00:00Z;2;4;cancelled
+qa-unidade-desconhecida;MOTORISTA;UNIDADE_INEXISTENTE;2026-01-10T16:00:00Z;3;6;confirmed
+qa-energia-invalida;MOTORISTA;UNIDADE;2026-01-10T17:00:00Z;-4;10;confirmed

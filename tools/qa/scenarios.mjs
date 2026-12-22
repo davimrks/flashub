@@ -1,0 +1,364 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { chromium } from 'playwright-core';
+
+const base=process.env.QA_WEB;
+const evidence=process.env.QA_EVIDENCE_DIR;
+await mkdir(evidence,{recursive:true});
+const api=base+'/hcgi/platform/api';
+const marker=randomUUID().slice(0,8);
+const email=role=>role+'-'+marker+'@example.test';
+const secret=randomUUID();
+const suite=[];
+async function test(id, label, fn){
+  try {await fn(); suite.push(true); console.log('OK '+id+' '+label);}
+  catch(e){suite.push(false);console.log('FAIL '+id+' '+label+' | '+e.message);
+    for (const [i,p] of browser?.contexts().flatMap(c=>c.pages()).entries()??[]) await p.screenshot({path:join(evidence,id+'-'+i+'.png')}).catch(()=>{});}
+}
+async function request(path,{token,body,status=200,method=body?'POST':'GET'}={}){
+  const result=await fetch(api+path,{method,headers:{...(body instanceof FormData?{}:{'content-type':'application/json'}),...(token?{authorization:token}:{})},body:body instanceof FormData?body:body?JSON.stringify(body):undefined});
+  const data=await result.json();
+  if(result.status!==status) throw Error(path+' '+(body?.action||'')+' respondeu '+result.status+' (esperado '+status+') '+data.message+' '+JSON.stringify(data.data||{}));
+  return data;
+}
+const auth=(role, collection='users')=>request('/collections/'+collection+'/auth-with-password',{body:{identity:email(role),password:secret}});
+const collection=(token,name)=>({
+ list: async()=> (await request('/collections/'+name+'/records?perPage=200',{token})).items,
+ save: (body)=>request('/collections/'+name+'/records',{token,body}),
+ update: (id,body)=>request('/collections/'+name+'/records/'+id,{token,body,method:'PATCH'}),
+});
+const action=(token,action,fields={},status=200)=>request('/ev/action',{token,body:{action,...fields},status});
+const root=(await request('/collections/_superusers/auth-with-password',{body:{identity:process.env.PB_SUPERUSER_EMAIL,password:process.env.PB_SUPERUSER_PASSWORD}})).token;
+await collection(root,'users').save({name:'Gestão QA',email:email('admin'),role:'admin',verified:true,password:secret,passwordConfirm:secret});
+const {token:admin}=await auth('admin');
+let operator, company, driver, driverRecord, network, general, unit, campaign, session, station, merchant, offer, ticket;
+let browser;
+browser=await chromium.launch({channel:process.env.QA_CHROME_CHANNEL||undefined,headless:true,args:['--enable-unsafe-swiftshader']});
+const driverPage=browser?await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true}):null;
+const page=async(p,path)=>{await p.goto(base+path,{waitUntil:'domcontentloaded'});};
+const login=async(p,role,path)=>{
+  await page(p,'/login');
+  await p.locator('fieldset:not([disabled]) [name=email]').waitFor();
+  const consent=p.getByText('Recusar opcionais',{exact:true}); if(await consent.isVisible())await consent.click();
+  await p.locator('[name=email]').fill(email(role));
+  await p.locator('[name=password]').fill(secret);
+  await p.getByRole('button',{name:'Entrar na plataforma'}).click();
+  await p.waitForURL('**'+path);
+};
+const deadline=new Date(Date.now()+5*864e5).toISOString().slice(0,10);
+
+await test('I01','cadastro público de operadora, pendência, aprovação e auditoria', async()=>{
+ const name='Rede QA '+marker;
+ await request('/ev/company-request',{body:{name,operator_name:'Operador QA',email:email('operator'),password:secret}});
+ const authResult=await auth('operator');
+ operator=authResult.token; company=authResult.record.company;
+ const row=()=> (collection(admin,'companies').list().then(rows=>rows.find(x=>x.id===company)));
+ assert.equal((await row()).status,'pending');
+ await action(admin,'company_approve',{id:company});
+ assert.equal((await row()).status,'active');
+ network=(await collection(operator,'programs').list()).find(x=>x.company===company&&x.scope==='operator').id;
+ general=(await collection(admin,'programs').list()).find(x=>x.scope==='general'&&x.status==='active').id;
+ const logs=await collection(admin,'audit_logs').list();
+ assert(logs.some(x=>x.action==='empresa.aprovada'&&x.entity_id===company));
+});
+await test('I02','cadastro de motorista com foto, confirmação simulada e adesão a duas carteiras',async()=>{
+ const data=new FormData(); data.append('name','Motorista QA'); data.append('email',email('driver')); data.append('password',secret); data.append('passwordConfirm',secret);
+ data.append('avatar',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6kYAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'teste.png');
+ const record=await request('/collections/users/records',{body:data});
+ await collection(root,'users').update(record.id,{verified:true});
+ driverRecord=(await auth('driver')); driver=driverRecord.token;
+ await action(driver,'program_join',{program:network},400);
+ await action(driver,'vehicle_save',{brand:'BYD',model:'Dolphin',body:'hatch',color:'#123456'});
+ assert.equal((await action(driver,'vehicle_get')).vehicle.model,'Dolphin');
+ await action(driver,'program_join',{program:network});
+ await action(driver,'program_join',{program:general});
+ assert.equal((await collection(driver,'wallets').list()).length,2);
+ assert((await collection(operator,'drivers').list()).some(x=>x.user===record.id));
+});
+await test('I03','unidade, campanha, cupom, adesão e importação na rede',async()=>{
+ await action(operator,'program_save',{name:'Rede QA Rewards',points_per_kwh:2,validity_days:365,referral_points:10});
+ unit=(await action(operator,'record_save',{collection:'units',name:'Unidade QA '+marker,status:'active'})).id;
+ campaign=(await action(operator,'campaign_save',{name:'Campanha QA '+marker,unit,status:'active',budget:30,incentive_cost:5,reward_points:25})).id;
+ const code=(await action(operator,'coupon_create',{campaign,code:'QA-'+marker,limit:1})).code;
+ await action(driver,'join_campaign',{campaign,code});
+ await new Promise(r=>setTimeout(r,1100));
+ const rows=[{external_id:'qa-'+marker,driver_id:email('driver'),unit,occurred:new Date().toISOString(),status:'confirmed',kwh:24,amount:34}];
+ assert.equal((await action(operator,'import_sessions',{rows})).imported,1);
+ assert.equal((await action(operator,'import_sessions',{rows})).duplicates,1);
+ session=(await collection(operator,'sessions').list()).find(x=>x.external_id===rows[0].external_id);
+ const wallets=await collection(driver,'wallets').list();
+ assert.equal(wallets.find(x=>x.program===network).balance,73);
+ assert(wallets.find(x=>x.program===general).balance>0);
+ assert.equal((await collection(operator,'participations').list()).find(x=>x.campaign===campaign).status,'converted');
+ assert.equal((await collection(operator,'campaigns').list()).find(x=>x.id===campaign).spent,5);
+ assert.equal((await collection(operator,'coupons').list()).find(x=>x.code===code).uses,1);
+ assert((await collection(driver,'notifications').list()).some(n=>n.title==='Você recebeu pontos'));
+});
+await test('I04','publicação de comércio e oferta com carteira da operadora',async()=>{
+ station=(await collection(admin,'map_stations').save({name:'Estação QA '+marker,latitude:-23.55,longitude:-46.64,city:'São Paulo',address:'Endereço de teste',published:true,operator:company})).id;
+ merchant=(await action(admin,'merchant_save',{name:'Comércio QA '+marker,station,address:'Endereço de teste do parceiro',active:true})).id;
+ offer=(await action(admin,'offer_save',{station,merchant,program:network,name:'Oferta QA '+marker,until:deadline,terms:'Uma unidade para teste',theme:'lime',points:3,cost:1,stock:2})).id;
+ const hub=await action(driver,'hub_list');
+ assert(hub.merchants.some(x=>x.id===merchant));
+ assert(hub.offers.some(x=>x.id===offer&&x.live));
+});
+await test('U01','login e navegação do motorista no Chrome móvel com oferta publicada',async()=>{
+ assert(driverPage);
+ await login(driverPage,'driver','/motorista');
+ const nav=driverPage.locator('.driver-nav');
+ for(const label of ['Mapa','Programas','Benefícios','Rankings','Perfil','Início','Benefícios']){
+   const button=nav.getByRole('button',{name:label,exact:true});
+   await button.click({timeout:8000});
+   await nav.locator('button[aria-current=page]').getByText(label,{exact:true}).waitFor({timeout:8000});
+ }
+ await driverPage.getByRole('heading',{name:'Oferta QA '+marker,exact:true}).waitFor({timeout:8000});
+});
+await test('I05','resgate local, uma baixa por chave e validação pelo operador',async()=>{
+ const wallet=(await collection(driver,'wallets').list()).find(x=>x.program===network);
+ const reward=(await action(driver,'hub_list')).offers.find(x=>x.id===offer).reward;
+ const fields={wallet:wallet.id,reward,key:marker,station,points:3};
+ const {code}=await action(driver,'redeem',fields);
+ assert.equal((await action(driver,'redeem',fields)).code,code);
+ ticket=(await collection(operator,'redemptions').list()).find(x=>x.code===code);
+ assert.match(ticket.offer_place,/Comércio QA/);
+ assert.equal(ticket.offer_terms,'Uma unidade para teste');
+ assert.equal((await collection(driver,'wallets').list()).find(x=>x.id===wallet.id).balance,wallet.balance-3);
+ assert.equal((await collection(operator,'rewards').list()).find(x=>x.id===reward).stock,1);
+});
+let shopTwo,cashier,cashierTwo,cashierToken,secondToken,sharedToken,otherCompany,otherOperator;
+async function invite(shop,alias) {
+ await action(admin,'merchant_access',{merchant:shop,name:'Caixa de teste',email:email(alias)});
+ const user=(await collection(root,'users').list()).find(u=>u.email===email(alias));
+ await collection(root,'users').update(user.id,{password:secret,passwordConfirm:secret});
+ return (await auth(alias)).token;
+}
+await test('COM01','duas lojas, acessos separados, busca e validação concorrente',async()=>{
+ shopTwo=(await action(admin,'merchant_save',{station,name:'Loja vizinha '+marker,address:'Balcão vizinho',active:true})).id;
+ cashier='caixa-a';cashierTwo='caixa-b';
+ cashierToken=await invite(merchant,cashier);
+ secondToken=await invite(shopTwo,cashierTwo);
+ sharedToken=await invite(merchant,'caixa-turno-2');
+ assert.deepEqual((await action(cashierToken,'merchant_desk')).shops.map(x=>x.id),[merchant]);
+ assert.deepEqual((await action(secondToken,'merchant_desk')).shops.map(x=>x.id),[shopTwo]);
+ await action(secondToken,'merchant_desk',{merchant},403);
+ await action(secondToken,'merchant_lookup',{merchant:shopTwo,code:ticket.code},400);
+ await action(operator,'redemption_status',{id:ticket.id,status:'used',station},403);
+ await action(cashierToken,'merchant_consume',{merchant,code:ticket.code,station:shopTwo},400);
+ const consume=t=>action(t,'merchant_consume',{merchant,code:ticket.code,station});
+ const outcomes=await Promise.all([consume(cashierToken),consume(sharedToken)]);
+ assert.equal(outcomes.filter(x=>x.consumed).length,1);
+ assert(outcomes.every(x=>x.receipt.status==='used'));
+ const audit=await collection(admin,'audit_logs').list();
+ assert.equal(audit.filter(x=>x.action==='resgate.used'&&x.entity_id===ticket.id).length,1);
+});
+await test('U02','operadora consulta vale da própria rede no desktop',async()=>{
+ const p=await browser.newPage({viewport:{width:1366,height:900}});
+ try{
+  await login(p,'operator','/app/dashboard');
+  await page(p,'/app/fidelidade');
+  await p.getByRole('button',{name:'Resgates',exact:true}).click();
+  const row=p.getByRole('row').filter({hasText:ticket.code});
+  await row.getByText('Utilizado',{exact:true}).waitFor({timeout:8000});
+  await row.getByText(/Validação no balcão/).waitFor();
+ }finally{await p.close();}
+});
+await test('I06','estado do vale compartilhado, pausa da oferta e estorno da recarga',async()=>{
+ const from=await collection(driver,'redemptions').list();
+ let row=from.find(x=>x.id===ticket.id);
+
+ row=(await collection(driver,'redemptions').list()).find(x=>x.id===ticket.id);
+ assert.equal(row.status,'used');
+ await action(admin,'offer_toggle',{id:offer,active:false});
+ assert(!(await action(driver,'hub_list')).offers.some(x=>x.id===offer));
+ await action(operator,'cancel_session',{id:session.id});
+ assert.equal((await collection(driver,'sessions').list()).find(x=>x.id===session.id).status,'cancelled');
+ assert.equal((await collection(operator,'campaigns').list()).find(x=>x.id===campaign).spent,0);
+});
+await test('I07','conquista marcada como inativa não deve desbloquear',async()=>{
+ const values={category:'charges',level:91,threshold:1,name:'Conquista inativa QA '+marker,points_reward:91};
+ const a=await action(admin,'achievement_save',{...values,status:'inactive'});
+ const notices=async()=> (await collection(driver,'notifications').list()).filter(x=>x.body.includes(values.name));
+ await action(operator,'import_sessions',{rows:[{external_id:'medal-'+marker,driver_id:email('driver'),unit,occurred:new Date().toISOString(),status:'confirmed',kwh:3,amount:4}]});
+ const output=await action(driver,'achievements_status');
+ assert(!output.achievements.some(x=>x.id===a.id),'conquista inativa apareceu para o motorista');
+ assert.equal((await notices()).length,0);
+ const wallet=async()=> (await collection(driver,'wallets').list()).find(x=>x.program===general).balance;
+ const before=await wallet();
+ await action(admin,'achievement_save',{...values,id:a.id,status:'active'});
+ const earned=await action(driver,'achievements_status');
+ assert(earned.achievements.find(x=>x.id===a.id)?.unlocked);
+ assert.equal(await wallet(),before+91);
+ await action(admin,'achievement_save',{...values,id:a.id,status:'inactive'});
+ const preserved=await action(driver,'achievements_status');
+ assert(preserved.achievements.find(x=>x.id===a.id)?.unlocked);
+ assert.deepEqual(preserved.xp,earned.xp);
+ assert.equal(await wallet(),before+91);
+ assert.equal((await notices()).length,1);
+});
+await test('I08','adesão repetida não deve gerar notificação duplicada',async()=>{
+ const welcome=async()=> (await collection(driver,'notifications').list()).filter(x=>['Vinculado ao operador','Bem-vindo ao Flashub Rewards!'].includes(x.title));
+ const before=await welcome();
+ const wallets=() => collection(driver,'wallets').list().then(rows=>rows.map(w=>w.id).sort());
+ const ids=await wallets();
+ assert.equal(before.length,2);
+ await Promise.all([network,network,general,general].map(program=>action(driver,'program_join',{program})));
+ assert.equal((await welcome()).length,2,'a adesão repetida gerou outra notificação');
+ assert.deepEqual(await wallets(),ids);
+});
+await test('I09','gerência publica catálogo de garagem e motorista equipa um item',async()=>{
+ const row=await action(admin,'garage_save',{name:'Luz QA '+marker,kind:'light',design:'solid',color:'#123456',cost:1,active:true});
+ const catalogue=await action(driver,'garage_list');
+ assert(catalogue.items.some(x=>x.id===row.id));
+ await action(driver,'garage_redeem',{item:row.id,version:1,cost:1});
+ const inventory=await action(driver,'garage_list');
+ assert(inventory.items.find(x=>x.id===row.id).equipped);
+});
+await test('I10','lote inválido reverte a primeira linha e preserva o histórico',async()=>{
+ const id='rollback-'+marker;
+ const good={external_id:id,driver_id:email('driver'),unit,occurred:new Date(Date.now()-6000).toISOString(),status:'confirmed',kwh:4,amount:5};
+ const bad={...good,external_id:id+'-invalid',occurred:new Date(Date.now()-2000).toISOString(),kwh:-1};
+ await action(operator,'import_sessions',{rows:[good,bad]},400);
+ assert(!(await collection(operator,'sessions').list()).some(x=>x.external_id===id));
+});
+await test('I11','administração publica prêmio e motorista consulta a competição',async()=>{
+ const title='Prêmio QA '+marker;
+ const values={title,drive:'ev',start:new Date(Date.now()-24*3600000).toISOString(),end:new Date(Date.now()+24*3600000).toISOString(),metric:'kwh',ties:['charges','units'],cents:[20000,10000,5000]};
+ const draft=(await action(admin,'prize_save',values)).prize;
+ assert(!(await action(driver,'prizes_list')).prizes.some(x=>x.id===draft.id));
+ const published=(await action(admin,'prize_save',{...draft,published:true})).prize;
+ assert((await action(driver,'prizes_list')).prizes.some(x=>x.id===published.id));
+ assert((await action(driver,'rankings',{prize:published.id})).total>0);
+});
+await test('I12','vale local do programa geral é visível e estornável pela administração',async()=>{
+ const id=await action(admin,'offer_save',{station,merchant,program:general,name:'Oferta geral QA '+marker,until:deadline,terms:'Uma unidade para teste',theme:'lime',points:1,cost:1,stock:3,settle:true});
+ const reward=(await action(driver,'hub_list')).offers.find(x=>x.id===id.id).reward;
+ const wallet=(await collection(driver,'wallets').list()).find(x=>x.program===general);
+ const {code}=await action(driver,'redeem',{wallet:wallet.id,reward,key:marker+'-geral',station,points:1});
+ assert(!(await collection(operator,'redemptions').list()).some(x=>x.code===code));
+ const row=(await collection(admin,'redemptions').list()).find(x=>x.code===code);
+ assert.equal(row.status,'available');
+ await action(admin,'redemption_status',{id:row.id,status:'reversed'});
+ assert.equal((await collection(driver,'wallets').list()).find(x=>x.id===wallet.id).balance,wallet.balance);
+ assert.equal((await collection(admin,'rewards').list()).find(x=>x.id===reward).stock,3);
+ assert.equal((await action(cashierToken,'merchant_lookup',{merchant,code})).receipt.status,'reversed');
+ const first=(await action(driver,'redeem',{wallet:wallet.id,reward,key:marker+'-balcao',station,points:1})).code;
+ await action(secondToken,'merchant_lookup',{merchant:shopTwo,code:first},400);
+ const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+   await login(p,cashier,'/comercio');
+   await p.getByLabel('Código do vale').fill(first);
+   await p.getByRole('button',{name:'Consultar código'}).click();
+   await p.getByLabel('Confirmei o eletroposto indicado').check();
+   await p.getByRole('button',{name:'Validar e baixar vale'}).click();
+   await p.getByRole('status').getByText('Vale validado e baixado.').waitFor();
+ }finally{await p.close();}
+ const used=(await collection(driver,'redemptions').list()).find(x=>x.code===first);
+ assert.equal(used.status,'used');
+ assert.equal(used.settlement,'pending');
+ await action(admin,'merchant_settle',{merchant,id:used.id});
+ assert((await action(cashierToken,'merchant_desk',{merchant})).settlement.some(x=>x.id===used.id&&x.settlement==='reconciled'));
+ const stale=(await action(driver,'redeem',{wallet:wallet.id,reward,key:marker+'-vencido',station,points:1})).code;
+ const rowStale=(await collection(admin,'redemptions').list()).find(x=>x.code===stale);
+ await collection(root,'redemptions').update(rowStale.id,{offer_until:'2020-01-01'});
+ const response=await action(cashierToken,'merchant_consume',{merchant,code:stale,station});
+ assert.equal(response.receipt.status,'expired');
+ assert.equal(response.consumed,false);
+ const access=(await action(admin,'merchant_desk',{merchant})).staff.find(s=>s.email===email(cashier));
+ await action(admin,'merchant_access',{merchant,id:access.id,active:false});
+ await action(cashierToken,'merchant_lookup',{merchant,code:first},403);
+});
+await test('OPE01','segunda rede isolada, suspensão, retomada e convite da equipe',async()=>{
+ await request('/ev/company-request',{body:{name:'Rede vizinha '+marker,operator_name:'Operador vizinho',email:email('outra-rede'),password:secret}});
+ const other=await auth('outra-rede');otherOperator=other.token;otherCompany=other.record.company;
+ await action(otherOperator,'record_save',{collection:'units',name:'Antes da aprovação'},400);
+ await action(admin,'company_approve',{id:otherCompany});
+ assert(!(await collection(otherOperator,'sessions').list()).some(x=>x.company===company));
+ assert(!(await collection(otherOperator,'redemptions').list()).some(x=>x.id===ticket.id));
+ await action(admin,'user_create',{role:'operator',company:otherCompany,name:'Atendente QA',email:email('equipe')});
+ const member=(await collection(root,'users').list()).find(u=>u.email===email('equipe'));
+ assert(member, 'o convite deve provisionar o usuário');
+ assert.equal(member.company,otherCompany);
+ const companyName='Rede vizinha '+marker;
+ await action(admin,'company_save',{id:otherCompany,name:companyName,status:'suspended'});
+ await action(otherOperator,'record_save',{collection:'units',name:'Suspensa'},400);
+ const desktop=await browser.newPage({viewport:{width:1366,height:900}});
+ try{
+  await login(desktop,'outra-rede','/app/dashboard');
+  await desktop.getByRole('heading',{name:'Acesso da operadora suspenso'}).waitFor();
+  await action(admin,'company_save',{id:otherCompany,name:companyName,status:'active'});
+  await desktop.reload();
+  await desktop.getByRole('heading',{name:companyName,exact:true}).waitFor();
+ }finally{await desktop.close();}
+ await action(otherOperator,'record_save',{collection:'units',name:'Rede retomada',status:'active'});
+});
+await test('OPE02','importação CSV na interface, duplicata, cancelamento e extratos',async()=>{
+ const csv=(await readFile(new URL('./recargas-exemplo.csv',import.meta.url),'utf8'))
+  .replaceAll(';MOTORISTA;',`;${email('driver')};`).replaceAll(';UNIDADE;',`;${unit};`);
+ const rows=csv.trim().split(/\r?\n/);
+ const p=await browser.newPage({viewport:{width:1366,height:900}});
+ try{
+  await login(p,'operator','/app/dashboard');
+  await page(p,'/app/importacao');
+  const upload=(lines)=>p.locator('input[type=file]').setInputFiles({
+   name:'recargas-exemplo.csv',mimeType:'text/csv',buffer:Buffer.from(lines.join('\n')),
+  });
+  await upload(rows);
+  const confirm=p.getByRole('button',{name:'Confirmar importação'});
+  await p.getByText('Energia inválida',{exact:true}).waitFor();
+  assert(await confirm.isDisabled());
+  await upload(rows.slice(0,-1));
+  await confirm.click();
+  await p.getByRole('alert').getByText(/unidade não encontrada/i).waitFor();
+  assert(!(await collection(operator,'sessions').list()).some(s=>s.external_id==='qa-confirmada'));
+  const driverWallets=()=>collection(driver,'wallets').list();
+  const before=await driverWallets();
+  await upload(rows.slice(0,-2));
+  await p.getByText('Duplicada — ignorada',{exact:true}).waitFor();
+  await confirm.click();
+  await p.getByRole('status').getByText(/3 sessões importadas.*1 sem motorista/).waitFor();
+  const after=await driverWallets();
+  for(const wallet of before)assert(after.find(w=>w.id===wallet.id).balance>wallet.balance);
+  const sessions=await collection(operator,'sessions').list();
+  assert.equal(sessions.filter(s=>s.external_id==='qa-confirmada').length,1);
+  assert.equal(sessions.find(s=>s.external_id==='qa-cancelada').status,'cancelled');
+  assert(!sessions.find(s=>s.external_id==='qa-sem-motorista').driver);
+  assert((await collection(admin,'audit_logs').list()).some(a=>a.action==='recargas.importadas'&&a.company===company));
+ }catch(error){
+  await p.screenshot({path:join(evidence,'OPE02-importacao.png')});
+  throw error;
+ }finally{await p.close();}
+});
+await test('U04','páginas públicas e encaminhamento de visitante para a entrada',async()=>{
+ assert(browser);
+ const p=await browser.newPage();
+ try{
+ for(const path of ['/','/login','/cadastro-empresa']){
+   const response=await p.goto(base+path,{waitUntil:'domcontentloaded'});
+   assert.equal(response.status(),200);
+ }
+ await page(p,'/app/dashboard');
+ await p.waitForURL('**/login',{timeout:8000});
+ }finally{await p.close();}
+});
+await test('U03','login de administração e carregamento dos painéis',async()=>{
+ assert(browser);
+ const p=await browser.newPage({viewport:{width:1366,height:900}});
+ try{
+ await login(p,'admin','/admin');
+ const nav=p.getByRole('navigation',{name:'Administração'});
+ await nav.waitFor({timeout:8000});
+ const labels=await nav.getByRole('button').allTextContents();
+ assert(labels.length>=8);
+ for(const [i,label] of labels.entries()){
+   const button=nav.getByRole('button').nth(i); await button.click();
+   await p.locator('main h1').first().waitFor({timeout:8000});
+   assert(!(await p.locator('main').innerText()).includes('Não foi possível carregar os registros administrativos'),label);
+ }
+ console.log('ADMIN abas: '+labels.join(' | '));
+ }finally{await p.close();}
+});
+await browser?.close();
+console.log('TOTAL '+suite.filter(Boolean).length+'/'+suite.length);
+if(suite.includes(false))process.exitCode=1;
