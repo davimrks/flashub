@@ -2,7 +2,7 @@
 
 Execute `npm ci` com Node 24 e instale o navegador com `npx playwright-core install chromium`. No Linux, use `npx playwright-core install --with-deps chromium`. A suíte aceita o executável PocketBase 0.40.6 em `POCKETBASE_BIN` ou na pasta `apps/pocketbase`. No Windows com Chrome instalado, também é possível definir `QA_CHROME_CHANNEL=chrome`.
 
-O comando `npm run qa` executa lint, tipos, compilação, testes de negócio e homologação entre perfis. Cada execução inicia duas portas temporárias em loopback, cria um banco descartável e gera senhas aleatórias. A saída dos cenários e as capturas de falhas ficam em `.cache/qa-results`. O fluxo de CI usa Windows e Linux.
+O comando `npm run qa` executa lint, tipos, compilação, testes de negócio e homologação entre perfis. Cada execução inicia duas portas temporárias em loopback, cria um banco descartável e gera senhas aleatórias. A saída dos cenários e as capturas de falhas ficam em `.cache/qa-results`. A configuração para Windows e Linux fica em [github-actions.yml](../tools/qa/github-actions.yml). Para ativar a execução remota, um mantenedor com acesso de escrita a workflows deve colocá-la em `.github/workflows/qa.yml`.
 
 ## Operação da rede
 
