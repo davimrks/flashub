@@ -4,6 +4,7 @@ import { AppShell } from '@/components/app-shell';
 import type { WorkspaceData } from '@/lib/workspace-data';
 
 export function PendingApproval({ workspace }: { workspace: WorkspaceData }) {
+	const suspended=workspace.company?.status==='suspended';
 	return (
 		<AppShell company={workspace.company}>
 			<div className="panel mx-auto max-w-xl p-10 text-center">
@@ -11,18 +12,18 @@ export function PendingApproval({ workspace }: { workspace: WorkspaceData }) {
 					<Clock size={26} />
 				</span>
 				<h1 className="text-2xl font-extrabold tracking-tight">
-					Cadastro em análise
+					{suspended ? 'Acesso da operadora suspenso' : 'Cadastro em análise'}
 				</h1>
 				<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-					Recebemos a solicitação de cadastro de{' '}
+					{suspended ? 'Entre em contato com a gestão do Flashub para revisar o acesso desta empresa.' : <>Recebemos a solicitação de cadastro de{' '}
 					<strong className="text-foreground">{workspace.company?.name}</strong>.
 					Nossa administração está validando as informações. Assim que o acesso
 					for liberado, o responsável receberá a confirmação no e-mail cadastrado
-					e este painel ficará disponível.
+					e este painel ficará disponível.</> }
 				</p>
 				<div className="mt-6 flex items-center justify-center gap-2 text-[10px] font-semibold text-muted-foreground">
 					<ShieldCheck size={14} className="text-[#7a952b]" />
-					Validação de documentação e dados da empresa em andamento
+					{suspended ? 'Operações da rede pausadas' : 'Validação de documentação e dados da empresa em andamento'}
 				</div>
 				<Link to="/login" className="btn mt-7">
 					Voltar para o início

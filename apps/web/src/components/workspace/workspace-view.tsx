@@ -15,7 +15,7 @@ import { PendingApproval } from '@/components/workspace/pending-approval';
 import type { WorkspaceData } from '@/lib/workspace-data';
 export function WorkspaceView({module='dashboard',workspace}:{module?:string;workspace:WorkspaceData}) {
  const revalidator=useRevalidator();
- if(workspace.company?.status==='pending')return <PendingApproval workspace={workspace}/>;
+ if(workspace.company && workspace.company.status !== 'active')return <PendingApproval workspace={workspace}/>;
  const section=module==='crm'?<Crm workspace={workspace}/>:module==='segmentos'?<Segments workspace={workspace}/>:module==='campanhas'?<Campaigns workspace={workspace}/>:module==='cupons'?<Coupons workspace={workspace}/>:module==='fidelidade'?<Loyalty workspace={workspace}/>:module==='indicacoes'?<Referrals workspace={workspace}/>:module==='unidades'?<Units workspace={workspace}/>:module==='importacao'?<ImportSessions workspace={workspace}/>:module==='copilot'?<Copilot workspace={workspace}/>:module==='configuracoes'?<Settings workspace={workspace}/>:<Dashboard workspace={workspace}/>;
  return <AppShell company={workspace.company}>{workspace.error&&<div className="error-box mb-5">{workspace.error} <button className="ml-2 font-bold underline" onClick={()=>revalidator.revalidate()}>Tentar novamente</button></div>}{section}</AppShell>;
 }

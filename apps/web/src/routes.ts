@@ -6,6 +6,7 @@ export default [
 	route('cadastro-empresa', 'routes/company-signup.tsx'),
 	route('app/:module?', 'routes/workspace.tsx'),
 	route('motorista', 'routes/driver.tsx'),
+	route('comercio', 'routes/merchant.tsx'),
 	route('admin', 'routes/admin.tsx'),
 	route('api/integrated-ai/stream', 'routes/api.integrated-ai.stream.ts'),
 	route('api/map/config', 'routes/api.map.config.ts'),

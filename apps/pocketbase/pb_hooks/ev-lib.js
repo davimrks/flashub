@@ -85,6 +85,12 @@ module.exports = {
       const movement=make('points',{company:w.getString('company'),wallet:w.id,session,amount,key,reason,expires:days?new Date(Date.now()+days*86400000).toISOString():''});patch(w,{balance:w.getFloat('balance')+amount});audit('pontos.concedidos',movement);if(driver.getString('user'))make('notifications',{company:driver.getString('company'),user:driver.getString('user'),title:'Você recebeu pontos',body:amount+' pontos · '+reason,read:false});
     };
     const validateRel=(name,id)=>{if(id)owned(name,id);return id||'';};
+    const merchantActions = ['merchant_access','merchant_desk','merchant_lookup','merchant_consume','merchant_settle'];
+    if(merchantActions.includes(action)){
+      const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
+      return require(__hooks+'/merchant.js').execute(action,d,{actor,role,list,first,find,make,patch,fail,audit,clean,today,app});
+    }
+    if(role==='merchant') throw new ForbiddenError('Use o painel de balcão para operar sua loja.');
     if(action==='achievements_status') {return syncAchievements(app,actor.id);}
     if(action==='notifications_read') {list('notifications','user = {:u} && read = false',{u:actor.id}).forEach(n=>patch(n,{read:true}));return {ok:true};}
     const { catalog, vehicleName } = require(__hooks + '/progression.js');
@@ -109,6 +115,7 @@ module.exports = {
       operator();
       const reward=owned('rewards',d.id);
       const offer=first('hub_offers','reward={:r}',{r:reward.id});
+      if(offer&&!isAdmin)throw new ForbiddenError('A gestão administra as ofertas de parceiros.');
       if(first('redemptions','reward={:r}',{r:reward.id})){
         patch(reward,{status:'inactive'});
         audit('beneficio.arquivado',reward);
@@ -123,6 +130,7 @@ module.exports = {
       if(!isAdmin)throw new ForbiddenError('Somente a administração pode remover parceiros.');
       const merchant=find('hub_merchants',d.id);
       if(first('hub_offers','merchant={:m}',{m:merchant.id}))fail('Remova as ofertas deste parceiro primeiro. Se há vales emitidos, pause o comércio para preservar o histórico.');
+      if(first('hub_merchant_staff','merchant={:m}',{m:merchant.id}))fail('Pause o comércio para preservar os vínculos de acesso.');
       audit('comercio.excluido',merchant);
       app.delete(merchant);
       return {ok:true};
@@ -204,7 +212,7 @@ module.exports = {
       if(!['lime','sky','sun','iris'].includes(theme)||photo.length>180000||(photo&&!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(photo)))fail('Revise o estilo e a foto.');
       if(!Number.isSafeInteger(num(d.points))||!Number.isSafeInteger(num(d.stock))||num(d.stock)<1)fail('Informe pontos inteiros e estoque positivo.');
       const r=make('rewards',{station_id:station.id,company:p.getString('company'),program:p.id,name:clean(d.name),description:clean(d.description),points_cost:num(d.points),cost:num(d.cost),stock:num(d.stock),financier:clean(d.financier)||m.getString('name'),status:'active'});
-      const o=make('hub_offers',{reward:r.id,merchant:m.id,terms,until,theme,photo});
+      const o=make('hub_offers',{reward:r.id,merchant:m.id,terms,until,theme,photo,settle:d.settle==='on'||d.settle===true});
       audit('beneficio.criado',o,{station:station.id,reward:r.id});return {id:o.id};
     }
     if(action==='garage_save'){
@@ -478,7 +486,7 @@ module.exports = {
         const o=first('hub_offers','reward={:r}',{r:r.id});
         if(!o||!validateOffer(r,o,find('hub_merchants',o.getString('merchant')),find('map_stations',d.station)))fail('Benefício expirado ou parceiro indisponível.');
         const partner=find('hub_merchants',o.getString('merchant')),point=find('map_stations',d.station);
-        receipt={station_id:point.id,offer_place:[point.getString('name'),point.getString('address'),partner.getString('name'),partner.getString('address')].filter(Boolean).join(' · '),offer_terms:o.getString('terms')};
+        receipt={station_id:point.id,merchant_id:partner.id,offer_until:o.getString('until'),offer_financier:r.getString('financier'),offer_settle:o.getBool('settle'),offer_place:[point.getString('name'),point.getString('address'),partner.getString('name'),partner.getString('address')].filter(Boolean).join(' · '),offer_terms:o.getString('terms')};
         if(Number(d.points)!==r.getInt('points_cost'))fail('O valor mudou. Confira o benefício novamente.');
       }
       expire(w);const cost=r.getInt('points_cost');if(r.getString('status')!=='active'||r.getInt('stock')<1)fail('Recompensa indisponível.');if(w.getFloat('balance')<cost)fail('Saldo de pontos insuficiente.');
@@ -502,6 +510,7 @@ module.exports = {
       const r=d.id?patch(find('achievements',d.id),data):make('achievements',data);audit('conquista.salva',r);return {ok:true,id:r.id};
     }
     if(action==='user_update') {
+      if(isAdmin&&find('users',d.id).getString('role')==='merchant')fail('Gerencie o acesso do atendente em Benefícios.');
       if(!isAdmin)throw new ForbiddenError('Acesso exclusivo da administração.');const u=find('users',d.id);if(d.email&&clean(d.email).toLowerCase()!==u.getString('email').toLowerCase())fail('A alteração de e-mail exige confirmação pelo titular e não está disponível neste formulário.');if(!['driver','operator','admin'].includes(d.role))fail('Perfil inválido.');if(u.id===actor.id&&d.role!=='admin')fail('Você não pode remover seu próprio acesso administrativo.');if(d.role==='operator')find('companies',d.company);
       patch(u,{name:clean(d.name),role:d.role,company:d.role==='operator'?d.company:''});list('memberships','user = {:u}',{u:u.id}).forEach(m=>app.delete(m));if(d.role==='operator')make('memberships',{company:d.company,user:u.id,role:'owner'});audit('usuario.atualizado',u);return {ok:true};
     }
@@ -543,8 +552,8 @@ module.exports = {
     if(action==='campaign_status') {const r=owned('campaigns',d.id);if(!['paused','active','ended'].includes(d.status))fail('Status inválido.');patch(r,{status:d.status});audit('campanha.'+d.status,r);return {ok:true};}
     if(action==='coupon_create') {const cp=owned('campaigns',d.campaign);const code=(clean(d.code)||'EV-'+$security.randomString(8)).toUpperCase();if(!/^[A-Z0-9-]{3,40}$/.test(code))fail('O código deve ter 3 a 40 letras, números ou hífens.');const r=make('coupons',{company:cid,campaign:cp.id,code,expires:d.expires?new Date(d.expires).toISOString():cp.getString('ends'),limit:num(d.limit),uses:0,status:'active'});audit('cupom.criado',r);return {ok:true,code};}
     if(action==='program_save') {let r=isAdmin&&d.id?find('programs',d.id):isAdmin&&d.scope==='general'?first('programs','scope = "general"'):first('programs','company = {:c} && scope = "operator"',{c:cid});if(!r)fail('Programa não encontrado.');patch(r,{name:clean(d.name)||r.getString('name'),points_per_kwh:num(d.points_per_kwh),validity_days:num(d.validity_days),referral_points:num(d.referral_points),tiers:clean(d.tiers),status:d.status||'active'});audit('programa.configurado',r);return {ok:true};}
-    if(action==='reward_save') {const p=find('programs',d.program);if(!isAdmin&&p.getString('company')!==cid)throw new ForbiddenError('Programa não autorizado.');if(!clean(d.name)||!clean(d.financier))fail('Nome e financiador são obrigatórios.');const data={company:p.getString('company'),program:p.id,name:clean(d.name),description:clean(d.description),points_cost:Math.ceil(num(d.points_cost)),cost:num(d.cost),stock:Math.floor(num(d.stock)),financier:clean(d.financier),status:d.status||'active'};const prev=d.id?owned('rewards',d.id):null;if(prev&&prev.getString('station_id'))fail('Use a gestão de benefícios locais.');if(prev&&prev.getString('program')!==p.id)fail('O programa de uma recompensa existente não pode ser alterado.');const r=prev?patch(prev,data):make('rewards',data);audit('recompensa.salva',r);return {ok:true};}
-    if(action==='redemption_status') {const r=owned('redemptions',d.id);if(r.getString('status')!=='available')fail('Este resgate já foi processado.');if(d.status==='used'){if(r.getString('station_id')&&r.getString('station_id')!==d.station)fail('Confirme o eletroposto correto.');patch(r,{status:'used'});}else if(d.status==='reversed'){const w=find('wallets',r.getString('wallet'));make('points',{company:w.getString('company'),wallet:w.id,amount:r.getInt('points_cost'),key:'reversal:'+r.id,reason:'Estorno de resgate'});patch(w,{balance:w.getFloat('balance')+r.getInt('points_cost')});const reward=find('rewards',r.getString('reward'));patch(reward,{stock:reward.getInt('stock')+1});patch(r,{status:'reversed'});}else fail('Status inválido.');audit('resgate.'+d.status,r);return {ok:true};}
+    if(action==='reward_save') {if(d.id&&!isAdmin&&first('hub_offers','reward={:r}',{r:d.id}))throw new ForbiddenError('A gestão administra as ofertas de parceiros.');const p=find('programs',d.program);if(!isAdmin&&p.getString('company')!==cid)throw new ForbiddenError('Programa não autorizado.');if(!clean(d.name)||!clean(d.financier))fail('Nome e financiador são obrigatórios.');const data={company:p.getString('company'),program:p.id,name:clean(d.name),description:clean(d.description),points_cost:Math.ceil(num(d.points_cost)),cost:num(d.cost),stock:Math.floor(num(d.stock)),financier:clean(d.financier),status:d.status||'active'};const prev=d.id?owned('rewards',d.id):null;if(prev&&prev.getString('station_id'))fail('Use a gestão de benefícios locais.');if(prev&&prev.getString('program')!==p.id)fail('O programa de uma recompensa existente não pode ser alterado.');const r=prev?patch(prev,data):make('rewards',data);audit('recompensa.salva',r);return {ok:true};}
+    if(action==='redemption_status') {operator();const r=owned('redemptions',d.id);if(r.getString('merchant_id') && !isAdmin)throw new ForbiddenError('Use o balcão do comércio ou encaminhe à gestão.');if(r.getString('status')!=='available')fail('Este resgate já foi processado.');if(d.status==='used'){if(r.getString('station_id')&&r.getString('station_id')!==d.station)fail('Confirme o eletroposto correto.');if(r.getString('offer_until')&&r.getString('offer_until')<today())fail('Vale vencido.');patch(r,{status:'used',settlement:r.getBool('offer_settle')?'pending':''});}else if(d.status==='reversed'){const w=find('wallets',r.getString('wallet'));make('points',{company:w.getString('company'),wallet:w.id,amount:r.getInt('points_cost'),key:'reversal:'+r.id,reason:'Estorno de resgate'});patch(w,{balance:w.getFloat('balance')+r.getInt('points_cost')});const reward=find('rewards',r.getString('reward'));patch(reward,{stock:reward.getInt('stock')+1});patch(r,{status:'reversed'});}else fail('Status inválido.');audit('resgate.'+d.status,r);return {ok:true};}
     if(action==='referral_reject') {const r=owned('referrals',d.id);if(r.getString('status')!=='pending')fail('Indicação já processada.');patch(r,{status:'rejected'});audit('indicacao.rejeitada',r);return {ok:true};}
     if(action==='import_sessions') {
       if(!Array.isArray(d.rows)||d.rows.length<1||d.rows.length>500)fail('Importe de 1 a 500 linhas por arquivo.');let imported=0,duplicates=0,unmatched=0;const affectedUsers={};

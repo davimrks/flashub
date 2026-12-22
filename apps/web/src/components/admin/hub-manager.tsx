@@ -1,3 +1,4 @@
+import { MerchantDesk } from '../merchant-desk';
 import {useState,type FormEvent} from 'react';
 import {useRevalidator} from 'react-router';
 import {evAction,errorText,type EvRecord} from '@/lib/ev';
@@ -60,9 +61,11 @@ export function HubManager({r}:{r:Record<string,EvRecord[]>}){
  <label>Regras de uso<textarea name="terms" required maxLength={800} placeholder="Horários, restrições, validade do código e como apresentar no balcão"/></label>
  <label>Quem financia<input name="financier" placeholder="Padrão do comércio parceiro"/></label>
  <label>Custo por resgate (R$)<input name="cost" type="number" step="0.01" min="0" defaultValue="0"/></label>
+ <label><span><input type="checkbox" name="settle"/> Tem repasse contratado por vale utilizado</span></label>
  <button className="btn btn-primary">Publicar benefício neste ponto</button>
  </form></section></div>}
  </fieldset>
+ <section><h2>Balcão e acessos</h2><MerchantDesk manage/></section>
  {(error||hub.error||msg)&&<p className={error||hub.error?'error-box':'success-box'} role="status">{error||hub.error||msg}</p>}
  </div>
 }

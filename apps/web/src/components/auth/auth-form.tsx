@@ -53,7 +53,9 @@ export function AuthForm() {
 				await login(email, String(v.password));
 				const user = pb.authStore.record;
 				navigate(
-					requested?.startsWith('/convite/')
+					user?.role === 'merchant'
+						? '/comercio'
+						: requested?.startsWith('/convite/')
 						? requested
 						: user?.role === 'admin'
 							? '/admin'

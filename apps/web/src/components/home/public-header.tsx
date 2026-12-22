@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/use-auth';
 export function PublicHeader() {
 	const { user } = useAuth();
 	const destination =
-		user?.role === 'admin' ? '/admin' : user?.role === 'operator' ? '/app/dashboard' : '/motorista';
+		user?.role === 'merchant' ? '/comercio' : user?.role === 'admin' ? '/admin' : user?.role === 'operator' ? '/app/dashboard' : '/motorista';
 	return (
 		<header className="public-header">
 			<Link to="/" aria-label="Flashub — início">

@@ -12,10 +12,11 @@ export async function loadWorkspace():Promise<WorkspaceData> {
  const user=(refreshed?.record||initial) as EvRecord;
  if(!pb.authStore.isValid)throw redirect('/login');
  if(user.role==='admin')throw redirect('/admin');
+ if(user.role==='merchant')throw redirect('/comercio');
  if(user.role!=='operator')throw redirect('/motorista');
  const data=blankWorkspace();data.user=user;data.now=Date.now();
  if(user.company)data.company=await pb.collection('companies').getOne<EvRecord>(user.company);
- if(data.company&&data.company.status==='pending')return data;
+ if(data.company && data.company.status !== 'active')return data;
  if(!user.company){data.error='Sua conta ainda não está vinculada a um operador. Solicite a associação à administração.';return data;}
  try {
  const rows=await Promise.all(workspaceCollections.map(c=>pb.collection(c).getFullList<EvRecord>({sort:'-created'})));
@@ -24,7 +25,9 @@ export async function loadWorkspace():Promise<WorkspaceData> {
  return data;
 }
 export async function loadDriver():Promise<WorkspaceData> {
- const initial=requireAuth() as EvRecord;const refreshed=await pb.collection('users').authRefresh().catch(()=>null);const user=(refreshed?.record||initial) as EvRecord;const data=blankWorkspace();data.user=user;data.now=Date.now();
+ const initial=requireAuth() as EvRecord;const refreshed=await pb.collection('users').authRefresh().catch(()=>null);const user=(refreshed?.record||initial) as EvRecord;
+ if(user.role==='merchant')throw redirect('/comercio');
+ const data=blankWorkspace();data.user=user;data.now=Date.now();
  try {if(user.verified)await evAction('enroll');
  const names=['drivers','sessions','campaigns','coupons','programs','wallets','points','rewards','redemptions','referrals','participations','missions','notifications'];
  const vehicle=user.role==='driver'?evAction('vehicle_get').then(result=>!result.vehicle).catch(()=>undefined):undefined;
