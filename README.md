@@ -4,21 +4,23 @@
 
 O Flashub conecta a recarga de um motorista aos programas das operadoras e aos benefícios de parceiros próximos ao eletroposto. Com a mesma conta, o motorista pode acompanhar os gastos em energia, consultar saldos por rede, disputar rankings e personalizar uma garagem virtual.
 
-**Estágio do produto** · MVP em desenvolvimento com demonstração local. O fluxo mais completo é o do motorista. **Os acessos de comerciante, operadora e gestão ainda precisam ser entregues como experiências operacionais completas.** Há telas internas e regras de servidor reutilizáveis para os dois últimos. O repositório público contém código, migrações, documentação e recursos visuais. As contas, credenciais, sessões de teste e a base local ficam fora do Git.
+**Estágio do produto** · MVP com áreas de motorista, balcão de comércio, operadora e gestão. A homologação usa contas e transações sintéticas. O piloto com parceiros precisa validar a entrega de e-mails, a integração das recargas e a conciliação financeira.
 
 [Perfis](#perfis-e-acessos) · [Motorista](#jornada-do-motorista) · [Regras](#regras-de-negócio) · [Instalação](#como-rodar-no-windows) · [Testes](#validação) · [Próximas entregas](#próximas-entregas)
 
 ## Perfis e acessos
 
+Consulte a [auditoria visual](docs/auditoria-visual-flashub.md) e o [roteiro de homologação entre perfis](docs/homologacao-operacional.md).
+
 | Perfil | Entrada local | Implementação atual | O que ainda precisa ser entregue |
 | --- | --- | --- | --- |
 | Visitante | [Página inicial](http://127.0.0.1:13001/) e [login](http://127.0.0.1:13001/login) | Apresentação, escolha de perfil, cadastro, autenticação, recuperação de senha e links de convite | Homologar e-mails e jornada de entrada em ambiente publicado |
 | Motorista | [Área do motorista](http://127.0.0.1:13001/motorista) | Mapa, veículo, programas, extratos, benefícios, rankings e perfil | Validar integrações, resgates e premiações com parceiros reais |
-| Comerciante | Sem portal próprio | O gestor pode cadastrar o estabelecimento e vincular ofertas a pontos específicos | Construir acesso, permissões, painel, validação de vouchers e acompanhamento financeiro |
+| Comerciante | [Balcão](http://127.0.0.1:13001/comercio) | Acesso por loja, consulta e baixa de vales, estoque e relatório de repasses contratados | Homologar convites, rotina de caixa e repasses com o parceiro |
 | Operadora | [Solicitação de cadastro](http://127.0.0.1:13001/cadastro-empresa) e [painel atual](http://127.0.0.1:13001/app) | Estrutura de empresa, CRM, campanhas, fidelidade, unidades e sessões | Completar o acesso de ponta a ponta, integração com a rede, equipe, suporte e conciliação |
 | Gestão Flashub | [Administração atual](http://127.0.0.1:13001/admin) | Administração de cadastros, parâmetros, premiações e auditoria | Completar governança, permissões por função, operação financeira e controle de exceções |
 
-As rotas exigem uma sessão com permissões compatíveis. Hoje o modelo de usuários prevê `driver`, `operator` e `admin`. O comerciante é um cadastro de negócio. Não existe papel de usuário independente para ele. O superusuário técnico do PocketBase é separado do administrador do Flashub.
+As rotas exigem uma sessão com permissões compatíveis. Os papéis são `driver`, `merchant`, `operator` e `admin`. A gestão concede o acesso de cada atendente às lojas que ele atende. O superusuário técnico do PocketBase é separado do administrador do Flashub. Consulte o [guia de operação do comércio](docs/operacao-do-comercio.md).
 
 ## Jornada do motorista
 
@@ -230,7 +232,7 @@ A ordem abaixo é uma proposta de implementação. As linhas descrevem trabalho 
 | --- | --- | --- |
 | P0 | **Gestão Flashub** | Aprovar e suspender parceiros, administrar equipes e permissões, revisar vínculos e acompanhar exceções com trilha de auditoria. Testar tentativas de acesso entre empresas. |
 | P0 | **Acesso da operadora** | Completar cadastro, entrada, recuperação de acesso e gestão da equipe. Homologar uma rede real desde a sessão até a conferência de pontos, duplicatas, cancelamentos e divergências. |
-| P0 | **Acesso do comerciante** | Criar papel e portal próprios. Permitir ao parceiro gerenciar apenas suas lojas, pontos e ofertas, validar código ou QR uma única vez, acompanhar estoque, histórico e repasses. |
+| P0 | **Piloto do comerciante** | Validar convites pelo provedor de e-mail, atendimento no dispositivo usado pela loja e conferência do primeiro repasse contratado. |
 | P0 | **Operação segura do piloto** | Separar demonstração e produção, publicar com domínio e HTTPS, validar e-mails, consentimentos e privacidade, testar restauração de backup, alertas e atendimento a incidentes. |
 | P1 | **Integração e conciliação** | Homologar conectores com dados reais, monitorar atualização de disponibilidade e preços, tratar falhas de sincronização e conciliar créditos, custos, resgates e repasses. |
 | P1 | **Prêmios em dinheiro** | Validar veículo e elegibilidade, tratar fraude, empates e contestação, aprovar resultado, registrar pagamento e conciliar o desembolso antes de oferecer prêmios reais. |
