@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, BatteryCharging, Check, Gift, MapPin, PlugZap, Wallet, Zap } from 'lucide-react';
+import { ArrowUpRight, Coffee, Gift, MapPin, Zap } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const stations = [
-	{ name: 'Ponto Alameda', connector: 'CCS2', power: '120 kW', x: 32, y: 41 },
-	{ name: 'Ponto Central', connector: 'Tipo 2', power: '22 kW', x: 69, y: 65 },
+	{ name: 'Alameda', connector: 'CCS2', power: 120, x: 35, y: 30 },
+	{ name: 'Parque Central', connector: 'Tipo 2', power: 22, x: 74, y: 52 },
+	{ name: 'Centro', connector: 'CCS2', power: 60, x: 20, y: 61 },
 ];
 
 function MapDemo() {
@@ -13,62 +14,70 @@ function MapDemo() {
 	const station = stations[active];
 	return (
 		<div className="discovery-map">
-			<div className="discovery-streets" aria-hidden="true">
-				<i />
-				<i />
-				<i />
-			</div>
+			<svg aria-hidden="true" viewBox="0 0 500 400" preserveAspectRatio="none">
+				<defs>
+					<pattern
+						id="blocks"
+						width="96"
+						height="76"
+						patternUnits="userSpaceOnUse"
+						patternTransform="rotate(-26)"
+					>
+						<rect width="96" height="76" fill="#334641" />
+						{[0, 1, 2, 3, 4, 5].map((i) => (
+							<rect
+								key={i}
+								x={3 + (i % 3) * 31}
+								y={3 + Math.floor(i / 3) * 37}
+								width="27"
+								height="33"
+								rx="3"
+								fill="#192927"
+							/>
+						))}
+					</pattern>
+				</defs>
+				<rect width="500" height="400" fill="url(#blocks)" />
+				<path d="M340 -40Q240 100 375 117T543 380" stroke="#2c5661" strokeWidth="42" fill="none" />
+				<path d="M0 74 74 36 122 130 0 186Z M382 292 480 245 536 396H433Z" fill="#244b35" />
+				<path
+					d="M-5 206 475 -26M30 -18 182 286Q240 358 520 207M166 -10 380 410M70 410 520 6"
+					fill="none"
+					stroke="#53645e"
+					strokeWidth="7"
+				/>
+				<path
+					key={active}
+					className="route-ink"
+					d={
+						['M0 205L160 128L175 120', 'M0 205L190 113L230 189L320 164L370 208', 'M0 205L65 174L100 244'][
+							active
+						]
+					}
+					pathLength="1"
+					fill="none"
+					stroke="#d0fa64"
+					strokeWidth="4"
+				/>
+			</svg>
 			{stations.map((point, index) => (
 				<button
-					key={point.name}
-					type="button"
 					className="discovery-pin"
+					key={point.name}
 					style={{ left: point.x + '%', top: point.y + '%' }}
 					aria-pressed={index === active}
-					aria-label={point.name + ' · ' + point.power}
+					aria-label={point.name + ' · ' + point.power + ' kW'}
 					onClick={() => select(index)}
 				>
-					<Zap size={15} fill="currentColor" aria-hidden="true" />
+					{point.power}
 				</button>
 			))}
-			<div className="discovery-map-detail" aria-live="polite">
+			<div className="station-readout" aria-live="polite">
+				<MapPin size={19} />
 				<b>{station.name}</b>
 				<span>
-					<BatteryCharging size={17} aria-hidden="true" />
-					{station.power}
-					<i />
-					{station.connector}
+					{station.power} kW · {station.connector}
 				</span>
-			</div>
-		</div>
-	);
-}
-
-function PointsDemo() {
-	const [wallet, select] = useState<'general' | 'operator'>('general');
-	return (
-		<div className="discovery-points">
-			<div className="discovery-switch" role="group" aria-label="Carteiras da demonstração">
-				<button type="button" aria-pressed={wallet === 'general'} onClick={() => select('general')}>
-					Saldo geral
-				</button>
-				<button type="button" aria-pressed={wallet === 'operator'} onClick={() => select('operator')}>
-					Por operadora
-				</button>
-			</div>
-			<div className="discovery-wallet" data-network={wallet === 'operator'} aria-live="polite">
-				<div>
-					<Zap size={21} aria-hidden="true" />
-					<b>{wallet === 'general' ? 'Flashub Rewards' : 'Programa da operadora'}</b>
-				</div>
-				<strong>
-					{wallet === 'general' ? '280' : '75'} <small>pontos</small>
-				</strong>
-			</div>
-			<div className="discovery-movement">
-				<Check size={18} aria-hidden="true" />
-				<span>Recarga confirmada</span>
-				<b>{wallet === 'general' ? '+36 pts' : '+18 pts'}</b>
 			</div>
 		</div>
 	);
@@ -76,110 +85,184 @@ function PointsDemo() {
 
 const offers = [
 	{
-		label: 'Personalize o perfil',
-		detail: 'Capas, emblemas e iluminação da Garagem.',
-		icon: Zap,
+		label: 'Café no eletroposto',
+		kind: 'Comércio parceiro',
+		detail: 'Disponível apenas na estação da oferta.',
+		cost: 20,
+		icon: Coffee,
+	},
+	{
+		label: 'Capa para a garagem',
 		kind: 'Flashub Rewards',
+		detail: 'Use o saldo geral para personalizar o perfil.',
+		cost: 60,
+		icon: Zap,
 	},
 	{
-		label: 'Aproveite uma vantagem da rede',
-		detail: 'Ofertas vinculadas ao programa da operadora.',
-		icon: Gift,
+		label: 'Desconto na recarga',
 		kind: 'Operadora',
-	},
-	{
-		label: 'Descubra comércios parceiros',
-		detail: 'Benefícios disponíveis no eletroposto escolhido.',
-		icon: MapPin,
-		kind: 'No eletroposto',
+		detail: 'Use o saldo da rede participante.',
+		cost: 80,
+		icon: Gift,
 	},
 ];
 
-function BenefitsDemo() {
+function BenefitDemo({ energy }: { energy: number }) {
+	const [index, choose] = useState(0);
+	const { label, kind, detail, cost, icon: Icon } = offers[index];
 	return (
-		<ul className="discovery-offers">
-			{offers.map(({ label, detail, kind, icon: Icon }) => (
-				<li key={kind}>
-					<Icon size={21} aria-hidden="true" />
-					<div>
-						<small>{kind}</small>
-						<b>{label}</b>
-						<p>{detail}</p>
-					</div>
-				</li>
-			))}
-		</ul>
+		<div className="offer-preview">
+			<div className="offer-ticket" key={label} aria-live="polite">
+				<Icon size={38} strokeWidth={1.5} />
+				<small>{kind}</small>
+				<strong>{label}</strong>
+				<p>{detail}</p>
+				<div>
+					<b>{cost} pts</b>
+					<span>
+						{energy >= cost
+							? 'Saldo suficiente'
+							: cost - energy === 1
+								? 'Falta 1 pt'
+								: 'Faltam ' + (cost - energy) + ' pts'}
+					</span>
+				</div>
+			</div>
+			<div className="demo-options">
+				{offers.map((item, i) => (
+					<button key={item.kind} aria-pressed={i === index} onClick={() => choose(i)}>
+						{['Comércio', 'Flashub', 'Rede'][i]}
+					</button>
+				))}
+			</div>
+		</div>
 	);
 }
 
-const sections = [
+function WalletDemo({ energy, onEnergy }: { energy: number; onEnergy: (value: number) => void }) {
+	const [general, setGeneral] = useState(true);
+	return (
+		<div className="wallet-preview">
+			<div className="demo-options">
+				<button aria-pressed={general} onClick={() => setGeneral(true)}>
+					Saldo geral
+				</button>
+				<button aria-pressed={!general} onClick={() => setGeneral(false)}>
+					Por operadora
+				</button>
+			</div>
+			<div className="demo-wallet" data-network={!general}>
+				<b>
+					<Zap size={19} fill="currentColor" />
+					{general ? 'Flashub Rewards' : 'Programa da rede'}
+				</b>
+				<strong>
+					{energy} <small>{energy === 1 ? 'ponto' : 'pontos'}</small>
+				</strong>
+			</div>
+			<label>
+				Energia da recarga <output>{energy} kWh</output>
+				<input type="range" min="1" max="100" value={energy} onChange={(e) => onEnergy(+e.target.value)} />
+			</label>
+			<p>Simulação de 1 ponto por kWh em cada carteira.</p>
+		</div>
+	);
+}
+
+export const sections = [
 	{
 		id: 'mapa',
-		label: 'Mapa',
-		icon: MapPin,
-		title: 'Escolha onde recarregar.',
-		copy: 'Compare conectores, potência, horários e preços cadastrados. Toque nos pinos para experimentar.',
+		label: 'Encontrar uma estação',
+		short: 'Mapa',
+		title: 'Onde você',
+		accent: 'vai parar?',
+		copy: 'Toque nos pinos para comparar potência e conector. No mapa do Flashub, filtre também por rede, preço e horário.',
 		action: 'Abrir mapa',
-		demo: MapDemo,
 	},
 	{
 		id: 'programas',
-		label: 'Pontos',
-		icon: Wallet,
-		title: 'Acompanhe seus pontos.',
-		copy: 'Veja pontos de recargas elegíveis, saldo geral e carteiras das operadoras. Consulte entradas e saídas no extrato.',
+		label: 'Simular os pontos',
+		short: 'Pontos',
+		title: 'Energia vira',
+		accent: 'pontos.',
+		copy: 'Ajuste os kWh para simular uma recarga confirmada. Cada programa tem sua própria regra de pontuação e validade.',
 		action: 'Ver programas',
-		demo: PointsDemo,
 	},
 	{
 		id: 'beneficios',
-		label: 'Benefícios',
-		icon: Gift,
-		title: 'Use o seu saldo.',
-		copy: 'Encontre ofertas de redes, vantagens de comércios no ponto de recarga e personalizações para o seu perfil.',
+		label: 'Explorar benefícios',
+		short: 'Benefícios',
+		title: 'Uma pausa',
+		accent: 'para o café?',
+		copy: 'Veja o que cabe no saldo da simulação. Na sua conta, escolha a estação para descobrir os parceiros locais ou consulte as ofertas da sua rede.',
 		action: 'Ver benefícios',
-		demo: BenefitsDemo,
 	},
-] as const;
+];
 
 export function seekChapter(id: string) {
 	const track = document.getElementById('charge-track');
 	if (!track) return;
-	const distance = track.offsetHeight - track.children[0].clientHeight;
-	const fraction = sections.findIndex((section) => section.id === id) / (sections.length - 1);
-	window.scrollBy({ top: track.getBoundingClientRect().top - 24 + distance * fraction, behavior: 'instant' });
+	const suite = track.children[0] as HTMLElement;
+	const offset = track.classList.contains('guided') ? parseFloat(getComputedStyle(suite).top) : 16;
+	const ratio = (sections.findIndex((s) => s.id === id) + 0.5) / sections.length;
+	window.scrollBy({
+		top: track.getBoundingClientRect().top - offset + (track.offsetHeight - suite.offsetHeight) * ratio,
+		behavior: 'instant',
+	});
 }
 
 export function Discover({
 	signedIn,
 	stage,
 	onStage,
+	energy,
+	onEnergy,
 }: {
 	signedIn: boolean;
 	stage: string;
 	onStage: (value: string) => void;
+	energy: number;
+	onEnergy: (value: number) => void;
 }) {
 	const track = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		const node = track.current!;
 		const suite = node.children[0] as HTMLElement;
 		const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-		function layout() {
-			node.classList.toggle('guided', motion.matches && suite.offsetHeight + 80 < window.innerHeight);
-		}
+		let top = 0;
+		let previous = '';
 		function follow() {
 			if (!node.classList.contains('guided')) return;
+			const offset = top - node.getBoundingClientRect().top;
 			const distance = node.offsetHeight - suite.offsetHeight;
-			const offset = 24 - node.getBoundingClientRect().top;
 			if (offset < -window.innerHeight || offset > distance + suite.offsetHeight) return;
-			const progress = Math.max(0, Math.min(1, offset / distance));
+			const progress = Math.min(1, Math.max(0, offset / distance));
+			const chapter = progress * sections.length;
+			const index = Math.min(sections.length - 1, Math.floor(chapter));
+			const current = sections[index].id;
+			if (previous !== current) {
+				previous = current;
+				onStage(current);
+			}
+			// Ease the copy out in the last fifth of a chapter, then bring the next one in.
+			const shift = chapter - index;
+			const fade =
+				(index === 0 && shift < 0.5) || (index === sections.length - 1 && shift > 0.5)
+					? 0
+					: Math.sign(0.5 - shift) * Math.max(0, Math.abs(shift - 0.5) * 5 - 1.5);
 			suite.style.setProperty('--charge', String(progress));
-			onStage(sections[Math.round(progress * (sections.length - 1))].id);
+			suite.style.setProperty('--slide', String(fade));
+		}
+		function layout() {
+			top = Math.max(8, (window.innerHeight - suite.offsetHeight) / 2);
+			previous = '';
+			node.classList.toggle('guided', motion.matches && suite.offsetHeight + 16 <= window.innerHeight);
+			suite.style.top = top + 'px';
+			follow();
 		}
 		const observer = new ResizeObserver(layout);
 		observer.observe(suite);
 		layout();
-		follow();
 		window.addEventListener('resize', layout);
 		window.addEventListener('scroll', follow, { passive: true });
 		motion.addEventListener('change', layout);
@@ -191,15 +274,7 @@ export function Discover({
 		};
 	}, [onStage]);
 	return (
-		<section className="flashub-section discovery" id="motoristas" aria-labelledby="discovery-title">
-			<div className="section-intro">
-				<h2 id="discovery-title">
-					Da próxima recarga
-					<br />
-					ao próximo benefício.
-				</h2>
-				<p>Explore como o Flashub ajuda antes, durante e depois de carregar.</p>
-			</div>
+		<section className="story-width discovery" id="motoristas" aria-label="Como funciona para motoristas">
 			<div ref={track} id="charge-track">
 				<Tabs
 					value={stage}
@@ -210,34 +285,43 @@ export function Discover({
 					className="discovery-suite"
 				>
 					<TabsList className="discovery-tabs" aria-label="Experimente o Flashub">
-						{sections.map(({ id, label, icon: Icon }) => (
+						{sections.map(({ id, short }, i) => (
 							<TabsTrigger key={id} value={id}>
-								<Icon size={17} aria-hidden="true" />
-								{label}
+								<small>0{i + 1}</small>
+								{short}
 							</TabsTrigger>
 						))}
 					</TabsList>
-					{sections.map(({ id, title, copy, action, demo: Demo }) => {
+					{sections.map(({ id, title, accent, copy, action }) => {
 						const to = '/motorista?aba=' + id;
 						return (
 							<TabsContent forceMount key={id} value={id} className="discovery-content">
 								<div className="discovery-copy">
-									<h3>{title}</h3>
+									<h2>
+										{title}
+										<br />
+										<em>{accent}</em>
+									</h2>
 									<p>{copy}</p>
 									<Link
 										className="flashub-text-link"
 										to={signedIn ? to : '/login?next=' + encodeURIComponent(to)}
 									>
 										{action}
-										<ArrowRight size={17} aria-hidden="true" />
+										<ArrowUpRight size={19} />
 									</Link>
 								</div>
 								<figure className="discovery-stage">
 									<figcaption>
-										<PlugZap size={14} aria-hidden="true" />
-										Demonstração
+										Demonstração · {id === 'mapa' ? 'Estações fictícias' : energy + ' kWh'}
 									</figcaption>
-									<Demo />
+									{id === 'mapa' ? (
+										<MapDemo />
+									) : id === 'programas' ? (
+										<WalletDemo energy={energy} onEnergy={onEnergy} />
+									) : (
+										<BenefitDemo energy={energy} />
+									)}
 								</figure>
 							</TabsContent>
 						);
