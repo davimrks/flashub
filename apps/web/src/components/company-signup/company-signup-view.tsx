@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Building2, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Building2, CheckCircle2, Sparkles } from 'lucide-react';
 import { LoginEnergy } from '@/components/auth/login-energy';
-import { Brand } from '@/components/brand';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
 import { errorText } from '@/lib/ev';
@@ -40,36 +39,9 @@ export function CompanySignupView() {
 	});
 
 	return (
-		<div className="auth-wrap">
-			<section className="auth-art night-art">
-				<div className="auth-art-content">
-					<Link to="/">
-						<Brand />
-					</Link>
-				</div>
+		<div className="auth-wrap access-page">
+			<section className="auth-art night-art login-symbol" aria-label="Flashub">
 				<LoginEnergy />
-				<div className="auth-art-content pb-6">
-					<span className="eyebrow !text-[#d4ee88]">CADASTRO DE OPERADOR</span>
-					<h1 className="mt-5 max-w-[460px] text-[40px] font-extrabold leading-[1.18] tracking-[-.05em]">
-						Sua rede no <span className="text-[#d4ee88]">centro</span> da inteligência comercial.
-					</h1>
-					<p className="mt-5 max-w-[360px] text-sm leading-relaxed text-[#c4ccd0]">
-						Cadastre sua empresa de eletropostos. Após aprovação, você acessa CRM, campanhas, fidelidade e relatórios em um só lugar.
-					</p>
-					<ul className="mt-7 space-y-3 text-[11px] text-[#c4ccd0]">
-						{['Aprovação manual pela administração', 'Dados isolados por empresa', 'Programa de fidelidade próprio'].map((t) => (
-							<li key={t} className="flex items-center gap-2">
-								<CheckCircle2 size={14} className="text-[#d4ee88]" /> {t}
-							</li>
-						))}
-					</ul>
-				</div>
-				<div className="auth-art-content auth-art-footer flex items-center justify-between text-[10px] text-[#a7b1b9]">
-					<span>Flashub © 2026</span>
-					<span className="flex items-center gap-2">
-						<ShieldCheck size={13} /> Dados protegidos por perfil
-					</span>
-				</div>
 			</section>
 
 			<section className="auth-form">
@@ -81,9 +53,9 @@ export function CompanySignupView() {
 							</span>
 							<h2 className="text-2xl font-extrabold tracking-tight">Solicitação enviada!</h2>
 							<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-								Recebemos o cadastro da sua rede. Nossa administração vai validar as
-								informações e liberar o acesso pelo e-mail do responsável. Você já pode
-								entrar com sua conta — o painel ficará disponível após a aprovação.
+								Recebemos o cadastro da sua rede. Nossa administração vai validar as informações e liberar o
+								acesso pelo e-mail do responsável. Você já pode entrar com sua conta — o painel ficará
+								disponível após a aprovação.
 							</p>
 							<Link to="/login" className="btn btn-primary mt-7 !text-sm">
 								Ir para o acesso <ArrowRight size={16} />
@@ -102,18 +74,20 @@ export function CompanySignupView() {
 						</div>
 					) : (
 						<>
-							<span className="icon-box mb-6">
-								<Building2 size={21} />
+							<span className="access-tag">
+								<Building2 size={16} /> Operadora
 							</span>
-							<h2 className="text-3xl font-extrabold tracking-tight">Cadastre sua rede</h2>
+							<h1>
+								Cadastre <em>sua rede</em>
+							</h1>
 							<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-								Preencha os dados da empresa e do responsável. A liberação acontece após
-								aprovação da administração da Flashub.
+								Informe os dados da empresa e do responsável. Após a aprovação da Flashub, você poderá
+								gerenciar estações, campanhas e pontos da sua rede.
 							</p>
 
 							<div className="mt-6 rounded-lg border border-border bg-secondary/40 p-4">
 								<div className="mb-2 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-									<Sparkles size={13} className="text-[#7a952b]" /> Comece a partir de uma rede de referência
+									<Sparkles size={13} className="text-primary" /> Escolha uma rede para preencher o nome
 								</div>
 								<div className="flex flex-wrap gap-1.5">
 									{MOBILITY_NETWORKS.map((n) => (
@@ -121,7 +95,7 @@ export function CompanySignupView() {
 											key={n.name}
 											type="button"
 											onClick={() => setName(n.name)}
-											className={`rounded-md border px-2.5 py-1.5 text-[10px] font-bold transition ${name === n.name ? 'border-[#d4ee88] bg-accent text-accent-foreground' : 'border-border bg-white hover:bg-secondary'}`}
+											className={`rounded-md border px-2.5 py-1.5 text-[10px] font-bold transition ${name === n.name ? 'border-[#d4ee88] bg-accent text-accent-foreground' : 'border-border bg-transparent hover:bg-secondary'}`}
 											title={n.summary}
 										>
 											{n.name}
@@ -129,7 +103,7 @@ export function CompanySignupView() {
 									))}
 								</div>
 								<p className="mt-2 text-[9px] leading-relaxed text-muted-foreground">
-									Lista informativa de redes do mercado. Não representa parceria ativa — o cadastro é da sua empresa.
+									Opcional. Se sua rede não aparecer, digite o nome abaixo. A lista não indica parceria ativa.
 								</p>
 							</div>
 
@@ -158,7 +132,12 @@ export function CompanySignupView() {
 								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 									<label className="field">
 										Nome do responsável
-										<input name="operator_name" autoComplete="name" placeholder="Quem vai gerenciar" required />
+										<input
+											name="operator_name"
+											autoComplete="name"
+											placeholder="Quem vai gerenciar"
+											required
+										/>
 									</label>
 									<label className="field">
 										Telefone
@@ -167,17 +146,36 @@ export function CompanySignupView() {
 								</div>
 								<label className="field">
 									E-mail do responsável (será seu acesso)
-									<input name="email" type="email" autoComplete="email" placeholder="voce@empresa.com.br" required />
+									<input
+										name="email"
+										type="email"
+										autoComplete="email"
+										placeholder="voce@empresa.com.br"
+										required
+									/>
 								</label>
 								<label className="field">
 									Senha
-									<input name="password" type="password" minLength={8} autoComplete="new-password" placeholder="Mínimo de 8 caracteres" required />
+									<input
+										name="password"
+										type="password"
+										minLength={8}
+										autoComplete="new-password"
+										placeholder="Mínimo de 8 caracteres"
+										required
+									/>
 								</label>
 
 								{Object.entries(form.fieldErrors).map(([key, text]) => (
-									<p className="text-xs text-destructive" key={key}>{key}: {text}</p>
+									<p className="text-xs text-destructive" key={key}>
+										{key}: {text}
+									</p>
 								))}
-								{message && <div role="status" className="error-box">{message}</div>}
+								{message && (
+									<div role="status" className="error-box">
+										{message}
+									</div>
+								)}
 
 								<button className="btn btn-primary mt-2 !text-sm" disabled={form.isSubmitting}>
 									{form.isSubmitting ? 'Enviando solicitação...' : 'Solicitar cadastro'}

@@ -3,7 +3,7 @@ import { SignupVehicle } from './signup-vehicle';
 import { DriverPhoto, portrait } from '../driver/driver-photo';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { ArrowRight, LockKeyhole } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Building2, CarFront, LockKeyhole, KeyRound } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
@@ -56,12 +56,12 @@ export function AuthForm() {
 					user?.role === 'merchant'
 						? '/comercio'
 						: requested?.startsWith('/convite/')
-						? requested
-						: user?.role === 'admin'
-							? '/admin'
-							: user?.role === 'operator'
-								? '/app/dashboard'
-								: driverDestination,
+							? requested
+							: user?.role === 'admin'
+								? '/admin'
+								: user?.role === 'operator'
+									? '/app/dashboard'
+									: driverDestination,
 				);
 			} catch (e) {
 				setMessage(
@@ -84,27 +84,47 @@ export function AuthForm() {
 		form.reset();
 	}
 	return (
-		<div className="auth-wrap">
+		<div className="auth-wrap access-page">
 			<section className="auth-art night-art login-symbol" aria-label="Flashub">
 				<LoginEnergy />
 			</section>
 			<section className="auth-form">
 				<div className="auth-form-inner">
-					<span className="icon-box mb-6">
-						<LockKeyhole size={21} />
+					<span className="access-tag">
+						{mode === 'login' ? (
+							<>
+								<LockKeyhole size={16} /> Acesso à plataforma
+							</>
+						) : mode === 'signup' ? (
+							<>
+								<CarFront size={17} /> Motorista
+							</>
+						) : (
+							<>
+								<KeyRound size={17} /> Recuperação de acesso
+							</>
+						)}
 					</span>
 					<h1 className="font-extrabold">
-						{mode === 'login'
-							? 'Entrar na Flashub'
-							: mode === 'signup'
-								? 'Criar conta de motorista'
-								: 'Recuperar senha'}
+						{mode === 'login' ? (
+							<>
+								Entrar na <em>Flashub.</em>
+							</>
+						) : mode === 'signup' ? (
+							<>
+								Criar conta de <em>motorista</em>
+							</>
+						) : (
+							<>
+								Recuperar <em>senha</em>
+							</>
+						)}
 					</h1>
 					<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
 						{mode === 'login'
-							? 'Use o e-mail e a senha da sua conta.'
+							? 'Use o e-mail e a senha que você cadastrou.'
 							: mode === 'signup'
-								? 'Crie sua conta de motorista e acompanhe seus benefícios.'
+								? 'Comece com seus dados. Você pode adicionar o carro agora ou depois, na Garagem.'
 								: 'Informe o e-mail da conta para receber o link de redefinição.'}
 					</p>
 					<form method="post" onSubmit={form.onSubmit} className="mt-7">
@@ -112,6 +132,7 @@ export function AuthForm() {
 							<input {...form.honeypotProps} />
 							{mode === 'signup' && (
 								<>
+									<h2 className="access-step">01 · Seu perfil</h2>
 									<DriverPhoto />
 									<small>Você decide em Meus dados se quer exibir sua foto e seu nome no ranking.</small>
 									<label className="field">
@@ -126,6 +147,7 @@ export function AuthForm() {
 									</label>
 								</>
 							)}
+							{mode === 'signup' && <h2 className="access-step">02 · Dados de acesso</h2>}
 							<label className="field">
 								E-mail
 								<input
@@ -134,7 +156,7 @@ export function AuthForm() {
 									onChange={(e) => setIdentity(e.target.value)}
 									type="email"
 									autoComplete="email"
-									placeholder="voce@empresa.com.br"
+									placeholder="seu@email.com"
 									required
 								/>
 								{fieldError('email')}
@@ -196,27 +218,28 @@ export function AuthForm() {
 							</button>
 						</fieldset>
 					</form>
-					<div className="mt-6 text-center text-xs text-muted-foreground">
-						{mode === 'login' ? (
-							<>
-								É motorista e ainda não tem conta?{' '}
-								<button className="font-bold text-foreground underline" onClick={() => switchMode('signup')}>
-									Criar conta de motorista
-								</button>
-							</>
-						) : (
-							<button className="font-bold text-foreground underline" onClick={() => switchMode('login')}>
-								Voltar para entrar
+					{mode === 'login' ? (
+						<div className="access-options">
+							<button type="button" onClick={() => switchMode('signup')}>
+								<CarFront />
+								<span>
+									Criar conta de motorista<small>Mapa, pontos e benefícios</small>
+								</span>
+								<ArrowRight />
 							</button>
-						)}
-					</div>
-					<div className="mt-8 rounded-lg bg-secondary/50 p-4 text-[10px] leading-relaxed text-muted-foreground">
-						Tem uma rede de eletropostos?{' '}
-						<Link to="/cadastro-empresa" className="font-bold text-foreground underline">
-							Cadastre sua empresa
-						</Link>{' '}
-						— o acesso é liberado após aprovação da administração.{' '}
-					</div>
+							<Link to="/cadastro-empresa">
+								<Building2 />
+								<span>
+									Cadastre sua empresa<small>Para operadoras de eletropostos</small>
+								</span>
+								<ArrowUpRight />
+							</Link>
+						</div>
+					) : (
+						<button type="button" className="access-return" onClick={() => switchMode('login')}>
+							Voltar para entrar
+						</button>
+					)}
 					<Link to="/" className="mt-6 block text-center text-[10px] text-muted-foreground">
 						Voltar ao início
 					</Link>
