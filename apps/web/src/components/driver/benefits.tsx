@@ -242,7 +242,7 @@ export function BenefitsContent({
 									? 'Uma nova capa para o seu perfil.'
 									: i.kind === 'light'
 										? 'Mude a luz da sua garagem.'
-										: 'Dê um toque pessoal ao seu avatar.'}
+										: i.kind === 'texture' ? 'Troque o piso e as paredes da sua garagem.' : 'Dê um toque pessoal ao seu avatar.'}
 							</p>
 							<div className="perk-cost">
 								<b>{i.owned ? 'Na coleção' : i.cost ? number(i.cost) + ' pts' : 'Grátis'}</b>

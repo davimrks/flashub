@@ -40,7 +40,7 @@ export function GarageManager(){
     <form className="grid gap-4" onSubmit={e=>{e.preventDefault();void save()}}>
      <div className="garage-product"><Visual item={draft}/><b>{draft.name||'Novo item'}</b><strong>{number(draft.cost)} pts</strong></div>
      <label className="field">Nome<input required maxLength={60} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
-     <label className="field">Categoria<select disabled={draft.locked} value={draft.kind} onChange={e=>{const kind=e.target.value as Kind;setDraft({...draft,kind,design:standard(kind).design})}}>{kinds.map(k=><option value={k} key={k}>{categories[k]}</option>)}</select></label>
+     <label className="field">Categoria<select disabled={draft.locked} value={draft.kind} onChange={e=>{const kind=e.target.value as Kind;setDraft({...draft,kind,design:Object.keys(designs[kind])[0],color:kind==="texture"?"#ffffff":draft.color})}}>{kinds.map(k=><option value={k} key={k}>{categories[k]}</option>)}</select></label>
      <div className="grid grid-cols-2 gap-3">
       <label className="field">Modelo<select disabled={draft.locked} value={draft.design} onChange={e=>setDraft({...draft,design:e.target.value})}>{Object.entries(designs[draft.kind]).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
       <label className="field">Cor<input type="color" disabled={draft.locked} value={draft.color} onChange={e=>setDraft({...draft,color:e.target.value})}/></label>
