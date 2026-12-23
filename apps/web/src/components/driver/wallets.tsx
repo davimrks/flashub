@@ -85,25 +85,12 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 		setFilter(id);
 		setDirection('Todas');
 	}
-	function openLedger(id: string) {
-		select(id);
-		ledger.current?.focus({ preventScroll: true });
-		if (
-			ledger.current &&
-			(ledger.current.getBoundingClientRect().top > window.innerHeight * 0.42 ||
-				ledger.current.getBoundingClientRect().top < 0)
-		) {
-			ledger.current.scrollIntoView({
-				block: 'start',
-				behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-			});
-		}
-	}
 	return {
 		hidden,
 		format,
 		level,
-		openLedger,
+		select,
+		ledger,
 		selected,
 		accountName,
 		privacy: (

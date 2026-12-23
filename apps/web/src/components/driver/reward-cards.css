@@ -23,16 +23,7 @@
 	pointer-events: none;
 }
 
-.reward-surface h2,
-.rewards-action,
-.program-overview,
-.program-rewards footer,
-.program-rewards footer span,
-.program-directory header,
-.program-directory button,
-.program-directory footer,
-.program-search,
-.program-search label {
+.reward-surface h2, .rewards-action, .program-search, .program-search label {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -71,22 +62,19 @@
 .home-rewards h2 {
 	margin-bottom: 12px;
 }
-.home-rewards p,
-.program-rewards p {
+.home-rewards p {
 	font-size: 14px;
 	line-height: 1.45;
 	font-weight: 550;
 }
-.home-rewards strong,
-.program-overview strong {
+.home-rewards strong {
 	font-size: clamp(34px, 3.5vw, 48px);
 	letter-spacing: -0.05em;
 	font-weight: 820;
 	line-height: 1.12;
 	overflow-wrap: anywhere;
 }
-.home-rewards small,
-.program-overview small {
+.home-rewards small {
 	font-size: 17px;
 	letter-spacing: 0;
 }
@@ -95,75 +83,6 @@
 }
 .home-rewards p:last-of-type {
 	margin-bottom: 8px;
-}
-.program-rewards {
-	margin-bottom: 24px;
-	container-type: inline-size;
-}
-.program-overview {
-	margin: 16px 0;
-	gap: 0;
-}
-.program-overview > div {
-	flex: 1;
-	min-width: 0;
-	display: grid;
-	gap: 4px;
-}
-.program-overview > div + div {
-	padding-left: clamp(15px, 4cqw, 60px);
-	border-left: 1px solid #25310c45;
-}
-.program-overview span {
-	font-size: 14px;
-	font-weight: 550;
-}
-.program-overview b {
-	font-size: 20px;
-	letter-spacing: -0.03em;
-}
-.program-rewards footer {
-	border-top: 1px solid #25310c45;
-	justify-content: space-between;
-	padding-top: 14px;
-	flex-wrap: wrap;
-}
-.program-rewards footer span {
-	font-size: 14px;
-	font-weight: 750;
-}
-.program-directory {
-	container-type: inline-size;
-}
-.program-directory header {
-	justify-content: space-between;
-	flex-wrap: wrap;
-}
-.program-directory header {
-	margin-bottom: 10px;
-}
-.program-directory h2 {
-	font-size: 21px;
-	letter-spacing: -0.035em;
-	font-weight: 760;
-}
-.program-directory h2 small {
-	font-size: 14px;
-	color: #b4c3c4;
-	margin-left: 4px;
-}
-.program-directory button {
-	cursor: pointer;
-	font-size: 14px;
-	min-height: 44px;
-	font-weight: 670;
-}
-.program-directory button:focus-visible {
-	outline: 2px solid var(--lime);
-	outline-offset: 2px;
-}
-.program-directory .connection-link {
-	color: var(--lime);
 }
 .program-search {
 	margin: 0 0 14px;
@@ -191,179 +110,4 @@
 .program-search button[aria-pressed='true'] {
 	border-color: var(--lime);
 	color: var(--lime);
-}
-.program-list {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 12px;
-}
-
-.operator-card {
-	position: relative;
-	isolation: isolate;
-	overflow: hidden;
-	border-radius: 18px;
-	padding: 12px 15px 8px;
-	display: flex;
-	flex-direction: column;
-	background-image: linear-gradient(115deg, #fff1, transparent 45%);
-	box-shadow: inset 0 0 0 1px #ffffff38;
-	font-size: 13px;
-	line-height: 1.35;
-	overflow-wrap: anywhere;
-}
-.operator-card .wallet-engraving {
-	stroke: currentColor;
-	opacity: 0.12;
-}
-.operator-heading,
-.operator-card footer,
-.operator-actions,
-.operator-card :is(button, a) {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-}
-.operator-heading h3 {
-	font-weight: 800;
-	font-size: 16px;
-	letter-spacing: -0.025em;
-	flex: 1;
-}
-.operator-heading span {
-	font-size: 12px;
-	font-weight: 700;
-}
-.operator-heading :is(img, b) {
-	width: 34px;
-	height: 34px;
-	flex: none;
-	border-radius: 10px;
-	display: grid;
-	place-items: center;
-	background: #ffffff29;
-}
-.operator-heading img {
-	object-fit: contain;
-	background: white;
-	padding: 3px;
-}
-.operator-card dl {
-	display: grid;
-	grid-template-columns: 1.12fr 1fr 1fr;
-	margin: 10px 0;
-}
-.operator-card dl > div + div {
-	padding-left: 10px;
-	border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-}
-.operator-card dt {
-	font-size: 12px;
-	font-weight: 550;
-}
-.operator-card dd {
-	font-variant-numeric: tabular-nums;
-	font-weight: 800;
-	font-size: 16px;
-}
-.operator-card footer {
-	margin-top: auto;
-	justify-content: space-between;
-	border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-	padding-top: 6px;
-	font-size: 12px;
-	font-weight: 520;
-}
-.operator-card footer > div:first-child {
-	display: -webkit-box;
-	-webkit-line-clamp: 3;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-.operator-card :is(button, a) {
-	font-size: 13px;
-	font-weight: 700;
-	min-height: 44px;
-	gap: 4px;
-	flex: none;
-	cursor: pointer;
-}
-.operator-card button {
-	background: #0c1719;
-	color: white;
-	border: 1px solid #ffffff45;
-	border-radius: 13px;
-	padding: 0 11px;
-}
-.operator-card button:hover {
-	background: #243639;
-}
-.operator-card :is(button, a):focus-visible {
-	outline: 3px solid currentColor;
-	box-shadow: 0 0 0 5px #101415;
-	outline-offset: 1px;
-}
-
-.operator-actions {
-	justify-content: space-between;
-}
-.operator-card[data-selected='true'] {
-	outline: 2px solid var(--lime);
-	outline-offset: 2px;
-}
-@container (max-width:570px) {
-	.program-overview {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 12px;
-	}
-	.program-overview > div:first-child {
-		grid-column: 1/-1;
-	}
-	.program-overview > div:nth-child(2) {
-		padding: 0;
-		border: 0;
-	}
-	.program-overview b {
-		font-size: 17px;
-	}
-	.program-rewards footer button {
-		width: 100%;
-	}
-}
-@media (max-width: 600px) {
-	.program-rewards {
-		padding: 18px;
-		margin-bottom: 16px;
-	}
-	.program-rewards .program-overview {
-		margin: 12px 0;
-		grid-template-columns: 1.05fr 1fr 1fr;
-		gap: 0;
-	}
-	.program-rewards .program-overview > div:first-child {
-		grid-column: auto;
-	}
-	.program-rewards .program-overview > div + div {
-		border-left: 1px solid #25310c45;
-		padding-left: 10px;
-	}
-	.program-rewards .program-overview strong {
-		font-size: 24px;
-	}
-	.program-rewards .program-overview :is(b, small) {
-		font-size: 14px;
-	}
-	.program-rewards .program-overview span {
-		font-size: 12px;
-	}
-	.program-rewards footer {
-		padding-top: 10px;
-	}
-	.program-rewards p {
-		font-size: 13px;
-	}
-	.program-directory h2 {
-		font-size: 18px;
-	}
 }

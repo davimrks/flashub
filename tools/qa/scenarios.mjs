@@ -115,6 +115,71 @@ await test('U01','login e navegação do motorista no Chrome móvel com oferta p
  }
  await driverPage.getByRole('heading',{name:'Oferta QA '+marker,exact:true}).waitFor({timeout:8000});
 });
+await test('U05','carrossel, expansão e os dois caminhos para o extrato de Programas',async()=>{
+ const wallet=(await collection(driver,'wallets').list()).find(w=>w.program===network);
+ for(const width of [320,390,768,1440]){
+  const mobile=width<768;
+  const p=await browser.newPage({viewport:{width,height:820},isMobile:mobile,hasTouch:mobile,reducedMotion:width===320?'reduce':'no-preference'});
+  try{
+   await login(p,'driver','/motorista');
+   if(width===390){
+    await p.getByRole('button',{name:'Próxima carteira'}).click();
+    await p.getByRole('button',{name:'Ver programas'}).click();
+    await p.waitForURL(url=>url.searchParams.get('carteira')===wallet.id);
+    await p.getByRole('heading',{name:'Rede QA Rewards',exact:true}).waitFor();
+   }
+   await page(p,'/motorista?aba=programas');
+   const deck=p.getByRole('region',{name:'Carteiras e programas'});
+   const ledger=p.getByRole('region',{name:'Extrato de pontos',exact:true});
+   const details=deck.getByRole('button',{name:'Ver detalhes',exact:true});
+   const shortcut=p.getByRole('button',{name:/Extrato de pontos Entradas/});
+   const waitForLedger=async()=>{
+    await p.locator('.points-ledger:focus').waitFor();
+    await p.waitForFunction(()=>{
+     const top=document.querySelector('.points-ledger')?.getBoundingClientRect().top;
+     return top!=null && top>=-2 && (top<=26 || Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY)<=2);
+    });
+   };
+   await details.waitFor();
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   const placement=async()=>{const [d,l]=await Promise.all([deck.boundingBox(),ledger.boundingBox()]);return l.x>=d.x+d.width-1?'side':'below';};
+   assert.equal(await placement(), width===1440?'side':'below');
+   assert(Math.abs((await deck.boundingBox()).width-(await deck.locator('.program-card').boundingBox()).width)<1);
+   assert.equal(await deck.locator('.program-card-details').evaluate(e=>e.inert),true);
+   const animation=await deck.locator('.wallet-engraving').evaluate(e=>getComputedStyle(e).animationName);
+   assert.equal(animation,width===320?'none':'general-current');
+   if(width===390){
+    const box=await deck.boundingBox();
+    const client=await p.context().newCDPSession(p);
+    const x=Math.floor(box.x+box.width*.77),y=Math.floor(box.y+box.height*.5);
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-100,y}]});
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   }else{
+    await deck.getByRole('button',{name:'Próxima carteira'}).click();
+   }
+   await deck.getByRole('heading',{name:'Rede QA Rewards',exact:true}).waitFor();
+   await details.click();
+   await deck.getByText('A cada kWh').waitFor();
+   await deck.getByText('Use os pontos desta carteira nos benefícios da rede.',{exact:true}).waitFor();
+   assert.equal(await placement(),'below');
+   await shortcut.click();
+   await waitForLedger();
+   await deck.getByRole('button',{name:'Recolher detalhes'}).click();
+   assert.equal(await deck.locator('.program-card-details').evaluate(e=>e.inert),true);
+   assert.equal(await placement(),width===1440?'side':'below');
+   await shortcut.click();
+   await waitForLedger();
+   await deck.getByRole('button',{name:'Recolher detalhes'}).waitFor();
+   assert.equal(await placement(),'below');
+   await deck.getByRole('button',{name:'Ver extrato',exact:true}).click();
+   await ledger.getByRole('button',{name:'Selecionar carteira, Rede QA Rewards',exact:true}).waitFor();
+  }catch(error){
+   await p.screenshot({path:join(evidence,'U05-programas-'+width+'.png')});
+   throw error;
+  }finally{await p.close();}
+ }
+});
 await test('I05','resgate local, uma baixa por chave e validação pelo operador',async()=>{
  const wallet=(await collection(driver,'wallets').list()).find(x=>x.program===network);
  const reward=(await action(driver,'hub_list')).offers.find(x=>x.id===offer).reward;

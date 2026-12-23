@@ -948,14 +948,11 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 
 /* Motion is limited to interaction and one short reveal. */
 @media (prefers-reduced-motion: no-preference) {
-	.brand-mark, .brand-mark svg, .wallet-engraving {
+	.brand-mark, .brand-mark svg {
 		transition: transform 320ms cubic-bezier(.2,.8,.25,1);
 	}
 	.brand:is(:hover,:focus-within) .brand-mark { transform: rotate(-9deg) scale(1.08); }
 	.brand:hover .brand-mark svg { transform: translate(1px,-1px) rotate(12deg); }
-	:is(.reward-surface, .operator-card):hover .wallet-engraving { transform: translateX(-3%) scale(1.08); }
-	.program-rewards .wallet-engraving { animation: flashub-arrive 620ms ease-out; }
-	@keyframes flashub-arrive { from { transform: translateX(12%); opacity: 0; } }
 	@media (hover: hover) {
 		:is(.operator-card,.perk-card,.conn-card,.rewards-action,.btn,.program-tools button,.program-tools a,.account-picker,.map-pills button) {
 			transition: translate 160ms ease-out, border-color 160ms, background-color 160ms, box-shadow 160ms;

@@ -12,13 +12,15 @@ A revisão local usou Chrome em 1280 e 390 px, com dados de demonstração, trê
 
 O cartão do Início acompanha o gesto horizontal em telas de toque. Arrastar à esquerda avança e à direita volta, inclusive entre a primeira e a última carteira. Deslocamentos curtos retornam à posição de origem. O navegador mantém a rolagem vertical e o zoom por pinça. As setas continuam disponíveis.
 
-Ver programas envia a carteira exibida para a aba Programas. A operadora fica destacada e centralizada, com o extrato filtrado. A seleção é validada contra as carteiras disponíveis. A entrada comum em Programas mantém a visão de todas as carteiras. Quando a carteira geral reúne mais de uma conta, o extrato mantém a opção agregada existente.
+Ver programas envia a carteira exibida para a aba Programas. O carrossel abre nessa carteira e o extrato já usa o filtro correspondente. A entrada direta em Programas abre a carteira geral e mostra movimentações de todas as carteiras. Quando a carteira geral reúne mais de uma conta, o extrato mantém a opção agregada.
 
 Na verificação, a tarefa Flashub Local estava parada e foi reativada sem alterar sua configuração. No Chrome com toque simulado em 390 px foram conferidos os dois sentidos, rolagem vertical, retorno à carteira geral e abertura das duas redes com extrato correspondente. Em 1280 px foi conferida a seleção por seta. As verificações de tipos, lint, compilação e 23 testes passaram. Não foi utilizado celular físico.
 
 ## Extrato em Programas e capas da garagem
 
 O botão Extrato de pontos aparece no topo da aba Programas e leva ao resumo da carteira selecionada. O resumo mostra até quatro movimentações recentes. O controle Ver extrato completo alterna entre a lista inteira e o resumo. A troca de carteira, de filtro ou o atalho do programa retorna à prévia. Totais de entradas e saídas usam todos os lançamentos da seleção. O extrato ampliado ainda usa todos os registros já carregados pelo aplicativo.
+
+Programas usa uma pilha de carteiras com setas e gesto lateral. Na abertura, o cartão mostra o nome e o saldo. **Ver detalhes** expande o cartão para exibir descrição, pontos por kWh, validade e as ações disponíveis; **Recolher detalhes** retorna ao tamanho inicial. O extrato fica ao lado com o cartão reduzido em telas largas e abaixo em telas estreitas ou com o cartão expandido. O atalho do topo expande o cartão quando necessário, aguarda a transição e leva o foco ao extrato. As listras variam em posição e brilho sem depender de hover e ficam estáticas quando há preferência por movimento reduzido.
 
 O padrão da capa se move no cartão de identidade compacto e no perfil ampliado. O circuito desloca as linhas em ciclos curtos e as outras capas percorrem um trajeto suave. O movimento usa CSS e respeita a preferência do sistema por movimento reduzido. A foto, o texto e os emblemas ficam fixos.
 
