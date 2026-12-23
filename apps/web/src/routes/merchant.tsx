@@ -1,4 +1,4 @@
-import {ThemeToggle} from '@/components/theme-toggle';
+import {WorkspaceTheme} from '@/components/workspace-theme';
 import { Link, redirect } from 'react-router';
 import { Brand } from '@/components/brand';
 import { MerchantDesk } from '@/components/merchant-desk';
@@ -17,7 +17,7 @@ export function HydrateFallback(){return <LoadingState/>;}
 export default function MerchantPage(){
   const {logout}=useAuth();
   return <main className="merchant-shell">
-    <header><Link to="/" aria-label="Flashub"><Brand animated/></Link><ThemeToggle/><Link className="btn" to="/login" onClick={logout}>Sair</Link></header>
+    <header><Link to="/" aria-label="Flashub"><Brand animated/></Link><WorkspaceTheme/><Link className="btn" to="/login" onClick={logout}>Sair</Link></header>
     <h1 className="page-title">Balcão do comércio</h1>
     <MerchantDesk/>
   </main>;

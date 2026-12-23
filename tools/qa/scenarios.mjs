@@ -115,10 +115,10 @@ await test('U01','login e navegação do motorista no Chrome móvel com oferta p
  assert(driverPage);
  await login(driverPage,'driver','/motorista');
  const nav=driverPage.locator('.driver-nav');
- await driverPage.getByRole('button',{name:'Ativar modo escuro'}).click();
+ await driverPage.evaluate(()=>localStorage.setItem('flashub.workspace-theme','light'));
  await driverPage.reload();
- await driverPage.getByRole('button',{name:'Ativar modo claro'}).click();
- await driverPage.locator('html[data-workspace="light"]').waitFor();
+ await driverPage.locator('html[data-workspace="dark"]').waitFor();
+ assert.equal(await driverPage.locator('.theme-switch').count(),0);
  for(const label of ['Mapa','Programas','Benefícios','Rankings','Perfil','Início','Benefícios']){
    const button=nav.getByRole('button',{name:label,exact:true});
    await button.click({timeout:8000});
@@ -244,7 +244,7 @@ await test('U02','operadora consulta vale da própria rede no desktop',async()=>
  const p=await browser.newPage({viewport:{width:1366,height:900}});
  try{
   await login(p,'operator','/app/dashboard');
-  await p.locator('html[data-workspace="light"]').waitFor();
+  await p.locator('html[data-workspace="dark"]').waitFor();
   await p.screenshot({path:join(evidence,'tema-operadora.png')});
   await page(p,'/app/fidelidade');
   await p.getByRole('button',{name:'Resgates',exact:true}).click();
@@ -336,7 +336,7 @@ await test('I11','administração publica prêmio e motorista consulta a competi
  await driverPage.locator('.race-toggle').click();
  await driverPage.locator('.prize-places').waitFor();
  await driverPage.locator('.race-toggle').click();
- for(const mode of ['light','dark']){
+ { const mode='dark';
    await driverPage.locator('.rk-tab').first().click();
    await driverPage.waitForTimeout(600);
    await driverPage.screenshot({path:join(evidence,'rank-'+mode+'.png'),fullPage:true});
@@ -347,7 +347,7 @@ await test('I11','administração publica prêmio e motorista consulta a competi
    assert(await podiumScore.evaluate(el=>getComputedStyle(el).color===getComputedStyle(document.body).color));
    await driverPage.locator('.rk-podium').screenshot({path:join(evidence,'podium-'+mode+'.png')});
    assert(await driverPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   await driverPage.locator('.theme-switch').click();
+   assert.equal(await driverPage.locator('.theme-switch').count(),0);
  }
  await driverPage.setViewportSize({width:1440,height:960});
  await driverPage.getByRole('button',{name:'Evolução',exact:true}).click();
@@ -544,7 +544,7 @@ await test('U03','login de administração e carregamento dos painéis',async()=
  const p=await browser.newPage({viewport:{width:1366,height:900}});
  try{
  await login(p,'admin','/admin');
- await p.locator('html[data-workspace="light"]').waitFor();
+ await p.locator('html[data-workspace="dark"]').waitFor();
  await p.screenshot({path:join(evidence,'tema-admin.png')});
  const nav=p.getByRole('navigation',{name:'Administração'});
  await nav.waitFor({timeout:8000});
@@ -572,7 +572,7 @@ await test('U10','histórico mantém a última recarga em destaque ao consultar 
  assert.equal(await bars.count(),12);
  assert.equal(await bars.last().getAttribute('aria-current'),'true');
  await summary.evaluate(el=>el.scrollIntoView({block:'center'}));
- for(const theme of ['light','dark']){
+ { const theme='dark';
   await driverPage.locator('html[data-workspace='+theme+']').waitFor({timeout:5000});
   await driverPage.waitForTimeout(500);
   await summary.screenshot({path:join(evidence,'recargas-'+theme+'.png')});
@@ -584,7 +584,7 @@ await test('U10','histórico mantém a última recarga em destaque ao consultar 
   assert.deepEqual(await colors(),initial);
   await bars.last().click();
   await summary.getByText('Última recarga').waitFor({timeout:3000});
-  await driverPage.locator('.theme-switch').click();
+  assert.equal(await driverPage.locator('.theme-switch').count(),0);
  }
 });
 await test('U09','cadastro, saída e novo login com provedor Google simulado',()=>testGoogleFlow({base,browser,request,root,email,collection}));

@@ -271,7 +271,7 @@
 .charge-bars button span {
 	width: 100%;
 	border-radius: 5px 5px 0 0;
-	background: color-mix(in srgb, var(--quiet) 58%, var(--surface));
+	background: linear-gradient(#689d7b, #365e4d);
 }
 .charge-bars button[aria-current='true'] span {
 	background: var(--lime);
