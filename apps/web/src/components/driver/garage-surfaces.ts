@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { finish, surfaceUrl } from './finishes';
+import { finish, gateMap, surfaceUrl } from './finishes';
 
 // Project after transforming the geometry so adjacent slabs share a continuous grain.
 export function projectSurface(geometry: T.BufferGeometry, floor: boolean) {
@@ -18,12 +18,13 @@ export function projectSurface(geometry: T.BufferGeometry, floor: boolean) {
 export function garageSurfaces(
 	floor: T.MeshStandardMaterial,
 	wall: T.MeshStandardMaterial,
+	gate: T.MeshStandardMaterial,
 	mobile: boolean,
 	refresh: () => void,
 ) {
 	const loader = new T.TextureLoader();
 	let revision = 0;
-	let active: T.Texture[] = [];
+	let active = new Map<string, T.Texture>();
 	async function load(name: string, channel: string) {
 		const map = await loader.loadAsync(surfaceUrl(name, channel));
 		if (channel === 'base') map.colorSpace = T.SRGBColorSpace;
@@ -33,29 +34,50 @@ export function garageSurfaces(
 	}
 	function release() {
 		active.forEach((t) => t.dispose());
-		active = [];
+		active.clear();
 	}
-	async function apply(design: string, tint: string) {
+	async function apply(design: string, tint: string, door: string, coat: string) {
 		const id = ++revision;
 		const [ground, back] = finish(design);
+		const names = [ground, back, gateMap(door)];
 		const channels = mobile ? ['base', 'normal'] : ['base', 'normal', 'rough'];
-		const result = await Promise.allSettled([ground, back].flatMap((name) => channels.map((c) => load(name, c))));
-		const maps = result.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
-		if (id !== revision || maps.length !== result.length) {
-			maps.forEach((t) => t.dispose());
+		const next = new Map<string, T.Texture>();
+		const fresh: T.Texture[] = [];
+		const jobs = Array.from(new Set(names.filter(Boolean))).flatMap((name) =>
+			channels.map(async (c) => {
+				const key = name + c;
+				let texture = active.get(key);
+				if (!texture) {
+					texture = await load(name, c);
+					fresh.push(texture);
+				}
+				next.set(key, texture);
+			}),
+		);
+		const results = await Promise.allSettled(jobs);
+		if (id !== revision || results.some((r) => r.status === 'rejected')) {
+			fresh.forEach((t) => t.dispose());
 			return false;
 		}
-		release();
-		active = maps;
-		[floor, wall].forEach((m, i) => {
-			const start = i * channels.length;
-			m.map = maps[start];
-			m.normalMap = maps[start + 1];
-			m.roughnessMap = mobile ? null : maps[start + 2];
-			m.normalScale.setScalar(i ? 0.65 : 0.36);
-			m.color.set(tint).multiplyScalar(i ? 0.56 : 0.68);
-			m.roughness = i ? (mobile ? 0.78 : 0.92) : mobile ? 0.43 : 0.64;
-			m.metalness = i ? 0.035 : 0.09;
+		active.forEach((t, k) => {
+			if (!next.has(k)) t.dispose();
+		});
+		active = next;
+		[floor, wall, gate].forEach((m, i) => {
+			const name = names[i];
+			m.map = active.get(name + 'base') ?? null;
+			m.normalMap = active.get(name + 'normal') ?? null;
+			m.roughnessMap = active.get(name + 'rough') ?? null;
+			m.normalScale.setScalar([0.36, 0.65, 0.42][i]);
+			if (name) {
+				m.color.set(i === 2 ? coat : tint).multiplyScalar([0.68, 0.56, 0.9][i]);
+				m.roughness = i === 0 ? (mobile ? 0.43 : 0.64) : mobile ? 0.78 : 0.92;
+				m.metalness = i === 0 ? 0.09 : 0.035;
+			} else {
+				m.color.set(['#283135', '#243133', '#384549'][i]);
+				m.roughness = [0.47, 0.72, 0.39][i];
+				m.metalness = [0.23, 0.04, 0.48][i];
+			}
 			m.needsUpdate = true;
 		});
 		refresh();

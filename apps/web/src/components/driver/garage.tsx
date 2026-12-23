@@ -99,15 +99,16 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
  },[car]);
  useEffect(()=>{world.current?.color(tone)},[tone,ready]);
  const sample=useRef<HTMLCanvasElement>(null);
+ const door=visible.find(i=>i.kind==='gate')!;
  const surface=visible.find(i=>i.kind==='texture')!;
  useEffect(()=>{
   if(!ready||inventory.loading||!world.current)return;
   let canceled=false;
-  void world.current.finish(surface.design,surface.color,sample.current).then(ok=>{
+  void world.current.finish(surface.design,surface.color,door.design,door.color,sample.current).then(ok=>{
     if(!canceled&&!ok)setNotice('Não foi possível carregar as texturas. A garagem continua disponível.');
   });
   return ()=>{canceled=true};
- },[surface.design,surface.color,ready,inventory.loading]);
+ },[surface.design,surface.color,door.design,door.color,ready,inventory.loading]);
  async function apply(item:Item){
   if(busy)return;
   setBusy(true);setIssue('');
@@ -159,7 +160,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
     <DialogTitle>{shop?<span className="shop-title"><ShoppingBag size={23}/>Loja da garagem</span>:"Personalizar garagem"}</DialogTitle>
     <DialogDescription>{shop?'Experimente antes de resgatar. Cada item é seu para sempre.':'Toque em Usar para aplicar na hora.'}</DialogDescription>
     {shop&&<div className="style-funds"><Coins size={17}/>Saldo disponível <b>{inventory.loading?'…':number(balance)+' pts'}</b></div>}
-    {preview?.kind==="texture"?<div className="surface-sample"><Visual item={preview}/><canvas key={preview.id} hidden ref={sample} aria-label="Prévia do ambiente na sua garagem"/><small>Prévia · parede e piso</small></div>:preview&&<Identity items={visible} name={name} photo={photo}/>}
+    {preview?.kind==="texture"||preview?.kind==="gate"?<div className="surface-sample"><Visual item={preview}/><canvas data-kind={preview.kind} key={preview.id} hidden ref={sample} aria-label="Prévia do ambiente na sua garagem"/><small>Prévia · {preview.kind==='gate'?'portão':'paredes e piso'}</small></div>:preview&&<Identity items={visible} name={name} photo={photo}/>}
     {issue&&<div className="error-box" role="alert">{issue}</div>}
     {inventory.error?<div role="alert">{inventory.error} <button className="btn" onClick={inventory.reload}>Atualizar</button></div>:preview?<div className="style-confirm">
      <button className="btn-quiet" disabled={busy} onClick={()=>setPreview(null)}><ChevronLeft size={16}/>Voltar aos itens</button>

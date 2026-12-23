@@ -104,15 +104,8 @@ export function garageScene(
 	for (let i = 0; i < 8; i++)
 		for (let j = 0; j < 6; j++) box((i - 3.5) * 1.2, 0, (j - 2.5) * 1.12, 1.188, 0.06, 1.107, floor);
 	for (const x of [-1.68, 1.68]) box(x, 0.036, 0.4, 0.046, 0.012, 6, steel);
-	for (const x of [-4.7, 4.7]) box(x, 1.65, -3.17, 0.22, 3.3, 0.28, black);
-	box(0, 1.64, -3.2, 9.5, 3.25, 0.2, wall);
-	for (let i = 0; i < 7; i++) box(-4.5 + i * 1.5, 1.65, -3.075, 0.035, 3.2, 0.05, black);
-	box(0, 3.28, -3.06, 9.68, 0.19, 0.53, steel, 0.04);
-	box(0, 3.16, -2.83, 9.55, 0.055, 0.06, led);
-	box(0, 0.21, -3, 9.4, 0.23, 0.15, black);
-	box(0, 0.34, -2.93, 9.2, 0.035, 0.03, neon);
-	box(-4.7, 1.55, -1.45, 0.18, 3.1, 3.45, wall);
-	for (let i = 0; i < 3; i++) box(-4.58, 1.57, -2.8 + i * 1.1, 0.04, 2.73, 0.04, led);
+	box(0, 0.16, -3, 9.4, 0.25, 0.15, black);
+	box(0, 0.3, -2.93, 9.2, 0.024, 0.03, neon);
 	// Dark staggered grille. The two light tracks follow the driver's accent.
 	const signY = 2.55,
 		signHeight = 0.91;
@@ -224,71 +217,40 @@ export function garageScene(
 	box(0, -0.083, 2, 65, 0.2, 56, floor);
 	for (let x = -15; x <= 15; x++) box(x * 1.2, 0.019, 3, 0.012, 0.002, 25, black);
 	for (let z = -3; z < 14; z++) box(0, 0.019, z * 1.12, 40, 0.002, 0.012, black);
-	box(0, 5, -3.39, 54, 12, 0.24, wall);
-	box(-4.95, 4, 6, 0.36, 12, 20, graphite);
-	box(10, 4, 4, 0.26, 12, 22, graphite);
-	box(0, 5.7, 2, 36, 0.2, 16, graphite);
-	for (let i = -5; i <= 9; i += 2) {
-		box(i, 5.42, 1, 0.13, 0.25, 10, black);
-		box(i, 5.27, 1, 0.082, 0.03, 6.5, led);
+	box(2.55, 3, -3.22, 14.9, 6, 0.24, wall);
+	box(-4.95, 4, 6, 0.36, 12, 20, wall);
+	box(10, 4, 4, 0.26, 12, 22, wall);
+	const ceiling = mat('#1d272b', 0.32);
+	box(0, 5.7, 2, 36, 0.2, 16, ceiling);
+	// The sectional door spans the entire right bay, including its seals.
+	const gate = mat('#384549', 0.48);
+	const left = 4.52,
+		right = 9.87,
+		mid = (left + right) / 2,
+		span = right - left;
+	box(mid, 1.93, -3.04, span, 3.84, 0.09, rubber);
+	for (const edge of [left + 0.045, right - 0.045]) box(edge, 1.93, -2.96, 0.09, 3.84, 0.16, gunmetal, 0.012);
+	box(mid, 3.87, -2.97, span, 0.12, 0.18, gunmetal, 0.014);
+	for (let i = 0; i < 8; i++) {
+		const y = 0.29 + i * 0.468;
+		box(mid, y, -2.96, span - 0.2, 0.457, 0.112, gate, 0.018);
+		box(mid, y - 0.218, -2.904, span - 0.24, 0.012, 0.012, gunmetal);
 	}
-	for (const x of [-4.6, -1.55, 1.55, 4.55, 7.6]) {
-		box(x, 2.65, -3.04, 0.16, 5.3, 0.22, graphite);
-		box(x, 1.7, -2.915, 0.034, 2.65, 0.036, led);
-	}
-	box(6.05, 1.91, -3, 2.58, 3.74, 0.08, graphite);
-	for (let i = 0; i < 5; i++) {
-		box(-4.69, 2.38, 1 + i * 1.65, 0.1, 4.8, 0.11, steel);
-		box(-4.68, 1.3, 1.8 + i * 1.65, 0.1, 0.05, 1.48, neon);
-	}
-	for (let i = 0; i < 4; i++) box(0, 3.57 + i * 0.33, -3.13, 22, 0.13, 0.18, graphite);
-	for (const x of [-2.9, 3.4]) {
-		box(x, 0.04, 2.75, 0.035, 0.01, 1.22, neon);
-		box(x, 0.04, 3.28, 0.82, 0.01, 0.035, neon);
-	}
-	// Symmetric service lighting and a low planter beside the display.
-	const warm = new T.MeshBasicMaterial({ color: '#ffdcac' });
-	for (const side of [-1, 1]) {
-		box(side * 2.93, 3.04, -2.64, 2.42, 0.08, 0.48, black, 0.025);
-		box(side * 2.93, 3.015, -2.395, 2.14, 0.022, 0.015, warm);
-		box(side * 1.72, 0.039, 1.95, 0.025, 0.009, 1.96, neon);
-	}
-	const foliage = [mat('#38816b'), mat('#71a580')];
-	cyl(4.13, 0.33, -0.55, 0.29, 0.215, 0.59, graphite);
-	cyl(4.13, 0.6, -0.55, 0.296, 0.296, 0.033, steel);
-	for (let i = 0; i < 13; i++) {
-		const angle = i * 2.4;
-		const leaf = mesh(
-			new T.SphereGeometry(1, 7, 6),
-			foliage[i % 2],
-			4.13 + Math.cos(angle) * 0.13,
-			0.85 + (i % 4) * 0.08,
-			-0.55 + Math.sin(angle) * 0.13,
-		);
-		leaf.scale.set(0.086, 0.36 + (i % 4) * 0.06, 0.022);
-		leaf.rotation.set(0, -angle, -0.72 + (i % 4) * 0.19, 'YXZ');
-	}
+	box(mid, 0.78, -2.894, 0.55, 0.105, 0.03, rubber, 0.018);
+	box(mid, 0.806, -2.866, 0.45, 0.04, 0.055, steel, 0.008);
 	const pedestal = mat('#1a1e20', 0.54);
 	const brass = mat('#cea660', 0.86);
 	const satin = mat('#b6bfc5', 0.81);
-	// Freestanding glass display, lit from the shelf edges.
+	// Two cantilevered shelves against the rear wall.
 	const cabinet = new T.Group();
-	cabinet.position.set(2.92, 0, -1.62);
-	cabinet.rotation.y = -0.16;
+	cabinet.position.set(2.98, 0.59, -2.81);
 	room.add(cabinet);
-	box(0, 0.24, 0, 1.66, 0.42, 0.59, pedestal, 0.028, cabinet);
-	box(0, 1.26, -0.272, 1.62, 1.68, 0.042, black, 0.018, cabinet);
-	for (const d of [-1, 1]) {
-		box(d * 0.8, 1.26, 0, 0.04, 1.68, 0.56, pedestal, 0.01, cabinet);
-		box(d * 0.765, 1.25, -0.205, 0.012, 1.56, 0.014, led, 0, cabinet);
-	}
-	for (let i = 0; i < 3; i++) {
+	for (let i = 0; i < 2; i++) {
 		const y = 0.45 + i * 0.81;
-		box(0, y, 0, 1.65, 0.034, 0.58, pedestal, 0.008, cabinet);
-		box(0, y - 0.022, 0.265, 1.53, 0.009, 0.012, led, 0, cabinet);
-		if (i === 2) continue;
+		box(0, y, 0, 2.08, 0.074, 0.59, pedestal, 0.015, cabinet);
+		for (const d of [-1, 1]) box(0.78 * d, y - 0.094, -0.196, 0.048, 0.135, 0.19, gunmetal, 0.006, cabinet);
 		for (const side of [-1, 0, 1]) {
-			const x = side * 0.505;
+			const x = side * 0.62;
 			const metal = side === 0 ? brass : satin;
 			const size = side === 0 ? 1 : 0.77;
 			const profile = [
@@ -330,23 +292,6 @@ export function garageScene(
 			box(x, y + 0.075, 0.125, 0.173, 0.048, 0.003, metal, 0, cabinet);
 		}
 	}
-	box(
-		0,
-		1.26,
-		0.294,
-		1.56,
-		1.57,
-		0.007,
-		new T.MeshStandardMaterial({
-			color: 0x98cbdf,
-			transparent: true,
-			opacity: 0.12,
-			roughness: 0.08,
-			depthWrite: false,
-		}),
-		0,
-		cabinet,
-	);
 	// Dual DC dispenser. Its screen is a static texture, with no per-frame canvas work.
 	const kiosk = new T.Group();
 	room.add(kiosk);
@@ -451,7 +396,6 @@ export function garageScene(
 		);
 		box(0.51 * d, 1.19, 0.396, 0.086, 0.16, 0.056, steel, 0.022, kiosk);
 		box(0.48 * d, 1.29, 0.235, 0.13, 0.13, 0.048, neon, 0.016, kiosk);
-		box(d * 1.58, 3.22, -0.96, 0.105, 0.05, 3.8, led, 0.01);
 		box(d * 1.53, 0.04, 0.15, 0.026, 0.012, 5.45, neon);
 	}
 	const wash = new T.PointLight(0xffdbaf, 5, 4);
@@ -512,10 +456,7 @@ export function garageScene(
 		for (const z of [-1, 1]) {
 			mesh(new T.PlaneGeometry(1.4, 0.85), shadow, x, -0.01, z, car).rotation.x = -Math.PI / 2;
 		}
-	for (const [x, z, width, depth] of [
-		[-3.03, 1.22, 2.1, 1.3],
-		[2.92, -1.62, 3, 1.38],
-	]) {
+	for (const [x, z, width, depth] of [[-3.03, 1.22, 2.1, 1.3]]) {
 		mesh(new T.PlaneGeometry(width, depth), shadow, x, 0.043, z).rotation.x = -Math.PI / 2;
 	}
 	const spill = new T.PointLight(initial, 1.4, 3.1);
@@ -693,7 +634,7 @@ export function garageScene(
 		const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
 		geo.deleteAttribute('uv'); // Solid materials, including the custom body without UVs
 		geo.applyMatrix4(o.matrixWorld);
-		if (o.material === floor || o.material === wall) projectSurface(geo, o.material === floor);
+		if (o.material === floor || o.material === wall || o.material === gate) projectSurface(geo, o.material === floor);
 		if (!batches.has(o.material)) batches.set(o.material, []);
 		batches.get(o.material)!.push(geo);
 		originals.push(o);
@@ -716,7 +657,7 @@ export function garageScene(
 	}
 	room.traverse((o) => {
 		if (!(o instanceof T.Mesh) || o.material.transparent || o.material.isMeshBasicMaterial) return;
-		o.castShadow = o.material !== floor;
+		o.castShadow = o.material !== floor && o.material !== ceiling && o.material !== wall;
 		o.receiveShadow = true;
 	});
 	let magnify = 0.84,
@@ -729,7 +670,7 @@ export function garageScene(
 		scale = 0;
 	const spots = [
 		new T.Vector3(-2.85, 3.03, -2.45),
-		new T.Vector3(2.92, 2.25, -1.62),
+		new T.Vector3(2.98, 2.83, -2.81),
 		new T.Vector3(0, 2.16, 0.5),
 		new T.Vector3(-3.03, 0.66, 1.5),
 	];
@@ -752,10 +693,19 @@ export function garageScene(
 			renderer.setDrawingBufferSize(width, height, scale);
 		}
 		const radius = portrait ? 9 : 8;
-		camera.position.set(radius * Math.sin(angle), portrait ? 3.02 : 2.29, radius * Math.cos(angle));
-		camera.zoom = magnify;
+		// Extend the orbit into a lateral track, keeping the camera inside the left wall.
+		const orbit = Math.max(-0.5, angle);
+		const showGate = preview?.isConnected && preview.dataset.kind === 'gate';
+		const track = showGate ? 1 : T.MathUtils.smoothstep(-angle, 0.5, 1.4);
+		const mix = (a: number, b: number) => T.MathUtils.lerp(a, b, track);
+		camera.position.set(
+			mix(radius * Math.sin(orbit), mid),
+			mix(portrait ? 3.02 : 2.29, 2.12),
+			mix(radius * Math.cos(orbit), 5.6),
+		);
+		camera.zoom = showGate ? 1 : magnify;
 		camera.updateProjectionMatrix();
-		camera.lookAt(0, 1.35, 0);
+		camera.lookAt(mid * track, mix(1.35, 1.93), -3 * track);
 		camera.updateMatrixWorld();
 		renderer.render(scene, camera);
 		// Copy one rendered frame without a second WebGL context or a permanent drawing buffer.
@@ -766,6 +716,7 @@ export function garageScene(
 			preview.getContext('2d')?.drawImage(source, 0, 0, preview.width, preview.height);
 			preview.hidden = false;
 			preview = null;
+			if (showGate) schedule();
 		}
 
 		spots.forEach((point, i) => {
@@ -784,13 +735,19 @@ export function garageScene(
 				const edge = ((1 - projected.copy(signEdge).project(camera).y) * height) / 2;
 				top = Math.max(portrait ? 154 : 115, edge + side * (shortcutHeight / 2 + 8));
 			}
+			// Stack hotspots that project outside the view as the driver turns toward the door.
+			if (track > 0) {
+				const start = portrait ? 161 : 130;
+				const step = Math.max(46, Math.min(57, (height - start - 132) / 3));
+				top = T.MathUtils.lerp(top, start + i * step, T.MathUtils.smoothstep(track, 0, 0.55));
+			}
 			btn.style.top = top + 'px';
 		});
 	};
 	const schedule = () => {
 		if (!frame) frame = requestAnimationFrame(render);
 	};
-	const surfaces = garageSurfaces(floor, wall, mobile, schedule);
+	const surfaces = garageSurfaces(floor, wall, gate, mobile, schedule);
 	const resize = new ResizeObserver(() => {
 		buttons.forEach((button, i) => {
 			bounds[i] = button.offsetWidth / 2 + 8;
@@ -850,13 +807,13 @@ export function garageScene(
 			zoom(pinch() / before);
 			return;
 		}
-		angle = Math.max(-0.74, Math.min(0.74, angle - (e.clientX - last.x) * 0.004));
+		angle = Math.max(-1.4, Math.min(0.74, angle - (e.clientX - last.x) * 0.004));
 		move();
 	};
 	return {
-		async finish(design: string, tint: string, target: HTMLCanvasElement | null) {
+		async finish(design: string, tint: string, door: string, coat: string, target: HTMLCanvasElement | null) {
 			preview = null;
-			const applied = await surfaces.apply(design, tint);
+			const applied = await surfaces.apply(design, tint, door, coat);
 			if (applied) preview = target;
 			return applied;
 		},

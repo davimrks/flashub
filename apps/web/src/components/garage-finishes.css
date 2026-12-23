@@ -18,6 +18,7 @@
 	transform: perspective(100px) rotateX(38deg) scaleY(1.8);
 	box-shadow: inset 0 6px 12px #0007;
 }
+.skin-gate .finish-swatch,
 .skin-texture .finish-swatch,
 .surface-sample .finish-swatch {
 	width: 100%;
@@ -60,4 +61,28 @@
 	object-fit: cover;
 	object-position: center 56%;
 	border-radius: inherit;
+}
+
+.plain-swatch {
+	background: #283135;
+}
+.gate-swatch {
+	background-blend-mode: multiply;
+	background-size: cover;
+}
+.gate-swatch:after {
+	content: '';
+	grid-row: 1/3;
+	background: repeating-linear-gradient(transparent 0 17%, #090f12 17% 18%, #ffffff50 18% 19%);
+}
+
+.surface-sample canvas[data-kind='gate'] {
+	object-fit: contain;
+	background: #101919;
+}
+@media (max-width: 720px) {
+	.surface-sample canvas[data-kind='gate'] {
+		object-fit: cover;
+		object-position: center;
+	}
 }
