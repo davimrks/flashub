@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, CarFront, ChartNoAxesColumnIncreas
 import { useAuth } from '@/hooks/use-auth';
 import { PublicHeader } from './public-header';
 import { LandingFooter } from './landing-footer';
-import { Discover } from './discover';
+import { Discover, seekChapter } from './discover';
 import './flashub-showcase.css';
 
 const journey = [
@@ -41,7 +41,11 @@ export function FlashubShowcase() {
 				</section>
 				<nav className="charge-journey" aria-label="Explore a jornada de recarga">
 					{journey.map(({ id, label, detail, icon: Icon }) => (
-						<a key={id} href="#motoristas" onClick={() => setStage(id)}>
+						<a key={id} href="#motoristas" onClick={event => {
+							event.preventDefault();
+							setStage(id);
+							seekChapter(id);
+						}}>
 							<Icon size={23} strokeWidth={1.55} aria-hidden="true" />
 							<span><small>{detail}</small><strong>{label}</strong></span>
 							<ArrowDown size={16} aria-hidden="true" />

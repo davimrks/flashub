@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, BatteryCharging, Check, Gift, MapPin, PlugZap, Wallet, Zap } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -142,7 +142,54 @@ const sections = [
 	},
 ] as const;
 
-export function Discover({ signedIn, stage, onStage }: { signedIn: boolean; stage: string; onStage: (value: string) => void }) {
+export function seekChapter(id: string) {
+	const track = document.getElementById('charge-track');
+	if (!track) return;
+	const distance = track.offsetHeight - track.children[0].clientHeight;
+	const fraction = sections.findIndex((section) => section.id === id) / (sections.length - 1);
+	window.scrollBy({ top: track.getBoundingClientRect().top - 24 + distance * fraction, behavior: 'instant' });
+}
+
+export function Discover({
+	signedIn,
+	stage,
+	onStage,
+}: {
+	signedIn: boolean;
+	stage: string;
+	onStage: (value: string) => void;
+}) {
+	const track = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const node = track.current!;
+		const suite = node.children[0] as HTMLElement;
+		const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+		function layout() {
+			node.classList.toggle('guided', motion.matches && suite.offsetHeight + 80 < window.innerHeight);
+		}
+		function follow() {
+			if (!node.classList.contains('guided')) return;
+			const distance = node.offsetHeight - suite.offsetHeight;
+			const offset = 24 - node.getBoundingClientRect().top;
+			if (offset < -window.innerHeight || offset > distance + suite.offsetHeight) return;
+			const progress = Math.max(0, Math.min(1, offset / distance));
+			suite.style.setProperty('--charge', String(progress));
+			onStage(sections[Math.round(progress * (sections.length - 1))].id);
+		}
+		const observer = new ResizeObserver(layout);
+		observer.observe(suite);
+		layout();
+		follow();
+		window.addEventListener('resize', layout);
+		window.addEventListener('scroll', follow, { passive: true });
+		motion.addEventListener('change', layout);
+		return () => {
+			observer.disconnect();
+			window.removeEventListener('resize', layout);
+			window.removeEventListener('scroll', follow);
+			motion.removeEventListener('change', layout);
+		};
+	}, [onStage]);
 	return (
 		<section className="flashub-section discovery" id="motoristas" aria-labelledby="discovery-title">
 			<div className="section-intro">
@@ -153,41 +200,50 @@ export function Discover({ signedIn, stage, onStage }: { signedIn: boolean; stag
 				</h2>
 				<p>Explore como o Flashub ajuda antes, durante e depois de carregar.</p>
 			</div>
-			<Tabs value={stage} onValueChange={onStage} className="discovery-suite">
-				<TabsList className="discovery-tabs" aria-label="Experimente o Flashub">
-					{sections.map(({ id, label, icon: Icon }) => (
-						<TabsTrigger key={id} value={id}>
-							<Icon size={17} aria-hidden="true" />
-							{label}
-						</TabsTrigger>
-					))}
-				</TabsList>
-				{sections.map(({ id, title, copy, action, demo: Demo }) => {
-					const to = '/motorista?aba=' + id;
-					return (
-						<TabsContent key={id} value={id} className="discovery-content">
-							<div className="discovery-copy">
-								<h3>{title}</h3>
-								<p>{copy}</p>
-								<Link
-									className="flashub-text-link"
-									to={signedIn ? to : '/login?next=' + encodeURIComponent(to)}
-								>
-									{action}
-									<ArrowRight size={17} aria-hidden="true" />
-								</Link>
-							</div>
-							<figure className="discovery-stage">
-								<figcaption>
-									<PlugZap size={14} aria-hidden="true" />
-									Demonstração
-								</figcaption>
-								<Demo />
-							</figure>
-						</TabsContent>
-					);
-				})}
-			</Tabs>
+			<div ref={track} id="charge-track">
+				<Tabs
+					value={stage}
+					onValueChange={(id) => {
+						onStage(id);
+						if (track.current?.classList.contains('guided')) seekChapter(id);
+					}}
+					className="discovery-suite"
+				>
+					<TabsList className="discovery-tabs" aria-label="Experimente o Flashub">
+						{sections.map(({ id, label, icon: Icon }) => (
+							<TabsTrigger key={id} value={id}>
+								<Icon size={17} aria-hidden="true" />
+								{label}
+							</TabsTrigger>
+						))}
+					</TabsList>
+					{sections.map(({ id, title, copy, action, demo: Demo }) => {
+						const to = '/motorista?aba=' + id;
+						return (
+							<TabsContent forceMount key={id} value={id} className="discovery-content">
+								<div className="discovery-copy">
+									<h3>{title}</h3>
+									<p>{copy}</p>
+									<Link
+										className="flashub-text-link"
+										to={signedIn ? to : '/login?next=' + encodeURIComponent(to)}
+									>
+										{action}
+										<ArrowRight size={17} aria-hidden="true" />
+									</Link>
+								</div>
+								<figure className="discovery-stage">
+									<figcaption>
+										<PlugZap size={14} aria-hidden="true" />
+										Demonstração
+									</figcaption>
+									<Demo />
+								</figure>
+							</TabsContent>
+						);
+					})}
+				</Tabs>
+			</div>
 		</section>
 	);
 }

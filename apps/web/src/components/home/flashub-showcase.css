@@ -150,6 +150,8 @@
 }
 
 .discovery-suite {
+	display: grid;
+	grid-template-columns: minmax(0,1fr);
 	border: 1px solid var(--show-line);
 	border-radius: 17px;
 	background: #121e20;
@@ -180,7 +182,9 @@
 	background: #22321f;
 	box-shadow: none;
 }
+.discovery-content[data-state="inactive"] { visibility: hidden; pointer-events: none; }
 .discovery-content:not([hidden]) {
+	grid-area: 2 / 1;
 	margin: 0;
 	padding: clamp(18px, 3vw, 36px);
 	display: grid;
@@ -432,4 +436,43 @@
 	.discovery-content:not([hidden]) { min-height:0; padding:14px; }
 	.discovery-tabs button { font-size:13px; }
 	.discovery-map { height:200px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	#charge-track.guided::after { content: ''; display:block; height: 112svh; }
+	.guided .discovery-suite { position: sticky; top: 24px; }
+	.guided .discovery-suite::after {
+		content: '';
+		position: absolute;
+		inset: 62px 0 auto;
+		height: 2px;
+		background: var(--show-lime);
+		box-shadow: 0 0 10px #c2ef3288;
+		transform-origin: left;
+		transform: scaleX(var(--charge,0));
+	}
+	.guided .discovery-streets { translate: calc(var(--charge,0) * 44px) 0; }
+	.guided .discovery-wallet { rotate: calc((var(--charge,.5) - .5) * 10deg); }
+	.discovery-content[data-state='active'] .discovery-stage,
+	.discovery-content[data-state='active'] .discovery-copy {
+		animation: chapter-in 360ms cubic-bezier(.2,.75,.25,1);
+	}
+	@keyframes chapter-in {
+		from { opacity: .4; transform: translateY(14px); }
+	}
+	@supports (animation-timeline: view()) {
+		.charge-film { view-timeline-name: --film; }
+		.charge-film-photo {
+			animation: ride-out linear both;
+			animation-timeline: --film;
+			animation-range: exit 0% exit 95%;
+		}
+		@keyframes ride-out { to { transform: translateY(12%) scale(1.12); opacity: .52; } }
+		.flashub-showcase :is(.journey-link,.section-intro,.network-inner > div,.network-inner dd,.flashub-start) {
+			animation: roll-in linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 95%;
+		}
+		@keyframes roll-in { from { opacity: .35; transform: translateY(26px); } }
+	}
 }
