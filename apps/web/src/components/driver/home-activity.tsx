@@ -4,7 +4,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } 
 import { money, number, type EvRecord } from '@/lib/ev';
 import type { WorkspaceData } from '@/lib/workspace-data';
 import { NetworkMark } from './benefit-stations';
-import { operatorColor } from './reward-cards';
+import { CurrentLines, operatorColor } from './reward-cards';
 import './home-activity.css';
 
 export function HomeActivity({
@@ -113,7 +113,8 @@ export function HomeActivity({
 								{latest.length} {latest.length === 1 ? 'confirmada' : 'confirmadas'} · {money(total)}
 							</span>
 						</div>
-						<div className="charge-inspector" aria-live="polite">
+						<div className="charge-inspector reward-surface" data-general="true" aria-live="polite">
+							<CurrentLines />
 							<span>
 								{active.id === latest[0].id ? 'Última recarga' : 'Recarga'}
 								<small>{stamp(active.occurred)}</small>
@@ -131,6 +132,7 @@ export function HomeActivity({
 								<button
 									key={s.id}
 									aria-label={stamp(s.occurred) + ' · ' + number(s.kwh) + ' kWh · ' + money(s.amount)}
+									aria-current={s.id === latest[0].id ? "true" : undefined}
 									aria-pressed={s.id === active.id}
 									onMouseEnter={() => setHover(s.id)}
 									onClick={() => setSelected(s.id)}

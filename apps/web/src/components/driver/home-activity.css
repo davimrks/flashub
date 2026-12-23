@@ -213,22 +213,43 @@
 		}
 	}
 }
-.charge-inspector {
-	font-size: 14px;
-	background: var(--day-raised, #233126);
-	border: 1px solid var(--day-line, #3e5234);
-	border-radius: 12px;
-	padding: 10px 14px;
+.charge-summary .charge-inspector {
+	font-size: 15px;
+	border-radius: 16px;
+	padding: 15px 18px;
+	font-variant-numeric: tabular-nums;
 	flex-wrap: wrap;
 }
 .charge-inspector span {
 	font-weight: 700;
 }
-.charge-inspector small {
+.charge-summary .charge-inspector small {
+	color: inherit;
 	font-weight: 500;
 }
-.charge-inspector b:first-of-type {
-	color: #d0f790;
+.charge-inspector .wallet-engraving {
+	width: 38%;
+	stroke: currentColor;
+	opacity: 0.16;
+}
+.charge-inspector b {
+	font-size: clamp(16px, 1.2vw, 20px);
+	letter-spacing: -0.025em;
+}
+@media (max-width: 520px) {
+	.charge-summary .charge-inspector {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 8px 12px;
+	}
+	.charge-inspector span {
+		grid-column: 1/-1;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 3px;
+	}
 }
 .charge-bars {
 	display: flex;
@@ -250,16 +271,13 @@
 .charge-bars button span {
 	width: 100%;
 	border-radius: 5px 5px 0 0;
-	background: linear-gradient(#a3b57b, #526448);
+	background: color-mix(in srgb, var(--quiet) 58%, var(--surface));
 }
-.charge-bars button:last-child span {
+.charge-bars button[aria-current='true'] span {
 	background: var(--lime);
 }
-.charge-bars button:is(:hover, :focus-visible, [aria-pressed='true']) span {
-	box-shadow: inset 0 0 0 2px #f0ffb4;
-}
-.charge-bars button:not(:last-child)[aria-pressed='true'] span {
-	background: #eff5dd;
+.charge-bars button:not([aria-current]):is(:hover, :focus-visible, [aria-pressed='true']) span {
+	box-shadow: inset 0 0 0 2px var(--paper);
 }
 .charge-averages {
 	display: grid;
@@ -299,8 +317,8 @@
 		display: inline;
 		margin-right: 8px;
 	}
-	.charge-inspector {
-		padding: 10px;
+	.charge-summary .charge-inspector {
+		padding: 12px;
 		font-size: 13px;
 	}
 	.charge-inspector small {
