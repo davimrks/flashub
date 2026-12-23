@@ -87,21 +87,22 @@ const offers = [
 	{
 		label: 'Café no eletroposto',
 		kind: 'Comércio parceiro',
-		detail: 'Disponível apenas na estação da oferta.',
+		detail: 'Selecione o eletroposto em Comércios. O café vale só na loja parceira daquela unidade.',
 		cost: 20,
 		icon: Coffee,
 	},
 	{
 		label: 'Capa para a garagem',
 		kind: 'Flashub Rewards',
-		detail: 'Use o saldo geral para personalizar o perfil.',
+		detail: 'Resgate com o saldo geral. A capa fica na sua coleção para usar e trocar na Garagem.',
 		cost: 60,
 		icon: Zap,
 	},
 	{
 		label: 'Desconto na recarga',
 		kind: 'Operadora',
-		detail: 'Use o saldo da rede participante.',
+		detail:
+			'Use os pontos da operadora para obter um cupom. Confira quais estações da rede aceitam o desconto.',
 		cost: 80,
 		icon: Gift,
 	},

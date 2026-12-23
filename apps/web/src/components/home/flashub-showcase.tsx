@@ -1,26 +1,75 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowDown, ArrowUpRight, Plus, Zap } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Zap } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { PublicHeader } from './public-header';
 import { LandingFooter } from './landing-footer';
 import { Discover, sections, seekChapter } from './discover';
 import './flashub-showcase.css';
 
-const network = [
-	[
-		'Eletropostos e sessões',
-		'Cadastre as unidades da rede, informe conectores, potência e preços. Importe as sessões de recarga para acompanhar a operação.',
-	],
-	[
-		'Motoristas e campanhas',
-		'Consulte a frequência de recarga dos motoristas e defina quem pode participar de cada campanha da rede.',
-	],
-	[
-		'Fidelidade e resgates',
-		'Escolha a pontuação por kWh, a validade do saldo e os benefícios que os motoristas podem resgatar na sua rede.',
-	],
-];
+import { NetworkStory } from './network-story';
+
+function EnergySculpture({ energy, onEnergy }: { energy: number; onEnergy: (n: number) => void }) {
+	return (
+		<div className="energy-object">
+			<svg viewBox="0 0 520 410" fill="none" aria-hidden="true">
+				<defs>
+					<linearGradient id="glass-edge" x2="1" y2="1">
+						<stop stopColor="#132f25" />
+						<stop offset=".34" stopColor="#5b8850" />
+						<stop offset=".5" stopColor="#f8ffce" />
+						<stop offset=".72" stopColor="#253f26" />
+						<stop offset="1" stopColor="#8cb042" />
+					</linearGradient>
+					<linearGradient id="glass-face" x2=".8" y2="1">
+						<stop stopColor="#193b29" />
+						<stop offset=".48" stopColor="#0d211f" />
+						<stop offset="1" stopColor="#4c7734" />
+					</linearGradient>
+					<path
+						id="flash-edge"
+						d="M258 20Q271 10 268 30L239 152L357 146Q385 146 365 169L163 371Q148 384 153 362L190 234L68 240Q44 240 58 220Z"
+					/>
+				</defs>
+				<g className="glass-bolt">
+					{Array.from({ length: 36 }, (_, i) => (
+						<use
+							href="#flash-edge"
+							key={i}
+							transform={`translate(${(35 - i) * (1.9 + energy * 0.017)} ${(35 - i) * 0.58})`}
+							fill="#24422d"
+							stroke="url(#glass-edge)"
+							strokeWidth="1.7"
+						/>
+					))}
+					<use href="#flash-edge" fill="url(#glass-face)" stroke="#e6ffab" strokeWidth="2" />
+					<use href="#flash-edge" className="bolt-trace" stroke="#fff" strokeWidth="3" />
+				</g>
+			</svg>
+			<label className="charge-dial">
+				<span>Simule uma recarga</span>
+				<strong>{energy} kWh</strong>
+				<input
+					type="range"
+					min="1"
+					max="100"
+					value={energy}
+					onChange={(e) => onEnergy(+e.target.value)}
+					aria-label="Simular energia em kWh"
+				/>
+				<output>
+					{energy} {energy === 1 ? 'ponto' : 'pontos'} ·{' '}
+					{energy >= 20
+						? 'Já dá para um café'
+						: energy === 19
+							? 'Falta 1 pt para um café'
+							: 'Faltam ' + (20 - energy) + ' pts para um café'}
+				</output>
+				<small>Exemplo de 1 ponto por kWh. Cada rede define suas regras.</small>
+			</label>
+		</div>
+	);
+}
 
 const activity = [
 	[
@@ -53,46 +102,28 @@ export function FlashubShowcase() {
 			<PublicHeader />
 			<main id="conteudo">
 				<section className="charge-film" aria-labelledby="flashub-title">
-					<picture className="charge-film-photo">
-						<source media="(max-width: 640px)" srcSet="/flashub-pavilhao-mobile.webp" />
-						<img src="/flashub-pavilhao.webp" alt="" width={1920} height={800} fetchPriority="high" />
-					</picture>
-					<div className="charge-film-copy">
-						<h1 id="flashub-title">
-							Sua recarga
-							<br />
-							<em>vale mais.</em>
-						</h1>
-						<p>
-							Encontre uma estação para o seu carro e transforme recargas em benefícios nas redes
-							participantes.
-						</p>
-						<div className="flashub-hero-actions">
-							<Link className="flashub-primary" to={driverLink('mapa')}>
-								Explorar mapa <ArrowUpRight size={20} />
-							</Link>
-							<a className="flashub-secondary" href="#motoristas">
-								Como funciona <ArrowDown size={17} />
-							</a>
+					<div className="story-width hero-grid">
+						<div className="charge-film-copy">
+							<h1 id="flashub-title">
+								Recarregue.
+								<br />
+								<em>Ganhe pontos.</em>
+							</h1>
+							<p>
+								Encontre eletropostos compatíveis com o seu carro. Nas redes participantes, troque pontos das
+								recargas por descontos, cafés e itens para sua garagem.
+							</p>
+							<div className="flashub-hero-actions">
+								<Link className="flashub-primary" to={driverLink('mapa')}>
+									Explorar mapa <ArrowUpRight size={20} />
+								</Link>
+								<a className="flashub-secondary" href="#motoristas">
+									Como funciona <ArrowDown size={17} />
+								</a>
+							</div>
 						</div>
+						<EnergySculpture energy={energy} onEnergy={setEnergy} />
 					</div>
-					<label className="charge-dial">
-						<span>Simule sua recarga</span>
-						<strong>
-							{energy} <small>kWh</small>
-						</strong>
-						<input
-							type="range"
-							min="1"
-							max="100"
-							value={energy}
-							onChange={(e) => setEnergy(+e.target.value)}
-							aria-label="Simular energia em kWh"
-						/>
-						<output>
-							+{energy} {energy === 1 ? 'ponto' : 'pontos'} no exemplo
-						</output>
-					</label>
 					<nav className="charge-journey" aria-label="Etapas da recarga">
 						{sections.map(({ id, label }, i) => (
 							<a
@@ -137,31 +168,35 @@ export function FlashubShowcase() {
 						</div>
 					</div>
 				</section>
-				<section className="network-spread" id="operadoras">
-					<img src="/flashub-recarga-noturna.webp" loading="lazy" alt="" />
-					<div className="story-width">
-						<div className="story-reveal">
-							<p className="story-kicker">Para operadoras</p>
-							<h2>
-								O que faz um motorista <em>voltar?</em>
-							</h2>
-							<p>
-								Crie um programa de pontos com a identidade da sua rede. Acompanhe o caminho da primeira
-								recarga ao próximo resgate.
-							</p>
-							{network.map(([title, detail], i) => (
-								<details key={title} name="network" open={i === 0}>
-									<summary>
-										{title}
-										<Plus size={21} />
-									</summary>
-									<p>{detail}</p>
-								</details>
-							))}
-							<Link className="flashub-primary" to="/cadastro-empresa">
-								Cadastrar minha empresa <ArrowUpRight size={18} />
-							</Link>
-						</div>
+				<NetworkStory />
+				<section className="story-width faqs">
+					<h2>
+						Antes de <em>recarregar.</em>
+					</h2>
+					<div>
+						{[
+							[
+								'Toda recarga gera pontos?',
+								'A recarga precisa ser confirmada e atender às regras do programa participante. Em Programas, confira a adesão, a taxa por kWh, a validade e o extrato de cada carteira.',
+							],
+							[
+								'Posso juntar os saldos das carteiras?',
+								'Cada carteira tem seu próprio saldo. Use o Flashub Rewards para personalizações e os pontos da operadora nas ofertas da respectiva rede.',
+							],
+							[
+								'Onde vejo os comércios parceiros?',
+								'Abra Benefícios, escolha Comércios e selecione o eletroposto. Cada unidade tem seus próprios parceiros. Confira a validade e as condições antes do resgate.',
+							],
+							[
+								'Preciso cadastrar o carro?',
+								'Você pode criar a conta sem o veículo. Para resgatar benefícios, cadastre o carro em Perfil, na Garagem. O modelo também define a categoria nos rankings.',
+							],
+						].map(([question, answer]) => (
+							<details key={question}>
+								<summary>{question}</summary>
+								<p>{answer}</p>
+							</details>
+						))}
 					</div>
 				</section>
 				<section className="flashub-start story-reveal">

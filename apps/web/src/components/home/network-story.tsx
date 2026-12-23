@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { ArrowUpRight, ArrowRight, MapPin } from 'lucide-react';
+
+const chapters = [
+	{
+		label: 'Estações',
+		title: 'Seja encontrado no mapa',
+		copy: 'Cadastre cada unidade com endereço, potência, conectores, horários e preço. Assim, quem procura uma tomada compatível pode escolher sua estação antes de sair.',
+	},
+	{
+		label: 'Retorno',
+		title: 'Descubra quem voltou',
+		copy: 'Importe as recargas confirmadas e consulte o histórico de cada motorista. Use a frequência de visitas para escolher o público da próxima campanha.',
+	},
+	{
+		label: 'Fidelidade',
+		title: 'Dê um motivo para voltar',
+		copy: 'Defina quantos pontos cada kWh vale, quando o saldo expira e o que pode ser resgatado. Simule quantas recargas um motorista faria para chegar ao benefício.',
+	},
+];
+
+export function NetworkStory() {
+	const [chapter, select] = useState(0);
+	const [rate, change] = useState(2);
+	const [unit, choose] = useState(0);
+	const [days, period] = useState(30);
+	const drivers = days === 30 ? 120 : 280;
+	const returning = days === 30 ? 54 : 168;
+	const current = chapters[chapter];
+	return (
+		<section className="network-spread" id="operadoras">
+			<div className="story-width">
+				<div className="network-pitch story-reveal">
+					<p className="story-kicker">Para operadoras</p>
+					<h2>
+						Quantos motoristas <em>voltam à sua rede?</em>
+					</h2>
+					<p>
+						Veja quais estações atraem novos motoristas e quem volta a carregar. Crie um programa com a sua
+						marca para recompensar essas visitas.
+					</p>
+					<Link className="flashub-primary" to="/cadastro-empresa">
+						Cadastrar minha empresa <ArrowUpRight size={18} />
+					</Link>
+					<small>A equipe Flashub analisa o cadastro antes de liberar o painel.</small>
+				</div>
+				<div className="network-lab">
+					<p className="story-kicker">Demonstração · Dados fictícios</p>
+					<div className="demo-options">
+						{chapters.map(({ label }, i) => (
+							<button key={label} aria-pressed={chapter === i} onClick={() => select(i)}>
+								{label}
+							</button>
+						))}
+					</div>
+					<div key={chapter} className="lab-panel">
+						<h3>{current.title}</h3>
+						<p>{current.copy}</p>
+						{chapter === 0 ? (
+							<div className="lab-sheet">
+								<div className="lab-row">
+									{['Alameda', 'Centro'].map((name, i) => (
+										<button key={name} aria-pressed={unit === i} onClick={() => choose(i)}>
+											<MapPin size={16} />
+											{name}
+										</button>
+									))}
+								</div>
+								<strong>{unit === 0 ? '120 kW' : '22 kW'}</strong>
+								<div>{unit === 0 ? 'CCS2 · 24 horas · R$ 1,90/kWh' : 'Tipo 2 · 8h às 20h · R$ 1,40/kWh'}</div>
+							</div>
+						) : chapter === 1 ? (
+							<div className="lab-sheet">
+								<div className="lab-row">
+									{[30, 90].map((n) => (
+										<button key={n} aria-pressed={days === n} onClick={() => period(n)}>
+											{n} dias
+										</button>
+									))}
+								</div>
+								<strong>{Math.round((100 * returning) / drivers)}%</strong>
+								<meter min={0} max={drivers} value={returning} aria-label="Motoristas recorrentes" />
+								<div>
+									{returning} de {drivers} motoristas recarregaram mais de uma vez.
+								</div>
+							</div>
+						) : (
+							<div className="lab-sheet">
+								<label>
+									{rate} {rate === 1 ? 'ponto' : 'pontos'} por kWh
+									<input
+										type="range"
+										min={1}
+										max={5}
+										value={rate}
+										onChange={(e) => change(+e.target.value)}
+									/>
+								</label>
+								<strong>{Math.ceil(240 / (rate * 30))} recargas</strong>
+								<div>Com 30 kWh por visita, para resgatar um cupom de 240 pontos.</div>
+							</div>
+						)}
+					</div>
+					<button className="lab-next" onClick={() => select((chapter + 1) % 3)}>
+						{['Ver quem voltou', 'Simular meu programa', 'Voltar às estações'][chapter]}{' '}
+						<ArrowRight size={17} />
+					</button>
+				</div>
+			</div>
+		</section>
+	);
+}
