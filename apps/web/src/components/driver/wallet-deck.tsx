@@ -48,7 +48,7 @@ export function WalletDeck({
 		>
 			{count > 1 && <div className="deck-back" style={{ backgroundColor: next.color }} />}
 			<div
-				className="reward-surface home-rewards"
+				className="reward-surface home-rewards" data-general={current===0}
 				style={{
 					...(current ? { background: color, color: ink(color) } : {}),
 					transform,

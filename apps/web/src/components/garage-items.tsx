@@ -16,7 +16,7 @@ export const designs:Record<Kind,Record<string,string>>={
 export type Item={id:string;kind:Kind;name:string;cost:number;design:string;color:string;active:boolean;owned?:boolean;equipped?:boolean;locked?:boolean;version:number};
 export function standard(kind:Kind):Item{
  const design=Object.keys(designs[kind])[0];
- return {id:'',kind,design,name:kind==='light'?'Lima':designs[kind][design],color:'#c2ef32',cost:0,owned:true,active:true,version:0};
+ return {id:'',kind,design,name:kind==='light'?'Lima':designs[kind][design],color:'#d4ee88',cost:0,owned:true,active:true,version:0};
 }
 export type Inventory={items:Item[];balance:number};
 export function useInventory(manage=false){

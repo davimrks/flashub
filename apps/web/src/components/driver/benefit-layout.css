@@ -15,9 +15,9 @@
 	margin-left: auto;
 	gap: 2px;
 	border-radius: 15px;
-	background: #111d1f;
+	background: var(--day-surface, #111d1f);
 	padding: 3px;
-	border: 1px solid #344446;
+	border: 1px solid var(--day-line, #344446);
 }
 .perk-toolbar .perk-layout button {
 	display: flex;
@@ -30,7 +30,7 @@
 	background: transparent;
 }
 .perk-toolbar .perk-layout button[aria-pressed='true'] {
-	background: #2e412b;
+	background: var(--day-raised, #2e412b);
 	color: #d4fa78;
 }
 .hub-page[data-layout='list'] .perk-grid {
@@ -145,7 +145,7 @@
 	isolation: isolate;
 	overflow: hidden;
 	color: #15220c;
-	background: linear-gradient(110deg, #d1ff4b, #aada2b);
+	background: linear-gradient(110deg, #e4f6af, #d4ee88);
 	border-radius: 18px;
 	min-width: min(100%, 355px);
 	justify-content: space-between;
@@ -188,21 +188,21 @@
 .balance-ticket > a strong {
 	border-radius: 20px;
 	padding: 1px 7px;
-	background: #15220c;
-	color: #d1ff4b;
+	background: #12201d;
+	color: #d4ee88;
 }
 .balance-ticket a:hover { background: #ffffff58; }
 .balance-ticket a:focus-visible { outline: 2px solid #15220c; outline-offset: -6px; }
 .hub-page .perk-controls > .perk-toolbar {
-	border-block: 1px solid #283b3e;
+	border-block: 1px solid var(--day-line, #283b3e);
 	padding-block: 12px;
 }
 .perk-toolbar > div:first-child > button {
 	min-height: 44px;
 	border-radius: 12px;
 	border-color: transparent;
-	color: #c1d1cf;
-	background: #142124;
+	color: var(--day-quiet, #c1d1cf);
+	background: var(--day-surface, #142124);
 }
 .perk-toolbar > div:first-child > button[aria-pressed='true'] {
 	color: #15220c;
@@ -218,7 +218,7 @@
 .benefit-group > h2 span {
 	font-size: 13px;
 	color: var(--lime);
-	background: #233327;
+	background: var(--day-raised, #233327);
 	border-radius: 8px;
 	padding: 3px 8px;
 }
@@ -229,9 +229,9 @@
 .hub-page[data-layout='cards'] .perk:only-child { max-width: 500px; }
 .hub-page .perk-copy { gap: 8px; }
 .hub-page .perk-copy h2 { font-size: 20px; line-height: 1.2; }
-.perk-copy .perk-until { font-size: 12px; color: #ffce96; font-weight: 680; }
+.perk-copy .perk-until { font-size: 12px; color: var(--day-alert, #ffce96); font-weight: 680; }
 .perk-copy .perk-cost { gap: 6px; flex-wrap: wrap; padding-top: 12px; }
-.perk-copy .perk-cost span { color: #c3d4d1; }
+.perk-copy .perk-cost span { color: var(--day-quiet, #c3d4d1); }
 .perk-copy .btn { min-height: 44px; }
 .perk-empty .btn { margin-top: 12px; }
 #meus-vales { scroll-margin: 18px; }
@@ -299,16 +299,16 @@
 	scroll-snap-align: start;
 	text-align: left;
 	padding: 12px 15px;
-	color: #bdd0cd;
-	background: #122025;
+	color: var(--day-quiet, #bdd0cd);
+	background: var(--day-surface, #122025);
 	border-radius: 15px;
-	border: 1px solid #2b4144;
+	border: 1px solid var(--day-line, #2b4144);
 	font-size: 13px;
 	min-width: 0;
 	overflow-wrap: anywhere;
 }
 .benefit-wallets button:hover { border-color: var(--lime); }
-.benefit-wallets strong { display: block; color: white; font-size: 18px; }
+.benefit-wallets strong { display: block; color: var(--paper); font-size: 18px; }
 .benefit-wallets button > svg { margin-left: auto; flex: none; }
 .hub-page :is(.perk-choice, .benefit-wallets) .network-mark[style] {
 	display: grid;
@@ -332,14 +332,14 @@
 .hub-page .station-tools label {
 	display: flex;
 	flex: 1;
-	background: #0e191e;
+	background: var(--day-surface, #0e191e);
 	padding: 0 14px;
-	border: 1px solid #35484d;
+	border: 1px solid var(--day-line, #35484d);
 	border-radius: 12px;
-	color: #adc4c7;
+	color: var(--day-quiet, #adc4c7);
 }
 .station-tools label:focus-within { border-color: var(--lime); }
-.station-tools input { background: transparent; border: 0; min-width: 0; min-height: 46px; font-size: 16px; color: white; }
+.station-tools input { background: transparent; border: 0; min-width: 0; min-height: 46px; font-size: 16px; color: var(--paper); }
 .station-tools > button { min-height: 44px; justify-content: center; }
 .hub-page .station-results {
 	max-height: min(52dvh, 450px);
@@ -350,8 +350,8 @@
 .station-option {
 	display: grid;
 	grid-template-rows: 1fr auto;
-	background: #101b1e;
-	border: 1px solid #34484b;
+	background: var(--day-surface, #101b1e);
+	border: 1px solid var(--day-line, #34484b);
 	border-radius: 16px;
 }
 .station-results .station-option button.perk-choice {
@@ -361,9 +361,9 @@
 .station-option:has(button[aria-pressed=true]), .station-option:hover { border-color: var(--lime); }
 .station-option a {
 	min-height: 44px;
-	border-top: 1px solid #28393c;
+	border-top: 1px solid var(--day-line, #28393c);
 	margin: 0 15px;
-	color: #c3dedb;
+	color: var(--day-quiet, #c3dedb);
 	font-weight: 650;
 }
 .station-option a svg:last-child { margin-left: auto; }

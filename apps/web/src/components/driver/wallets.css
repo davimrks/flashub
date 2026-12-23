@@ -1,6 +1,6 @@
 .wallet-page {
-	--wallet-muted: #a9bbb9;
-	color: #f4faf8;
+	--wallet-muted: var(--day-quiet, #a9bbb9);
+	color: var(--day-paper, #f4faf8);
 	container-type: inline-size;
 	font-variant-numeric: tabular-nums;
 	padding-bottom: 40px;
@@ -72,8 +72,8 @@
   min-height: 44px;
   font-size: 14px;
   font-weight: 650;
-  background: #152123;
-  border: 1px solid #334447;
+  background: var(--day-surface, #152123);
+  border: 1px solid var(--day-line, #334447);
   border-radius: 13px;
 }
 .program-tools svg {
@@ -115,7 +115,7 @@
 }
 .points-ledger {
 	background: radial-gradient(90% 300px at 100% 0%, #20403e80, transparent), #101a1d;
-	border: 1px solid #2e3c3e;
+	border: 1px solid var(--day-line, #2e3c3e);
 	border-radius: 20px;
 }
 .points-ledger {
@@ -128,7 +128,7 @@
 
 .ledger-count {
 	font-size: 12px;
-	color: #b6c8ca;
+	color: var(--day-quiet, #b6c8ca);
 }
 .account-picker,
 .account-options button {
@@ -146,8 +146,8 @@
 }
 .account-picker {
 	margin-top: 15px;
-	border: 1px solid #395054;
-	background: #0b1417;
+	border: 1px solid var(--day-line, #395054);
+	background: var(--day-surface, #0b1417);
 }
 .account-picker:is(:hover, [data-state='open']) {
 	border-color: var(--lime);
@@ -160,34 +160,34 @@
 .account-options[role='dialog'] {
 	width: min(var(--radix-popover-trigger-width), calc(100vw - 32px)) !important;
 	padding: 6px;
-	background: #111d1f;
+	background: var(--day-surface, #111d1f);
 	color: white;
-	border: 1px solid #3f5152;
+	border: 1px solid var(--day-line, #3f5152);
 	border-radius: 17px;
 	max-height: min(320px, var(--radix-popover-content-available-height));
 	overflow: auto;
 	z-index: 120;
 }
 .account-options small {
-	color: #c2cfce;
+	color: var(--day-quiet, #c2cfce);
 	font-size: 12px;
 }
 .account-options button:is(:hover, :focus-visible) {
-	background: #223337;
+	background: var(--day-raised, #223337);
 }
 .account-options button[aria-pressed='true'] {
-	background: #283a29;
+	background: var(--day-raised, #283a29);
 	color: #d2fb68;
 }
 .ledger-metrics {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	border-block: 1px solid #2e3c3e;
+	border-block: 1px solid var(--day-line, #2e3c3e);
 	margin: 22px 0;
 	padding: 20px 0;
 }
 .ledger-metrics > button + button {
-	border-left: 1px solid #2e3c3e;
+	border-left: 1px solid var(--day-line, #2e3c3e);
 	padding-left: 24px;
 }
 .ledger-metrics span {
@@ -197,7 +197,7 @@
 .ledger-metrics svg,
 .ledger-entry svg {
 	color: #ffba86;
-	background: #392a21;
+	background: var(--day-raised, #392a21);
 	width: 28px;
 	height: 28px;
 	padding: 5px;
@@ -205,8 +205,8 @@
 }
 .ledger-metrics > button:first-child svg,
 .ledger-entry[data-credit='true'] svg {
-	color: #d4ee88;
-	background: #27361c;
+	color: var(--day-lime, #d4ee88);
+	background: var(--day-raised, #27361c);
 }
 .ledger-metrics strong {
 	display: block;
@@ -221,7 +221,7 @@
 	display: flex;
 	gap: 6px;
 	padding: 4px;
-	background: #090f10;
+	background: var(--day-surface, #090f10);
 	border-radius: 15px;
 }
 .ledger-tabs button {
@@ -233,8 +233,8 @@
 	font-weight: 650;
 }
 .ledger-tabs button[aria-pressed='true'] {
-	color: #f1ffe3;
-	background: #273432;
+	color: var(--day-paper, #f1ffe3);
+	background: var(--day-raised, #273432);
 	box-shadow: 0 1px 4px #0004;
 }
 .ledger-entry {
@@ -244,7 +244,7 @@
 	padding: 20px 0;
 }
 .ledger-entry + .ledger-entry {
-	border-top: 1px solid #29383b;
+	border-top: 1px solid var(--day-line, #29383b);
 }
 .ledger-entry div {
 	flex: 1;
@@ -267,7 +267,7 @@
 	box-sizing: content-box;
 	padding: 17px;
 	border-radius: 22px;
-	color: #c4dfde;
+	color: var(--day-quiet, #c4dfde);
 	background: linear-gradient(145deg, #2d4241, #192628);
 	transform: rotate(-8deg);
 	margin-bottom: 10px;
@@ -343,14 +343,14 @@
 	min-width: 0;
 	overflow-wrap: anywhere;
 	padding: 13px;
-	border: 1px solid #36503f;
+	border: 1px solid var(--day-line, #36503f);
 	border-radius: 15px;
 	background: linear-gradient(117deg, #14433d, #10302d);
 	color: #98efba;
 }
 .points-ledger .ledger-metrics > button + button {
 	background: linear-gradient(117deg, #492d30, #311e26);
-	border-color: #55392e;
+	border-color: var(--day-line, #55392e);
 	color: #ffbaaa;
 }
 .points-ledger .ledger-metrics span {
@@ -371,18 +371,18 @@
 }
 .points-ledger .ledger-tabs button:nth-child(2)[aria-pressed='true'] {
 	color: #98efba;
-	background: #203b31;
+	background: var(--day-raised, #203b31);
 }
 .points-ledger .ledger-tabs button:nth-child(3)[aria-pressed='true'] {
 	color: #ffc39c;
-	background: #392a23;
+	background: var(--day-raised, #392a23);
 }
 .points-ledger .ledger-blank {
 	padding: 24px 8px 10px;
 }
 
 .points-ledger h2 svg, .ledger-blank > svg { color: var(--lime); }
-.account-picker small { color: #bcd3cd; font-size: 12px; }
+.account-picker small { color: var(--day-quiet, #bcd3cd); font-size: 12px; }
 .account-picker[data-state='open'] svg:last-child { transform: rotate(180deg); }
 .ledger-metrics > button { position: relative; isolation: isolate; overflow: hidden; text-align: left; }
 .ledger-metrics > button::before {
@@ -395,7 +395,7 @@
 	opacity: .18;
 }
 .points-ledger .ledger-metrics button:is(:hover,[aria-pressed='true']) { border-color: currentColor; }
-.ledger-blank :is(a, button) { background: #c3ef3214; padding: 0 16px; border-radius: 12px; }
+.ledger-blank :is(a, button) { background: #d4ee8814; padding: 0 16px; border-radius: 12px; }
 .ledger-entry strong { font-variant-numeric: tabular-nums; }
 @container (max-width:370px) {
 	.points-ledger { padding: 12px; }
@@ -422,10 +422,10 @@
   gap: 10px;
   margin-bottom: 12px;
 }
-.sort-programs { color: #bfd0cd; font-size: 13px; margin: 0; }
+.sort-programs { color: var(--day-quiet, #bfd0cd); font-size: 13px; margin: 0; }
 .sort-programs select {
-  border: 1px solid #41514c;
-  background: #152123;
+  border: 1px solid var(--day-line, #41514c);
+  background: var(--day-surface, #152123);
   border-radius: 12px;
   padding: 0 12px;
   color: white;
@@ -444,19 +444,19 @@
   gap: 12px;
   text-align: left;
   min-height: 48px;
-  border: 1px solid #456053;
+  border: 1px solid var(--day-line, #456053);
   border-radius: 14px;
-  background: #182924;
+  background: var(--day-raised, #182924);
   padding: 10px 14px;
-  color: #edf6ec;
+  color: var(--day-paper, #edf6ec);
 }
 .program-tools .program-ledger-shortcut {
   justify-content: flex-start;
   gap: 12px;
   min-width: 0;
   text-align: left;
-  background: #192c26;
-  border-color: #42604e;
+  background: var(--day-raised, #192c26);
+  border-color: var(--day-line, #42604e);
 }
 .program-ledger-shortcut > span {
   flex: 1;
@@ -468,7 +468,7 @@
   line-height: 1.35;
 }
 .program-ledger-shortcut small,
-.ledger-more p {color: #c1d2c5; font-size: 13px; font-weight: 400}
+.ledger-more p {color: var(--day-quiet, #c1d2c5); font-size: 13px; font-weight: 400}
 .ledger-more svg {color: var(--lime); flex: none}
 .ledger-more button:hover {border-color: var(--lime)}
 .ledger-more {
@@ -478,7 +478,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  border-top: 1px solid #374943;
+  border-top: 1px solid var(--day-line, #374943);
   margin-top: 12px;
   padding-top: 12px;
   scroll-margin-bottom: 100px;
@@ -492,7 +492,7 @@
 	min-width: 0;
 }
 .program-card[data-general='true'] {
-	background-image: linear-gradient(117deg, #ceff43, #b4e533 67%, #8eb72c);
+	background-image: linear-gradient(117deg, #e6f7b4, #d4ee88 67%, #bedb77);
 }
 .program-card .wallet-engraving {
 	inset-block: -8%;

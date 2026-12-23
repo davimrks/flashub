@@ -245,7 +245,7 @@ export function DriverMap() {
 		mapRef.current = map;
 
 		const themeObserver = new MutationObserver(() => map.setStyle(vectorStyle()));
-		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-workspace'] });
 
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const refreshViewport = () => {

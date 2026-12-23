@@ -8,7 +8,7 @@
 }
 .factory-paints p {
 	font-size: 13px;
-	color: #b6c4c6;
+	color: var(--day-quiet, #b6c4c6);
 	margin: 5px 0 12px;
 }
 .factory-paints a {
@@ -28,7 +28,7 @@
 	text-align: left;
 	font-size: 13px;
 	font-weight: 600;
-	border: 1px solid #344246;
+	border: 1px solid var(--day-line, #344246);
 	border-radius: 13px;
 	min-height: 46px;
 	cursor: pointer;

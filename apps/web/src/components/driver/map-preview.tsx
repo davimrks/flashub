@@ -73,7 +73,7 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 		const themeObserver = new MutationObserver(() => {
 			map.setStyle(vectorStyle());
 		});
-		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-workspace'] });
 
 		map.on('load', () => {
 			if (cancelled) return;

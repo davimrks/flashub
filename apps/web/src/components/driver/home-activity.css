@@ -55,7 +55,7 @@
 	grid-template-columns: auto 1fr auto;
 	gap: 12px;
 	padding: 12px 0;
-	border-top: 1px solid #2a3939;
+	border-top: 1px solid var(--day-line, #2a3939);
 	text-align: left;
 	font-size: 14px;
 	overflow-wrap: anywhere;
@@ -82,7 +82,7 @@
 .charge-detail small,
 .charge-summary p {
 	display: block;
-	color: #b3c6c4;
+	color: var(--day-quiet, #b3c6c4);
 	font-size: 13px;
 }
 .charge-summary p {
@@ -105,7 +105,7 @@
 }
 .charge-detail li {
 	padding: 12px 0;
-	border-top: 1px solid #314340;
+	border-top: 1px solid var(--day-line, #314340);
 	font-size: 14px;
 }
 .charge-detail strong {
@@ -215,8 +215,8 @@
 }
 .charge-inspector {
 	font-size: 14px;
-	background: #233126;
-	border: 1px solid #3e5234;
+	background: var(--day-raised, #233126);
+	border: 1px solid var(--day-line, #3e5234);
 	border-radius: 12px;
 	padding: 10px 14px;
 	flex-wrap: wrap;
@@ -235,7 +235,7 @@
 	align-items: end;
 	height: 76px;
 	margin: 10px 0 6px;
-	border-bottom: 1px solid #394945;
+	border-bottom: 1px solid var(--day-line, #394945);
 }
 .charge-bars button {
 	display: flex;
@@ -266,11 +266,11 @@
 	grid-template-columns: 1fr 1fr 1.2fr;
 	gap: 12px;
 	margin-top: 16px;
-	border-top: 1px solid #32403c;
+	border-top: 1px solid var(--day-line, #32403c);
 	padding-top: 14px;
 }
 .charge-averages dt {
-	color: #c3cec8;
+	color: var(--day-quiet, #c3cec8);
 	font-size: 13px;
 }
 .charge-averages dd {
@@ -280,7 +280,7 @@
 	margin-top: 4px;
 }
 .charge-averages div + div {
-	border-left: 1px solid #34423e;
+	border-left: 1px solid var(--day-line, #34423e);
 	padding-left: 12px;
 }
 @media (max-width: 1050px) {

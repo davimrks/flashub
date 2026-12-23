@@ -5,10 +5,10 @@ import { Zap } from 'lucide-react';
  * the "Flashub" wordmark. `dark` inverts the wordmark color for use on light
  * surfaces.
  */
-export function Brand({ dark = false }: { dark?: boolean }) {
+export function Brand({ dark = false, animated = false }: { dark?: boolean; animated?: boolean }) {
 	return (
 		<div className="brand" style={dark ? { color: 'var(--ink)' } : undefined}>
-			<span className="brand-mark">
+			<span className="brand-mark" data-loop={animated || undefined}>
 				<Zap size={20} fill="currentColor" strokeWidth={1.6} />
 			</span>
 			<span>

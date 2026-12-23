@@ -9,7 +9,7 @@ export function PublicHeader() {
 	return (
 		<header className="public-header">
 			<Link to="/" aria-label="Flashub — início">
-				<Brand />
+				<Brand animated />
 			</Link>
 			<nav className="public-links" aria-label="Navegação principal">
 				<a href="#motoristas" className="public-section-link">
