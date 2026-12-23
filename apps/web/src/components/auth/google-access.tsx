@@ -71,7 +71,7 @@ export function GoogleAccess({
 					(available === false
 						? 'Google indisponível neste ambiente. Use seu e-mail.'
 						: available
-							? 'Ou continue com seu e-mail'
+							? 'Use sua conta Google para continuar'
 							: 'Verificando disponibilidade…')}
 			</small>
 		</div>

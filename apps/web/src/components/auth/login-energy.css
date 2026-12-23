@@ -279,9 +279,7 @@
 	color: #c3d0c9;
 	line-height: 1.5;
 }
-.google-choice + form {
-	margin-top: 16px;
-}
+
 .signup-brands,
 .signup-paints {
 	display: flex;

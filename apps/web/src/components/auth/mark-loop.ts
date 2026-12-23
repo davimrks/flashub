@@ -38,20 +38,34 @@ function dot(ctx: Pen, x: number, y: number, r: number) {
 	ctx.fill();
 }
 
-// Keep a round, opaque stroke while the bolt contracts into the first eye.
-function compress(ctx: Pen, boltPath: Path2D, p: number) {
-	const scale = 5 * Math.max(0.0001, 1 - p);
-	ctx.save();
-	ctx.translate(-20 * p, -15 * p - 7 * Math.sin(p * Math.PI));
-	ctx.scale(scale, scale);
-	ctx.translate(-12, -12);
-	ctx.lineJoin = 'round';
-	ctx.lineWidth = (8 + 6 * p) / scale;
-	ctx.fill(boltPath);
-	ctx.stroke(boltPath);
-	ctx.restore();
+// Roll the corners of the bolt onto a circle in contour order.
+function rollingBolt() {
+	const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+	path.setAttribute('d', bolt);
+	const length = path.getTotalLength();
+	const contour = Array.from({ length: 160 }, (_, i) => {
+		const v = path.getPointAtLength((length * i) / 160);
+		const angle = 2.9 + (i * Math.PI) / 80;
+		return { x: 5 * (v.x - 12), y: 5 * (v.y - 12), u: 3 * Math.cos(angle), v: 3 * Math.sin(angle) };
+	});
+	return (ctx: Pen, p: number) => {
+		ctx.save();
+		const swing = Math.sin(p * Math.PI);
+		ctx.translate(-20 * p + 12 * swing, -15 * p - 6 * swing);
+		ctx.rotate(p * 1.8);
+		ctx.lineJoin = 'round';
+		ctx.lineWidth = 8;
+		ctx.beginPath();
+		for (const a of contour) {
+			const fold = p + (0.19 * swing * a.y) / 55;
+			ctx.lineTo(mix(a.x, a.u, fold), mix(a.y, a.v, fold));
+		}
+		ctx.closePath();
+		ctx.fill();
+		ctx.stroke();
+		ctx.restore();
+	};
 }
-
 // The right eye becomes the pen. The other eye travels to the acute accent.
 const script =
 	'M-36 -10 C-36 -58 -100 -41 -96 8 C-92 50 -39 50 -36 -10 ' +
@@ -67,51 +81,51 @@ function handwriting() {
 		const bend = smooth(t, 8.08, 9.4);
 		const size = 1 - 0.08 * bend;
 		ctx.scale(size, size);
-		const split = smooth(t, 6, 6.68);
-		const blink = Math.sin(Math.PI * smooth(t, 7.37, 7.81));
-		const accent = smooth(t, 11.85, 12.42);
-		const leftTravel = smooth(t, 8.08, 11.85);
-		const pen = smooth(t, 9.4, 12.13);
-		const distance = length * pen;
+		const split = smooth(t, 6, 6.56);
+		const drop = smooth(t, 6.56, 7.02);
+		const draw = smooth(t, 7.02, 7.7);
+		const gather = smooth(t, 8.03, 8.62);
+		const launch = smooth(t, 8.62, 9.4);
+		const distance = length * smooth(t, 9.4, 12.13);
 		const tip = path.getPointAtLength(distance);
 		ctx.lineWidth = 9;
 		ctx.lineJoin = ctx.lineCap = 'round';
-		const swing = Math.sin(Math.PI * leftTravel);
-		const leftX = mix(-20, 45, leftTravel);
-		const leftY = mix(-15, -25, leftTravel) - 33 * swing;
-		dot(ctx, leftX, leftY, ctx.lineWidth / 2);
-		ctx.beginPath();
-		ctx.moveTo(leftX, leftY);
-		ctx.lineTo(leftX + accent * 17, leftY - accent * 16);
-		ctx.lineWidth = 14 - 5 * leftTravel;
-		ctx.stroke();
-		const rightX = mix(-20 + 40 * split, tip.x, bend);
-		const rightY = mix(-15 - 12 * Math.sin(Math.PI * split), tip.y, bend);
-		ctx.lineWidth = 14 - 5 * smooth(t, 11.65, 12.13) - 7 * blink;
-		dot(ctx, rightX, rightY, ctx.lineWidth / 2);
-		ctx.beginPath();
-		ctx.moveTo(rightX - 5 * blink, rightY);
-		ctx.lineTo(rightX + 5 * blink, rightY);
-		ctx.stroke();
-		// A third bead drops from the first eye and draws the smile left to right.
-		const drop = smooth(t, 6.44, 6.92);
-		const smile = smooth(t, 6.92, 7.68);
-		ctx.lineWidth = 9;
-		if (t >= 6.44 && t < 6.92) dot(ctx, -20 - 26 * drop, -15 + 19 * drop, 4.5);
-		if (t >= 6.92) {
-			ctx.beginPath();
-			ctx.moveTo(-46 - 50 * bend, 4 + 4 * bend);
-			ctx.bezierCurveTo(
-				-24 - 68 * bend,
-				25 + 25 * bend,
-				24 - 63 * bend,
-				25 + 25 * bend,
-				46 - 82 * bend,
-				4 - 14 * bend,
-			);
-			if (smile < 1) ctx.setLineDash([101 * smile, 1000]);
-			ctx.stroke();
-			ctx.setLineDash([]);
+		if (t < 8.62) {
+			const jump = Math.sin(split * Math.PI);
+			const radius = 7 - 2.5 * gather;
+			dot(ctx, -20, -15, radius);
+			dot(ctx, mix(-20 + 40 * split, -20, gather), -15 - 23 * jump - 13 * Math.sin(gather * Math.PI), radius);
+			if (t >= 6.56) {
+				const x = mix(20, 46, drop),
+					y = mix(-15, 4, drop) - 9 * Math.sin(drop * Math.PI);
+				const fraction = 1 - gather;
+				const endX = mix(x, -20, gather),
+					endY = mix(y, -15, gather);
+				dot(ctx, endX, endY, 4.5);
+				if (fraction > 0) {
+					ctx.beginPath();
+					ctx.moveTo(endX, endY);
+					ctx.bezierCurveTo(
+						endX - 22 * fraction,
+						endY + 21 * fraction,
+						endX - 70 * fraction,
+						endY + 21 * fraction,
+						endX - 92 * fraction,
+						endY,
+					);
+					ctx.setLineDash([101 * draw, 1000]);
+					ctx.stroke();
+				}
+			}
+		} else {
+			dot(ctx, mix(-20, tip.x, launch), mix(-15, tip.y, launch) - 14 * Math.sin(Math.PI * launch), 4.5);
+			const accent = smooth(t, 12.06, 12.5);
+			if (accent > 0) {
+				ctx.beginPath();
+				ctx.moveTo(45, -25);
+				ctx.lineTo(45 + 17 * accent, -25 - 16 * accent);
+				ctx.stroke();
+			}
 		}
 		if (distance > 0) {
 			ctx.setLineDash([distance, 1000]);
@@ -158,16 +172,16 @@ function scatter(ctx: Pen, from: Point[], to: Point[], p: number, spread: number
 }
 
 function sequence() {
-	const boltPath = new Path2D(bolt);
+	const compress = rollingBolt();
 	const write = handwriting();
 	const logo = grains((c) => drawMark(c, true));
-	const flash = grains((c) => compress(c, boltPath, 0));
+	const flash = grains((c) => compress(c, 0));
 	const hello = grains((c) => write(c, 13));
 	return (ctx: Pen, time: number) => {
 		ctx.fillStyle = ctx.strokeStyle = ink;
 		if (time < 1.1) drawMark(ctx, true);
 		else if (time < 4.45) scatter(ctx, logo, flash, smooth(time, 1.1, 4.45), 47);
-		else if (time < 6) compress(ctx, boltPath, smooth(time, 4.45, 6));
+		else if (time < 6) compress(ctx, smooth(time, 4.45, 6));
 		else if (time < 13.15) write(ctx, time);
 		else scatter(ctx, hello, logo, smooth(time, 13.15, cycle), 0);
 	};
