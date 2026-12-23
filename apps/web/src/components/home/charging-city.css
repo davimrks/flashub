@@ -8,61 +8,52 @@
 	inset: 0;
 	z-index: -1;
 	pointer-events: none;
-	background: radial-gradient(ellipse at 50% 95%, #294c3b, transparent 74%);
-	mask-image: linear-gradient(transparent, #000 26%);
-}
-.charging-city > svg {
-	position: absolute;
-	bottom: 0;
-	left: 50%;
-	transform: translateX(-50%);
-	width: max(100%, 920px);
-	max-width: none;
-	mask-image: radial-gradient(ellipse 34% 39% at 50% 52%, transparent 30%, #0005 70%, black 100%);
+	mask-image: radial-gradient(ellipse 49% 52%, transparent 28%, #0002 57%, black 94%);
 }
 .city-current {
-	stroke-dasharray: 52 363;
+	stroke-dasharray: 58 390;
+	stroke-linecap: round;
 }
-.city-beacon {
-	filter: drop-shadow(0 0 12px #b8e46460);
-}
-@media (max-width: 700px) {
+@media (max-width: 800px) {
+	.city-stop {
+		transform: scale(1.65);
+	}
 	.charging-city > svg {
-		width: 800px;
-		mask-image: linear-gradient(transparent 32%, #0003 65%, #000 85%);
+		mask-image: linear-gradient(transparent, black 48%);
+		width: 100%;
+		height: auto;
+		position: absolute;
+		bottom: 0;
+		transform: scale(1.45);
+		transform-origin: center bottom;
+	}
+	.charging-city {
+		mask-image: linear-gradient(transparent 42%, black 85%);
 	}
 	.flashub-showcase .flashub-start {
-		padding: 80px 12px 146px;
+		padding-bottom: 160px;
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
 	.city-current {
-		animation: city-flow 4s linear infinite;
+		animation: city-flow 3s linear infinite;
 	}
 	.city-ping {
-		animation: city-pulse 3.2s ease-out infinite;
-	}
-	.city-beacon {
-		animation: city-float 3.8s ease-in-out infinite alternate;
+		animation: city-pulse 3s ease-out infinite;
 	}
 	@keyframes city-flow {
 		to {
-			stroke-dashoffset: -415;
+			stroke-dashoffset: -448;
 		}
 	}
 	@keyframes city-pulse {
 		from {
-			transform: scale(0.4);
+			transform: scale(0.8);
 			opacity: 1;
 		}
 		to {
-			transform: scale(1.6);
+			transform: scale(1.8);
 			opacity: 0;
-		}
-	}
-	@keyframes city-float {
-		to {
-			transform: translateY(-7px);
 		}
 	}
 }

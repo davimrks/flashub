@@ -202,7 +202,7 @@ export function FlashubShowcase() {
 				</section>
 				<section className="flashub-start story-reveal">
 					<ChargingCity />
-					<Zap fill="currentColor" size={38} />
+					<span className="brand-mark"><Zap fill="currentColor" size={22} strokeWidth={1.6}/></span>
 					<h2>
 						Onde vai ser sua
 						<br />

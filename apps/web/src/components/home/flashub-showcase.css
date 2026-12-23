@@ -417,8 +417,8 @@
 	gap: 32px;
 	padding: 12vw 18px;
 }
-.flashub-start > svg {
-	color: var(--lime-ink);
+.flashub-start .brand-mark {
+ background:#d4ee88;color:#12201d;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;
 }
 .flashub-showcase .landing-footer {
 	padding-inline: 0;
@@ -832,16 +832,8 @@
 	position: relative;
 	isolation: isolate;
 }
-.discovery-suite::before {
-	content: '';
-	position: absolute;
-	inset: -28vh calc((100vw - 100%) / -2);
-	pointer-events: none;
-	z-index: -1;
-	background:
-		radial-gradient(ellipse at 20% 26%, #96db6221, transparent 44%),
-		radial-gradient(ellipse at 86% 79%, #4fc6a530, transparent 44%);
-}
+.passing-bolts{position:absolute;inset:-14vh 0;overflow:hidden;z-index:-1;pointer-events:none}
+.passing-bolts svg{position:absolute;top:105%;color:#d4ee88;opacity:.14}
 .flashub-showcase {
 	overflow-x: clip;
 }
@@ -1066,20 +1058,9 @@
 			stroke-dashoffset: -1380;
 		}
 	}
-	.discovery-suite::before {
-		animation: forest-light 6s ease-in-out infinite alternate;
-	}
-	@keyframes forest-light {
-		from {
-			transform: translate(-9%, -4%);
-			opacity: 0.62;
-		}
-		to {
-			transform: translate(8%, 5%);
-			opacity: 1;
-		}
-	}
-	.lab-panel {
+	.passing-bolts svg{animation:bolt-pass 12s linear infinite}
+@keyframes bolt-pass{to{top:-10%;transform:translateX(8vw)}}
+.lab-panel {
 		animation: lab-enter 0.32s ease-out;
 	}
 	@keyframes lab-enter {

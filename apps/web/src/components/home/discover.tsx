@@ -285,6 +285,16 @@ export function Discover({
 					}}
 					className="discovery-suite"
 				>
+					<div className="passing-bolts" aria-hidden="true">
+						{[6, 23, 43, 65, 83, 96].map((x, i) => (
+							<Zap
+								key={x}
+								fill="currentColor"
+								size={18 + (i % 3) * 10}
+								style={{ left: x + '%', animationDelay: -i * 2.3 + 's' }}
+							/>
+						))}
+					</div>
 					<TabsList className="discovery-tabs" aria-label="Experimente o Flashub">
 						{sections.map(({ id, short }, i) => (
 							<TabsTrigger key={id} value={id}>
