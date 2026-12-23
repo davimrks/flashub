@@ -98,3 +98,20 @@ onRecordUpdateRequest(e=>{
  if(e.record.getString('role')==='driver'&&!e.record.getString('avatar')&&!e.record.getUnsavedFiles('avatar').length&&(e.record.original().getString('avatar')||e.record.getString('name')!==e.record.original().getString('name')||e.record.getBool('public_profile')!==e.record.original().getBool('public_profile')))throw new BadRequestError('Cadastre sua foto para salvar o perfil.');
  e.next();
 },'users');
+
+// Google can register drivers only. Approved business roles are never set by client input.
+onRecordAuthWithOAuth2Request(e => {
+  if (e.providerName === 'google') {
+    if (!e.oAuth2User || !e.oAuth2User.email) {
+      throw new BadRequestError('Use uma conta Google com e-mail verificado.');
+    }
+    if (!e.record) {
+      e.createData = {
+        role: 'driver',
+        public_profile: false,
+        name: String(e.oAuth2User.name || '').trim(),
+      };
+    }
+  }
+  e.next();
+}, 'users');

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Building2, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowRight, Building2, CheckCircle2, House } from 'lucide-react';
 import { LoginEnergy } from '@/components/auth/login-energy';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
@@ -9,6 +9,18 @@ import { MOBILITY_NETWORKS } from '@/data/mobility-networks';
 
 export function CompanySignupView() {
 	const [name, setName] = useState('');
+	const [second, setSecond] = useState(false);
+	const [operators, setOperators] = useState<{ id: string; name: string; logo: string }[]>([]);
+	useEffect(() => {
+		pb.collection('station_operators')
+			.getFullList<{ id: string; name: string; logo: string }>({
+				fields: 'id,name,logo',
+				filter: "logo != ''",
+				requestKey: null,
+			})
+			.then(setOperators)
+			.catch(() => setOperators([]));
+	}, []);
 	const [done, setDone] = useState(false);
 	const [message, setMessage] = useState('');
 
@@ -42,6 +54,9 @@ export function CompanySignupView() {
 		<div className="auth-wrap access-page">
 			<section className="auth-art night-art login-symbol" aria-label="Flashub">
 				<LoginEnergy />
+				<Link to="/" className="access-home">
+					<House size={18} /> Início
+				</Link>
 			</section>
 
 			<section className="auth-form">
@@ -65,6 +80,7 @@ export function CompanySignupView() {
 								className="mt-3 block w-full text-center text-[10px] text-muted-foreground underline"
 								onClick={() => {
 									setDone(false);
+									setSecond(false);
 									setName('');
 									form.reset();
 								}}
@@ -80,92 +96,138 @@ export function CompanySignupView() {
 							<h1>
 								Cadastre <em>sua rede</em>
 							</h1>
-							<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-								Informe os dados da empresa e do responsável. Após a aprovação da Flashub, você poderá
-								gerenciar estações, campanhas e pontos da sua rede.
+							<p className="mt-3" aria-live="polite">
+								{second ? '2 de 2 · Quem vai gerenciar a rede?' : '1 de 2 · Qual é o nome da sua empresa?'}
 							</p>
-
-							<div className="mt-6 rounded-lg border border-border bg-secondary/40 p-4">
-								<div className="mb-2 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-									<Sparkles size={13} className="text-primary" /> Escolha uma rede para preencher o nome
-								</div>
-								<div className="flex flex-wrap gap-1.5">
-									{MOBILITY_NETWORKS.map((n) => (
-										<button
-											key={n.name}
-											type="button"
-											onClick={() => setName(n.name)}
-											className={`rounded-md border px-2.5 py-1.5 text-[10px] font-bold transition ${name === n.name ? 'border-[#d4ee88] bg-accent text-accent-foreground' : 'border-border bg-transparent hover:bg-secondary'}`}
-											title={n.summary}
-										>
-											{n.name}
-										</button>
-									))}
-								</div>
-								<p className="mt-2 text-[9px] leading-relaxed text-muted-foreground">
-									Opcional. Se sua rede não aparecer, digite o nome abaixo. A lista não indica parceria ativa.
-								</p>
-							</div>
-
-							<form onSubmit={form.onSubmit} className="mt-6 grid gap-4">
+							<progress
+								className="signup-progress"
+								value={second ? 2 : 1}
+								max={2}
+								aria-label="Etapa do cadastro"
+							/>
+							<form
+								className="mt-6 grid gap-4"
+								onSubmit={(e) => {
+									if (!second) {
+										e.preventDefault();
+										if (!name.trim()) return;
+										setSecond(true);
+										requestAnimationFrame(() =>
+											document.querySelector<HTMLInputElement>('[name=operator_name]')?.focus(),
+										);
+										return;
+									}
+									void form.onSubmit(e);
+								}}
+							>
 								<input {...form.honeypotProps} />
-								<label className="field">
-									Nome da empresa / rede
-									<input
-										name="name"
-										value={name}
-										onChange={(e) => setName(e.target.value)}
-										placeholder="Ex.: Tupi, Turbo Station, sua rede..."
-										required
-									/>
-								</label>
-								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-									<label className="field">
-										CNPJ / documento
-										<input name="document" placeholder="00.000.000/0001-00" />
-									</label>
-									<label className="field">
-										E-mail de contato da empresa
-										<input name="contact_email" type="email" placeholder="contato@empresa.com.br" />
-									</label>
+								<div hidden={second}>
+									<details className="network-chooser">
+										<summary>
+											Procurar minha rede <span>Opcional</span>
+										</summary>
+										<p>Escolha para preencher o nome ou digite abaixo. A lista não indica parceria.</p>
+										<div className="network-grid">
+											{MOBILITY_NETWORKS.map((n) => {
+												const title = n.name === 'Yellot' ? 'YellotMob' : n.name;
+												const found = operators.find((o) => o.name.toLowerCase() === title.toLowerCase());
+												return (
+													<button
+														type="button"
+														key={title}
+														aria-pressed={name === title}
+														onClick={() => setName(title)}
+													>
+														{found ? (
+															<img
+																src={pb.files.getURL(
+																	{ ...found, collectionName: 'station_operators' },
+																	found.logo,
+																)}
+																alt=""
+																loading="lazy"
+															/>
+														) : (
+															<span>{title.slice(0, 2).toUpperCase()}</span>
+														)}
+														{title}
+													</button>
+												);
+											})}
+										</div>
+									</details>
+									<div className="grid gap-4">
+										<label className="field">
+											Nome da empresa / rede
+											<input
+												name="name"
+												value={name}
+												onChange={(e) => setName(e.target.value)}
+												placeholder="Ex.: Rede Central"
+												pattern=".*\S.*"
+												required
+											/>
+										</label>
+										<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+											<label className="field">
+												CNPJ ou documento (opcional)
+												<input name="document" placeholder="00.000.000/0001-00" />
+											</label>
+											<label className="field">
+												E-mail comercial (opcional)
+												<input name="contact_email" type="email" placeholder="contato@empresa.com.br" />
+											</label>
+										</div>
+									</div>
 								</div>
-								<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+								<fieldset hidden={!second} disabled={!second} className="company-person">
+									<button type="button" className="review-company" onClick={() => setSecond(false)}>
+										<Building2 size={18} />
+										{name}
+										<span>Editar</span>
+									</button>
+									<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+										<label className="field">
+											Nome do responsável
+											<input
+												name="operator_name"
+												autoComplete="name"
+												placeholder="Quem vai gerenciar"
+												required
+											/>
+										</label>
+										<label className="field">
+											Telefone (opcional)
+											<input name="phone" autoComplete="tel" placeholder="(11) 99999-9999" />
+										</label>
+									</div>
 									<label className="field">
-										Nome do responsável
+										E-mail para entrar no painel
 										<input
-											name="operator_name"
-											autoComplete="name"
-											placeholder="Quem vai gerenciar"
+											name="email"
+											type="email"
+											autoComplete="email"
+											placeholder="voce@empresa.com.br"
 											required
 										/>
 									</label>
 									<label className="field">
-										Telefone
-										<input name="phone" autoComplete="tel" placeholder="(11) 99999-9999" />
+										Senha
+										<input
+											name="password"
+											type="password"
+											minLength={8}
+											autoComplete="new-password"
+											placeholder="Mínimo de 8 caracteres"
+											required
+										/>
 									</label>
-								</div>
-								<label className="field">
-									E-mail do responsável (será seu acesso)
-									<input
-										name="email"
-										type="email"
-										autoComplete="email"
-										placeholder="voce@empresa.com.br"
-										required
-									/>
-								</label>
-								<label className="field">
-									Senha
-									<input
-										name="password"
-										type="password"
-										minLength={8}
-										autoComplete="new-password"
-										placeholder="Mínimo de 8 caracteres"
-										required
-									/>
-								</label>
 
+									<small>
+										Após o envio, a equipe Flashub analisa sua solicitação antes de liberar o painel. Use o
+										e-mail do responsável para acessar.
+									</small>
+								</fieldset>
 								{Object.entries(form.fieldErrors).map(([key, text]) => (
 									<p className="text-xs text-destructive" key={key}>
 										{key}: {text}
@@ -178,7 +240,11 @@ export function CompanySignupView() {
 								)}
 
 								<button className="btn btn-primary mt-2 !text-sm" disabled={form.isSubmitting}>
-									{form.isSubmitting ? 'Enviando solicitação...' : 'Solicitar cadastro'}
+									{!second
+										? 'Continuar'
+										: form.isSubmitting
+											? 'Enviando solicitação...'
+											: 'Solicitar cadastro'}
 									<ArrowRight size={16} />
 								</button>
 							</form>
