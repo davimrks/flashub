@@ -1,38 +1,36 @@
-.flashub-start {
-	position: relative;
-	isolation: isolate;
-	overflow: clip;
+.flashub-showcase .flashub-start {
+	padding: clamp(68px, 8vw, 128px) 0 0;
+	overflow: hidden;
+	gap: 24px;
+}
+.flashub-start h2 {
+	text-shadow: none;
 }
 .charging-city {
-	position: absolute;
-	inset: 0;
-	z-index: -1;
+	order: 5;
+	width: 100%;
 	pointer-events: none;
-	mask-image: radial-gradient(ellipse 49% 52%, transparent 28%, #0002 57%, black 94%);
+}
+.charging-city > svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+@media (max-width: 800px) {
+	.charging-city {
+		width: 172%;
+		justify-self: center;
+	}
+	.city-stop {
+		transform: scale(1.65);
+	}
+}
+.flashub-start {
+	grid-template-columns: minmax(0, 1fr);
 }
 .city-current {
 	stroke-dasharray: 58 390;
 	stroke-linecap: round;
-}
-@media (max-width: 800px) {
-	.city-stop {
-		transform: scale(1.65);
-	}
-	.charging-city > svg {
-		mask-image: linear-gradient(transparent, black 48%);
-		width: 100%;
-		height: auto;
-		position: absolute;
-		bottom: 0;
-		transform: scale(1.45);
-		transform-origin: center bottom;
-	}
-	.charging-city {
-		mask-image: linear-gradient(transparent 42%, black 85%);
-	}
-	.flashub-showcase .flashub-start {
-		padding-bottom: 160px;
-	}
 }
 @media (prefers-reduced-motion: no-preference) {
 	.city-current {
