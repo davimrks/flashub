@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { testGoogleFlow } from './oauth.mjs';
 import { chromium } from 'playwright-core';
 
 const base=process.env.QA_WEB;
@@ -557,6 +558,36 @@ await test('U03','login de administração e carregamento dos painéis',async()=
  console.log('ADMIN abas: '+labels.join(' | '));
  }finally{await p.close();}
 });
+await test('U10','histórico mantém a última recarga em destaque ao consultar as anteriores',async()=>{
+ const rows=Array.from({length:11},(_,i)=>({
+  external_id:'historico-'+i+marker,driver_id:email('driver'),unit,
+  occurred:new Date(Date.now()-(i+1)*86400000).toISOString(),status:'confirmed',kwh:10+i,amount:12+i
+ }));
+ assert.equal((await action(operator,'import_sessions',{rows})).imported,11);
+ await driverPage.setViewportSize({width:390,height:844});
+ await page(driverPage,'/motorista');
+ const summary=driverPage.locator('.charge-summary');
+ const bars=summary.locator('.charge-bars button');
+ await bars.last().waitFor({timeout:10000});
+ assert.equal(await bars.count(),12);
+ assert.equal(await bars.last().getAttribute('aria-current'),'true');
+ await summary.evaluate(el=>el.scrollIntoView({block:'center'}));
+ for(const theme of ['light','dark']){
+  await driverPage.locator('html[data-workspace='+theme+']').waitFor({timeout:5000});
+  await driverPage.waitForTimeout(500);
+  await summary.screenshot({path:join(evidence,'recargas-'+theme+'.png')});
+  const colors=()=>bars.locator('span').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundColor));
+  const initial=await colors();
+  assert.notEqual(initial[0],initial.at(-1));
+  await bars.first().click();
+  assert.equal(await bars.first().getAttribute('aria-pressed'),'true');
+  assert.deepEqual(await colors(),initial);
+  await bars.last().click();
+  await summary.getByText('Última recarga').waitFor({timeout:3000});
+  await driverPage.locator('.theme-switch').click();
+ }
+});
+await test('U09','cadastro, saída e novo login com provedor Google simulado',()=>testGoogleFlow({base,browser,request,root,email,collection}));
 await browser?.close();
 console.log('TOTAL '+suite.filter(Boolean).length+'/'+suite.length);
 if(suite.includes(false))process.exitCode=1;
