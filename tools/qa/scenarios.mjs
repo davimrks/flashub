@@ -172,8 +172,17 @@ await test('U05','carrossel, expansão e os dois caminhos para o extrato de Prog
    await waitForLedger();
    await deck.getByRole('button',{name:'Recolher detalhes'}).waitFor();
    assert.equal(await placement(),'below');
-   await deck.getByRole('button',{name:'Ver extrato',exact:true}).click();
-   await ledger.getByRole('button',{name:'Selecionar carteira, Rede QA Rewards',exact:true}).waitFor();
+   assert.equal(await deck.getByRole('button',{name:/Fixar|Fixado|Ver extrato/}).count(),0);
+   const benefits=deck.getByRole('link',{name:'Ver benefícios',exact:true});
+   assert.equal(await benefits.getAttribute('href'),'/motorista?aba=beneficios&tipo=operator&rede='+company);
+   if(width===1440){
+    const [balance,terms]=await Promise.all([
+     deck.locator('.program-card-balance').boundingBox(),
+     deck.locator('.program-terms').boundingBox(),
+    ]);
+    assert(terms.x>=balance.x+balance.width-1);
+    assert(Math.abs(terms.y+terms.height/2-balance.y-balance.height/2)<2);
+   }
   }catch(error){
    await p.screenshot({path:join(evidence,'U05-programas-'+width+'.png')});
    throw error;

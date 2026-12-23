@@ -4,7 +4,7 @@ import { NetworkMark } from './benefit-stations';
 import { WalletDeckControls, useWalletSwipe } from './wallet-deck-controls';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useRevalidator } from 'react-router';
-import { ArrowRight, Check, ChevronDown, ChevronRight, Gift, Pin, Plug, ReceiptText, Search, Sparkles, Zap } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, ChevronRight, Gift, Plug, ReceiptText, Search, Sparkles, Zap } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { evAction, errorText, number } from '@/lib/ev';
 import type { WorkspaceData } from '@/lib/workspace-data';
@@ -42,13 +42,6 @@ export function DriverPrograms({
 			return 'balance';
 		}
 	});
-	const [pinned, setPinned] = useState<string[]>(() => {
-		try {
-			return (localStorage.getItem(preference) || '').split(',').filter(Boolean);
-		} catch {
-			return [];
-		}
-	});
 
 	const general = r.programs.find(p => p.scope === 'general' && p.status === 'active');
 	const operatorPrograms = r.programs.filter(p => p.scope === 'operator' && p.status === 'active');
@@ -68,7 +61,6 @@ export function DriverPrograms({
 		};
 	}).filter(card => (!mine || card.wallet) && normalize([card.name, card.brand?.name].join(' ')).includes(normalize(query)))
 		.sort((a, b) =>
-			Number(pinned.includes(b.id)) - Number(pinned.includes(a.id)) ||
 			(order === 'balance' ? b.balance - a.balance : 0) ||
 			a.name.localeCompare(b.name, 'pt-BR'),
 		);
@@ -92,7 +84,8 @@ export function DriverPrograms({
 		if (!expanded || !scrollRequest) return;
 		let canceled = false;
 		const frame = requestAnimationFrame(async () => {
-			const transitions = details.current?.getAnimations() || [];
+			const transitions = [...(details.current?.querySelectorAll('.program-card-details, .program-card-description') || [])]
+				.flatMap(part => part.getAnimations());
 			await Promise.allSettled(transitions.map(animation => animation.finished));
 			const target = ledger.current;
 			if (canceled || !target) return;
@@ -112,15 +105,6 @@ export function DriverPrograms({
 		select(id);
 		setExpanded(true);
 		requestScroll(n => n + 1);
-	}
-	function pin(id: string) {
-		const nextPinned = pinned.includes(id) ? pinned.filter(key => key !== id) : [...pinned, id];
-		setPinned(nextPinned);
-		try {
-			localStorage.setItem(preference, nextPinned.join(','));
-		} catch {
-			setNotice('Preferência de fixação salva nesta sessão.');
-		}
 	}
 	async function join(programId: string) {
 		setBusy(programId);
@@ -184,46 +168,60 @@ export function DriverPrograms({
 					{card ? (
 						<section className="wallet-deck program-deck" data-dragging={offset !== 0} {...handlers} aria-label="Carteiras e programas" aria-roledescription="carrossel">
 							{cards.length > 1 && <div className="deck-back" style={{ backgroundColor: next.color }} />}
-							<div className="reward-surface program-card" data-general={card.general} style={{ ...(card.general ? {} : { background: card.color, color: ink(card.color) }), transform }}>
+							<div className="reward-surface program-card" data-expanded={expanded} data-general={card.general} style={{ ...(card.general ? {} : { background: card.color, color: ink(card.color) }), transform }}>
 								<CurrentLines />
 								<header className="program-card-heading">
 									<h2>{card.general ? <Zap size={21} fill="currentColor" aria-hidden="true" /> : <NetworkMark name={card.name} id={card.brand?.id} logo={card.brand?.logo} color={card.color} />}{card.name}</h2>
+									{expanded && !card.general && card.wallet && <span className="program-participating hidden sm:inline">{level(card.wallet) || 'Participando'}</span>}
 									<WalletDeckControls count={cards.length} current={current} move={move} />
 								</header>
-								<div className="program-card-balance" aria-live="polite" aria-atomic="true">
-									<span className="sr-only">{card.name}</span>
-									<p>{card.general ? 'Saldo geral' : 'Saldo da operadora'}</p>
-									<strong>{format(card.balance)} <small>{!hidden && card.balance === 1 ? 'ponto' : 'pontos'}</small></strong>
-								</div>
-								<div id={detailsId} ref={details} className="program-card-details" data-expanded={expanded} inert={!expanded}>
-									<div className="program-details-clip">
-										<div className="program-details-inner">
-											{(!card.general || card.wallet) && <div className="program-membership">
-												{card.wallet && <span>{level(card.wallet) || 'Participando'}</span>}
-												{!card.general && <button type="button" className="pin-program" aria-pressed={pinned.includes(card.id)} onClick={() => pin(card.id)}><Pin size={15} /> {pinned.includes(card.id) ? 'Fixado' : 'Fixar'}</button>}
-											</div>}
-											<dl className="program-terms">
-												<div><dt>A cada kWh</dt><dd>{card.program?.points_per_kwh == null ? '—' : number(card.program.points_per_kwh) + (Number(card.program.points_per_kwh) === 1 ? ' ponto' : ' pontos')}</dd></div>
-												<div><dt>Validade</dt><dd>{!card.program ? '—' : card.program.validity_days ? card.program.validity_days + (Number(card.program.validity_days) === 1 ? ' dia' : ' dias') : 'Sem expiração'}</dd></div>
-											</dl>
-											<p>{card.description}</p>
-											{card.wallet ? (
-												<div className="program-detail-actions">
-													<Link to={card.general ? '/motorista?aba=beneficios&tipo=general' : '/motorista?aba=beneficios&tipo=operator&rede=' + encodeURIComponent(card.wallet.company || card.program?.company || '')}>Ver benefícios</Link>
-													<button className="rewards-action" onClick={() => openLedger(card.general && generalWallets.length > 1 ? 'all' : card.wallet?.id || 'all')}>Ver extrato <ArrowRight size={16} /></button>
-												</div>
-											) : card.program && (
-												<button className="rewards-action" disabled={!!busy} onClick={() => join(card.id)}>{busy === card.id ? 'Participando…' : 'Participar'} <ArrowRight size={16} /></button>
-											)}
+								<div ref={details}>
+									<div className="program-card-overview">
+										<div className="program-card-balance" aria-live="polite" aria-atomic="true">
+											<span className="sr-only">{card.name}</span>
+											<p>{card.general ? 'Saldo geral' : 'Saldo da operadora'}{expanded && card.general && card.wallet && level(card.wallet) ? ' · ' + level(card.wallet) : ''}</p>
+											<strong>{format(card.balance)} <small>{!hidden && card.balance === 1 ? 'ponto' : 'pontos'}</small></strong>
+										</div>
+										<div id={detailsId} className="program-card-details" data-expanded={expanded} inert={!expanded}>
+											<div className="program-details-clip">
+												<dl className="program-terms">
+													<div>
+														<dt>A cada kWh</dt>
+														<dd>{card.program?.points_per_kwh == null ? '—' : number(card.program.points_per_kwh) + (Number(card.program.points_per_kwh) === 1 ? ' ponto' : ' pontos')}</dd>
+													</div>
+													<div>
+														<dt>Validade</dt>
+														<dd>{!card.program ? '—' : card.program.validity_days ? card.program.validity_days + (Number(card.program.validity_days) === 1 ? ' dia' : ' dias') : 'Sem expiração'}</dd>
+													</div>
+												</dl>
+											</div>
 										</div>
 									</div>
+									<footer className="program-card-footer">
+										<div id={detailsId + '-description'} className="program-card-description" data-expanded={expanded} inert={!expanded}>
+											<div className="program-details-clip">
+												<div className="program-description-content">
+													<p>{card.description}</p>
+													{card.wallet ? (
+														<Link className="rewards-action" to={card.general ? '/motorista?aba=beneficios&tipo=general' : '/motorista?aba=beneficios&tipo=operator&rede=' + encodeURIComponent(card.wallet.company || card.program?.company || '')}>
+															<Gift size={17} aria-hidden="true" /> Ver benefícios <ArrowRight size={16} aria-hidden="true" />
+														</Link>
+													) : card.program && (
+														<button className="rewards-action" disabled={!!busy} onClick={() => join(card.id)}>
+															{busy === card.id ? 'Participando…' : 'Participar'} <ArrowRight size={16} aria-hidden="true" />
+														</button>
+													)}
+												</div>
+											</div>
+										</div>
+										<button type="button" className="rewards-action program-detail-toggle" aria-expanded={expanded} aria-controls={detailsId + ' ' + detailsId + '-description'} onClick={() => {
+											requestScroll(0);
+											setExpanded(!expanded);
+										}}>
+											{expanded ? 'Recolher detalhes' : 'Ver detalhes'} <ChevronDown size={19} aria-hidden="true" />
+										</button>
+									</footer>
 								</div>
-								<button type="button" className="rewards-action program-detail-toggle" aria-expanded={expanded} aria-controls={detailsId} onClick={() => {
-									requestScroll(0);
-									setExpanded(!expanded);
-								}}>
-									{expanded ? 'Recolher detalhes' : 'Ver detalhes'} <ChevronDown size={19} aria-hidden="true" />
-								</button>
 							</div>
 						</section>
 					) : !operatorPrograms.length && <EmptyState title="Nenhum programa disponível" description="Os programas aparecerão aqui quando estiverem ativos." />}

@@ -517,26 +517,49 @@
 .program-card-balance p { font-size: 14px; margin-bottom: 5px; }
 .program-detail-toggle { width: 100%; margin-top: 10px; }
 .program-detail-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
-.program-card-details { display: grid; grid-template-rows: 0fr; opacity: 0; }
-.program-card-details[data-expanded='true'] { grid-template-rows: 1fr; opacity: 1; }
+.program-card-details, .program-card-description { display: grid; grid-template-rows: 0fr; opacity: 0; }
+:is(.program-card-details, .program-card-description)[data-expanded='true'] { grid-template-rows: 1fr; opacity: 1; }
 .program-details-clip { min-height: 0; overflow: hidden; }
-.program-details-inner {
-	display: grid;
-	gap: 12px;
-	padding: 13px 4px 8px;
+.program-card-footer { margin-top: 8px; }
+.program-description-content {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px 18px;
+	padding: 10px 0 2px;
 	border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
 }
-.program-membership, .program-detail-actions { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
-.program-membership { font-size: 13px; font-weight: 700; }
-.program-membership .pin-program {
-	display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 10px;
-	border: 1px solid color-mix(in srgb, currentColor 38%, transparent); border-radius: 10px;
-}
-.program-membership .pin-program[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 3px; }
-.program-detail-actions > a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
-.program-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.program-description-content p { flex: 1 1 190px; font-size: 14px; }
+.program-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-block: 8px; }
 .program-terms dt { font-size: 14px; }
 .program-terms dd { font-size: 20px; font-weight: 750; margin-top: 2px; }
+.program-card .program-participating { margin-inline-start: auto; font-weight: 700; font-size: 12px; }
+.program-card[data-expanded='true'] .program-detail-toggle {
+	width: fit-content;
+	background: transparent;
+	color: inherit;
+	font-size: 13px;
+	padding-inline: 8px;
+}
+@container (min-width: 680px) {
+	.program-card[data-expanded='true'] { padding: 20px 24px; }
+	.program-card[data-expanded='true'] .program-card-overview {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		align-items: center;
+	}
+	.program-card[data-expanded='true'] .program-card-footer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		column-gap: 12px;
+		border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	}
+	.program-card[data-expanded='true'] .program-description-content { border-top: 0; padding: 9px 0 0; }
+	.program-card[data-expanded='true'] .program-detail-toggle { margin-top: 9px; }
+	.program-terms { gap: 0; }
+	.program-terms > div { padding-inline: clamp(15px, 4cqw, 60px) 8px; border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+}
 .program-search button { min-height: 44px; }
 .wallet-page .program-card :is(a, button):focus-visible { outline-color: currentColor; outline-offset: -3px; }
 .wallet-page .program-card .rewards-action:focus-visible { outline-color: #e3ffad; }
@@ -550,7 +573,7 @@
 	.wallet-desktop[data-expanded='false'] .ledger-entry > div { display: block; }
 }
 @media (prefers-reduced-motion: no-preference) {
-	.program-card-details { transition: grid-template-rows 280ms cubic-bezier(.23, 1, .32, 1), opacity 190ms ease-out; }
+	.program-card-details, .program-card-description { transition: grid-template-rows 280ms cubic-bezier(.23, 1, .32, 1), opacity 190ms ease-out; }
 	.program-deck[data-dragging='false'] .program-card { transition: transform 180ms cubic-bezier(.23, 1, .32, 1); }
 	.program-card .wallet-engraving { animation: program-current 12s ease-in-out infinite alternate; }
 	.program-card[data-general='true'] .wallet-engraving { animation-name: general-current; }
