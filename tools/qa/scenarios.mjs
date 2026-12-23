@@ -304,6 +304,23 @@ await test('I09','gerência publica catálogo de garagem e motorista equipa um i
  const inventory=await action(driver,'garage_list');
  assert(inventory.items.find(x=>x.id===row.id).equipped);
 });
+await test('I09b','ambiente permanente, sem dupla cobrança ou perda de iluminação',async()=>{
+ const before=await action(driver,'garage_list');
+ assert.equal(before.items.filter(x=>x.kind==='texture'&&x.active).length,3);
+ const pack=await action(admin,'garage_save',{kind:'texture',design:'gallery',color:'#efefef',name:'Ambiente QA',cost:1,active:true});
+ const data={item:pack.id,version:1,cost:1};
+ await action(driver,'garage_equip',data,400);
+ await action(driver,'garage_redeem',data);
+ await action(driver,'garage_redeem',data);
+ const after=await action(driver,'garage_list');
+ assert.equal(after.balance,before.balance-1);
+ assert(after.items.some(i=>i.id===pack.id&&i.equipped&&i.owned));
+ assert(after.items.some(i=>i.kind==='light'&&i.equipped));
+ await action(driver,'garage_equip',{kind:'texture',item:''});
+ const reset=await action(driver,'garage_list');
+ assert(reset.items.some(i=>i.id===pack.id&&!i.equipped&&i.owned));
+ await action(driver,'garage_equip',data);
+});
 await test('I10','lote inválido reverte a primeira linha e preserva o histórico',async()=>{
  const id='rollback-'+marker;
  const good={external_id:id,driver_id:email('driver'),unit,occurred:new Date(Date.now()-6000).toISOString(),status:'confirmed',kwh:4,amount:5};
