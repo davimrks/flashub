@@ -142,7 +142,7 @@ const sections = [
 	},
 ] as const;
 
-export function Discover({ signedIn }: { signedIn: boolean }) {
+export function Discover({ signedIn, stage, onStage }: { signedIn: boolean; stage: string; onStage: (value: string) => void }) {
 	return (
 		<section className="flashub-section discovery" id="motoristas" aria-labelledby="discovery-title">
 			<div className="section-intro">
@@ -153,7 +153,7 @@ export function Discover({ signedIn }: { signedIn: boolean }) {
 				</h2>
 				<p>Explore como o Flashub ajuda antes, durante e depois de carregar.</p>
 			</div>
-			<Tabs defaultValue="mapa" className="discovery-suite">
+			<Tabs value={stage} onValueChange={onStage} className="discovery-suite">
 				<TabsList className="discovery-tabs" aria-label="Experimente o Flashub">
 					{sections.map(({ id, label, icon: Icon }) => (
 						<TabsTrigger key={id} value={id}>
