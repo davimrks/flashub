@@ -7,6 +7,7 @@ import { LandingFooter } from './landing-footer';
 import { Discover, sections, seekChapter } from './discover';
 import './flashub-showcase.css';
 
+import { ChargingCity } from './charging-city';
 import { NetworkStory } from './network-story';
 
 function EnergySculpture({ energy, onEnergy }: { energy: number; onEnergy: (n: number) => void }) {
@@ -200,6 +201,7 @@ export function FlashubShowcase() {
 					</div>
 				</section>
 				<section className="flashub-start story-reveal">
+					<ChargingCity />
 					<Zap fill="currentColor" size={38} />
 					<h2>
 						Onde vai ser sua
