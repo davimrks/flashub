@@ -13,3 +13,5 @@ Use as skills instaladas conforme a tarefa. Aplique Ponytail para simplificar o 
 ## Identidade visual
 
 Use o verde-claro `#D4EE88` com verde-escuro `#12201D` como par principal da marca Flashub. Em superfícies claras, inverta o símbolo para manter o contraste. Preserve as cores cadastradas pelas operadoras, as cores reais dos veículos, os itens personalizados e os indicadores de estado. Use a tipografia em itálico para dar ênfase editorial nos títulos de apresentação. Respeite a preferência de movimento reduzido.
+
+Neste repositório, configure a autoria local como Davi Marques <124935977+davimrks@users.noreply.github.com>. Confira a identidade antes de criar commits. Preserve a autoria dos commits anteriores.
