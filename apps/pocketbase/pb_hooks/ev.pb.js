@@ -61,7 +61,8 @@ onRecordEnrich((e)=>{
 onRecordCreateRequest((e) => {
   if (!e.record.getString('role')) e.record.set('role', 'driver');
   if (e.record.getString('role') !== 'driver') return e.next();
-  if (!e.record.getUnsavedFiles('avatar').length) throw new BadRequestError('Escolha uma foto de perfil.');
+  // OAuth creates the private record before the driver can supply a missing photo.
+  if (e.requestInfo().context !== 'oauth2' && !e.record.getUnsavedFiles('avatar').length) throw new BadRequestError('Escolha uma foto de perfil.');
   e.record.set('public_profile', false);
   const body = e.requestInfo().body;
   const key = String(body.signup_vehicle || '');

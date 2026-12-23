@@ -65,7 +65,7 @@ async function run() {
 		const database = start(binary, [
 			'serve', '--http=' + host + ':' + apiPort, '--dir=' + data,
 			'--migrationsDir=' + join(pocketBase, 'pb_migrations'),
-			'--hooksDir=' + join(pocketBase, 'pb_hooks'), '--hooksWatch=false',
+			'--hooksDir=' + join(pocketBase, 'pb_hooks'), '--hooksWatch=false', '--automigrate=false',
 		], { cwd: data, env: { ...minimalEnv, ...bootstrap, FLASHUB_LOG_TARGET: 'database' }, stdio: 'inherit' });
 		await waitFor(api + '/api/health', database);
 
