@@ -72,9 +72,10 @@ export function RankingPrizes({source,current,expanded}:{source:ReturnType<typeo
    <span className="race-symbol"><Trophy size={24}/></span>
    <span><small>{featured?phase(featured,now)+' · '+featured.cents.length+(featured.cents.length===1?' lugar premiado':' lugares premiados'):'Prêmios do ranking'}</small>
     <b>{featured ? featured.title+' · '+drives[featured.drive] : 'Nenhuma disputa aberta'}</b></span>
-   {featured&&<strong>{total(featured)}<small>em prêmios</small></strong>}
+   {featured&&<strong>{total(featured)}<small>{current?(open?'Ocultar prêmios':'Ver prêmios e regras'):'em prêmios'}</small></strong>}
    <ChevronDown size={18}/>
   </button>
+  {featured&&<div className="race-deadline"><Timer size={16}/>{phase(featured,now)==='Em breve'?'Início '+when(featured.start):phase(featured,now)==='Encerrada'?'Encerrada em '+when(featured.end):'Termina em '+when(featured.end)} · {metricNames[featured.metric]}</div>}
   {open&&<div id="race-content">
    {current?<><Places p={current}/><PrizeRules p={current}/></>:!active.length&&<p>As próximas disputas aparecerão aqui com datas, valores e regras. O ranking livre continua disponível.</p>}
    {active.filter(p=>p.id!==current?.id).map(p=><Link className="race-choice" key={p.id} to={'/motorista?aba=rankings&premio='+p.id}>

@@ -1,5 +1,6 @@
 import { CarFront, BatteryCharging, Fuel, Layers, ArrowUpRight } from 'lucide-react';
 import './rank-focus.css';
+import './rank-stage.css';
 import { Link,useSearchParams } from 'react-router';
 import { RankingPrizes, usePrizes } from '@/components/prizes';
 import { evAction } from '@/lib/ev';
@@ -116,9 +117,10 @@ function Podium({
     return <EmptyState title="Sem pódio" description="Não há participantes suficientes neste período." />;
   }
   if(entries.some(e=>e.tied))return <div className="rk-leaderboard panel">{entries.map(entry=><LeaderboardRow key={entry.key} entry={entry} metric={metric}/>)}</div>;
-  const top = entries.slice(0, 3);
-  // Display order: 2nd, 1st, 3rd
-  const mapped = [top[1], top[0], top[2]].filter(Boolean).map(entry => ({
+  // Keep shared positions together and include every tied entrant.
+  const display = entries.length >= 2 && !entries.some(e=>e.tied)
+    ? [entries[1],entries[0],...entries.slice(2)] : entries;
+  const mapped = display.map(entry => ({
     entry,
     place: entry.position
   }));
@@ -139,7 +141,7 @@ function Podium({
 							{place === 1 && <Crown className="rk-crown" size={immersive ? 30 : 24} />}
 							<div className="rk-podium-avatar-wrap">
 								<Avatar entry={entry} size={sizes[place]} ring={meta.ring} />
-								{entry.isMe && <span className="rk-podium-you">Você</span>}
+								{entry.tied && <span className="rk-podium-you">Empate</span>}
 							</div>
 							<p className="rk-podium-name">{entry.isMe ? 'Você' : entry.name}</p>
             <small className="rank-car">{[entry.vehicle, entry.drive && drives[entry.drive]].filter(Boolean).join(' · ')}</small>
@@ -147,7 +149,7 @@ function Podium({
 							<div className={`rk-podium-block ${meta.ring}`}>
 								<Icon size={19} className="rk-podium-medal-icon" aria-hidden="true" />
 								<span className="rk-podium-place">{place}º</span>
-								<small className="rk-podium-finish">{meta.label}</small>
+								<small className="rk-podium-finish">{entry.prizeCents&&!entry.tied?(entry.prizeCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):meta.label}</small>
 							</div>
 						</div>;
       })}
@@ -200,16 +202,13 @@ function EvolutionChart({
   if (series.length < 2) {
     return <EmptyState title="Sem histórico suficiente" description="A evolução aparece com pelo menos dois pontos no período. Tente um intervalo maior, como 30 dias ou este ano." />;
   }
+  const shortPeriod = Date.parse(series.at(-1)!.at)-Date.parse(series[0].at)<86400000;
   const chartData = series.map(p => ({
     at: p.at,
     pos: p.position || null,
     score: p.score,
     leader: p.leader,
-    label: new Date(p.at).toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      timeZone: 'America/Sao_Paulo'
-    })
+    label: new Date(p.at).toLocaleString('pt-BR',shortPeriod?{dateStyle:'short',timeStyle:'short'}:{day:'2-digit',month:'2-digit'})
   }));
   const hasPos = chartData.some(p => p.pos !== null && p.pos > 0);
   return <div className="rk-charts">
@@ -226,19 +225,13 @@ function EvolutionChart({
             bottom: 4,
             left: -8
           }}>
-							<defs>
-								<linearGradient id="rkScoreGrad" x1="0" y1="0" x2="0" y2="1">
-									<stop offset="0%" stopColor="#d4ee88" stopOpacity={0.35} />
-									<stop offset="100%" stopColor="#d4ee88" stopOpacity={0} />
-								</linearGradient>
-							</defs>
 							<CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
 							<XAxis dataKey="label" tick={{
-              fontSize: 10,
+              fontSize: 12,
               fill: 'hsl(var(--muted-foreground))'
             }} tickLine={false} axisLine={false} minTickGap={16} />
 							<YAxis tick={{
-              fontSize: 10,
+              fontSize: 12,
               fill: 'hsl(var(--muted-foreground))'
             }} tickLine={false} axisLine={false} width={40} />
 							<RechartsTooltip contentStyle={{
@@ -251,12 +244,12 @@ function EvolutionChart({
               color: 'hsl(var(--muted-foreground))',
               fontWeight: 700
             }} formatter={(v: number) => [formatScore(metric, v), 'Pontuação']} />
-							<Line type="monotone" dataKey="score" stroke="#d4ee88" strokeWidth={2.5} dot={{
+							<Line type="monotone" dataKey="score" stroke="var(--lime)" strokeWidth={2.5} dot={{
               r: 3,
-              fill: '#d4ee88'
+              fill: 'var(--lime)'
             }} activeDot={{
               r: 5
-            }} fill="url(#rkScoreGrad)" />
+            }} isAnimationActive={false} />
 						</LineChart>
 					</ResponsiveContainer>
 				</div>
@@ -277,13 +270,13 @@ function EvolutionChart({
           }}>
 							<CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
 							<XAxis dataKey="label" tick={{
-              fontSize: 10,
+              fontSize: 12,
               fill: 'hsl(var(--muted-foreground))'
             }} tickLine={false} axisLine={false} minTickGap={16} />
 							<YAxis reversed tick={{
-              fontSize: 10,
+              fontSize: 12,
               fill: 'hsl(var(--muted-foreground))'
-            }} tickLine={false} axisLine={false} width={40} allowDecimals={false} />
+            }} tickLine={false} axisLine={false} width={40} allowDecimals={false} domain={[1,Math.max(2,...chartData.map(p=>p.pos??1))]} />
 							<RechartsTooltip contentStyle={{
               background: 'hsl(var(--card))',
               border: '1px solid hsl(var(--border))',
@@ -294,12 +287,12 @@ function EvolutionChart({
               color: 'hsl(var(--muted-foreground))',
               fontWeight: 700
             }} formatter={(v: number) => [v ? `${v}º` : '—', 'Posição']} />
-							<Line type="monotone" dataKey="pos" stroke="#3aa6d8" strokeWidth={2.5} dot={{
+							<Line type="monotone" dataKey="pos" stroke="var(--rank-chart)" strokeWidth={2.5} dot={{
               r: 3,
-              fill: '#3aa6d8'
+              fill: 'var(--rank-chart)'
             }} activeDot={{
               r: 5
-            }} connectNulls />
+            }} isAnimationActive={false} />
 						</LineChart>
 					</ResponsiveContainer>
 				</div>
@@ -361,11 +354,12 @@ export function DriverRankings({
   const metric=data?.prize?.metric??regularMetric;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [compareLeader,setCompareLeader]=useState(false);
   const [visible, setVisible] = useState(10);
   useEffect(() => {
     let active = true;
     setData(null);
-    if(preset==='custom'&&(!customStart||!customEnd||customStart>customEnd)){
+    if(!prizeId&&preset==='custom'&&(!customStart||!customEnd||customStart>customEnd)){
       setLoading(false);
       setError(!customStart||!customEnd?'Escolha as duas datas para ver o ranking.':'O início deve ser anterior ou igual ao fim.');
       return;
@@ -373,6 +367,7 @@ export function DriverRankings({
     setLoading(true);
     setError('');
     setVisible(10);
+    setCompareLeader(false);
     const request=prizeId?evAction('rankings',{prize:prizeId}) as unknown as Promise<RankingResult>:fetchRankings({
       drive, network:scope==="operator"?network:undefined,
       scope,
@@ -418,24 +413,12 @@ export function DriverRankings({
     setCustomStart('');
     setCustomEnd('');
   };
-  const stats = useMemo(() => {
-    const total = data?.total ?? 0;
-    const myScore = me?.score ?? 0;
-    const leaderScore = leader?.score ?? 0;
-    let gapToNext = '—';
-    if (me && me.position > 1) {
-      const above = [...entries].reverse().find(e => e.position < me.position);
-      if (above && me.position<=entries.length+1) gapToNext = above.score===me.score?'Critério de desempate':'Diferença de '+formatScore(metric, above.score - me.score);
-    }
-    const variation = me?.prevPosition != null ? me.prevPosition - me.position : null;
-    return {
-      total,
-      myScore,
-      leaderScore,
-      gapToNext,
-      variation
-    };
-  }, [data, me, leader, entries, metric]);
+  const above = me && me.position <= entries.length+1
+    ? [...entries].reverse().find(entry=>entry.position < me.position) : undefined;
+  const target = compareLeader || !above ? leader : above;
+  const change = me?.prevPosition != null ? me.prevPosition - me.position : null;
+  const total = data?.total ?? 0;
+  const payout = me && data?.prize?.cents[me.position-1];
   const top3 = entries.filter(e=>e.position<=3);
   const rest = entries.slice(top3.length);
   const visibleRest = rest.slice(0, Math.max(0,visible-top3.length));
@@ -457,8 +440,74 @@ export function DriverRankings({
     label: 'Pódio',
     icon: Crown
   }];
+  const standing = me && target && !data?.upcoming && (
+    <section className="race-score" aria-label="Seu desempenho">
+      <div className="race-standing">
+        <span>
+          {me.tied
+            ? 'Posição compartilhada'
+            : data?.prize
+              ? 'Sua posição'
+              : 'Sua posição · ' + PERIOD_PRESETS.find((p) => p.id === preset)?.label}
+        </span>
+        <div>
+          <strong>{me.position}º</strong>
+          <span>de {total}</span>
+        </div>
+        <small>
+          {change === null
+            ? 'Sem posição no período anterior'
+            : !change
+              ? 'Mesma posição'
+              : (change > 0 ? 'Subiu ' : 'Caiu ') +
+                Math.abs(change) +
+                (Math.abs(change) === 1 ? ' posição' : ' posições')}
+        </small>
+      </div>
+      <div className="race-comparison">
+        <div className="race-measure">
+          <strong>{formatScore(metric, me.score)}</strong>
+          {above && above.position !== 1 && (
+            <button type="button" onClick={() => setCompareLeader((v) => !v)}>
+              {compareLeader ? 'Comparar com o ' + above.position + 'º' : 'Comparar com o líder'}
+              <ArrowUpRight size={15} />
+            </button>
+          )}
+        </div>
+        <div className="race-line" aria-hidden="true">
+          <i
+            style={{ width: (target.score > 0 ? Math.min(100, (100 * me.score) / target.score) : 100) + '%' }}
+          />
+        </div>
+        <p aria-live="polite">
+          {me.position === 1
+            ? me.tied
+              ? 'Você divide o primeiro lugar.'
+              : 'Você lidera esta classificação.'
+            : target.score === me.score
+              ? 'Pontuação igual à do ' + target.position + 'º. A ordem depende do desempate.'
+              : 'Diferença de ' +
+                formatScore(metric, target.score - me.score) +
+                ' para o ' +
+                target.position +
+                'º lugar (' +
+                formatScore(metric, target.score) +
+                ').'}
+        </p>
+        {data?.prize && (
+          <b>
+            {me.tied
+              ? 'Empate em análise'
+              : payout
+                ? 'Prêmio previsto · ' +
+                  (payout / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                : 'Fora das posições premiadas'}
+          </b>
+        )}
+      </div>
+    </section>
+  );
   return <div className="rk-page">
-			{/* Header — centered title block */}
 			<header className="rk-header">
 				<div className="rk-header-titles">
 
@@ -485,13 +534,11 @@ export function DriverRankings({
         </div>
         <small>{(drive ?? data?.drive ?? ownDrive)==='all'?'Comparação entre todas as motorizações, sem premiação.':'Conta o veículo registrado na importação de cada recarga.'}</small>
       </section>}
-      <RankingPrizes source={races} current={prizeId?data?.prize:undefined} expanded={!!prizeId||params.get('aba')==='premiacoes'}/>
+      {!prizeId && standing}
+      <RankingPrizes key={prizeId || 'livre'} source={races} current={prizeId?data?.prize:undefined} expanded={params.get('aba')==='premiacoes'}/>
+      {prizeId && standing}
       {prizeId&&<Link className="ranking-return" to="/motorista?aba=rankings">← Voltar ao ranking livre</Link>}
-      {prizeId?data?.prize&&<div className="prize-ranking">
-        {me&&<div className="race-me"><b>{me.position}º lugar</b><p>{me.tied?'Empate em análise':data.prize.cents[me.position-1]?'Valor previsto para a posição · '+(data.prize.cents[me.position-1]/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Fora das posições premiadas'}</p></div>}
-      </div>:<>
-
-			<div className="compact-ranking">
+      {!prizeId&&<><div className="compact-ranking">
         <button className="rank-settings" aria-expanded={filtersOpen} aria-controls="ranking-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
           <span><b>{metricTitles[metric]} · {PERIOD_PRESETS.find(p=>p.id===preset)?.label}</b>
           <small>{scope==='global'?'Todas as redes':scope==='regional'?'Meu estado':networks.find(n=>n.id===network)?.name || 'Minha rede'}</small></span>
@@ -519,12 +566,18 @@ export function DriverRankings({
 
 			</div>
       <ClassificationGuide metric={metric} scope={scope}/></>}
-      {data?.start&&data.end&&<p className="rank-period">{new Date(data.start).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} até {new Date(data.end).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</p>}
+      {!prizeId&&data?.start&&data.end&&<p className="rank-period">{new Date(data.start).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} até {new Date(data.end).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</p>}
       {/* Tabs */}
 			<div className="rk-tabs" role="group" aria-label="Visualização do ranking">
 				{tabs.map(t => {
         const Icon = t.icon;
-        return <button key={t.id} aria-pressed={view===t.id} className={`rk-tab ${view === t.id ? 'active' : ''}`} onClick={() => setView(t.id)}>
+        return <button key={t.id} aria-pressed={view===t.id} className={`rk-tab ${view === t.id ? 'active' : ''}`} onClick={event=>{
+          setView(t.id);
+          const tabs = event.currentTarget.parentElement;
+          if (tabs && tabs.getBoundingClientRect().bottom > window.innerHeight - 460) {
+            tabs.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+          }
+        }}>
 							<Icon size={20} /> {t.label}
 						</button>;
       })}
@@ -550,22 +603,11 @@ export function DriverRankings({
             {preset!=='year' && <button className="btn" onClick={()=>setPreset('year')}>Ver este ano</button>}
           </div>}
         </div> : <>
-					{me && leader && <section className="race-snapshot" aria-label="Seu desempenho">
-            <div className="my-place"><strong>{me.position}º</strong><div><b>{me.tied?'Posição compartilhada':'Sua posição'}</b>
-              <span>de {stats.total} participantes</span></div></div>
-            <div className="pace-track">
-              <div><b>Você · {formatScore(metric,me.score)}</b><span>Líder · {formatScore(metric,leader.score)}</span></div>
-              <progress value={me.score} max={leader.score||1} aria-label="Progresso até a liderança"/>
-              <span>{me.position===1?'Você está na liderança':stats.gapToNext==='—'?'Confira a classificação completa':stats.gapToNext==='Critério de desempate'?'Mesma pontuação, posição definida no desempate':stats.gapToNext+' para a posição acima'}</span>
-            </div>
-            <div className="rank-shift">{stats.variation===null || !stats.variation ? <Minus size={17}/> : stats.variation>0 ? <ArrowUpRight size={17}/> : <TrendingDown size={17}/>} <b>{stats.variation===null?'Nova entrada':stats.variation===0?'Posição mantida':(stats.variation>0?'Subiu ':'Caiu ')+Math.abs(stats.variation)+(Math.abs(stats.variation)===1?' posição':' posições')}</b>
-              <span>{stats.variation===null?'Sem posição anterior':'Desde o período anterior'}</span></div>
-          </section>}
 
 
 					{(!me||!leader?.score)&&<div className="rk-motivational">
 						<Info size={16} className="rk-motiv-icon" />
-						<p>{rankingSummary(me, stats.total)}</p>
+						<p>{rankingSummary(me, total)}</p>
 					</div>}
 
 					{view === 'general' && <div className="rk-general">
@@ -573,7 +615,7 @@ export function DriverRankings({
 							<section className="rk-section">
 								<div className="rk-section-head">
 									<span className="eyebrow"><List size={12} /> Classificação geral</span>
-									<span className="rk-section-count">{entries.length} colocados</span>
+									<span className="rk-section-count">{total} {total===1?'participante':'participantes'}</span>
 								</div>
 								<div className="rk-leaderboard panel">
 									<div className="rk-leaderboard-head">
@@ -621,21 +663,7 @@ export function DriverRankings({
 								<span className="eyebrow"><Crown size={12} /> Pódio</span>
 							</div>
 							<Podium entries={top3} metric={metric} immersive />
-							{me && me.position > 3 && <div className="rk-me-card panel">
-									<div className="rk-me-card-head">
-										<Avatar entry={me} size={44} ring="rk-me" />
-										<div>
-											<p className="rk-me-card-name">Você</p>
-											<p className="rk-me-card-pos">{me.position}º de {stats.total} participantes</p>
-										</div>
-									</div>
-									<div className="rk-me-card-stats">
-										<div><span>Pontuação</span><strong>{formatScore(metric, me.score)}</strong></div>
-										<div><span>Posição acima</span><strong>{stats.gapToNext}</strong></div>
-										<div><span>Variação</span><strong>{stats.variation === null ? 'Nova' : stats.variation === 0 ? 'Estável' : stats.variation > 0 ? `+${stats.variation}` : `${stats.variation}`}</strong></div>
-									</div>
-								</div>}
-						</section>}
+							</section>}
 
 					{showEstimate && <p className="rk-footnote">
 							<Info size={13} className="shrink-0" />
