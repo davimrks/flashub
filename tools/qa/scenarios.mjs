@@ -306,18 +306,23 @@ await test('I09','gerência publica catálogo de garagem e motorista equipa um i
 });
 await test('I09b','ambiente permanente, sem dupla cobrança ou perda de iluminação',async()=>{
  const before=await action(driver,'garage_list');
- assert.equal(before.items.filter(x=>x.kind==='texture'&&x.active).length,3);
+ assert.equal(before.items.filter(x=>x.kind==='texture'&&x.active).length,4);
+ assert.equal(before.items.filter(x=>x.kind==='gate'&&x.active).length,3);
+ const gate=await action(admin,'garage_save',{kind:'gate',design:'wood',color:'#ba9a78',name:'Portão QA',cost:1,active:true});
  const pack=await action(admin,'garage_save',{kind:'texture',design:'gallery',color:'#efefef',name:'Ambiente QA',cost:1,active:true});
  const data={item:pack.id,version:1,cost:1};
  await action(driver,'garage_equip',data,400);
  await action(driver,'garage_redeem',data);
  await action(driver,'garage_redeem',data);
+ await action(driver,'garage_redeem',{item:gate.id,version:1,cost:1});
  const after=await action(driver,'garage_list');
- assert.equal(after.balance,before.balance-1);
+ assert.equal(after.balance,before.balance-2);
+ assert(after.items.some(i=>i.id===gate.id&&i.equipped));
  assert(after.items.some(i=>i.id===pack.id&&i.equipped&&i.owned));
  assert(after.items.some(i=>i.kind==='light'&&i.equipped));
  await action(driver,'garage_equip',{kind:'texture',item:''});
  const reset=await action(driver,'garage_list');
+ assert(reset.items.some(i=>i.id===gate.id&&i.equipped));
  assert(reset.items.some(i=>i.id===pack.id&&!i.equipped&&i.owned));
  await action(driver,'garage_equip',data);
 });
