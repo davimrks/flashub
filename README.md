@@ -168,6 +168,17 @@ node --conditions=development --env-file=.env server.ts
 
 Abra [Flashub](http://127.0.0.1:13001/) ou [Entrar](http://127.0.0.1:13001/login). Use a mesma origem no navegador para preservar a sessão. O atalho `iniciar.bat` é destinado a uma instalação local já preparada.
 
+### Acesso de motorista pelo Google
+
+O ambiente local usa um cliente OAuth Web em modo de teste. Cadastre o usuário de teste no Google e habilite Google na coleção `users` do PocketBase, com nome e foto mapeados para `name` e `avatar`. Autorize estes retornos no cliente web:
+
+- `http://127.0.0.1:13001/hcgi/platform/api/oauth2-redirect`
+- `http://localhost:13001/hcgi/platform/api/oauth2-redirect`
+
+No primeiro acesso, confira o perfil importado e conclua o cadastro. O carro é opcional nessa etapa. Saia e entre novamente com a mesma conta para verificar o retorno ao painel sem novo cadastro. Esse fluxo foi validado com o Google real em 127.0.0.1. A suíte automatizada continua usando provedor simulado em base isolada.
+
+Configure as credenciais separadamente por ambiente, sem incluir JSON, segredos ou migrações geradas com essas configurações no Git. A publicação exige configurar o retorno HTTPS do domínio e revisar o público do aplicativo no Google.
+
 ### 4. Preparar o primeiro acesso
 
 1. No [painel técnico do PocketBase](http://127.0.0.1:18091/_/), use o superusuário configurado na instalação. Crie uma conta separada em `users` com papel `admin` para a gestão do Flashub. Não compartilhe credenciais técnicas.
