@@ -170,7 +170,7 @@ Abra [Flashub](http://127.0.0.1:13001/) ou [Entrar](http://127.0.0.1:13001/login
 
 ### Acesso de motorista pelo Google
 
-O ambiente local usa um cliente OAuth Web em modo de teste. Cadastre o usuário de teste no Google e habilite Google na coleção `users` do PocketBase, com nome e foto mapeados para `name` e `avatar`. Autorize estes retornos no cliente web:
+O ambiente local usa um cliente OAuth Web em modo de teste. O login solicita somente `userinfo.email` e `userinfo.profile`. Para esse conjunto, o [Google dispensa a lista de testadores](https://support.google.com/cloud/answer/15549945?hl=pt_BR). Reavalie o público se acrescentar permissões. Habilite Google na coleção `users` do PocketBase, com nome e foto mapeados para `name` e `avatar`. Autorize estes retornos no cliente web:
 
 - `http://127.0.0.1:13001/hcgi/platform/api/oauth2-redirect`
 - `http://localhost:13001/hcgi/platform/api/oauth2-redirect`
