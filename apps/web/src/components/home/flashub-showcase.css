@@ -24,8 +24,7 @@
 }
 .public-links,
 .flashub-hero-actions,
-.flashub-showcase
-	:is(.header-ghost, .public-section-link, .flashub-primary, .flashub-secondary, .flashub-text-link) {
+.flashub-showcase :is(.header-ghost, .public-section-link, .flashub-primary, .flashub-secondary, .flashub-text-link) {
 	display: flex;
 	align-items: center;
 	gap: 14px;
@@ -418,7 +417,13 @@
 	padding: 12vw 18px;
 }
 .flashub-start .brand-mark {
- background:#d4ee88;color:#12201d;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;
+	background: #d4ee88;
+	color: #12201d;
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
 }
 .flashub-showcase .landing-footer {
 	padding-inline: 0;
@@ -832,8 +837,25 @@
 	position: relative;
 	isolation: isolate;
 }
-.passing-bolts{position:absolute;inset:-14vh 0;overflow:hidden;z-index:-1;pointer-events:none}
-.passing-bolts svg{position:absolute;top:105%;color:#d4ee88;opacity:.14}
+.passing-bolts {
+	position: absolute;
+	left: 50%;
+	width: 100vw;
+	transform: translateX(-50%);
+	top: 50%;
+	height: max(100%, 100lvh);
+	translate: 0 -50%;
+	container-type: size;
+	overflow: hidden;
+	z-index: -1;
+	pointer-events: none;
+}
+.passing-bolts svg {
+	position: absolute;
+	top: 105%;
+	color: #d4ee88;
+	opacity: 0.23;
+}
 .flashub-showcase {
 	overflow-x: clip;
 }
@@ -1058,9 +1080,15 @@
 			stroke-dashoffset: -1380;
 		}
 	}
-	.passing-bolts svg{animation:bolt-pass 12s linear infinite}
-@keyframes bolt-pass{to{top:-10%;transform:translateX(8vw)}}
-.lab-panel {
+	.passing-bolts svg {
+		animation: bolt-pass 12s linear infinite;
+	}
+	@keyframes bolt-pass {
+		to {
+			transform: translate(9vw, -116cqh);
+		}
+	}
+	.lab-panel {
 		animation: lab-enter 0.32s ease-out;
 	}
 	@keyframes lab-enter {
@@ -1121,4 +1149,20 @@
 	.offer-preview {
 		margin-top: 24px;
 	}
+}
+
+.lab-outcome {
+	display: block;
+	border-top: 1px solid #12201d44;
+	margin-top: 14px;
+	padding-top: 12px;
+}
+.lab-row {
+	flex-wrap: wrap;
+}
+.network-lab .demo-options {
+	flex-wrap: wrap;
+}
+.network-spread .lab-panel p:not(.story-kicker) {
+	min-height: 0;
 }

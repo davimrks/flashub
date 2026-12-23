@@ -1,0 +1,139 @@
+.driver-heading {
+	position: sticky;
+	top: 20vh;
+	align-self: start;
+}
+.driver-example {
+	padding-bottom: clamp(48px, 10vh, 120px);
+}
+.driver-sample {
+	padding: clamp(18px, 3vw, 32px);
+	border-radius: 22px;
+	background: #12201d;
+	color: #eef4e8;
+	font-size: 14px;
+	display: grid;
+	gap: 16px;
+}
+.driver-sample small {
+	color: #adc5b9;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	font-size: 11px;
+}
+.driver-sample strong {
+	display: block;
+	color: #d4ee88;
+	font-size: 36px;
+	letter-spacing: -0.04em;
+}
+.sample-bars {
+	display: flex;
+	height: 100px;
+	gap: 5px;
+}
+.sample-bars button {
+	flex: 1;
+	display: flex;
+	align-items: end;
+}
+.sample-bars span {
+	background: #538469;
+	border-radius: 6px 6px 0 0;
+	width: 100%;
+	transform-origin: bottom;
+}
+.sample-bars button[aria-pressed='true'] span,
+.driver-sample .lab-row button[aria-pressed='true'] {
+	background: #d4ee88;
+	color: #12201d;
+}
+.driver-sample .lab-row button {
+	border-color: #719181;
+	padding: 0 10px;
+}
+.sample-rank,
+.sample-paint,
+.driver-sample > span {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+.sample-rank {
+	padding: 10px 0;
+	border-bottom: 1px solid #ffffff24;
+}
+.sample-rank b,
+.driver-sample > span {
+	color: #d4ee88;
+}
+.sample-paint button {
+	min-width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	color: #12201d;
+}
+.driver-sample > svg {
+	width: 100%;
+}
+@media (max-width: 800px), (max-height: 520px) {
+	.driver-heading {
+		position: static;
+	}
+	.flashub-activity .story-width {
+		grid-template-columns: 1fr;
+		gap: 30px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	@supports (animation-timeline: view()) {
+		.driver-example {
+			animation: sample-enter linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 65%;
+		}
+		.sample-bars span {
+			animation: sample-rise linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 28%;
+		}
+	}
+	.sample-rank {
+		animation: sample-enter 0.45s both;
+	}
+	.sample-rank:nth-child(2) {
+		animation-delay: 0.1s;
+	}
+	.sample-rank:nth-child(3) {
+		animation-delay: 0.2s;
+	}
+	@supports (animation-timeline: view()) {
+		.sample-rank {
+			animation-timeline: view();
+			animation-range: entry 0% cover 24%;
+		}
+		.sample-body {
+			animation: sample-finish linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 28%;
+		}
+		@keyframes sample-finish {
+			from {
+				filter: saturate(0.1) brightness(0.5);
+			}
+		}
+	}
+	@keyframes sample-enter {
+		from {
+			transform: translateY(34px);
+			opacity: 0.12;
+		}
+	}
+	@keyframes sample-rise {
+		from {
+			transform: scaleY(0.08);
+		}
+	}
+}

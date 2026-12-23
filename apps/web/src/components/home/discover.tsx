@@ -16,13 +16,7 @@ function MapDemo() {
 		<div className="discovery-map">
 			<svg aria-hidden="true" viewBox="0 0 500 400" preserveAspectRatio="none">
 				<defs>
-					<pattern
-						id="blocks"
-						width="96"
-						height="76"
-						patternUnits="userSpaceOnUse"
-						patternTransform="rotate(-26)"
-					>
+					<pattern id="blocks" width="96" height="76" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)">
 						<rect width="96" height="76" fill="#334641" />
 						{[0, 1, 2, 3, 4, 5].map((i) => (
 							<rect
@@ -49,11 +43,7 @@ function MapDemo() {
 				<path
 					key={active}
 					className="route-ink"
-					d={
-						['M0 205L160 128L175 120', 'M0 205L190 113L230 189L320 164L370 208', 'M0 205L65 174L100 244'][
-							active
-						]
-					}
+					d={['M0 205L160 128L175 120', 'M0 205L190 113L230 189L320 164L370 208', 'M0 205L65 174L100 244'][active]}
 					pathLength="1"
 					fill="none"
 					stroke="#d0fa64"
@@ -101,8 +91,7 @@ const offers = [
 	{
 		label: 'Desconto na recarga',
 		kind: 'Operadora',
-		detail:
-			'Use os pontos da operadora para obter um cupom. Confira quais estações da rede aceitam o desconto.',
+		detail: 'Use os pontos da operadora para obter um cupom. Confira quais estações da rede aceitam o desconto.',
 		cost: 80,
 		icon: Gift,
 	},
@@ -286,12 +275,16 @@ export function Discover({
 					className="discovery-suite"
 				>
 					<div className="passing-bolts" aria-hidden="true">
-						{[6, 23, 43, 65, 83, 96].map((x, i) => (
+						{Array.from({ length: 24 }, (_, i) => ((i * 37) % 104) - 5).map((x, i) => (
 							<Zap
 								key={x}
 								fill="currentColor"
 								size={18 + (i % 3) * 10}
-								style={{ left: x + '%', animationDelay: -i * 2.3 + 's' }}
+								style={{
+									left: x + '%',
+									animationDuration: 9 + (i % 6) + 's',
+									animationDelay: -i * 3.71 + 's',
+								}}
 							/>
 						))}
 					</div>
@@ -314,18 +307,13 @@ export function Discover({
 										<em>{accent}</em>
 									</h2>
 									<p>{copy}</p>
-									<Link
-										className="flashub-text-link"
-										to={signedIn ? to : '/login?next=' + encodeURIComponent(to)}
-									>
+									<Link className="flashub-text-link" to={signedIn ? to : '/login?next=' + encodeURIComponent(to)}>
 										{action}
 										<ArrowUpRight size={19} />
 									</Link>
 								</div>
 								<figure className="discovery-stage">
-									<figcaption>
-										Demonstração · {id === 'mapa' ? 'Estações fictícias' : energy + ' kWh'}
-									</figcaption>
+									<figcaption>Demonstração · {id === 'mapa' ? 'Estações fictícias' : energy + ' kWh'}</figcaption>
 									{id === 'mapa' ? (
 										<MapDemo />
 									) : id === 'programas' ? (
