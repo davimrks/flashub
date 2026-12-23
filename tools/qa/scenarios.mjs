@@ -44,7 +44,9 @@ const login=async(p,role,path)=>{
   const consent=p.getByText('Recusar opcionais',{exact:true}); if(await consent.isVisible())await consent.click();
   await p.locator('[name=email]').fill(email(role));
   await p.locator('[name=password]').fill(secret);
+  const result=p.waitForResponse(r=>r.url().endsWith('/auth-with-password'));
   await p.getByRole('button',{name:'Entrar na plataforma'}).click();
+  assert.equal((await result).status(),200,'Resposta ao entrar como '+role);
   await p.waitForURL('**'+path);
 };
 const deadline=new Date(Date.now()+5*864e5).toISOString().slice(0,10);
@@ -63,11 +65,15 @@ await test('I01','cadastro público de operadora, pendência, aprovação e audi
  const logs=await collection(admin,'audit_logs').list();
  assert(logs.some(x=>x.action==='empresa.aprovada'&&x.entity_id===company));
 });
-await test('I02','cadastro de motorista com foto, confirmação simulada e adesão a duas carteiras',async()=>{
- const data=new FormData(); data.append('name','Motorista QA'); data.append('email',email('driver')); data.append('password',secret); data.append('passwordConfirm',secret);
+async function registerDriver(name,address){
+ const data=new FormData(); data.append('name',name); data.append('email',address); data.append('password',secret); data.append('passwordConfirm',secret);
  data.append('avatar',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6kYAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'teste.png');
  const record=await request('/collections/users/records',{body:data});
  await collection(root,'users').update(record.id,{verified:true});
+ return record;
+}
+await test('I02','cadastro de motorista com foto, confirmação simulada e adesão a duas carteiras',async()=>{
+ const record=await registerDriver('Motorista QA',email('driver'));
  driverRecord=(await auth('driver')); driver=driverRecord.token;
  await action(driver,'program_join',{program:network},400);
  await action(driver,'vehicle_save',{brand:'BYD',model:'Dolphin',body:'hatch',color:'#123456'});
@@ -108,10 +114,16 @@ await test('U01','login e navegação do motorista no Chrome móvel com oferta p
  assert(driverPage);
  await login(driverPage,'driver','/motorista');
  const nav=driverPage.locator('.driver-nav');
+ await driverPage.getByRole('button',{name:'Ativar modo escuro'}).click();
+ await driverPage.reload();
+ await driverPage.getByRole('button',{name:'Ativar modo claro'}).click();
+ await driverPage.locator('html[data-workspace="light"]').waitFor();
  for(const label of ['Mapa','Programas','Benefícios','Rankings','Perfil','Início','Benefícios']){
    const button=nav.getByRole('button',{name:label,exact:true});
    await button.click({timeout:8000});
    await nav.locator('button[aria-current=page]').getByText(label,{exact:true}).waitFor({timeout:8000});
+   await driverPage.waitForTimeout(450);
+   await driverPage.screenshot({path:join(evidence,'tema-'+label+'.png')});
  }
  await driverPage.getByRole('heading',{name:'Oferta QA '+marker,exact:true}).waitFor({timeout:8000});
 });
@@ -231,6 +243,8 @@ await test('U02','operadora consulta vale da própria rede no desktop',async()=>
  const p=await browser.newPage({viewport:{width:1366,height:900}});
  try{
   await login(p,'operator','/app/dashboard');
+  await p.locator('html[data-workspace="light"]').waitFor();
+  await p.screenshot({path:join(evidence,'tema-operadora.png')});
   await page(p,'/app/fidelidade');
   await p.getByRole('button',{name:'Resgates',exact:true}).click();
   const row=p.getByRole('row').filter({hasText:ticket.code});
@@ -297,13 +311,48 @@ await test('I10','lote inválido reverte a primeira linha e preserva o históric
  assert(!(await collection(operator,'sessions').list()).some(x=>x.external_id===id));
 });
 await test('I11','administração publica prêmio e motorista consulta a competição',async()=>{
+ for(const [name,kwh] of [['Ana',31],['Leo',15]]){
+   const address=email(name.toLowerCase());
+   const user=await registerDriver(name,address);
+   await collection(root,'drivers').save({company,user:user.id,name,email:address});
+   await collection(root,'hub_vehicles').save({owner:user.id,brand:'BYD',model:'Dolphin',body:'hatch',color:'#171a20'});
+   await action(operator,'import_sessions',{rows:[{external_id:name+marker,driver_id:address,unit,occurred:new Date().toISOString(),status:'confirmed',kwh,amount:40}]});
+ }
  const title='Prêmio QA '+marker;
  const values={title,drive:'ev',start:new Date(Date.now()-24*3600000).toISOString(),end:new Date(Date.now()+24*3600000).toISOString(),metric:'kwh',ties:['charges','units'],cents:[20000,10000,5000]};
  const draft=(await action(admin,'prize_save',values)).prize;
  assert(!(await action(driver,'prizes_list')).prizes.some(x=>x.id===draft.id));
  const published=(await action(admin,'prize_save',{...draft,published:true})).prize;
  assert((await action(driver,'prizes_list')).prizes.some(x=>x.id===published.id));
- assert((await action(driver,'rankings',{prize:published.id})).total>0);
+ assert.equal((await action(driver,'rankings',{prize:published.id})).total,3);
+ await page(driverPage,'/motorista?aba=rankings&premio='+published.id);
+ await driverPage.locator('.race-live').waitFor({timeout:8000});
+ await driverPage.locator('.rk-row').first().waitFor({timeout:8000});
+ const compare=driverPage.locator('.race-measure button');
+ assert.match(await driverPage.locator('.race-comparison p').innerText(),/12 kWh/);
+ await compare.click();
+ assert.match(await driverPage.locator('.race-comparison p').innerText(),/28 kWh/);
+ await driverPage.locator('.race-toggle').click();
+ await driverPage.locator('.prize-places').waitFor();
+ await driverPage.locator('.race-toggle').click();
+ for(const mode of ['light','dark']){
+   await driverPage.locator('.rk-tab').first().click();
+   await driverPage.waitForTimeout(600);
+   await driverPage.screenshot({path:join(evidence,'rank-'+mode+'.png'),fullPage:true});
+   await driverPage.getByRole('button',{name:'Pódio',exact:true}).click();
+   assert.equal(await driverPage.locator('.rk-podium-col').count(),3);
+   await driverPage.waitForTimeout(500);
+   const podiumScore=driverPage.locator('.rk-podium-score').first();
+   assert(await podiumScore.evaluate(el=>getComputedStyle(el).color===getComputedStyle(document.body).color));
+   await driverPage.locator('.rk-podium').screenshot({path:join(evidence,'podium-'+mode+'.png')});
+   assert(await driverPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await driverPage.locator('.theme-switch').click();
+ }
+ await driverPage.setViewportSize({width:1440,height:960});
+ await driverPage.getByRole('button',{name:'Evolução',exact:true}).click();
+ await driverPage.locator('.rk-movers').first().waitFor({timeout:4000});
+ await driverPage.waitForTimeout(800);
+ await driverPage.screenshot({path:join(evidence,'rank-desktop.png'),fullPage:true});
 });
 await test('I12','vale local do programa geral é visível e estornável pela administração',async()=>{
  const id=await action(admin,'offer_save',{station,merchant,program:general,name:'Oferta geral QA '+marker,until:deadline,terms:'Uma unidade para teste',theme:'lime',points:1,cost:1,stock:3,settle:true});
@@ -404,6 +453,79 @@ await test('OPE02','importação CSV na interface, duplicata, cancelamento e ext
   throw error;
  }finally{await p.close();}
 });
+await test('U06','cadastro móvel com carro opcional e Google desativado',async()=>{
+ for(const car of [false,true]){
+  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+   p.setDefaultTimeout(8000);
+   await page(p,'/cadastro-motorista');
+   await p.locator('fieldset:not([disabled]) [name=email]').waitFor();
+   const consent=p.getByText('Recusar opcionais',{exact:true});
+   if(await consent.isVisible())await consent.click();
+   await p.getByText(/Google indisponível/).waitFor();
+   assert(await p.getByRole('button',{name:/Cadastrar-se com o Google/}).isDisabled());
+   const role=car?'comcarro':'semcarro';
+   await p.locator('[name=avatar]').setInputFiles(join(process.cwd(),'apps/web/public/flashub-192.png'));
+   await p.locator('[name=name]').fill('Motorista Teste');
+   await p.locator('[name=email]').fill(email(role));
+   await p.locator('[name=password]').fill(secret);
+   if(car){
+    await p.locator('.signup-vehicle summary').click();
+    await p.getByRole('button',{name:'BYD',exact:true}).click();
+    await p.getByRole('button',{name:/Dolphin Mini/}).click();
+    await p.locator('.signup-paints button').nth(1).click();
+   }
+   await p.getByRole('button',{name:'Criar conta de motorista'}).click();
+   await p.waitForURL('**/motorista');
+   const account=(await collection(root,'users').list()).find(user=>user.email===email(role));
+   assert(account);
+   const vehicle=(await collection(root,'hub_vehicles').list()).find(car=>car.owner===account.id);
+   assert.equal(vehicle?.model??null,car?'Dolphin Mini':null);
+   if(car)assert.equal(vehicle.color,'#171a20');
+  }finally{await p.close()}
+ }
+});
+await test('U07','cadastro de empresa em duas etapas mantém os dados ao revisar',async()=>{
+ const p=await browser.newPage({viewport:{width:375,height:740}});
+ try{
+  p.setDefaultTimeout(8000);
+  await page(p,'/cadastro-empresa');
+  const consent=p.getByText('Recusar opcionais',{exact:true});
+  if(await consent.isVisible())await consent.click();
+  await p.locator('.network-chooser summary').click();
+  await p.locator('.network-grid button').first().click();
+  assert.equal(await p.locator('[name=name]').inputValue(),'Tupi');
+  await p.locator('[name=name]').fill('Rede de teste');
+  await p.getByRole('button',{name:'Continuar'}).click();
+  await p.locator('[name=operator_name]').fill('Operador Teste');
+  await p.locator('.review-company').click();
+  await p.getByRole('button',{name:'Continuar'}).click();
+  assert.equal(await p.locator('[name=operator_name]').inputValue(),'Operador Teste');
+  await p.locator('[name=email]').fill(email('nova-rede'));
+  await p.locator('[name=password]').fill(secret);
+  await p.getByRole('button',{name:'Solicitar cadastro'}).click();
+  await p.getByText('Solicitação enviada!').waitFor();
+ }finally{await p.close()}
+});
+await test('U08','animação de acesso pausa, retoma e respeita a redução de movimento',async()=>{
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ try{
+   await page(p,'/login');
+   const canvas=p.locator('.login-energy canvas');
+   await p.getByRole('button',{name:'Pausar animação'}).click();
+   await p.locator('canvas[data-paused=true]').waitFor();
+   const paused=await canvas.evaluate(c=>c.toDataURL());
+   await p.waitForTimeout(200);
+   assert(paused===await canvas.evaluate(c=>c.toDataURL()));
+   await p.getByRole('button',{name:'Retomar animação'}).click();
+   await p.waitForFunction(initial=>document.querySelector('.login-energy canvas').toDataURL()!==initial,paused,{timeout:3000});
+   await p.emulateMedia({reducedMotion:'reduce'});
+   await p.locator('.login-energy .brand-mark').waitFor();
+   assert(!(await canvas.isVisible()));
+   await p.locator('.access-home').click();
+   await p.waitForURL(base+'/');
+ }finally{await p.close()}
+});
 await test('U04','páginas públicas e encaminhamento de visitante para a entrada',async()=>{
  assert(browser);
  const p=await browser.newPage();
@@ -421,6 +543,8 @@ await test('U03','login de administração e carregamento dos painéis',async()=
  const p=await browser.newPage({viewport:{width:1366,height:900}});
  try{
  await login(p,'admin','/admin');
+ await p.locator('html[data-workspace="light"]').waitFor();
+ await p.screenshot({path:join(evidence,'tema-admin.png')});
  const nav=p.getByRole('navigation',{name:'Administração'});
  await nav.waitFor({timeout:8000});
  const labels=await nav.getByRole('button').allTextContents();
