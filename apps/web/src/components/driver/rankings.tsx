@@ -228,8 +228,8 @@ function EvolutionChart({
           }}>
 							<defs>
 								<linearGradient id="rkScoreGrad" x1="0" y1="0" x2="0" y2="1">
-									<stop offset="0%" stopColor="#c2ef32" stopOpacity={0.35} />
-									<stop offset="100%" stopColor="#c2ef32" stopOpacity={0} />
+									<stop offset="0%" stopColor="#d4ee88" stopOpacity={0.35} />
+									<stop offset="100%" stopColor="#d4ee88" stopOpacity={0} />
 								</linearGradient>
 							</defs>
 							<CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
@@ -251,9 +251,9 @@ function EvolutionChart({
               color: 'hsl(var(--muted-foreground))',
               fontWeight: 700
             }} formatter={(v: number) => [formatScore(metric, v), 'Pontuação']} />
-							<Line type="monotone" dataKey="score" stroke="#c2ef32" strokeWidth={2.5} dot={{
+							<Line type="monotone" dataKey="score" stroke="#d4ee88" strokeWidth={2.5} dot={{
               r: 3,
-              fill: '#c2ef32'
+              fill: '#d4ee88'
             }} activeDot={{
               r: 5
             }} fill="url(#rkScoreGrad)" />

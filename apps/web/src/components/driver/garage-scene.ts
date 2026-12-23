@@ -145,7 +145,7 @@ export function garageScene(
 	// Reuse the SVG path, stroke and theme of the header mark.
 	const mark = document.querySelector<HTMLElement>('.brand-mark');
 	const path = mark?.querySelector('svg path')?.getAttribute('d');
-	const lime = mark ? getComputedStyle(mark).backgroundColor : '#c2ef32';
+	const lime = mark ? getComputedStyle(mark).backgroundColor : '#d4ee88';
 	if (mark && path) {
 		const sign = document.createElement('canvas');
 		sign.width = 340;

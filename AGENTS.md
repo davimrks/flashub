@@ -9,3 +9,7 @@ Em tarefas complexas ou com vários arquivos, procure as ferramentas MCP Ruflo d
 ## Preferências de trabalho
 
 Use as skills instaladas conforme a tarefa. Aplique Ponytail para simplificar o código, Task Observer para identificar falhas recorrentes e verification-before-completion de obra/superpowers para validar entregas. Revise alterações com code-review-and-quality de addyosmani/agent-skills. Em interfaces, use audit-ai-design-slop de MengTo/Skills e Impeccable de pbakaus/impeccable. Registre conclusões úteis nos testes ou na documentação do projeto, sem copiar dados privados das sessões.
+
+## Identidade visual
+
+Use o verde-claro `#D4EE88` com verde-escuro `#12201D` como par principal da marca Flashub. Em superfícies claras, inverta o símbolo para manter o contraste. Preserve as cores cadastradas pelas operadoras, as cores reais dos veículos, os itens personalizados e os indicadores de estado. Use a tipografia em itálico para dar ênfase editorial nos títulos de apresentação. Respeite a preferência de movimento reduzido.

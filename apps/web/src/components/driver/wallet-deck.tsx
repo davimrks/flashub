@@ -19,7 +19,7 @@ export function WalletDeck({
 		{
 			id: general.length === 1 ? general[0].id : undefined,
 			name: 'Flashub Rewards',
-			color: '#c2ef32',
+			color: '#d4ee88',
 			brand: undefined,
 			balance: general.reduce((sum, w) => sum + Number(w.balance), 0),
 		},

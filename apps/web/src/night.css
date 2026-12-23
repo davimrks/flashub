@@ -1,10 +1,10 @@
 /* Flashub · dark surfaces and interaction tokens */
 html.dark {
  color-scheme:dark; --night:#090e10; --surface:#101719; --raised:#182225; --line:#2c393d; 
- --quiet:#adbdb9; --paper:#f2f7f5; --lime:#c2ef32; --ink:#101608;
+ --quiet:#adbdb9; --paper:#f2f7f5; --lime:#d4ee88; --ink:#101608;
  --background:197 28% 5%; --foreground:156 24% 96%; --card:193 22% 8%; --popover:194 21% 12%;
- --primary:74 86% 57%; --primary-foreground:86 47% 6%; --secondary:194 21% 12%; --muted:194 21% 12%;
- --muted-foreground:165 11% 71%; --input:190 12% 38%; --border:194 16% 21%; --destructive:0 100% 76%; --ring:74 86% 57%;
+ --primary:75 75% 73%; --primary-foreground:86 47% 6%; --secondary:194 21% 12%; --muted:194 21% 12%;
+ --muted-foreground:165 11% 71%; --input:190 12% 38%; --border:194 16% 21%; --destructive:0 100% 76%; --ring:75 75% 73%;
  --fm-surface:var(--surface); --fm-border:var(--line); --fm-ink:var(--paper); --fm-muted:var(--quiet); --fm-soft:var(--raised); --fm-accent:var(--lime); --fm-accent-dark:var(--lime);
 }
 html.dark body {background:var(--night);font:400 16px/1.55 Manrope,system-ui,sans-serif;color:var(--paper);font-variant-numeric:tabular-nums}
@@ -232,14 +232,14 @@ body:has(.cookie-banner){padding-bottom:var(--consent-height,160px)}
 .dark .maplibregl-popup-content{padding:20px}
 .account-space nav{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:20px}
 .account-space nav button{padding:10px 15px;min-height:44px;border-radius:12px;font-size:14px;font-weight:700;color:var(--quiet)}
-.account-space nav button[aria-current],.account-space nav button:hover{background:#223121;color:#c2ef32}
+.account-space nav button[aria-current],.account-space nav button:hover{background:#223121;color:#d4ee88}
 .account-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:clamp(14px,3vw,32px);background:linear-gradient(120deg,#253835,#141e1c 75%);border:1px solid #45615b;border-radius:24px 8px;margin-bottom:18px}
 .account-summary>div{flex:1 1 230px;min-width:0}
 .account-summary button{display:grid;align-content:start;text-align:left;font-size:13px;color:#adbdb9;background:#10171999;border-radius:13px;padding:14px;flex:1 1 108px;align-self:stretch}
 .account-summary button:hover{background:#2c393d}
 .account-summary strong{font-size:26px;color:#bfef42}
 .dark .account-space .profile-card{border-radius:22px 8px;box-shadow:none}
-.dark .account-space .profile-ach-progress-bar{background:linear-gradient(90deg,#83a635,#c2ef32)}
+.dark .account-space .profile-ach-progress-bar{background:linear-gradient(90deg,#83a635,#d4ee88)}
 .dark .account-space .profile-center{max-width:740px;margin:auto}
 .dark .profile-center form h2:not(:first-of-type){padding-top:18px;border-top:1px solid var(--line)}
 .dark .account-space .copilot-panel{background:linear-gradient(125deg,#253835,#182225)}
@@ -409,7 +409,7 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 .dark .workspace-content .panel-head,.dark .account-space .panel-head{padding:18px 22px}
 .dark .data-table tbody tr:hover td{background:#1b292a}
 .dark .data-table td{font-variant-numeric:tabular-nums}
-.dark .field :is(input,textarea,select):focus{border-color:var(--lime);box-shadow:0 0 0 3px #c2ef321a}
+.dark .field :is(input,textarea,select):focus{border-color:var(--lime);box-shadow:0 0 0 3px #d4ee881a}
 .dark .auth-form-inner h1,.dark .workspace-content h1,.dark .account-space h1{letter-spacing:-.04em;text-wrap:balance}
 .dark .night-copy>p{line-height:1.65;max-width:44ch}
 .dark .night-hero figure{background:radial-gradient(ellipse,#1b343445,transparent 70%)}

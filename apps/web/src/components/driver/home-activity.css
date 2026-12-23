@@ -29,9 +29,9 @@
 	white-space: nowrap;
 }
 .home-intro button {
-	background: #c2ef3210;
+	background: #d4ee8810;
 	padding: 0 16px;
-	border: 1px solid #c2ef3233;
+	border: 1px solid #d4ee8833;
 	border-radius: 12px;
 }
 .home-activity {
@@ -72,7 +72,7 @@
 	width: 38px;
 	border-radius: 11px;
 	overflow: hidden;
-	background: var(--network, #c2ef32);
+	background: var(--network, #d4ee88);
 	color: #102007;
 }
 .home-program strong {

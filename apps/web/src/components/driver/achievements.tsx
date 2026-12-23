@@ -131,7 +131,7 @@ export function DriverAchievements() {
 			<section className="panel achievements-panel">
 				<div className="achievements-head">
 					<div className="flex items-center gap-3">
-						<span className="icon-box !bg-[#1c242e] !text-[#c2ef32]">
+						<span className="icon-box !bg-[#1c242e] !text-[#d4ee88]">
 							<Trophy size={20} />
 						</span>
 						<div>
@@ -210,7 +210,7 @@ export function DriverAchievements() {
 							</div>
 							<div className="medal-detail-row">
 								<dt>Seu progresso</dt>
-								<dd className={selected.unlocked ? 'text-[#c2ef32]' : ''}>
+								<dd className={selected.unlocked ? 'text-[#d4ee88]' : ''}>
 									{formatStat(selected.category, Math.min(selected.current, selected.threshold))} / {formatStat(selected.category, selected.threshold)}
 								</dd>
 							</div>

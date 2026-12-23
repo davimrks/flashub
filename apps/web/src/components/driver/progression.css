@@ -38,7 +38,7 @@
 	font-weight: 600;
 }
 .drive-options button[aria-pressed='true'] {
-	background: #c2ef32;
+	background: #d4ee88;
 	color: #102007;
 }
 .medal-options {
@@ -109,13 +109,13 @@
 	font-size: clamp(16px, 4vw, 26px);
 }
 .pass-level strong {
-	color: #c2ef32;
+	color: #d4ee88;
 	font-size: 26px;
 }
 .pass-inner progress {
 	width: 100%;
 	height: 12px;
-	accent-color: #c2ef32;
+	accent-color: #d4ee88;
 }
 .pass-inner dl {
 	margin: 20px 0;

@@ -49,9 +49,9 @@ export function CompanySignupView() {
 				</div>
 				<LoginEnergy />
 				<div className="auth-art-content pb-6">
-					<span className="eyebrow !text-[#c2ef32]">CADASTRO DE OPERADOR</span>
+					<span className="eyebrow !text-[#d4ee88]">CADASTRO DE OPERADOR</span>
 					<h1 className="mt-5 max-w-[460px] text-[40px] font-extrabold leading-[1.18] tracking-[-.05em]">
-						Sua rede no <span className="text-[#c2ef32]">centro</span> da inteligência comercial.
+						Sua rede no <span className="text-[#d4ee88]">centro</span> da inteligência comercial.
 					</h1>
 					<p className="mt-5 max-w-[360px] text-sm leading-relaxed text-[#c4ccd0]">
 						Cadastre sua empresa de eletropostos. Após aprovação, você acessa CRM, campanhas, fidelidade e relatórios em um só lugar.
@@ -59,7 +59,7 @@ export function CompanySignupView() {
 					<ul className="mt-7 space-y-3 text-[11px] text-[#c4ccd0]">
 						{['Aprovação manual pela administração', 'Dados isolados por empresa', 'Programa de fidelidade próprio'].map((t) => (
 							<li key={t} className="flex items-center gap-2">
-								<CheckCircle2 size={14} className="text-[#c2ef32]" /> {t}
+								<CheckCircle2 size={14} className="text-[#d4ee88]" /> {t}
 							</li>
 						))}
 					</ul>
@@ -121,7 +121,7 @@ export function CompanySignupView() {
 											key={n.name}
 											type="button"
 											onClick={() => setName(n.name)}
-											className={`rounded-md border px-2.5 py-1.5 text-[10px] font-bold transition ${name === n.name ? 'border-[#c2ef32] bg-accent text-accent-foreground' : 'border-border bg-white hover:bg-secondary'}`}
+											className={`rounded-md border px-2.5 py-1.5 text-[10px] font-bold transition ${name === n.name ? 'border-[#d4ee88] bg-accent text-accent-foreground' : 'border-border bg-white hover:bg-secondary'}`}
 											title={n.summary}
 										>
 											{n.name}

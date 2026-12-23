@@ -43,7 +43,7 @@
 	padding: 0 26px;
 }
 .flashub-showcase .flashub-primary {
-	background: #c2ef32;
+	background: #d4ee88;
 	color: #0d180c;
 	border-radius: 40px;
 	padding: 15px 23px;
@@ -275,7 +275,7 @@
 .discovery-pin[aria-pressed='true'] {
 	background: var(--lime-ink);
 	color: #081210;
-	box-shadow: 0 0 0 10px #c2ef322b;
+	box-shadow: 0 0 0 10px #d4ee882b;
 }
 .station-readout,
 .demo-wallet b,
@@ -358,7 +358,7 @@
 	font-weight: 700;
 }
 .wallet-preview input {
-	accent-color: #c2ef32;
+	accent-color: #d4ee88;
 	width: 100%;
 	height: 28px;
 	cursor: pointer;
@@ -890,7 +890,7 @@
 		width: 4px;
 		height: 30px;
 		background: #d4ff64;
-		box-shadow: 0 0 10px #c2ef32aa;
+		box-shadow: 0 0 10px #d4ee88aa;
 	}
 	.charge-dial input::-moz-range-thumb {
 		width: 4px;

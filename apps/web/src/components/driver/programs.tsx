@@ -66,7 +66,7 @@ export function DriverPrograms({
 		);
 	const generalCard = general || generalWallet ? {
 		id: general?.id || generalWallet.program, program: general, wallet: generalWallet,
-		brand: undefined, name: 'Flashub Rewards', general: true, color: '#c2ef32',
+		brand: undefined, name: 'Flashub Rewards', general: true, color: '#d4ee88',
 		balance: generalWallets.reduce((sum, w) => sum + Number(w.balance || 0), 0),
 		description: generalWallet ? 'Suas recargas nas redes participantes somam pontos aqui.' : 'Ganhe pontos nas redes participantes com uma única adesão.',
 	} : null;

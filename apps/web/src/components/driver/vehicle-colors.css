@@ -35,7 +35,7 @@
 }
 .factory-paints button[aria-pressed='true'] {
 	border-color: var(--lime);
-	background: #c2ef3210;
+	background: #d4ee8810;
 	color: var(--lime);
 }
 .factory-paints i {

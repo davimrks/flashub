@@ -1,10 +1,10 @@
 .driver-photo{display:flex;position:relative;align-items:center;gap:16px;cursor:pointer;border:1px dashed #59716d;border-radius:16px;padding:14px;background:#112021;color:#f0f5f2;font-size:14px}
-.driver-photo:focus-within,.identity-photo:focus-visible{outline:2px solid #c2ef32}
+.driver-photo:focus-within,.identity-photo:focus-visible{outline:2px solid #d4ee88}
 .driver-photo small,.driver-photo strong{display:block;line-height:1.45}
 .driver-photo small{color:#bfceca;margin:4px 0}
-.driver-photo strong{color:#c2ef32}
+.driver-photo strong{color:#d4ee88}
 .driver-photo input[type=file]{opacity:0;cursor:pointer;position:absolute;inset:0;width:100%;height:100%}
-.driver-photo>span:first-child,.identity-photo{display:grid;place-items:center;flex:none;border-radius:50%;overflow:hidden;width:75px;height:75px;background:#253d37;color:#c2ef32;border:2px solid #cefb47}
+.driver-photo>span:first-child,.identity-photo{display:grid;place-items:center;flex:none;border-radius:50%;overflow:hidden;width:75px;height:75px;background:#253d37;color:#d4ee88;border:2px solid #cefb47}
 .driver-photo img,.identity-photo img{width:100%;height:100%;object-fit:cover}
 .driver-identity .identity-photo{width:50px;height:50px}
 .driver-identity .item-visual{margin-left:auto;box-shadow:0 0 0 3px #0c191a,0 0 0 4px var(--tint);width:36px;height:36px}
@@ -94,7 +94,7 @@
 .boutique .style-items .shop-tile{display:flex;min-height:0;height:auto;padding:0;gap:0;white-space:normal}
 .boutique .shop-tile .skin-scene{flex:none;height:clamp(96px,16dvh,150px)}
 .boutique .shop-tile>div:nth-child(2){padding:10px 12px;gap:3px}
-.boutique .shop-tile strong{border-radius:10px;padding:10px 12px;margin:auto 10px 10px;background:#c2ef32;color:#12200a;min-height:44px}
+.boutique .shop-tile strong{border-radius:10px;padding:10px 12px;margin:auto 10px 10px;background:#d4ee88;color:#12200a;min-height:44px}
 .boutique .shop-tile strong:after{color:inherit}
 .boutique .shop-tile:disabled strong{background:#23342a;color:var(--lime)}
 .boutique .shop-tile:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}

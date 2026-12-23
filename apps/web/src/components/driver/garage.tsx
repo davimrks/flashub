@@ -92,7 +92,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   const container=host.current;
   Promise.all([import('./garage-scene'),car.brand&&!retiredVehicle(car)?loadCar(car,request.signal).catch(()=>{if(!disposed)setNotice('Modelo detalhado indisponível. Exibindo miniatura.');return undefined}):undefined]).then(([{garageScene},asset])=>{
    if(!host.current||disposed)return;
-   world.current=garageScene(host.current,Array.from(host.current.querySelectorAll('button')),'#c2ef32',car,asset);loaded(!!asset);setLocalPreview(!!asset?.userData.localPreview);setAuthor(asset?.userData.creator||'');setBundled(!!asset?.userData.bundled);
+   world.current=garageScene(host.current,Array.from(host.current.querySelectorAll('button')),'#d4ee88',car,asset);loaded(!!asset);setLocalPreview(!!asset?.userData.localPreview);setAuthor(asset?.userData.creator||'');setBundled(!!asset?.userData.bundled);
    setReady(true);
   }).catch(()=>{if(!disposed){container?.querySelector('canvas')?.remove();setFallback(true)}});
   return ()=>{disposed=true;request.abort();world.current?.dispose();world.current=null};
