@@ -2,7 +2,7 @@ import { LoginEnergy } from './login-energy';
 import { SignupVehicle } from './signup-vehicle';
 import { DriverPhoto, portrait } from '../driver/driver-photo';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ArrowRight, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { Brand } from '@/components/brand';
 import { useAuth } from '@/hooks/use-auth';
@@ -13,9 +13,10 @@ export function AuthForm() {
 	const [ready, setReady] = useState(false);
 	useEffect(() => setReady(true), []);
 	const [identity, setIdentity] = useState('');
+	const { pathname } = useLocation();
 	const [params] = useSearchParams();
 	const [mode, setMode] = useState<'login' | 'signup' | 'reset'>(
-		params.get('modo') === 'cadastro' ? 'signup' : 'login',
+		pathname === '/cadastro-motorista' || params.get('modo') === 'cadastro' ? 'signup' : 'login',
 	);
 	const [message, setMessage] = useState('');
 	const navigate = useNavigate();

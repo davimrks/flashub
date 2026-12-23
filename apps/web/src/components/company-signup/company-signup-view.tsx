@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Building2, CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
+import { LoginEnergy } from '@/components/auth/login-energy';
 import { Brand } from '@/components/brand';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
@@ -40,14 +41,14 @@ export function CompanySignupView() {
 
 	return (
 		<div className="auth-wrap">
-			<section className="auth-art company-art">
-				<img src="/recarga.svg" alt="Rede de energia elétrica conectada" />
+			<section className="auth-art night-art">
 				<div className="auth-art-content">
 					<Link to="/">
 						<Brand />
 					</Link>
 				</div>
-				<div className="auth-art-content py-10">
+				<LoginEnergy />
+				<div className="auth-art-content pb-6">
 					<span className="eyebrow !text-[#c2ef32]">CADASTRO DE OPERADOR</span>
 					<h1 className="mt-5 max-w-[460px] text-[40px] font-extrabold leading-[1.18] tracking-[-.05em]">
 						Sua rede no <span className="text-[#c2ef32]">centro</span> da inteligência comercial.

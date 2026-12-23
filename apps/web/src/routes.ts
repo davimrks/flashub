@@ -3,6 +3,9 @@ import { type RouteConfig, index, route } from '@react-router/dev/routes';
 export default [
 	index('routes/home.tsx'),
 	route('login', 'routes/login.tsx'),
+	route('login-empresa', 'routes/login.tsx', { id: 'login-empresa' }),
+	route('login-motorista', 'routes/login.tsx', { id: 'login-motorista' }),
+	route('cadastro-motorista', 'routes/login.tsx', { id: 'cadastro-motorista' }),
 	route('cadastro-empresa', 'routes/company-signup.tsx'),
 	route('app/:module?', 'routes/workspace.tsx'),
 	route('motorista', 'routes/driver.tsx'),
