@@ -3,8 +3,7 @@ import { SignupVehicle } from './signup-vehicle';
 import { DriverPhoto, portrait } from '../driver/driver-photo';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import { ArrowRight, LockKeyhole, ShieldCheck } from 'lucide-react';
-import { Brand } from '@/components/brand';
+import { ArrowRight, LockKeyhole } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
@@ -86,20 +85,11 @@ export function AuthForm() {
 	}
 	return (
 		<div className="auth-wrap">
-			<section className="auth-art night-art">
-				<Link to="/">
-					<Brand />
-				</Link>
+			<section className="auth-art night-art login-symbol" aria-label="Flashub">
 				<LoginEnergy />
-				<p>
-					<ShieldCheck size={18} /> Acesso protegido por perfil
-				</p>
 			</section>
 			<section className="auth-form">
 				<div className="auth-form-inner">
-					<Link className="mobile-word" to="/">
-						<Brand />
-					</Link>
 					<span className="icon-box mb-6">
 						<LockKeyhole size={21} />
 					</span>
