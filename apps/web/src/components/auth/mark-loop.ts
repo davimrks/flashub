@@ -27,98 +27,156 @@ function drawMark(ctx: CanvasRenderingContext2D, tile: boolean) {
 	ctx.restore();
 }
 
-function sample(tile: boolean) {
-	const mask = document.createElement('canvas');
-	mask.width = mask.height = 120;
-	const ctx = mask.getContext('2d')!;
-	ctx.translate(60, 60);
-	drawMark(ctx, tile);
-	const data = ctx.getImageData(0, 0, 120, 120).data;
-	const points = [];
-	for (let i = 0; i < 14400; i++) {
-		if (data[i * 4 + 3] > 127) points.push({ x: (i % 120) - 60, y: Math.floor(i / 120) - 60 });
-	}
-	return points;
+type Pen = CanvasRenderingContext2D;
+type Point = { x: number; y: number };
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const cycle = 16;
+
+function dot(ctx: Pen, x: number, y: number, r: number) {
+	ctx.beginPath();
+	ctx.arc(x, y, r, 0, 2 * Math.PI);
+	ctx.fill();
 }
 
-function makeCloud() {
-	const source = sample(true),
-		target = sample(false);
-	return Array.from({ length: 3100 }, (_, i) => {
-		const angle = i * 2.39996;
-		const radius = 15 + (45 * (i % 37)) / 37;
-		return {
-			from: source[Math.floor((i * source.length) / 3100)],
-			to: target[Math.floor((i * target.length) / 3100)],
-			dx: Math.cos(angle) * radius,
-			dy: Math.sin(angle) * radius,
-		};
-	});
+// Keep a round, opaque stroke while the bolt contracts into the first eye.
+function compress(ctx: Pen, boltPath: Path2D, p: number) {
+	const scale = 5 * Math.max(0.0001, 1 - p);
+	ctx.save();
+	ctx.translate(-20 * p, -15 * p - 7 * Math.sin(p * Math.PI));
+	ctx.scale(scale, scale);
+	ctx.translate(-12, -12);
+	ctx.lineJoin = 'round';
+	ctx.lineWidth = (8 + 6 * p) / scale;
+	ctx.fill(boltPath);
+	ctx.stroke(boltPath);
+	ctx.restore();
 }
 
-// The mouth draws the base of the O. The pen carries on from its right endpoint.
-function greeting(ctx: CanvasRenderingContext2D, t: number) {
-	const grow = smooth(t, 5.68, 6.9);
-	const curve = smooth(t, 7.52, 8.62);
-	const wink = smooth(t, 6.74, 6.98) - smooth(t, 6.98, 7.28);
-	const x = -46 * grow - 50 * curve;
-	const y = 4 * grow + 4 * curve;
-	ctx.strokeStyle = ctx.fillStyle = ink;
-	ctx.lineWidth = 9;
-	ctx.lineCap = ctx.lineJoin = 'round';
-	const path = new Path2D();
-	path.moveTo(x, y);
-	path.bezierCurveTo(
-		-24 * grow - 68 * curve,
-		25 * grow + 25 * curve,
-		24 * grow - 63 * curve,
-		25 * grow + 25 * curve,
-		46 * grow - 82 * curve,
-		4 * grow - 14 * curve,
-	);
-	if (t >= 8.62) {
-		path.bezierCurveTo(-36, -58, -100, -41, -96, 8);
-		path.bezierCurveTo(-92, 50, -39, 50, -36, -10);
-		path.bezierCurveTo(-31, 12, -6, 12, 6, -21);
-		path.bezierCurveTo(17, -66, -15, -50, -15, 2);
-		path.quadraticCurveTo(-13, 53, 24, 14);
-		path.bezierCurveTo(28, -11, 62, -13, 66, 1);
-		path.bezierCurveTo(66, 28, 27, 44, 24, 14);
-		path.bezierCurveTo(28, -11, 62, -13, 66, 1);
-		path.lineTo(66, 15);
-		path.quadraticCurveTo(66, 44, 94, 20);
-		// The first 108 units are the smile. Move faster over the two retraced arcs.
-		const length =
-			108 + 505 * smooth(t, 8.62, 11.38) + 108 * smooth(t, 9.39, 9.6) + 57 * smooth(t, 10.73, 10.88);
-		ctx.setLineDash([length, 900]);
-	}
-	ctx.stroke(path);
-	ctx.setLineDash([]);
-	const eyes = smooth(t, 5.85, 6.94) * (1 - smooth(t, 7.5, 8.12));
-	for (const side of [-1, 1]) {
-		if (!eyes) break;
+// The right eye becomes the pen. The other eye travels to the acute accent.
+const script =
+	'M-36 -10 C-36 -58 -100 -41 -96 8 C-92 50 -39 50 -36 -10 ' +
+	'C-31 12 -6 12 6 -21 C17 -66 -15 -50 -15 2 Q-13 53 24 14 ' +
+	'C28 -11 62 -13 66 1 C66 28 27 44 24 14 C28 -11 62 -13 66 1 L66 15 Q66 44 94 20';
+function handwriting() {
+	const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+	path.setAttribute('d', script);
+	const length = path.getTotalLength(),
+		outline = new Path2D(script);
+	return (ctx: Pen, t: number) => {
 		ctx.save();
-		ctx.translate(side * 17 * eyes + curve * 18, -15 * eyes);
-		ctx.scale(eyes, eyes);
+		const bend = smooth(t, 8.08, 9.4);
+		const size = 1 - 0.08 * bend;
+		ctx.scale(size, size);
+		const split = smooth(t, 6, 6.68);
+		const blink = Math.sin(Math.PI * smooth(t, 7.37, 7.81));
+		const accent = smooth(t, 11.85, 12.42);
+		const leftTravel = smooth(t, 8.08, 11.85);
+		const pen = smooth(t, 9.4, 12.13);
+		const distance = length * pen;
+		const tip = path.getPointAtLength(distance);
+		ctx.lineWidth = 9;
+		ctx.lineJoin = ctx.lineCap = 'round';
+		const swing = Math.sin(Math.PI * leftTravel);
+		const leftX = mix(-20, 45, leftTravel);
+		const leftY = mix(-15, -25, leftTravel) - 33 * swing;
+		dot(ctx, leftX, leftY, ctx.lineWidth / 2);
 		ctx.beginPath();
-		ctx.moveTo(0, 0);
-		ctx.lineTo(side > 0 ? wink * 7 : 0, -2 + 2 * wink);
+		ctx.moveTo(leftX, leftY);
+		ctx.lineTo(leftX + accent * 17, leftY - accent * 16);
+		ctx.lineWidth = 14 - 5 * leftTravel;
 		ctx.stroke();
+		const rightX = mix(-20 + 40 * split, tip.x, bend);
+		const rightY = mix(-15 - 12 * Math.sin(Math.PI * split), tip.y, bend);
+		ctx.lineWidth = 14 - 5 * smooth(t, 11.65, 12.13) - 7 * blink;
+		dot(ctx, rightX, rightY, ctx.lineWidth / 2);
+		ctx.beginPath();
+		ctx.moveTo(rightX - 5 * blink, rightY);
+		ctx.lineTo(rightX + 5 * blink, rightY);
+		ctx.stroke();
+		// A third bead drops from the first eye and draws the smile left to right.
+		const drop = smooth(t, 6.44, 6.92);
+		const smile = smooth(t, 6.92, 7.68);
+		ctx.lineWidth = 9;
+		if (t >= 6.44 && t < 6.92) dot(ctx, -20 - 26 * drop, -15 + 19 * drop, 4.5);
+		if (t >= 6.92) {
+			ctx.beginPath();
+			ctx.moveTo(-46 - 50 * bend, 4 + 4 * bend);
+			ctx.bezierCurveTo(
+				-24 - 68 * bend,
+				25 + 25 * bend,
+				24 - 63 * bend,
+				25 + 25 * bend,
+				46 - 82 * bend,
+				4 - 14 * bend,
+			);
+			if (smile < 1) ctx.setLineDash([101 * smile, 1000]);
+			ctx.stroke();
+			ctx.setLineDash([]);
+		}
+		if (distance > 0) {
+			ctx.setLineDash([distance, 1000]);
+			ctx.stroke(outline);
+		}
 		ctx.restore();
+	};
+}
+
+// Sample equal-sized sets in reading order so nearby grains stay together.
+function grains(draw: (ctx: Pen) => void) {
+	const mask = document.createElement('canvas');
+	mask.width = 216;
+	mask.height = 132;
+	const ctx = mask.getContext('2d')!;
+	ctx.translate(108, 66);
+	ctx.fillStyle = ctx.strokeStyle = ink;
+	draw(ctx);
+	const image = ctx.getImageData(0, 0, 216, 132);
+	const points: Point[] = [];
+	for (let y = 0; y < 132; y++)
+		for (let x = 0; x < 216; x++) {
+			if (image.data[(216 * y + x) * 4 + 3] > 127) points.push({ x: x - 107.5, y: y - 65.5 });
+		}
+	// Match the horizontal order within equal-mass strips, including the counters of the letters.
+	return Array.from({ length: 96 }, (_, i) =>
+		points.slice((i * points.length) / 96, ((i + 1) * points.length) / 96).sort((a, b) => a.x - b.x),
+	).flat();
+}
+
+function scatter(ctx: Pen, from: Point[], to: Point[], p: number, spread: number) {
+	const count = Math.max(from.length, to.length);
+	const wave = Math.sin(Math.PI * p);
+	const side = spread ? 1.28 - 0.46 * wave : 1.28 + 0.8 * wave;
+	for (let i = 0; i < count; i++) {
+		const a = from[Math.floor((i * from.length) / count)];
+		const b = to[Math.floor((i * to.length) / count)];
+		const dx = ((i * 79 + i * i * 17) % 2003) / 1001 - 1,
+			dy = ((i * 37 + i * i * 13) % 2011) / 1005 - 1;
+		const x = mix(a.x, b.x, p) + dx * wave * spread;
+		const y = mix(a.y, b.y, p) * (1 - wave * 0.3) + dy * wave * spread * 0.36;
+		ctx.fillRect(x - side / 2, y - side / 2, side, side);
 	}
-	const accent = smooth(t, 10.85, 11.32);
-	if (accent) {
-		ctx.beginPath();
-		ctx.moveTo(45, -25);
-		ctx.lineTo(45 + 17 * accent, -25 - 16 * accent);
-		ctx.stroke();
-	}
+}
+
+function sequence() {
+	const boltPath = new Path2D(bolt);
+	const write = handwriting();
+	const logo = grains((c) => drawMark(c, true));
+	const flash = grains((c) => compress(c, boltPath, 0));
+	const hello = grains((c) => write(c, 13));
+	return (ctx: Pen, time: number) => {
+		ctx.fillStyle = ctx.strokeStyle = ink;
+		if (time < 1.1) drawMark(ctx, true);
+		else if (time < 4.45) scatter(ctx, logo, flash, smooth(time, 1.1, 4.45), 47);
+		else if (time < 6) compress(ctx, boltPath, smooth(time, 4.45, 6));
+		else if (time < 13.15) write(ctx, time);
+		else scatter(ctx, hello, logo, smooth(time, 13.15, cycle), 0);
+	};
 }
 export function animateMark(canvas: HTMLCanvasElement) {
 	const ctx = canvas.getContext('2d');
 	if (!ctx) return;
 	const motion = matchMedia('(prefers-reduced-motion: reduce)');
-	let cloud: ReturnType<typeof makeCloud> | undefined;
+	let render: ReturnType<typeof sequence> | undefined;
 	let elapsed = 0,
 		last = 0,
 		frame = 0;
@@ -128,67 +186,22 @@ export function animateMark(canvas: HTMLCanvasElement) {
 		ctx.clearRect(-127, -80, 254, 160);
 		ctx.save();
 		// Match the final scale and tangent to the beginning of the next cycle.
-		const angle = (time * 2 * Math.PI) / 14;
+		const angle = (time * 2 * Math.PI) / cycle;
 		const scale = 1.23 + 0.035 * Math.sin(angle * 3);
 		ctx.translate(0, 3 * Math.sin(angle * 4));
 		ctx.scale(scale, scale);
 		ctx.rotate(0.028 * Math.sin(angle * 3));
-		if (time < 1.15) {
-			drawMark(ctx, true);
-		} else if (time < 4.5) {
-			cloud ??= makeCloud();
-			const p = smooth(time, 1.15, 4.5),
-				wave = Math.sin(Math.PI * p);
-			ctx.fillStyle = ink;
-			// Blend only at the edges of the particle phase to avoid a pop when dots resolve.
-			if (p < 0.12 || p > 0.88) {
-				ctx.globalAlpha = 1 - smooth(Math.min(p, 1 - p), 0, 0.12);
-				drawMark(ctx, p < 0.5);
-			}
-			ctx.globalAlpha = smooth(Math.min(p, 1 - p), 0, 0.1) * (1 - wave * 0.22);
-			for (const { from, to, dx, dy } of cloud) {
-				const x = (from.x + (to.x - from.x) * p + dx * wave) * (1 - 0.21 * wave);
-				const y = (from.y + (to.y - from.y) * p + dy * wave * 0.36) * (1 - 0.32 * wave);
-				ctx.fillRect(x, y, 1.95 - wave, 1.95 - wave);
-			}
-		} else if (time < 5.68) {
-			const size = 1 - smooth(time, 4.5, 5.68);
-			ctx.save();
-			ctx.scale(size, size);
-			drawMark(ctx, false);
-			ctx.restore();
-			ctx.fillStyle = ink;
-			ctx.beginPath();
-			ctx.arc(0, 0, 4.5 * (1 - size), 0, Math.PI * 2);
-			ctx.fill();
-		} else if (time < 12.96) {
-			const size = 1 - smooth(time, 11.86, 12.96);
-			ctx.save();
-			const lettering = size * (1 - 0.08 * smooth(time, 7.52, 8.62));
-			ctx.scale(lettering, lettering);
-			greeting(ctx, time);
-			ctx.restore();
-			if (size < 0.65) {
-				ctx.fillStyle = ink;
-				ctx.beginPath();
-				ctx.arc(0, 0, 4.5 * smooth(1 - size, 0.35, 1), 0, Math.PI * 2);
-				ctx.fill();
-			}
-		} else {
-			const size = smooth(time, 12.96, 14);
-			ctx.fillStyle = ink;
-			ctx.beginPath();
-			ctx.arc(0, 0, 4.5 * (1 - size), 0, Math.PI * 2);
-			ctx.fill();
-			ctx.scale(size, size);
-			drawMark(ctx, true);
+		if (time === 0) drawMark(ctx, true);
+		else {
+			render ??= sequence();
+			render(ctx, time);
 		}
 		ctx.restore();
 	};
 	function tick(now: number) {
 		if (last) elapsed += Math.min(now - last, 80);
 		last = now;
-		draw((elapsed % 14000) / 1000);
+		draw((elapsed % (cycle * 1000)) / 1000);
 		frame = requestAnimationFrame(tick);
 	}
 	function sync() {
