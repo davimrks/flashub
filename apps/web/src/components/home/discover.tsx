@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useScrollDemo } from './use-scroll-demo';
 import { DriverPreview } from './driver-preview';
 import './suite.css';
 import { ArrowUpRight, Coffee, Gift, MapPin, Zap } from 'lucide-react';
@@ -9,21 +9,24 @@ const stations = [
 ];
 
 function MapDemo() {
-	const [active, select] = useState(0);
-	const [filter, setFilter] = useState('Todos');
+	const [map, { active, filter }, show] = useScrollDemo({ active: 0, filter: 'Todos' }, [
+		{ active: 0, filter: 'Todos' },
+		{ active: 2, filter: 'CCS2' },
+		{ active: 1, filter: 'Tipo 2' },
+		{ active: 0, filter: 'Todos' },
+	]);
 	const matches = (n: number, f = filter) =>
 		f === 'Todos' || (f === '120+ kW' ? stations[n].power >= 120 : stations[n].connector === f);
 	const station = stations[active];
 	return (
-		<>
+		<div className="map-tour" ref={map}>
 			<div className="demo-options">
 				{['Todos', '120+ kW', 'CCS2', 'Tipo 2'].map((f) => (
 					<button
 						key={f}
 						aria-pressed={filter === f}
 						onClick={() => {
-							setFilter(f);
-							if (!matches(active, f)) select(stations.findIndex((_, i) => matches(i, f)));
+							show({ filter: f, active: matches(active, f) ? active : stations.findIndex((_, i) => matches(i, f)) });
 						}}
 					>
 						{f}
@@ -67,15 +70,17 @@ function MapDemo() {
 						strokeWidth="4"
 					/>
 				</svg>
+				<span className="station-count">{stations.filter((_, i) => matches(i)).length} de 3 eletropostos</span>
 				{stations.map((point, index) => (
 					<button
 						hidden={!matches(index)}
+						data-power={point.power}
 						className="discovery-pin"
 						key={point.name}
 						style={{ left: point.x + '%', top: point.y + '%' }}
 						aria-pressed={index === active}
 						aria-label={point.name + ' · ' + point.power + ' kW'}
-						onClick={() => select(index)}
+						onClick={() => show({ active: index, filter })}
 					>
 						{point.power}
 					</button>
@@ -88,7 +93,7 @@ function MapDemo() {
 					</span>
 				</div>
 			</div>
-		</>
+		</div>
 	);
 }
 
@@ -118,13 +123,14 @@ const offers = [
 
 type Simulation = { general: number; network: number };
 function BenefitDemo({ simulation }: { simulation: Simulation }) {
-	const [index, choose] = useState(0);
+	const [ticket, index, choose] = useScrollDemo(0, [0, 1, 2]);
 	const balance = index === 1 ? simulation.general : simulation.network;
 	const { label, kind, detail, cost, icon: Icon } = offers[index];
 	return (
-		<div className="offer-preview">
+		<div ref={ticket} className="offer-preview">
 			<div className="offer-ticket" key={label} aria-live="polite">
-				<Icon size={38} strokeWidth={1.5} />
+				<progress aria-label="Saldo para resgate" value={Math.min(balance, cost)} max={cost} />
+				<Icon size={32} strokeWidth={1.5} />
 				<small>{kind}</small>
 				<strong>{label}</strong>
 				<p>{detail}</p>
@@ -150,10 +156,30 @@ function BenefitDemo({ simulation }: { simulation: Simulation }) {
 	);
 }
 
-export function Discover({ simulation }: { simulation: Simulation }) {
-	const [network, choose] = useState(false);
+export function Discover({
+	simulation,
+	walletDemo,
+}: {
+	simulation: Simulation;
+	walletDemo: ReturnType<typeof useScrollDemo<boolean>>;
+}) {
+	const [wallet, network, choose] = walletDemo;
 	return (
 		<section id="motoristas" className="suite story-width">
+			<div className="bolt-rain" aria-hidden="true">
+				{Array.from({ length: 32 }, (_, i) => (
+					<Zap
+						key={i}
+						fill="currentColor"
+						size={15 + (i % 5) * 7}
+						style={{
+							left: ((i * 37) % 100) + '%',
+							animationDelay: -((i * 3.71) % 14) + 's',
+							animationDuration: 10 + (i % 7) + 's',
+						}}
+					/>
+				))}
+			</div>
 			<p className="story-kicker">Área do motorista · exemplos fictícios</p>
 			<h2>
 				Antes, durante e <em>depois da parada.</em>
@@ -163,7 +189,7 @@ export function Discover({ simulation }: { simulation: Simulation }) {
 					<h3>Encontre um conector</h3>
 					<MapDemo />
 				</article>
-				<article>
+				<article id="wallet-demo">
 					<h3>Suas carteiras</h3>
 					<div className="demo-options">
 						{['Geral', 'Operadora'].map((name, i) => (
@@ -172,7 +198,7 @@ export function Discover({ simulation }: { simulation: Simulation }) {
 							</button>
 						))}
 					</div>
-					<div className="demo-wallet" data-network={network}>
+					<div ref={wallet} className="demo-wallet" data-network={network}>
 						<b>
 							<Zap size={19} />
 							{network ? 'Rede Alameda' : 'Flashub Rewards'}

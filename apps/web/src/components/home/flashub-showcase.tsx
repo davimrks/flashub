@@ -1,3 +1,4 @@
+import { useScrollDemo } from './use-scroll-demo';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { ArrowDown, ArrowUpRight, Zap } from 'lucide-react';
@@ -92,15 +93,46 @@ function EnergySculpture({ energy, onEnergy }: { energy: number; onEnergy: (n: n
 export function FlashubShowcase() {
 	const { user, destination } = usePublicDestination();
 	const [energy, setEnergy] = useState(36);
+	const walletDemo = useScrollDemo(false, [false, true, false]);
 	const simulation = { general: Math.floor(energy), network: Math.floor(energy * 2), xp: 60 + Math.floor(energy) };
 	const root = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		if (!root.current || !('IntersectionObserver' in window)) return;
+		const origin = root.current.querySelector<HTMLElement>('.bolt-origin')!;
+		const bolt = origin.firstElementChild as HTMLElement;
+		const dock = root.current.querySelector<HTMLElement>('.bolt-dock')!;
+		const motion = matchMedia('(prefers-reduced-motion: reduce)');
+		let frame = 0;
+		function place() {
+			frame = 0;
+			const start = origin.getBoundingClientRect();
+			const end = dock.getBoundingClientRect();
+			const distance = end.top - start.top + (end.height - start.height) / 2;
+			const remaining = dock.closest('section')!.getBoundingClientRect().top - 100;
+			const t = motion.matches ? 0 : Math.max(0, Math.min(1, 1 - remaining / Math.max(1, distance - 90)));
+			bolt.style.transform = 'translateY(' + distance * t + 'px)';
+			bolt.classList.toggle('docked', t > 0.45);
+		}
+		function schedule() {
+			if (!frame) frame = requestAnimationFrame(place);
+		}
+		const resize = new ResizeObserver(schedule);
+		resize.observe(origin);
+		resize.observe(dock);
+		resize.observe(root.current);
+		window.addEventListener('scroll', schedule, { passive: true });
+		motion.addEventListener('change', schedule);
 		const io = new IntersectionObserver((entries) =>
 			entries.forEach((e) => e.target.classList.toggle('in-frame', e.isIntersecting)),
 		);
 		root.current.querySelectorAll('main>section').forEach((el) => io.observe(el));
-		return () => io.disconnect();
+		return () => {
+			io.disconnect();
+			resize.disconnect();
+			cancelAnimationFrame(frame);
+			window.removeEventListener('scroll', schedule);
+			motion.removeEventListener('change', schedule);
+		};
 	}, []);
 
 	return (
@@ -108,38 +140,34 @@ export function FlashubShowcase() {
 			<PublicHeader />
 			<main id="conteudo">
 				<section className="charge-film" aria-labelledby="flashub-title">
-					<picture>
-						<source media="(max-width:680px)" srcSet="/flashub-pavilhao-mobile.webp" />
-						<img src="/flashub-pavilhao.webp" fetchPriority="high" alt="" />
-					</picture>
-					<div className="charge-film-copy">
-						<h1 id="flashub-title">
-							Sua energia
-							<br />
-							<em>vale mais.</em>
-						</h1>
-						<p>
-							Encontre eletropostos, acumule pontos nas redes participantes e transforme suas recargas em novas
-							experiências.
-						</p>
-						<div className="flashub-hero-actions">
-							<Link className="flashub-primary" to={user ? destination : '/cadastro-motorista'}>
-								{user ? 'Meu ambiente' : 'Criar minha conta'} <ArrowUpRight size={19} />
-							</Link>
-							<a className="flashub-secondary" href="#energia">
-								Conhecer o Flashub <ArrowDown size={17} />
-							</a>
+					<div className="hero-grid story-width">
+						<div className="charge-film-copy">
+							<h1 id="flashub-title">
+								Sua energia
+								<br />
+								<em>vale mais.</em>
+							</h1>
+							<p>
+								Encontre eletropostos, acumule pontos nas redes participantes e transforme suas recargas em novas
+								experiências.
+							</p>
+							<div className="flashub-hero-actions">
+								<Link className="flashub-primary" to={user ? destination : '/cadastro-motorista'}>
+									{user ? 'Meu ambiente' : 'Criar minha conta'} <ArrowUpRight size={19} />
+								</Link>
+								<a className="flashub-secondary" href="#energia">
+									Conhecer o Flashub <ArrowDown size={17} />
+								</a>
+							</div>
 						</div>
-					</div>
-					<div className="film-index story-width">
-						<span>01 / 03　Localize</span>
-						<span>02 / 03　Recarregue</span>
-						<span>03 / 03　Resgate</span>
+						<div className="bolt-origin">
+							<EnergySculpture energy={energy} onEnergy={setEnergy} />
+						</div>
 					</div>
 				</section>
 				<section id="energia">
 					<div className="story-width conversion">
-						<EnergySculpture energy={energy} onEnergy={setEnergy} />
+						<div className="bolt-dock" aria-hidden="true" />
 						<div>
 							<p className="story-kicker">Simulador · taxas ilustrativas</p>
 							<h2>
@@ -155,7 +183,18 @@ export function FlashubShowcase() {
 								].map(([name, hint, n], i) => (
 									<div key={name}>
 										<dt>
-											{name}
+											<button
+												onClick={() => {
+													const target = document.getElementById(i === 2 ? 'garagem' : 'wallet-demo');
+													if (i !== 2) walletDemo[2](i === 1);
+													target?.scrollIntoView({
+														block: 'center',
+														behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+													});
+												}}
+											>
+												{name} <ArrowUpRight size={16} />
+											</button>
 											<small>{hint}</small>
 										</dt>
 										<dd>
@@ -169,7 +208,7 @@ export function FlashubShowcase() {
 					</div>
 				</section>
 
-				<Discover simulation={simulation} />
+				<Discover walletDemo={walletDemo} simulation={simulation} />
 				<Showroom xp={simulation.xp} />
 				<NetworkStory />
 				<section className="ecosystem story-width" id="rede">

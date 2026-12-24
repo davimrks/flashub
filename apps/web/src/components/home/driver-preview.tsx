@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useScrollDemo } from './use-scroll-demo';
 import { paints } from '@/lib/vehicle-colors';
 import { Trophy, Check } from 'lucide-react';
 import './driver-preview.css';
@@ -17,8 +17,8 @@ export function DriverPreview({
 	tone?: number;
 	setTone?: (n: number) => void;
 }) {
-	const [visit, setVisit] = useState(6);
-	const [hybrid, setHybrid] = useState(false);
+	const [bars, visit, setVisit] = useScrollDemo(6, [0, 1, 2, 3, 4, 5, 6]);
+	const [podium, hybrid, setHybrid] = useScrollDemo(false, [false, true, false]);
 
 	return (
 		<div className="driver-sample">
@@ -32,7 +32,7 @@ export function DriverPreview({
 							currency: 'BRL',
 						})}
 					</div>
-					<div className="sample-bars">
+					<div ref={bars} className="sample-bars">
 						{visits.map((energy, i) => (
 							<button
 								key={i}
@@ -61,15 +61,25 @@ export function DriverPreview({
 							</button>
 						))}
 					</div>
-					<div key={String(hybrid)} aria-live="polite">
-						{(hybrid ? ['Bia · 92', 'Caio · 78', 'Ivo · 51'] : ['Ana · 210', 'Você · 168', 'Leo · 145']).map(
-							(row, i) => (
-								<div className="sample-rank" key={row}>
-									<b>{i + 1}º</b>
-									{row} kWh
-								</div>
-							),
-						)}
+					<div ref={podium} className="preview-podium">
+						{(hybrid
+							? [
+									['Caio', 78],
+									['Bia', 92],
+									['Ivo', 51],
+								]
+							: [
+									['Você', 168],
+									['Ana', 210],
+									['Leo', 145],
+								]
+						).map(([name, kwh], i) => (
+							<div key={name}>
+								<b>{name}</b>
+								<span>{kwh} kWh</span>
+								<strong>{[2, 1, 3][i]}º</strong>
+							</div>
+						))}
 					</div>
 					<span>
 						<Trophy size={17} /> {hybrid ? 'Comparação · categoria híbrida' : 'Você entrou no pódio dos elétricos'}

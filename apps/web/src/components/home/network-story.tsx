@@ -1,3 +1,4 @@
+import { useScrollDemo } from './use-scroll-demo';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowUpRight, ArrowRight, MapPin } from 'lucide-react';
@@ -21,7 +22,7 @@ const chapters = [
 ];
 
 export function NetworkStory() {
-	const [chapter, select] = useState(0);
+	const [lab, chapter, select] = useScrollDemo(0, [0, 1, 2]);
 	const [rate, change] = useState(2);
 	const [unit, choose] = useState(0);
 	const [days, period] = useState(30);
@@ -29,7 +30,7 @@ export function NetworkStory() {
 	const returning = unit ? (days === 30 ? 24 : 81) : days === 30 ? 54 : 168;
 	const station = unit ? 'Centro' : 'Alameda';
 	const current = chapters[chapter];
-	const [segment, filter] = useState(0);
+	const [crm, segment, filter] = useScrollDemo(0, [0, 1]);
 	return (
 		<section className="network-spread" id="operadoras">
 			<div className="story-width">
@@ -42,7 +43,7 @@ export function NetworkStory() {
 						Veja quais estações atraem novos motoristas e quem volta a carregar. Crie um programa com a sua marca para
 						recompensar essas visitas.
 					</p>
-					<div className="crm">
+					<div ref={crm} className="crm">
 						<p className="story-kicker">CRM · exemplo fictício / {station}</p>
 						<div className="demo-options">
 							{['Primeira visita', 'Recorrentes'].map((name, i) => (
@@ -78,12 +79,27 @@ export function NetworkStory() {
 					</Link>
 					<small>A equipe Flashub analisa o cadastro antes de liberar o painel.</small>
 				</div>
-				<div className="network-lab">
-					<p className="story-kicker">Demonstração · Dados fictícios</p>
+				<div className="network-lab" ref={lab}>
+					<p className="story-kicker">Painel da rede · Dados fictícios</p>
 					<div className="demo-options">
 						{chapters.map(({ label }, i) => (
 							<button key={label} aria-pressed={chapter === i} onClick={() => select(i)}>
 								{i + 1} · {label}
+							</button>
+						))}
+					</div>
+					<div className="network-controls">
+						{['Alameda', 'Centro'].map((name, i) => (
+							<button
+								key={name}
+								aria-pressed={unit === i}
+								onClick={() => {
+									select(chapter);
+									choose(i);
+								}}
+							>
+								<MapPin size={16} />
+								{name}
 							</button>
 						))}
 					</div>
@@ -92,13 +108,9 @@ export function NetworkStory() {
 						<p>{current.copy}</p>
 						{chapter === 0 ? (
 							<div className="lab-sheet" aria-live="polite">
-								<div className="lab-row">
-									{['Alameda', 'Centro'].map((name, i) => (
-										<button key={name} aria-pressed={unit === i} onClick={() => choose(i)}>
-											<MapPin size={16} />
-											{name}
-										</button>
-									))}
+								<div className="match-demo">
+									<span data-ok={!unit}>CCS2 {unit ? '×' : '✓'}</span>
+									<span data-ok={!unit}>60+ kW {unit ? '×' : '✓'}</span>
 								</div>
 								<strong>{unit === 0 ? '120 kW' : '22 kW'}</strong>
 								<div>{unit === 0 ? 'CCS2 · 24 horas · R$ 1,90/kWh' : 'Tipo 2 · 8h às 20h · R$ 1,40/kWh'}</div>
@@ -113,7 +125,14 @@ export function NetworkStory() {
 								<div className="lab-row">
 									<b>{station}</b>
 									{[30, 90].map((n) => (
-										<button key={n} aria-pressed={days === n} onClick={() => period(n)}>
+										<button
+											key={n}
+											aria-pressed={days === n}
+											onClick={() => {
+												select(chapter);
+												period(n);
+											}}
+										>
 											{n} dias
 										</button>
 									))}
@@ -131,8 +150,22 @@ export function NetworkStory() {
 							<div className="lab-sheet">
 								<label>
 									{rate} {rate === 1 ? 'ponto' : 'pontos'} por kWh
-									<input type="range" min={1} max={5} value={rate} onChange={(e) => change(+e.target.value)} />
+									<input
+										type="range"
+										min={1}
+										max={5}
+										value={rate}
+										onChange={(e) => {
+											select(chapter);
+											change(+e.target.value);
+										}}
+									/>
 								</label>
+								<div className="stamp-book">
+									{Array.from({ length: Math.ceil(240 / (rate * 30)) }, (_, i) => (
+										<span key={i}>{i === 0 ? '✓' : i + 1}</span>
+									))}
+								</div>
 								<strong>{Math.ceil(240 / (rate * 30))} recargas</strong>
 								<div>
 									30 kWh × {rate} = {30 * rate} pontos por visita.
