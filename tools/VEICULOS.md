@@ -113,7 +113,7 @@ Os cinco arquivos de Ddiaz Design têm licença [CC BY-NC-SA 4.0](https://creati
 | King | king.glb | [Seal 5 DM-i 2025](https://sketchfab.com/models/c3bdefa332384e95a9fd249d0abb25c3) |
 | Atto 2 | atto-2.glb | [Atto 2 2024](https://sketchfab.com/models/2e04b67017ed49e982a1f0737eb7f0ae) |
 
-Os arquivos originais foram simplificados com gltfpack 0.25.0 usando -si 0.35 -km -ke. O carregador ajusta escala e material de pintura. Na ausência dos arquivos, continuam disponíveis as aproximações locais. O Song Plus usa o Seal U apenas no desenvolvimento local. King e Atto 2 usam a carroceria genérica na ausência de um modelo licenciado.
+Os arquivos originais foram simplificados com gltfpack 0.25.0 usando -si 0.35 -km -ke. O carregador ajusta escala e material de pintura. Na ausência dos arquivos, continuam disponíveis as aproximações locais. A pasta não acompanha o repositório: um clone novo mostra Dolphin, Seal, Song Plus e King simplificados até que os arquivos sejam copiados de uma instalação que os tenha. O Song Plus usa o Seal U apenas no desenvolvimento local. King e Atto 2 usam a carroceria genérica na ausência de um modelo licenciado.
 
 O catálogo em apps/web/src/lib/vehicle-colors.ts registra uma edição de referência, a fonte e os tons aproximados por modelo. As amostras RGB não são códigos de oficina. Os nomes comerciais equivalentes identificam representações para a garagem. Não há seleção de ano ou acabamento. Uma cor anterior fora da paleta permanece no registro até que o motorista escolha uma nova pintura e salve. O seletor livre é reservado ao cadastro manual de modelos desconhecidos. A restrição da paleta é feita na interface.
 
