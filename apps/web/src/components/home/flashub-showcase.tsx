@@ -1,16 +1,40 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { ArrowDown, ArrowUpRight, Zap } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
+import { usePublicDestination } from './public-header';
 import { PublicHeader } from './public-header';
 import { LandingFooter } from './landing-footer';
-import { Discover, sections, seekChapter } from './discover';
+import { Discover } from './discover';
 import './flashub-showcase.css';
+import './arrival.css';
 
 import { ChargingCity } from './charging-city';
-import { DriverPreview } from './driver-preview';
+import { Showroom } from './showroom';
 import { NetworkStory } from './network-story';
 
+function Counter({ value }: { value: number }) {
+	const [shown, set] = useState(value);
+	const last = useRef(value);
+	useEffect(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			last.current = value;
+			set(value);
+			return;
+		}
+		const from = last.current,
+			start = performance.now();
+		let frame = 0;
+		function step(now: number) {
+			const t = Math.min(1, Math.max(0, (now - start) / 210));
+			last.current = Math.round(from + (value - from) * t);
+			set(last.current);
+			if (t < 1) frame = requestAnimationFrame(step);
+		}
+		frame = requestAnimationFrame(step);
+		return () => cancelAnimationFrame(frame);
+	}, [value]);
+	return <>{shown}</>;
+}
 function EnergySculpture({ energy, onEnergy }: { energy: number; onEnergy: (n: number) => void }) {
 	return (
 		<div className="energy-object">
@@ -59,122 +83,113 @@ function EnergySculpture({ energy, onEnergy }: { energy: number; onEnergy: (n: n
 					onChange={(e) => onEnergy(+e.target.value)}
 					aria-label="Simular energia em kWh"
 				/>
-				<output>
-					{energy} {energy === 1 ? 'ponto' : 'pontos'} ·{' '}
-					{energy >= 20
-						? 'Já dá para um café'
-						: energy === 19
-							? 'Falta 1 pt para um café'
-							: 'Faltam ' + (20 - energy) + ' pts para um café'}
-				</output>
-				<small>Exemplo de 1 ponto por kWh. Cada rede define suas regras.</small>
+				<small>Simulação · primeira recarga confirmada nesta estação, com adesão aos dois programas.</small>
 			</label>
 		</div>
 	);
 }
 
-const activity = [
-	[
-		'inicio',
-		'Minhas recargas',
-		'Quanto você gastou neste mês? Veja o histórico, a energia e o custo médio por sessão.',
-	],
-	[
-		'rankings',
-		'Rankings e conquistas',
-		'Compare sua posição com motoristas de elétricos ou híbridos. Confira as regras e premiações de cada disputa.',
-	],
-	[
-		'perfil',
-		'Minha garagem',
-		'Cadastre o modelo e a cor do carro. Complete conquistas e use seus pontos para personalizar o perfil.',
-	],
-];
-
 export function FlashubShowcase() {
-	const { user } = useAuth();
-	const [stage, setStage] = useState('mapa');
+	const { user, destination } = usePublicDestination();
 	const [energy, setEnergy] = useState(36);
-	function driverLink(tab: string) {
-		const path = '/motorista?aba=' + tab;
-		return user ? path : '/login?next=' + encodeURIComponent(path);
-	}
+	const simulation = { general: Math.floor(energy), network: Math.floor(energy * 2), xp: 60 + Math.floor(energy) };
+	const root = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (!root.current || !('IntersectionObserver' in window)) return;
+		const io = new IntersectionObserver((entries) =>
+			entries.forEach((e) => e.target.classList.toggle('in-frame', e.isIntersecting)),
+		);
+		root.current.querySelectorAll('main>section').forEach((el) => io.observe(el));
+		return () => io.disconnect();
+	}, []);
+
 	return (
-		<div className="flashub-showcase">
+		<div className="flashub-showcase" ref={root}>
 			<PublicHeader />
 			<main id="conteudo">
 				<section className="charge-film" aria-labelledby="flashub-title">
-					<div className="story-width hero-grid">
-						<div className="charge-film-copy">
-							<h1 id="flashub-title">
-								Recarregue.
-								<br />
-								<em>Ganhe pontos.</em>
-							</h1>
-							<p>
-								Encontre eletropostos compatíveis com o seu carro. Nas redes participantes, troque pontos das recargas
-								por descontos, cafés e itens para sua garagem.
-							</p>
-							<div className="flashub-hero-actions">
-								<Link className="flashub-primary" to={driverLink('mapa')}>
-									Explorar mapa <ArrowUpRight size={20} />
-								</Link>
-								<a className="flashub-secondary" href="#motoristas">
-									Como funciona <ArrowDown size={17} />
-								</a>
-							</div>
-						</div>
-						<EnergySculpture energy={energy} onEnergy={setEnergy} />
-					</div>
-					<nav className="charge-journey" aria-label="Etapas da recarga">
-						{sections.map(({ id, label }, i) => (
-							<a
-								key={id}
-								href="#motoristas"
-								onClick={(event) => {
-									event.preventDefault();
-									setStage(id);
-									seekChapter(id);
-								}}
-							>
-								<small>0{i + 1}</small>
-								{label}
-								<ArrowDown size={16} />
+					<picture>
+						<source media="(max-width:680px)" srcSet="/flashub-pavilhao-mobile.webp" />
+						<img src="/flashub-pavilhao.webp" fetchPriority="high" alt="" />
+					</picture>
+					<div className="charge-film-copy">
+						<h1 id="flashub-title">
+							Sua energia
+							<br />
+							<em>vale mais.</em>
+						</h1>
+						<p>
+							Encontre eletropostos, acumule pontos nas redes participantes e transforme suas recargas em novas
+							experiências.
+						</p>
+						<div className="flashub-hero-actions">
+							<Link className="flashub-primary" to={user ? destination : '/cadastro-motorista'}>
+								{user ? 'Meu ambiente' : 'Criar minha conta'} <ArrowUpRight size={19} />
+							</Link>
+							<a className="flashub-secondary" href="#energia">
+								Conhecer o Flashub <ArrowDown size={17} />
 							</a>
-						))}
-					</nav>
-				</section>
-
-				<Discover signedIn={!!user} stage={stage} onStage={setStage} energy={energy} onEnergy={setEnergy} />
-
-				<section className="flashub-activity">
-					<div className="story-width">
-						<div className="driver-heading">
-							<p className="story-kicker">Área do motorista</p>
-							<h2>
-								Cada recarga
-								<br />
-								<em>conta.</em>
-							</h2>
 						</div>
+					</div>
+					<div className="film-index story-width">
+						<span>01 / 03　Localize</span>
+						<span>02 / 03　Recarregue</span>
+						<span>03 / 03　Resgate</span>
+					</div>
+				</section>
+				<section id="energia">
+					<div className="story-width conversion">
+						<EnergySculpture energy={energy} onEnergy={setEnergy} />
 						<div>
-							{activity.map(([tab, title, description]) => (
-								<article className="driver-example" key={tab}>
-									<Link className="journey-link" to={driverLink(tab)}>
-										<span>
-											<b>{title}</b>
-											<small>{description}</small>
-										</span>
-										<ArrowUpRight />
-									</Link>
-									<DriverPreview tab={tab} />
-								</article>
-							))}
+							<p className="story-kicker">Simulador · taxas ilustrativas</p>
+							<h2>
+								Uma recarga,
+								<br />
+								<em>três efeitos.</em>
+							</h2>
+							<dl aria-live="polite">
+								{[
+									['Flashub Rewards', '1 ponto por kWh · personalização', simulation.general],
+									['Carteira da rede', '2 pontos por kWh · ofertas da operadora', simulation.network],
+									['Experiência', '20 pela sessão + 40 pela nova estação + 1 por kWh inteiro', simulation.xp],
+								].map(([name, hint, n], i) => (
+									<div key={name}>
+										<dt>
+											{name}
+											<small>{hint}</small>
+										</dt>
+										<dd>
+											<Counter value={Number(n)} /> {i === 2 ? 'XP' : 'pts'}
+										</dd>
+									</div>
+								))}
+							</dl>
+							<p>Os saldos são independentes. XP faz seu nível subir e não pode ser gasto.</p>
 						</div>
 					</div>
 				</section>
+
+				<Discover simulation={simulation} />
+				<Showroom xp={simulation.xp} />
 				<NetworkStory />
-				<section className="story-width faqs">
+				<section className="ecosystem story-width" id="rede">
+					<p className="story-kicker">Ecossistema Flashub</p>
+					<h2>
+						A energia que <em>conecta tudo.</em>
+					</h2>
+					<div>
+						<p>
+							<b>01　Motorista</b>Escolha uma estação compatível e confira as ofertas disponíveis ali.
+						</p>
+						<p>
+							<b>02　Operadora</b>A rede confirma a sessão. Cada programa elegível credita sua própria carteira.
+						</p>
+						<p>
+							<b>03　Comércio</b>Resgate a oferta e apresente o vale ao parceiro indicado para validação.
+						</p>
+					</div>
+				</section>
+				<section className="story-width faqs" id="duvidas">
 					<h2>
 						Antes de <em>recarregar.</em>
 					</h2>
@@ -232,18 +247,18 @@ export function FlashubShowcase() {
 						))}
 					</div>
 				</section>
-				<section className="flashub-start story-reveal">
+				<section className="flashub-start">
 					<ChargingCity />
 					<span className="brand-mark">
 						<Zap fill="currentColor" size={22} strokeWidth={1.6} />
 					</span>
 					<h2>
-						Onde vai ser sua
+						Sua próxima recarga
 						<br />
-						<em>próxima recarga?</em>
+						<em>é só o começo.</em>
 					</h2>
-					<Link className="flashub-primary" to={user ? '/motorista' : '/cadastro-motorista'}>
-						{user ? 'Abrir área do motorista' : 'Criar conta de motorista'} <ArrowUpRight size={20} />
+					<Link className="flashub-primary" to={user ? destination : '/cadastro-motorista'}>
+						{user ? 'Meu ambiente' : 'Criar conta de motorista'} <ArrowUpRight size={20} />
 					</Link>
 				</section>
 			</main>
