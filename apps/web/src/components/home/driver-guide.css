@@ -1,0 +1,173 @@
+.flashub-activity .driver-heading img {
+	width: 100%;
+	aspect-ratio: 1.95;
+	object-fit: cover;
+	margin-bottom: 24px;
+}
+.flashub-activity .driver-heading {
+	top: 5vh;
+}
+.flashub-activity .driver-example {
+	padding-bottom: clamp(30px, 7vw, 90px);
+}
+.flashub-activity .driver-sample {
+	border-radius: 4px;
+	border-left: 4px solid #607d52;
+}
+.driver-sample .wallet-preview,
+.driver-sample .offer-preview {
+	width: 100%;
+	max-width: 100%;
+}
+.driver-sample .demo-wallet {
+	box-shadow:
+		0 6px #66856e,
+		0 11px #31483c;
+	margin-bottom: 20px;
+}
+.guide-podium {
+	display: flex;
+	align-items: flex-end;
+	gap: 4px;
+}
+.guide-podium .sample-rank {
+	flex: 1;
+	display: grid;
+	align-content: end;
+	padding: 12px 6px;
+	border-bottom: 5px solid #d4af56;
+}
+.guide-podium .sample-rank:nth-child(2) {
+	order: -1;
+	border-color: #bac7c3;
+}
+.guide-podium .sample-rank:nth-child(3) {
+	border-color: #b98868;
+}
+.guide-podium .sample-rank:first-child {
+	padding-bottom: 36px;
+}
+.driver-sample progress {
+	width: 100%;
+	accent-color: #d4ee88;
+}
+.faq-guide {
+	padding-block: clamp(48px, 7vw, 110px);
+	border-bottom: 1px solid #42544d;
+}
+.faq-guide header {
+	display: flex;
+	align-items: end;
+	justify-content: space-between;
+	gap: 24px;
+	padding-bottom: 28px;
+	border-bottom: 1px solid #53675c;
+}
+.flashub-showcase .faq-guide h2 {
+	font-size: clamp(42px, 5vw, 80px);
+}
+.faq-guide label {
+	display: grid;
+	gap: 6px;
+	font-size: 14px;
+}
+.faq-guide input {
+	background: #172a24;
+	color: white;
+	border: 1px solid #789184;
+	padding: 12px 16px;
+	border-radius: 4px;
+	width: 100%;
+}
+.guide-columns {
+	display: grid;
+	grid-template-columns: minmax(195px, 1fr) 2.4fr;
+	gap: 6%;
+	padding-top: 32px;
+}
+.guide-columns nav {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	align-self: start;
+}
+.guide-columns button {
+	text-align: left;
+	padding: 12px;
+	color: #d9e5d9;
+}
+.guide-columns button[aria-pressed='true'] {
+	color: #12201d;
+	background: #d4ee88;
+}
+.guide-columns details {
+	border-bottom: 1px solid #43594e;
+	padding: 0 12px;
+}
+.guide-columns summary {
+	cursor: pointer;
+	font-weight: 650;
+	padding: 18px 0;
+}
+.guide-columns details[open] {
+	background: #152921;
+}
+.guide-columns details p {
+	max-width: 65ch;
+	color: #d6e1d9;
+	line-height: 1.6;
+}
+.guide-columns details a {
+	display: inline-block;
+	color: #d4ee88;
+	padding: 12px 0 18px;
+	text-decoration: underline;
+}
+@media (max-width: 760px) {
+	.faq-guide header {
+		display: grid;
+	}
+	.guide-columns {
+		display: block;
+	}
+	.guide-columns nav {
+		display: flex;
+		flex-direction: row;
+		overflow: auto;
+		margin-bottom: 18px;
+	}
+	.guide-columns nav button {
+		flex: none;
+	}
+	.flashub-activity .driver-heading {
+		position: static;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.guide-columns details[open] p {
+		animation: guide-enter 0.24s ease-out;
+	}
+	@supports (animation-timeline: view()) {
+		.driver-example .driver-sample {
+			animation: guide-enter linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 80%;
+		}
+		.sample-bars span {
+			animation: bar-grow linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 100%;
+		}
+	}
+	@keyframes guide-enter {
+		from {
+			opacity: 0.45;
+			transform: translateY(12px);
+		}
+	}
+	@keyframes bar-grow {
+		from {
+			transform: scaleY(0.25);
+		}
+	}
+}

@@ -7,6 +7,8 @@ import { Discover, sections, seekChapter } from './discover';
 import './flashub-showcase.css';
 
 import { ChargingCity } from './charging-city';
+import { DriverFaq } from './driver-faq';
+import './driver-guide.css';
 import { DriverPreview } from './driver-preview';
 import { NetworkStory } from './network-story';
 
@@ -78,11 +80,14 @@ const activity = [
 		'Minhas recargas',
 		'Quanto você gastou neste mês? Veja o histórico, a energia e o custo médio por sessão.',
 	],
+	['programas', 'Programas', 'Acompanhe o saldo de cada rede e consulte quanto uma sessão acrescenta à carteira.'],
 	[
 		'rankings',
-		'Rankings e conquistas',
+		'Ranking por veículo',
 		'Compare sua posição com motoristas de elétricos ou híbridos. Confira as regras e premiações de cada disputa.',
 	],
+	['conquistas', 'Conquistas', 'Veja como uma medalha contribui para o próximo nível.'],
+	['beneficios', 'Benefícios', 'Escolha a oferta e confira onde usar os pontos.'],
 	[
 		'perfil',
 		'Minha garagem',
@@ -149,6 +154,7 @@ export function FlashubShowcase() {
 				<section className="flashub-activity">
 					<div className="story-width">
 						<div className="driver-heading">
+							<img loading="lazy" src="/flashub-recarga-noturna.webp" alt="Veículo em uma estação de recarga à noite" />
 							<p className="story-kicker">Área do motorista</p>
 							<h2>
 								Cada recarga
@@ -159,7 +165,7 @@ export function FlashubShowcase() {
 						<div>
 							{activity.map(([tab, title, description]) => (
 								<article className="driver-example" key={tab} id={tab === 'perfil' ? 'garagem' : undefined}>
-									<Link className="journey-link" to={driverLink(tab)}>
+									<Link className="journey-link" to={driverLink(tab === 'conquistas' ? 'perfil' : tab)}>
 										<span>
 											<b>{title}</b>
 											<small>{description}</small>
@@ -173,64 +179,7 @@ export function FlashubShowcase() {
 					</div>
 				</section>
 				<NetworkStory />
-				<section id="duvidas" className="story-width faqs">
-					<h2>
-						Antes de <em>recarregar.</em>
-					</h2>
-					<div>
-						{[
-							[
-								'Como sei se o carregador serve para o meu carro?',
-								'No mapa, filtre pelo conector do veículo. Abra a estação e confira potência, preço e horário. A potência que o carro aceita pode ser menor que a indicada no posto.',
-							],
-							[
-								'Preciso liberar a localização?',
-								'Não. Busque uma cidade, endereço ou estação. Se quiser centralizar o mapa em você, use Minha localização e autorize o navegador.',
-							],
-							[
-								'Toda recarga gera pontos?',
-								'A recarga precisa ser confirmada e atender às regras do programa participante. Em Programas, confira a adesão, a taxa por kWh, a validade e o extrato de cada carteira.',
-							],
-							[
-								'Posso juntar os saldos das carteiras?',
-								'Cada carteira tem seu próprio saldo. Use o Flashub Rewards para personalizações e os pontos da operadora nas ofertas da respectiva rede.',
-							],
-							[
-								'Onde vejo os comércios parceiros?',
-								'Abra Benefícios, escolha Comércios e selecione o eletroposto. Cada unidade tem seus próprios parceiros. Confira a validade e as condições antes do resgate.',
-							],
-							[
-								'Preciso cadastrar o carro?',
-								'Você pode criar a conta sem o veículo. Para resgatar benefícios, cadastre o carro em Perfil, na Garagem. O modelo também define a categoria nos rankings.',
-							],
-							[
-								'Minha recarga não apareceu. E agora?',
-								'Confira a rede e a data em Minhas recargas. A sessão depende da confirmação da operadora. Se continuar ausente, consulte a rede com o comprovante.',
-							],
-							[
-								'Onde confiro a validade dos pontos?',
-								'Em Programas, abra os detalhes da carteira e consulte o extrato. Cada rede define suas regras de acúmulo e validade.',
-							],
-							[
-								'XP e pontos são a mesma coisa?',
-								'XP aumenta seu nível ao recarregar e desbloquear conquistas. Para resgatar um benefício, use o saldo da carteira indicada na oferta.',
-							],
-							[
-								'Como funciona a premiação do ranking?',
-								'Abra Rankings e confira categoria, período, colocações premiadas e desempate. A comparação geral inclui outros tipos de veículos, mas cada disputa segue suas próprias regras.',
-							],
-							[
-								'Como cadastro minha rede?',
-								'Escolha Cadastrar minha empresa na área de operadoras. Depois da análise do cadastro, você poderá gerenciar estações e configurar o programa da rede.',
-							],
-						].map(([question, answer]) => (
-							<details key={question}>
-								<summary>{question}</summary>
-								<p>{answer}</p>
-							</details>
-						))}
-					</div>
-				</section>
+				<DriverFaq driverLink={driverLink} />
 				<section id="rede" className="flashub-start">
 					<ChargingCity />
 					<span className="brand-mark">

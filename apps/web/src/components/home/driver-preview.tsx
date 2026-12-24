@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { BenefitDemo, WalletDemo } from './discover';
+import { useState, useEffect, useRef } from 'react';
 import { Trophy, Check } from 'lucide-react';
 import './driver-preview.css';
 
@@ -7,13 +8,58 @@ const paint = ['#f3f6e8', '#72b6cf', '#df6270'];
 const colors = ['Branco', 'Azul', 'Vermelho'];
 
 export function DriverPreview({ tab }: { tab: string }) {
-	const [visit, setVisit] = useState(6);
+	const [visit, setVisit] = useState(2);
 	const [hybrid, setHybrid] = useState(false);
 	const [tone, setTone] = useState(1);
+	const [energy, setEnergy] = useState(24),
+		[earned, award] = useState(false);
+	const [guided, guide] = useState(false);
+	const manual = useRef(false);
+	const host = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		const el = host.current;
+		if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (entry.intersectionRatio < 0.6 || manual.current) return;
+				guide(true);
+				setHybrid(true);
+				setTone(0);
+				setEnergy(36);
+				award(true);
+				setVisit(6);
+				observer.disconnect();
+			},
+			{ threshold: 0.6 },
+		);
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
 	return (
-		<div className="driver-sample">
+		<div
+			onPointerDownCapture={() => {
+				manual.current = true;
+			}}
+			onKeyDownCapture={() => {
+				manual.current = true;
+			}}
+			ref={host}
+			className="driver-sample"
+		>
 			<small>Demonstração · dados fictícios</small>
-			{tab === 'inicio' ? (
+			{tab === 'programas' ? (
+				<WalletDemo wallet={!guided} energy={energy} onEnergy={setEnergy} />
+			) : tab === 'beneficios' ? (
+				<BenefitDemo offer={guided ? 2 : 0} energy={energy} />
+			) : tab === 'conquistas' ? (
+				<>
+					<Trophy size={48} />
+					<strong>{earned ? 'Bronze conquistado' : 'Conquista de bronze'}</strong>
+					<progress aria-label="Experiência demonstrativa" value={earned ? 600 : 100} max={650} />
+					<span>{earned ? '600 XP · +500 XP pela conquista' : '100 XP antes da conquista'}</span>
+					<button onClick={() => award(!earned)}>{earned ? 'Ver antes da conquista' : 'Simular conquista'}</button>
+				</>
+			) : tab === 'inicio' ? (
 				<>
 					<div aria-live="polite">
 						<strong>{visits[visit]} kWh</strong> {visit + 1} de maio ·{' '}
@@ -49,7 +95,7 @@ export function DriverPreview({ tab }: { tab: string }) {
 							</button>
 						))}
 					</div>
-					<div key={String(hybrid)} aria-live="polite">
+					<div className="guide-podium" key={String(hybrid)} aria-live="polite">
 						{(hybrid ? ['Bia · 92', 'Caio · 78', 'Ivo · 51'] : ['Ana · 210', 'Você · 168', 'Leo · 145']).map(
 							(row, i) => (
 								<div className="sample-rank" key={row}>
@@ -60,7 +106,8 @@ export function DriverPreview({ tab }: { tab: string }) {
 						)}
 					</div>
 					<span>
-						<Trophy size={17} /> {hybrid ? 'Comparação · categoria híbrida' : 'Você entrou no pódio dos elétricos'}
+						<Trophy size={17} />{' '}
+						{hybrid ? 'Comparação · categoria híbrida' : 'Você passou de 3º para 2º entre os elétricos'}
 					</span>
 				</>
 			) : (

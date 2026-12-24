@@ -97,8 +97,10 @@ const offers = [
 	},
 ];
 
-function BenefitDemo({ energy }: { energy: number }) {
-	const [index, choose] = useState(0);
+export function BenefitDemo({ energy, offer }: { energy: number; offer?: number }) {
+	const [selected, choose] = useState<number>();
+
+	const index = selected ?? offer ?? 0;
 	const { label, kind, detail, cost, icon: Icon } = offers[index];
 	return (
 		<div className="offer-preview">
@@ -129,8 +131,17 @@ function BenefitDemo({ energy }: { energy: number }) {
 	);
 }
 
-function WalletDemo({ energy, onEnergy }: { energy: number; onEnergy: (value: number) => void }) {
-	const [general, setGeneral] = useState(true);
+export function WalletDemo({
+	energy,
+	onEnergy,
+	wallet,
+}: {
+	energy: number;
+	onEnergy: (value: number) => void;
+	wallet?: boolean;
+}) {
+	const [selected, setGeneral] = useState<boolean>();
+	const general = selected ?? wallet ?? true;
 	return (
 		<div className="wallet-preview">
 			<div className="demo-options">
