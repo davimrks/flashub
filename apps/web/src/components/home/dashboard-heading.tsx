@@ -23,7 +23,7 @@ export function DashboardHeading({ guest, days, onDays, onExport, company }: { g
 				</div>
 			</div>
 			{guest && (
-				<div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#dce6c9] bg-[#f0f5e7] px-5 py-3.5">
+				<div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-secondary px-5 py-3.5">
 					<div className="flex items-center gap-3">
 						<div>
 							<p className="text-xs font-bold">Um espaço pronto para os seus dados.</p>

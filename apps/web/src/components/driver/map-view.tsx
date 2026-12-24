@@ -10,15 +10,11 @@ import { stationBounds, useStationPins } from '@/lib/use-station-pins';
 import { buildUserMarker, legendItems, pinClass } from '@/lib/map-markers';
 import { MapFiltersPanel, mapFiltersActive } from '@/components/driver/map-filters';
 import { MapStationDetail } from '@/components/driver/map-station-detail';
-import { getTheme } from '@/lib/theme';
+import { mapStyle } from '@/lib/map-style';
 import { acceptPosition, geolocationErrorMessage, getPositionWithFallback } from '@/lib/geolocate';
 import '@/components/driver/map-experience.css';
 
 maplibregl.setWorkerUrl(workerUrl);
-
-const vectorStyle = () => getTheme() === 'dark'
-	? 'https://tiles.openfreemap.org/styles/dark'
-	: 'https://tiles.openfreemap.org/styles/liberty';
 
 type GeocodeResult = { id: string; label: string; latitude: number; longitude: number };
 const emptyCollection: StationCollection = { type: 'FeatureCollection', features: [] };
@@ -236,7 +232,7 @@ export function DriverMap() {
 
 		const map = new maplibregl.Map({
 			container: canvasRef.current,
-			style: vectorStyle(),
+			style: mapStyle(),
 			renderWorldCopies: false,
 			center: initial?.center ?? localCenter,
 			zoom: initial?.zoom ?? 11,
@@ -244,8 +240,6 @@ export function DriverMap() {
 		});
 		mapRef.current = map;
 
-		const themeObserver = new MutationObserver(() => map.setStyle(vectorStyle()));
-		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-workspace'] });
 
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const refreshViewport = () => {
@@ -271,15 +265,6 @@ export function DriverMap() {
 			}, 250);
 		};
 
-		map.on('style.load', () => {
-			if (!map.getSource('openmaptiles') || map.getLayer('flash-places')) return;
-			map.addLayer({
-				id: 'flash-places', type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom: 14,
-				filter: ['all', ['has', 'name'], ['in', 'class', 'hospital', 'pharmacy', 'school', 'park', 'fuel', 'parking', 'cafe', 'restaurant', 'supermarket', 'railway', 'bus', 'shop', 'college', 'university', 'stadium', 'museum']],
-				layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-padding': 9, 'text-max-width': 10 },
-				paint: { 'text-color': '#9ce3e4', 'text-halo-color': '#101719', 'text-halo-width': 2 },
-			});
-		});
 		map.on('click', event => {
 			if (!map.getLayer('flash-places') || map.getContainer().parentElement?.classList.contains('adjusting')) return;
 			const place = map.queryRenderedFeatures(event.point, { layers: ['flash-places'] })[0];
@@ -300,7 +285,6 @@ export function DriverMap() {
 			viewportRequest.current?.abort();
 			geocodeRequest.current?.abort();
 			locateRequest.current++;
-			themeObserver.disconnect();
 			if (watchId.current !== null) navigator.geolocation.clearWatch(watchId.current);
 			watchId.current = null;
 			userMarker.current?.remove();

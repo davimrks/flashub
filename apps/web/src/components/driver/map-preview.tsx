@@ -8,14 +8,10 @@ import { stationBounds, useStationPins } from '@/lib/use-station-pins';
 import { localCenter, rememberCamera } from '@/lib/map-camera';
 import './map-experience.css';
 import { buildUserMarker } from '@/lib/map-markers';
-import { getTheme } from '@/lib/theme';
+import { mapStyle } from '@/lib/map-style';
 import { getPositionWithFallback } from '@/lib/geolocate';
 
 maplibregl.setWorkerUrl(workerUrl);
-
-const LIGHT_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-const DARK_STYLE = 'https://tiles.openfreemap.org/styles/dark';
-const vectorStyle = () => (getTheme() === 'dark' ? DARK_STYLE : LIGHT_STYLE);
 
 /**
  * Compact map preview for the driver home. Renders a lightweight MapLibre map
@@ -61,7 +57,7 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 		let cancelled = false;
 		const map = new maplibregl.Map({
 			container: canvasRef.current,
-			style: vectorStyle(),
+			style: mapStyle(),
 			renderWorldCopies: false,
 			center: localCenter,
 			zoom: 11,
@@ -70,10 +66,6 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 		});
 		mapRef.current = map;
 
-		const themeObserver = new MutationObserver(() => {
-			map.setStyle(vectorStyle());
-		});
-		themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-workspace'] });
 
 		map.on('load', () => {
 			if (cancelled) return;
@@ -100,7 +92,6 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 		return () => {
 			cancelled = true;
 			requestRef.current++;
-			themeObserver.disconnect();
 			map.off('moveend', onIdle);
 
 

@@ -137,7 +137,7 @@ export function DriverHome({
 								return (
 									<div key={m.id} className="panel p-5">
 										<div className="flex justify-between">
-											<Flag size={18} className="text-[#789529]" />
+											<Flag size={18} className="text-primary" />
 											<span className="badge badge-green">+{m.points} pts</span>
 										</div>
 										<h3 className="mt-3 font-extrabold">{m.name}</h3>

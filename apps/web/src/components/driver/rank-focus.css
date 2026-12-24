@@ -2,8 +2,8 @@
 	display: grid;
 	grid-template-columns: minmax(190px, 1fr) 2fr;
 	gap: 12px 22px;
-	background: linear-gradient(110deg, #223321, #101b1a 50%);
-	border: 1px solid var(--day-line, #445939);
+	background: linear-gradient(110deg, var(--raised), var(--night) 50%);
+	border: 1px solid var(--line);
 	padding: 20px 24px;
 	border-radius: 20px;
 }
@@ -24,11 +24,11 @@
 	letter-spacing: -0.035em;
 }
 .rank-car-info small {
-	color: var(--day-quiet, #c1d4b7);
+	color: var(--quiet);
 	font-size: 13px;
 }
 .drive-panel > small {
-	color: var(--day-quiet, #bbcbbf);
+	color: var(--quiet);
 	font-size: 13px;
 }
 .class-options,
@@ -44,9 +44,9 @@
 	justify-content: center;
 	gap: 9px;
 	min-height: 58px;
-	background: var(--day-raised, #1d2c2b);
-	color: var(--day-paper, #dce9e2);
-	border: 1px solid var(--day-line, #40514b);
+	background: var(--raised);
+	color: var(--paper);
+	border: 1px solid var(--line);
 	border-radius: 13px;
 	font-size: 15px;
 	font-weight: 700;
@@ -55,18 +55,18 @@
 }
 .class-options button:hover,
 .rk-page .rk-tabs button:hover {
-	border-color: #a5bd79;
+	border-color: var(--edge);
 }
 .class-options button[aria-pressed='true'] {
 	background: var(--lime);
-	color: #11200c;
+	color: var(--ink);
 	border-color: var(--lime);
 }
 .rk-page .rk-tabs {
 	border: 0;
 	overflow: visible;
 	padding: 5px;
-	background: var(--day-surface, #081111);
+	background: var(--surface);
 	border-radius: 16px;
 }
 .rk-page .rk-tabs .rk-tab {
@@ -75,12 +75,12 @@
 	border-color: transparent;
 }
 .rk-page .rk-tabs .rk-tab.active {
-	background: var(--day-raised, #253321);
+	background: var(--raised);
 	color: var(--lime);
-	border-color: #688a49;
+	border-color: var(--edge);
 }
 .rk-page .rk-row-main .rank-car {
-	color: var(--day-quiet, #becfc2);
+	color: var(--quiet);
 }
 @media (max-width: 800px) {
 	.rk-page .drive-panel {
@@ -115,14 +115,14 @@
 		text-align: left;
 		padding: 12px 15px;
 		border-radius: 13px;
-		border: 1px solid var(--day-line, #374945);
-		background: var(--day-surface, #101b1b);
+		border: 1px solid var(--line);
+		background: var(--surface);
 		font-size: 14px;
 	}
 	.rank-settings small {
 		display: block;
 		font-size: 13px;
-		color: var(--day-quiet, #c1d1cb);
+		color: var(--quiet);
 	}
 	.rank-settings span:last-child {
 		display: flex;
@@ -176,7 +176,7 @@
   --place-delay: 1.7s;
 }
 @media (hover: hover) and (pointer: fine) {
-  .rk-row:hover .rk-pos-num {border-color: var(--day-line, #809789); color: var(--day-paper, #f1f8f4)}
+  .rk-row:hover .rk-pos-num {border-color: var(--line); color: var(--paper)}
   .rk-row:hover .rk-pos-medal {border-color: #fff0cb; box-shadow: 0 4px 12px #0005}
 }
 @media (prefers-reduced-motion: no-preference) {

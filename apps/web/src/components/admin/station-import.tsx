@@ -73,7 +73,7 @@ export function AdminStationImport({ imports, existingKeys, onReload }: { import
 
 			{result ? (
 				<div className="m-5 rounded-xl border border-primary/30 bg-accent p-6">
-					<div className="flex items-center gap-3"><CheckCircle2 className="text-[#60830e]" size={24} /><h3 className="text-base font-extrabold">Importação concluída</h3></div>
+					<div className="flex items-center gap-3"><CheckCircle2 className="text-primary" size={24} /><h3 className="text-base font-extrabold">Importação concluída</h3></div>
 					<div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
 						<Stat label="Total" value={result.total} icon={FileSpreadsheet} />
 						<Stat label="Importados" value={result.imported} icon={CheckCircle2} tone="green" />
@@ -84,7 +84,7 @@ export function AdminStationImport({ imports, existingKeys, onReload }: { import
 				</div>
 			) : !rows ? (
 				<div className="p-8">
-					<label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border py-14 text-center transition hover:border-[#8caa28] hover:bg-accent/40">
+					<label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border py-14 text-center transition hover:border-primary hover:bg-accent/40">
 						<span className="icon-box"><Upload size={22} /></span>
 						<span className="text-sm font-bold">Selecione um arquivo CSV</span>
 						<span className="text-[11px] text-muted-foreground">Colunas obrigatórias: name, latitude, longitude. Até 5.000 linhas por arquivo.</span>
@@ -123,7 +123,7 @@ export function AdminStationImport({ imports, existingKeys, onReload }: { import
 			)}
 
 			<Dialog open={showHistory} onOpenChange={setShowHistory}>
-				<DialogContent className="max-h-[80dvh] max-w-2xl overflow-y-auto rounded-xl bg-white p-6">
+				<DialogContent className="max-h-[80dvh] max-w-2xl overflow-y-auto rounded-xl bg-card p-6">
 					<DialogHeader><DialogTitle>Histórico de importações</DialogTitle>
 						<DialogDescription className="text-xs">Cada importação é registrada para auditoria. Dados válidos nunca são sobrescritos silenciosamente.</DialogDescription>
 					</DialogHeader>
@@ -135,7 +135,7 @@ export function AdminStationImport({ imports, existingKeys, onReload }: { import
 									<tr key={imp.id}>
 										<td className="text-[11px]">{date(imp.created)}</td>
 										<td className="text-[11px] font-bold">{imp.filename || '—'}</td>
-										<td className="font-bold text-[#60830e]">{number(imp.imported || 0)}</td>
+										<td className="font-bold text-primary">{number(imp.imported || 0)}</td>
 										<td className="text-[11px]">{number(imp.duplicates || 0)}</td>
 										<td className="text-[11px]">{number(imp.errors || 0)}</td>
 										<td><span className={`badge ${imp.status === 'completed' ? 'badge-green' : 'badge-orange'}`}>{imp.status === 'completed' ? 'Concluída' : 'Pendente'}</span></td>
@@ -151,8 +151,8 @@ export function AdminStationImport({ imports, existingKeys, onReload }: { import
 }
 
 function Stat({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof CheckCircle2; tone?: 'green' | 'orange' | 'red' }) {
-	const cls = tone === 'green' ? 'text-[#60830e]' : tone === 'orange' ? 'text-[#a46520]' : tone === 'red' ? 'text-destructive' : 'text-muted-foreground';
-	return <div className="rounded-lg border border-border bg-white p-3">
+	const cls = tone === 'green' ? 'text-primary' : tone === 'orange' ? 'text-[color:var(--warn)]' : tone === 'red' ? 'text-destructive' : 'text-muted-foreground';
+	return <div className="rounded-lg border border-border bg-card p-3">
 		<div className="flex items-center justify-between"><span className="text-[9px] font-extrabold uppercase tracking-wider text-muted-foreground">{label}</span><Icon size={14} className={cls} /></div>
 		<p className="mt-1 text-xl font-extrabold">{number(value)}</p>
 	</div>;

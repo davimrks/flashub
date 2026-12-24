@@ -24,12 +24,6 @@
 	color: var(--ink);
 	border-color: var(--lime);
 }
-html[data-workspace='light'] .prize-places li:first-child {
-	color: #734800;
-}
-html[data-workspace='light'] .prize-places li:nth-child(3) {
-	color: #873d14;
-}
 .race-score {
 	display: grid;
 	grid-template-columns: minmax(190px, 1fr) 2fr;
