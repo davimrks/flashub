@@ -1,3 +1,4 @@
+import {DemoAvatar} from './demo-avatar';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, EyeOff, PlugZap, Plus, TrendingUp } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -16,7 +17,7 @@ function Face({ e, big }: { e: RankingEntry; big?: boolean }) {
 	const url = e.avatar && e.userId && !broken ? `${POCKETBASE_API_URL}/api/files/users/${e.userId}/${e.avatar}` : null;
 	return (
 		<span className="rank-face" data-big={big || undefined} data-me={e.isMe || undefined} aria-hidden="true">
-			{url ? <img src={url} alt="" onError={() => setBroken(true)} /> : hidden(e) ? <EyeOff size={big ? 22 : 17} /> : (e.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
+			{e.name.endsWith(" · Demo") || e.name==="Motorista Demo" || e.key.startsWith("preview:") ? <DemoAvatar name={e.name}/> : url ? <img src={url} alt="" onError={() => setBroken(true)} /> : hidden(e) ? <EyeOff size={big ? 22 : 17} /> : (e.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}
 		</span>
 	);
 }
@@ -99,7 +100,7 @@ function useSlide(order: string) {
 }
 
 export function RankList({ entries, me, metric, total, skip, cents, joined, refresh, onPrivacy }: {
-	entries: RankingEntry[]; me: RankingEntry | null; metric: RankingMetric; total: number; skip: number; cents?: number[]; joined: boolean; refresh: ReactNode; onPrivacy: () => void;
+	entries: RankingEntry[]; me: RankingEntry | null; metric: RankingMetric; total: number; skip: number; cents?: number[]; joined: boolean; refresh: ReactNode; onPrivacy?: () => void;
 }) {
 	const [all, setAll] = useState(false);
 	const rows = entries.slice(skip, all ? undefined : skip + FIRST);
@@ -115,9 +116,9 @@ export function RankList({ entries, me, metric, total, skip, cents, joined, refr
 				</ol>
 			)}
 			{entries.length > skip + FIRST && <button className="rank-link" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Mostrar menos' : total > entries.length ? `Ver os ${entries.length} primeiros` : `Ver os ${total} participantes`} {all ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>}
-			<p className="rank-hint">
+			{onPrivacy && <p className="rank-hint">
 				Quem prefere não aparecer fica como participante anônimo. <button className="rank-link" onClick={onPrivacy}>Mudar em Meus dados</button>
-			</p>
+			</p>}
 			{refresh}
 		</section>
 	);

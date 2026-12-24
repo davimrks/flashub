@@ -722,6 +722,7 @@ export function garageScene(
 		spots.forEach((point, i) => {
 			const v = projected.copy(point).project(camera),
 				btn = buttons[i];
+			if (!btn) return;
 			const x = Math.max(bounds[i], Math.min(width - bounds[i], ((1 + v.x) * width) / 2));
 			const y =
 				i === 3
@@ -752,7 +753,7 @@ export function garageScene(
 		buttons.forEach((button, i) => {
 			bounds[i] = button.offsetWidth / 2 + 8;
 		});
-		shortcutHeight = buttons[2].offsetHeight;
+		shortcutHeight = buttons[2]?.offsetHeight ?? 0;
 		width = host.clientWidth;
 		height = host.clientHeight;
 		if (!height || !width) return;
@@ -798,6 +799,10 @@ export function garageScene(
 	canvas.onlostpointercapture = (e) => {
 		pointers.delete(e.pointerId);
 	};
+	function rotate(delta: number) {
+		angle = Math.max(-1.4, Math.min(0.74, angle + delta));
+		move();
+	}
 	canvas.onpointermove = (e) => {
 		const last = pointers.get(e.pointerId);
 		if (!last) return;
@@ -807,8 +812,7 @@ export function garageScene(
 			zoom(pinch() / before);
 			return;
 		}
-		angle = Math.max(-1.4, Math.min(0.74, angle - (e.clientX - last.x) * 0.004));
-		move();
+		rotate((last.x - e.clientX) * 0.004);
 	};
 	return {
 		async finish(design: string, tint: string, door: string, coat: string, target: HTMLCanvasElement | null) {
@@ -817,7 +821,14 @@ export function garageScene(
 			if (applied) preview = target;
 			return applied;
 		},
-		color(hex: string) {
+		rotate,
+		repaint(hex: string) {
+ actual?.traverse((part) => {
+ if (part instanceof T.Mesh && part.material.name === 'BodyPaint') part.material.color.set(hex);
+ });
+ schedule();
+ },
+ color(hex: string) {
 			neon.color.set(hex);
 			accent.color.set(hex);
 			spill.color.set(hex);

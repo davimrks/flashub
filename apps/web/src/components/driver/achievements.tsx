@@ -28,7 +28,7 @@ const finishes=[
  ['#ffad77','#793d28'],['#b8d6ee','#455f78'],['#ffd563','#925314'],
  ['#65e8ff','#175aa3'],['#cd9aff','#6429b7'],['#cbff49','#297f52']
 ];
-function Crest({entry}:{entry:AchievementEntry}){
+export function Crest({entry}:{entry:Pick<AchievementEntry,'category'|'level'|'unlocked'>}){
  const id=useId().replace(/:/g,'');
  const n=Math.min(6,Math.max(1,entry.level));
  const [light,dark]=finishes[n-1];

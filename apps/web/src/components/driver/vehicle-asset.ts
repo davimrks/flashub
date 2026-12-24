@@ -21,7 +21,7 @@ export function inspectModel(buffer: ArrayBuffer) {
 	return (doc.materials || []).map((m: { name?: string }) => m.name || '').filter(Boolean) as string[];
 }
 
-export async function loadCar(vehicle: Vehicle, signal: AbortSignal) {
+export async function loadCar(vehicle: Vehicle, signal: AbortSignal, bundledOnly = false) {
 	const key = vehicle.brand + ' ' + vehicle.model;
 	const local =
 		!['BYD King', 'BYD Atto 2'].includes(key) &&
@@ -32,7 +32,7 @@ export async function loadCar(vehicle: Vehicle, signal: AbortSignal) {
 				vehicle.model.toLowerCase().replaceAll(' ', '-') +
 				'.glb'
 			: null;
-	const list = await pb
+	const list = bundledOnly ? null : await pb
 		.collection('vehicle_models')
 		.getList(1, 1, { filter: pb.filter('model_key={:key}', { key }), requestKey: null, signal })
 		.catch((err) => {
@@ -48,7 +48,7 @@ export async function loadCar(vehicle: Vehicle, signal: AbortSignal) {
 		'BYD King': ['king', 'CarPaint'],
 	};
 	const sample =
-		import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(location.hostname) && !record
+		!bundledOnly && import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(location.hostname) && !record
 			? samples[key]
 			: undefined;
 	const preview = sample
