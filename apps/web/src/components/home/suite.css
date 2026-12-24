@@ -501,7 +501,37 @@
 .network-lab .lab-panel {
 	animation: podium-in 0.38s ease-out;
 }
+.footer-groups {
+	display: grid;
+	width: 100%;
+	grid-template-columns: repeat(3, 1fr);
+	padding: 32px 0;
+	gap: 24px;
+	border-block: 1px solid var(--line);
+}
+.footer-groups nav {
+	display: flex;
+	flex-direction: column;
+	border: 0;
+	padding: 0;
+}
+.footer-groups b {
+	color: #d4ee88;
+}
+.footer-groups a:hover {
+	text-decoration: underline;
+}
+.footer-type em {
+	letter-spacing: -0.08em;
+}
+.footer-type {
+	font-size: min(24vw, 330px);
+	letter-spacing: -0.085em;
+}
 @media (max-width: 640px) {
+	.footer-groups {
+		grid-template-columns: repeat(2, 1fr);
+	}
 	.dark .flashub-showcase .public-header {
 		width: 98%;
 		padding-inline: 6px;

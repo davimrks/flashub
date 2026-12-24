@@ -6,15 +6,29 @@ export function LandingFooter() {
 	return (
 		<footer className="landing-footer">
 			<div className="footer-type" aria-hidden="true">
-				Flashub<span>.</span>
+				Flash<em>ub</em>
+				<span>.</span>
 			</div>
-			<nav aria-label="Seções do rodapé">
-				<a href="#energia">Simulador</a>
-				<a href="#motoristas">Motoristas</a>
-				<a href="#garagem">Garagem</a>
-				<a href="#operadoras">Operadoras</a>
-				<a href="#duvidas">Dúvidas</a>
-			</nav>
+			<div className="footer-groups">
+				<nav aria-label="Seções do rodapé">
+					<b>Para motoristas</b>
+					<a href="#energia">Simulador</a>
+					<a href="#motoristas">Motoristas</a>
+					<a href="#garagem">Garagem</a>
+				</nav>
+				<nav aria-label="Para redes">
+					<b>Para operadoras</b>
+					<a href="#operadoras">Operadoras</a>
+					<Link to="/cadastro-empresa">Cadastrar empresa</Link>
+					<a href="#rede">Ecossistema</a>
+				</nav>
+				<nav aria-label="Conta e ajuda">
+					<b>Conta e ajuda</b>
+					<Link to="/login">Entrar</Link>
+					<Link to="/cadastro-motorista">Criar conta</Link>
+					<a href="#duvidas">Dúvidas</a>
+				</nav>
+			</div>
 			<Link to="/#conteudo" aria-label="Flashub — início">
 				<Brand />
 			</Link>
