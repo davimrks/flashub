@@ -29,11 +29,12 @@ export function NetworkStory() {
 	const returning = unit ? (days === 30 ? 24 : 81) : days === 30 ? 54 : 168;
 	const station = unit ? 'Centro' : 'Alameda';
 	const current = chapters[chapter];
+	const [segment, filter] = useState(0);
 	return (
 		<section className="network-spread" id="operadoras">
 			<div className="story-width">
 				<div className="network-pitch story-reveal">
-					<p className="story-kicker">Para operadoras</p>
+					<p className="story-kicker">Flashub Business · para operadoras</p>
 					<h2>
 						Quantos motoristas <em>voltam à sua rede?</em>
 					</h2>
@@ -41,6 +42,37 @@ export function NetworkStory() {
 						Veja quais estações atraem novos motoristas e quem volta a carregar. Crie um programa com a sua marca para
 						recompensar essas visitas.
 					</p>
+					<div className="crm">
+						<p className="story-kicker">CRM · exemplo fictício / {station}</p>
+						<div className="demo-options">
+							{['Primeira visita', 'Recorrentes'].map((name, i) => (
+								<button key={name} aria-pressed={segment === i} onClick={() => filter(i)}>
+									{name}
+								</button>
+							))}
+						</div>
+						<div aria-live="polite">
+							<strong>{segment ? returning : drivers - returning}</strong> motoristas em {days} dias
+							<div className="cohort">
+								{Array.from({ length: 40 }, (_, i) => (
+									<i
+										key={i}
+										data-active={i < Math.round((40 * (segment ? returning : drivers - returning)) / drivers)}
+									/>
+								))}
+							</div>
+							<b>Campanha sugerida</b>
+							<p>
+								{segment
+									? 'Ofereça um bônus na próxima visita a quem já voltou.'
+									: 'Ofereça um cupom para a segunda recarga a quem veio uma vez.'}
+							</p>
+						</div>
+						<small>
+							O Copilot pode apoiar a análise quando os serviços de IA estão configurados. Este exemplo não usa IA nem
+							envia campanhas.
+						</small>
+					</div>
 					<Link className="flashub-primary" to="/cadastro-empresa">
 						Cadastrar minha empresa <ArrowUpRight size={18} />
 					</Link>

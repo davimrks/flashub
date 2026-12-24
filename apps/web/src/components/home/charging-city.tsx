@@ -1,4 +1,4 @@
-import { Zap } from 'lucide-react';
+import { Zap, Store, CarFront } from 'lucide-react';
 import './charging-city.css';
 
 const stops = [
@@ -80,7 +80,13 @@ export function ChargingCity() {
 						<g className="city-stop">
 							<circle r="24" stroke="#d4ee88" className="city-ping" style={{ animationDelay: -i * 0.7 + 's' }} />
 							<rect width="40" height="40" x="-20" y="-20" rx="12" fill="#d4ee88" />
-							<Zap x="-11" y="-11" size={22} strokeWidth={1.6} color="#12201d" fill="#12201d" />
+							{i === 2 ? (
+								<CarFront x="-12" y="-12" color="#12201d" />
+							) : i === 4 ? (
+								<Store x="-12" y="-12" color="#12201d" />
+							) : (
+								<Zap x="-11" y="-11" size={22} strokeWidth={1.6} color="#12201d" fill="#12201d" />
+							)}
 						</g>
 					</g>
 				))}

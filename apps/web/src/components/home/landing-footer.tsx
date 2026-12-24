@@ -5,7 +5,17 @@ import { openCookiePreferences } from '@/lib/cookie-consent';
 export function LandingFooter() {
 	return (
 		<footer className="landing-footer">
-			<Link to="/" aria-label="Flashub — início">
+			<div className="footer-type" aria-hidden="true">
+				Flashub<span>.</span>
+			</div>
+			<nav aria-label="Seções do rodapé">
+				<a href="#energia">Simulador</a>
+				<a href="#motoristas">Motoristas</a>
+				<a href="#garagem">Garagem</a>
+				<a href="#operadoras">Operadoras</a>
+				<a href="#duvidas">Dúvidas</a>
+			</nav>
+			<Link to="/#conteudo" aria-label="Flashub — início">
 				<Brand />
 			</Link>
 			<a href="#conteudo" className="flashub-footer-top">
