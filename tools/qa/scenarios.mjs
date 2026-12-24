@@ -415,6 +415,33 @@ await test('I12','vale local do programa geral é visível e estornável pela ad
  await action(admin,'merchant_access',{merchant,id:access.id,active:false});
  await action(cashierToken,'merchant_lookup',{merchant,code:first},403);
 });
+await test('U11','Benefícios no celular: do eletroposto ao código, com uma só baixa',async()=>{
+ const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  p.setDefaultTimeout(12000);
+  const name='Oferta geral QA '+marker;
+  const balance=async()=>(await collection(driver,'wallets').list()).find(x=>x.program===general).balance;
+  const before=await balance();
+  const sent=[];
+  p.on('request',r=>{if(r.url().endsWith('/ev/action')&&/"redeem"/.test(r.postData()||''))sent.push(r.url());});
+  await login(p,'driver','/motorista');
+  await page(p,'/motorista?aba=beneficios&ponto='+station);
+  await p.locator('.bn-shop h3').getByText('Comércio QA '+marker,{exact:true}).waitFor();
+  await p.locator('.bn-row',{hasText:name}).click();
+  await p.locator('.bn-title').getByText(name,{exact:true}).waitFor();
+  assert.equal(await p.locator('.bn-ticket').count(),0,'o código só existe depois do resgate');
+  await p.locator('.bn-foot .btn-primary').dblclick();
+  const code=(await p.locator('.bn-ticket strong').innerText()).trim();
+  assert.equal(sent.length,1,'dois toques seguidos fazem um pedido só');
+  assert.equal(await balance(),before-1);
+  assert.equal((await collection(driver,'redemptions').list()).filter(x=>x.code===code).length,1);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.screenshot({path:join(evidence,'beneficios-codigo.png')});
+ }catch(error){
+  await p.screenshot({path:join(evidence,'U11-beneficios.png')});
+  throw error;
+ }finally{await p.close();}
+});
 await test('OPE01','segunda rede isolada, suspensão, retomada e convite da equipe',async()=>{
  await request('/ev/company-request',{body:{name:'Rede vizinha '+marker,operator_name:'Operador vizinho',email:email('outra-rede'),password:secret}});
  const other=await auth('outra-rede');otherOperator=other.token;otherCompany=other.record.company;
