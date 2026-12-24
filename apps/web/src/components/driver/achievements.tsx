@@ -60,7 +60,7 @@ function Crest({entry}:{entry:AchievementEntry}){
 
 function Medal({entry,onClick}:{entry:AchievementEntry;onClick:()=>void}){
  const tier=TIER_LABEL[tierClass(entry.level)];
- return <button type="button" className="badge-step" onClick={onClick} aria-label={entry.name+' · '+tier+(entry.unlocked?' · desbloqueada':' · bloqueada')} style={{'--metal':finishes[Math.min(5,Math.max(0,entry.level-1))][0]} as CSSProperties}>
+ return <button type="button" className={entry.unlocked?'badge-step on-dark':'badge-step'} onClick={onClick} aria-label={entry.name+' · '+tier+(entry.unlocked?' · desbloqueada':' · bloqueada')} style={{'--metal':finishes[Math.min(5,Math.max(0,entry.level-1))][0]} as CSSProperties}>
  <Crest entry={entry}/>
  <small>{tier} · +{entry.xp} XP</small><b>{entry.name}</b>
  <progress value={Math.min(entry.current,entry.threshold)} max={entry.threshold} aria-label="Progresso"/>

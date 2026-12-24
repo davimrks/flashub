@@ -6,7 +6,7 @@
 .hub-admin p,.hub-line small{font-size:14px;color:var(--quiet);line-height:1.55}
 .hub-columns,.hub-pair{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:14px}
 .hub-admin label,.car-form label{display:grid;gap:6px;font-size:14px;font-weight:650;min-width:0}
-.hub-admin :is(input,select,textarea),.car-form :is(input,select){background:var(--surface);color:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;width:100%;min-width:0;min-height:46px;font-size:16px;font-weight:450}
+.hub-admin :is(input,select,textarea),.car-form :is(input,select){background:var(--surface);color:var(--paper);border:1px solid var(--field-edge);border-radius:12px;padding:10px;width:100%;min-width:0;min-height:46px;font-size:16px;font-weight:450}
 .hub-admin section{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;overflow-wrap:anywhere}
 .hub-line{justify-content:space-between}
 .perk-cover{--tone:#d4ee88;position:relative;height:164px;display:grid;place-items:center;overflow:hidden;background:repeating-linear-gradient(125deg,#fff2 0 2px,transparent 2px 18px),linear-gradient(113deg,var(--tone),color-mix(in srgb,var(--tone),black 35%));color:#13200e}
@@ -32,7 +32,7 @@
 .car-controls .btn{min-width:44px;min-height:44px;padding:8px}
 .car-paints{flex-wrap:wrap}
 .car-paints button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line)}
-.car-paints button[aria-pressed=true]{outline:2px solid var(--lime);outline-offset:2px}
+.car-paints button[aria-pressed=true]{outline:2px solid var(--leaf);outline-offset:2px}
 @media(max-width:600px){.car-controls{display:grid;position:absolute;right:0;bottom:0}.garage-foot>div:first-child{max-width:78%}.garage-stage .car-launch{bottom:112px;max-width:65%}}
 .skin-scene{display:grid;place-items:center;position:relative;overflow:hidden;height:164px;background:repeating-radial-gradient(ellipse at 50% 50%,#fff2 0 1px,transparent 2px 16px),radial-gradient(ellipse at center,#a35419,#351e18)}
 .skin-cover{background:linear-gradient(130deg,#287291,#153747)}

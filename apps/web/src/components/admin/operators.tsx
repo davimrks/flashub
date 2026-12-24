@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ink } from '@/components/driver/reward-cards';
 import { Plus, Pencil, Trash2, Upload, Building2, Star, ExternalLink } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { pocketbaseClient as pb, POCKETBASE_API_URL } from '@/lib/pocketbase-client';
@@ -93,7 +94,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 											{op.logo ? (
 												<img src={fileUrl('station_operators', op.id, op.logo)} alt={op.name} className="h-9 w-9 rounded-lg border border-border bg-card object-contain p-0.5" />
 											) : (
-												<span className="flex h-9 w-9 items-center justify-center rounded-lg text-sm font-extrabold text-white" style={{ background: op.color || '#8caa28' }}>{op.name.charAt(0).toUpperCase()}</span>
+												<span className="flex h-9 w-9 items-center justify-center rounded-lg text-sm font-extrabold" style={{ background: op.color || '#8caa28', color: ink(op.color || '#8caa28') }}>{op.name.charAt(0).toUpperCase()}</span>
 											)}
 											<div>
 												<strong>{op.name}</strong>

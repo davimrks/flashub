@@ -1,7 +1,10 @@
 /*
- * Flashub is dark green. Never white, cream or grey.
- * `--lime` is the accent and `--ink` is what goes on top of it.
- * `--leaf` and `--deep` are the brand pair.
+ * Two themes, one set of names. The public page, sign-in and sign-up are dark green.
+ * Everything after sign-in is cream (`data-theme="cream"`, set in root.tsx by route).
+ *
+ * `--lime` only fills shapes, and `--ink` goes on top of it. It nearly vanishes on cream (1.14:1).
+ * `--leaf` is the brand green for text, icons, lines and focus: it changes with the ground.
+ * `.on-dark` marks a dark green block inside the cream, such as the map, and restores the dark set.
  */
 /* Georgia is missing on most Android phones. Gelasio has the same widths and only downloads there. */
 @font-face {
@@ -13,10 +16,11 @@
 }
 html {
 	--serif: Georgia, Gelasio, 'Times New Roman', serif;
-	--leaf: #d4ee88;
 	--deep: #12201d;
+	--on-ink: #f3f9e7;
 }
-html.dark {
+html.dark,
+.on-dark {
 	color-scheme: dark;
 	--night: #0c1815;
 	--surface: #12201d;
@@ -29,6 +33,8 @@ html.dark {
 	--quiet: #bccbc1;
 	--lime: #d4ee88;
 	--lime-strong: #e0f6a5;
+	--leaf: #d4ee88;
+	--leaf-strong: #e0f6a5;
 	--ink: #12201d;
 	--good: #8debc5;
 	--good-bg: #12372d;
@@ -40,6 +46,9 @@ html.dark {
 	--plate: #eff7d8;
 	--ticket: #e4efcb;
 	--shade: #0008;
+	--scrim: #000c;
+	--field-edge: var(--line);
+	--bar: #5d7d6e;
 	--background: 164 33% 7%;
 	--foreground: 80 60% 94%;
 	--card: 167 28% 10%;
@@ -59,6 +68,64 @@ html.dark {
 	--ring: 75 75% 73%;
 	--destructive: 3 100% 84%;
 	--destructive-foreground: 167 28% 10%;
+}
+html.dark[data-theme='cream'] {
+	color-scheme: light;
+	--night: #f6f1e3;
+	--surface: #fffcf3;
+	--raised: #ece5d1;
+	--field: #fffcf3;
+	--glass: #fffcf3f5;
+	--line: #d9d0b8;
+	--edge: #717c6a;
+	--paper: #12201d;
+	--quiet: #4a5b52;
+	--lime-strong: #c5e36c;
+	--leaf: #3f6b1f;
+	--leaf-strong: #2f5416;
+	--good: #1c6b4a;
+	--good-bg: #dcebd2;
+	--warn: #8a5200;
+	--warn-bg: #f6e4c0;
+	--bad: #a3322b;
+	--bad-bg: #f6dcd4;
+	--info: #25608f;
+	--plate: #fffcf3;
+	--shade: #12201d26;
+	--scrim: #12201d99;
+	--field-edge: var(--edge);
+	--bar: #788d58;
+	--background: 44 51% 93%;
+	--foreground: 167 28% 10%;
+	--card: 45 100% 98%;
+	--card-foreground: 167 28% 10%;
+	--popover: 45 100% 98%;
+	--popover-foreground: 167 28% 10%;
+	--secondary: 44 42% 87%;
+	--secondary-foreground: 167 28% 10%;
+	--muted: 44 42% 87%;
+	--muted-foreground: 148 10% 32%;
+	--accent: 44 42% 87%;
+	--accent-foreground: 167 28% 10%;
+	--input: 97 8% 45%;
+	--border: 44 30% 79%;
+	--ring: 95 55% 27%;
+	--destructive: 4 58% 40%;
+	--destructive-foreground: 45 100% 98%;
+}
+.on-dark {
+	color-scheme: dark;
+	color: var(--paper);
+}
+html[data-theme='cream'] body::before {
+	content: none;
+}
+html[data-theme='cream'] .driver-nav {
+	box-shadow: 0 6px 22px #12201d40;
+}
+html[data-theme='cream'] ::selection {
+	background: #d4ee88;
+	color: #12201d;
 }
 html.dark body {
 	background: var(--night);

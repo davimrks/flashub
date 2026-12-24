@@ -53,7 +53,7 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 		{
 			id: 'all',
 			title: 'Todas as carteiras',
-			color: 'var(--lime)',
+			color: 'var(--leaf)',
 			detail: wallets.length + ' ' + (wallets.length === 1 ? 'carteira' : 'carteiras'),
 		},
 		...wallets.map((w) => ({
@@ -61,7 +61,7 @@ export function useWalletLedger(workspace: WorkspaceData, initialWallet: string)
 			title: accountName(w),
 			color:
 				w.scope === 'general'
-					? 'var(--lime)'
+					? 'var(--leaf)'
 					: operatorColor(
 							workspace.records.brands?.find((b) => b.company === w.company)?.color,
 							accountName(w),

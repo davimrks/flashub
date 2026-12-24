@@ -23,7 +23,7 @@ export function HomeHero({ step, map, onVehicle }: { step: Step<Code> | null; ma
 	const [enter] = useState(() => !entered);
 	useEffect(() => { if (step) entered = true; }, [step]);
 
-	if (!step) return <section className="home-hero" data-kind="wait" aria-busy="true"><p role="status">Vendo o que você pode fazer agora…</p></section>;
+	if (!step) return <section className="home-hero on-dark" data-kind="wait" aria-busy="true"><p role="status">Vendo o que você pode fazer agora…</p></section>;
 
 	if (step.kind === 'code') {
 		const { code, more } = step;
@@ -47,7 +47,7 @@ export function HomeHero({ step, map, onVehicle }: { step: Step<Code> | null; ma
 
 	if (step.kind === 'charge' || step.kind === 'first')
 		return (
-			<section className="home-hero" data-kind="map" data-enter={enter || undefined}>
+			<section className="home-hero on-dark" data-kind="map" data-enter={enter || undefined}>
 				<div className="home-say">
 					{step.kind === 'first' ? (
 						<>
@@ -71,7 +71,7 @@ export function HomeHero({ step, map, onVehicle }: { step: Step<Code> | null; ma
 	const wallet = walletName(b.company);
 	const energy = energyFor(b.missing, b.program);
 	return (
-		<section className="home-hero" data-kind={step.kind} data-enter={enter || undefined}>
+		<section className="home-hero on-dark" data-kind={step.kind} data-enter={enter || undefined}>
 			<div className="home-say">
 				{step.kind === 'close' ? (
 					<>

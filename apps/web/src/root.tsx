@@ -6,6 +6,7 @@ import {
 	Outlet,
 	Scripts,
 	ScrollRestoration,
+	useLocation,
 } from 'react-router';
 import type { Route } from './+types/root';
 import night from '@/night.css?url';
@@ -52,16 +53,21 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
 	return loaderHeaders;
 }
 
+/** What opens after sign-in is cream. The public page, sign-in and sign-up stay dark green. */
+const signedIn = /^\/(app|motorista|comercio|admin)(\/|$)/;
+
 export function Layout({ children }: { children: React.ReactNode }) {
+	const cream = signedIn.test(useLocation().pathname);
+	const ground = cream ? '#f6f1e3' : '#0c1815';
 	return (
 		// suppressHydrationWarning absorbs attributes injected by browser extensions
 		// and theme scripts before hydration; attribute-only, one element deep. Keep both.
-		<html className="dark" style={{ background: '#0c1815' }} lang="pt-BR" suppressHydrationWarning>
+		<html className="dark" data-theme={cream ? 'cream' : undefined} style={{ background: ground }} lang="pt-BR" suppressHydrationWarning>
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
-				<meta name="color-scheme" content="dark" />
-				<meta name="theme-color" content="#0c1815" />
+				<meta name="color-scheme" content={cream ? 'light' : 'dark'} />
+				<meta name="theme-color" content={ground} />
 				<Meta />
 				<Links />
 				<HorizonsPreviewScripts />

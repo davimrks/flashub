@@ -75,6 +75,6 @@
 	font-size: 14px;
 }
 .program-search button[aria-pressed='true'] {
-	border-color: var(--lime);
-	color: var(--lime);
+	border-color: var(--leaf);
+	color: var(--leaf);
 }

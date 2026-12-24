@@ -137,7 +137,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   if(actual&&!bundled)return 'Modelo 3D do catálogo';
   return 'Miniatura aproximada · Toque no nome do carro para editar';
  }
- return <section className="garage-stage" style={{'--finish':tone} as CSSProperties} aria-label="Minha garagem">
+ return <section className="garage-stage on-dark" style={{'--finish':tone} as CSSProperties} aria-label="Minha garagem">
   <div className={'garage-world '+(ready?'loaded':'')} ref={host}>
    {!ready&&<p role="status">{fallback?'Visualização 3D indisponível. Use os atalhos abaixo.':'Montando a garagem…'}</p>}
    {stops.map(({view,name,icon:Icon})=><button data-stop={view} key={view} onClick={()=>onNavigate(view)}><Icon size={16}/>{name}</button>)}

@@ -12,7 +12,7 @@
 	margin: 5px 0 12px;
 }
 .factory-paints a {
-	color: var(--lime);
+	color: var(--leaf);
 	text-decoration: underline;
 }
 .factory-paints > div {
@@ -34,9 +34,9 @@
 	cursor: pointer;
 }
 .factory-paints button[aria-pressed='true'] {
-	border-color: var(--lime);
+	border-color: var(--leaf);
 	background: #d4ee8810;
-	color: var(--lime);
+	color: var(--leaf);
 }
 .factory-paints i {
 	flex: none;

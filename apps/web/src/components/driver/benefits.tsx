@@ -270,7 +270,7 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 				)}
 
 				{mapped && (
-					<div className="bn-stage" ref={sheet.stage}>
+					<div className="bn-stage on-dark" ref={sheet.stage}>
 						<div className="bn-map">
 							{area === 'operator' && !network ? null : (
 								<Suspense fallback={<p className="bn-wait">Abrindo o mapa…</p>}>
@@ -421,7 +421,7 @@ function ForYou({ benefits, places, region, position, items, balance, ready, loa
 				</section>
 			)}
 			<div className="bn-now">
-				<section className="bn-hero" data-map={!!spot || undefined}>
+				<section className="bn-hero on-dark" data-map={!!spot || undefined}>
 					<div>
 						{first ? (
 							<>

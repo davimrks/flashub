@@ -116,7 +116,7 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 	}, [near, loadStations]);
 
 	return (
-		<section className="map-preview" aria-label="Mapa de eletropostos">
+		<section className="map-preview on-dark" aria-label="Mapa de eletropostos">
 			<div className="map-preview-stage" ref={stageRef} onClickCapture={e=>{if (!(e.target as Element).closest("a, .station-pin, .map-preview-locate, .maplibregl-ctrl")) {e.stopPropagation();open();}}}>
 				<div ref={canvasRef} className="map-preview-canvas" role="region" aria-label="Prévia do mapa de eletropostos" />
 				{!ready && (

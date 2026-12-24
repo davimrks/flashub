@@ -7,7 +7,6 @@ export const ECONOMY_PER_KWH = 3.0;
 
 export type RankingScope = 'global' | 'operator' | 'regional';
 export type RankingMetric = 'kwh' | 'units' | 'co2' | 'economy' | 'charges';
-export type RankingView = 'general' | 'evolution' | 'podium';
 export type PeriodPreset = 'today' | '7d' | '30d' | 'month' | 'year' | 'custom';
 
 export const drives = { ev: '100% elétrico', hybrid: 'Híbrido', all: 'Todos' };
@@ -57,20 +56,6 @@ export type RankingResult = {
 	needsRegion?: boolean;
 	needsCompany?: boolean;
 };
-
-export const SCOPES: { id: RankingScope; label: string; description: string }[] = [
-	{ id: 'global', label: 'Global', description: 'Todos os motoristas da plataforma' },
-	{ id: 'operator', label: 'Operadoras', description: 'Motoristas da sua rede de recarga' },
-	{ id: 'regional', label: 'Regional', description: 'Motoristas do seu estado' },
-];
-
-export const METRICS: { id: RankingMetric; label: string; description: string }[] = [
-	{ id: 'kwh', label: 'kWh', description: 'Energia total carregada' },
-	{ id: 'units', label: 'Unidades', description: 'Estações distintas utilizadas' },
-	{ id: 'co2', label: 'Sustentável', description: 'CO₂ evitado estimado' },
-	{ id: 'economy', label: 'Economia', description: 'Economia estimada vs. combustão' },
-	{ id: 'charges', label: 'Recargas', description: 'Recargas concluídas' },
-];
 
 export const PERIOD_PRESETS: { id: PeriodPreset; label: string }[] = [
 	{ id: 'today', label: 'Hoje' },
@@ -124,6 +109,14 @@ export function formatScore(metric: RankingMetric, score: number): string {
 	if (metric === 'co2') return `${formatNumber(score)} kg CO₂`;
 	if (metric === 'economy') return money(score);
 	return `${Math.round(score)} ${score===1?"recarga":"recargas"}`;
+}
+
+/** For reading at a glance: two decimals at most, and never "0" for a real difference. */
+export function shortScore(metric: RankingMetric, score: number): string {
+	if (metric === 'units') return score + (score === 1 ? ' eletroposto' : ' eletropostos');
+	if (metric !== 'kwh' && metric !== 'co2') return formatScore(metric, score);
+	const unit = metric === 'kwh' ? ' kWh' : ' kg de CO₂';
+	return score > 0 && score < 0.01 ? 'menos de 0,01' + unit : score.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + unit;
 }
 
 export async function fetchRankings(params: {

@@ -10,7 +10,7 @@
 }
 .wallet-page :is(button, a, select):focus-visible,
 .points-ledger:focus-visible {
-	outline: 2px solid var(--lime);
+	outline: 2px solid var(--leaf);
 	outline-offset: 3px;
 }
 .wallet-heading,
@@ -77,11 +77,11 @@
   border-radius: 13px;
 }
 .program-tools svg {
-  color: var(--lime);
+  color: var(--leaf);
   flex: none;
 }
 .program-tools :is(button, a):hover {
-  border-color: var(--lime);
+  border-color: var(--leaf);
 }
 @container (max-width:490px) {
  .program-tools {
@@ -150,7 +150,7 @@
 	background: var(--surface);
 }
 .account-picker:is(:hover, [data-state='open']) {
-	border-color: var(--lime);
+	border-color: var(--leaf);
 }
 .account-picker span,
 .account-options span {
@@ -177,7 +177,7 @@
 }
 .account-options button[aria-pressed='true'] {
 	background: var(--raised);
-	color: var(--lime);
+	color: var(--leaf);
 }
 .ledger-metrics {
 	display: grid;
@@ -205,7 +205,7 @@
 }
 .ledger-metrics > button:first-child svg,
 .ledger-entry[data-credit='true'] svg {
-	color: var(--lime);
+	color: var(--leaf);
 	background: var(--raised);
 }
 .ledger-metrics strong {
@@ -254,7 +254,7 @@
 	color: var(--warn);
 }
 .ledger-entry[data-credit='true'] strong {
-	color: var(--lime);
+	color: var(--leaf);
 }
 .ledger-blank {
 	display: grid;
@@ -281,7 +281,7 @@
 	letter-spacing: -0.02em;
 }
 .ledger-blank :is(a, button) {
-	color: var(--lime);
+	color: var(--leaf);
 	min-height: 44px;
 	font-weight: 680;
 	font-size: 14px;
@@ -381,7 +381,7 @@
 	padding: 24px 8px 10px;
 }
 
-.points-ledger h2 svg, .ledger-blank > svg { color: var(--lime); }
+.points-ledger h2 svg, .ledger-blank > svg { color: var(--leaf); }
 .account-picker small { color: var(--quiet); font-size: 12px; }
 .account-picker[data-state='open'] svg:last-child { transform: rotate(180deg); }
 .ledger-metrics > button { position: relative; isolation: isolate; overflow: hidden; text-align: left; }
@@ -469,8 +469,8 @@
 }
 .program-ledger-shortcut small,
 .ledger-more p {color: var(--quiet); font-size: 13px; font-weight: 400}
-.ledger-more svg {color: var(--lime); flex: none}
-.ledger-more button:hover {border-color: var(--lime)}
+.ledger-more svg {color: var(--leaf); flex: none}
+.ledger-more button:hover {border-color: var(--leaf)}
 .ledger-more {
   grid-column: 1/-1;
   display: flex;
