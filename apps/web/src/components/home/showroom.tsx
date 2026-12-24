@@ -4,12 +4,26 @@ import { Trophy } from 'lucide-react';
 
 export function Showroom({ xp }: { xp: number }) {
 	const [tone, setTone] = useState(1),
-		[angle, rotate] = useState(-42),
-		[accent, light] = useState(false);
+		[angle, rotate] = useState(-32);
 	const [mode, set] = useState<'still' | 'loading' | 'ready' | 'failed'>('still');
 	const host = useRef<HTMLDivElement>(null),
 		draw = useRef<(n: number, c: string) => void>(undefined);
 	const [bronze, award] = useState(false);
+	useEffect(() => {
+		const el = host.current;
+		if (!el) return;
+		const io = new IntersectionObserver(
+			([entry]) => {
+				if (entry.isIntersecting) {
+					set('loading');
+					io.disconnect();
+				}
+			},
+			{ rootMargin: '360px' },
+		);
+		io.observe(el);
+		return () => io.disconnect();
+	}, []);
 	const live = mode === 'loading' || mode === 'ready';
 	useEffect(() => {
 		if (!live) return;
@@ -44,8 +58,8 @@ export function Showroom({ xp }: { xp: number }) {
 						<em>Seu espaço.</em>
 					</h2>
 					<p>
-						Experimente uma pintura e mude a iluminação. Na sua conta, use pontos Flashub para personalizar a garagem e
-						exiba suas conquistas.
+						Experimente uma pintura e gire o carro. Na sua conta, use pontos Flashub para personalizar a garagem e exiba
+						suas conquistas.
 					</p>
 					<div className="milestone">
 						<Trophy size={21} /> Nível {bronze ? 2 : 1} · {bronze ? xp + 500 : xp} XP no total
@@ -60,15 +74,18 @@ export function Showroom({ xp }: { xp: number }) {
 						</small>
 					</div>
 				</div>
-				<div className="show-floor" data-warm={accent} data-live={mode === 'ready'}>
+				<div className="show-floor" data-live={mode === 'ready'}>
 					<div
 						ref={host}
 						className="rotor"
 						role="img"
-						aria-label="GWM Ora 03 em 3D"
+						aria-label="BYD Dolphin em 3D"
 						onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
 						onPointerMove={(e) => {
-							if (e.currentTarget.hasPointerCapture(e.pointerId))
+							if (e.pointerType === 'mouse' && !e.buttons) {
+								const rect = e.currentTarget.getBoundingClientRect();
+								rotate(Math.round(360 * ((e.clientX - rect.left) / rect.width - 0.5)));
+							} else if (e.currentTarget.hasPointerCapture(e.pointerId))
 								rotate((n) => ((n + Math.round(e.movementX) + 540) % 360) - 180);
 						}}
 					/>
@@ -86,19 +103,11 @@ export function Showroom({ xp }: { xp: number }) {
 							/>
 						</label>
 					)}
-					<div className="lab-row">
-						<button disabled={mode === 'loading'} onClick={() => set(live ? 'still' : 'loading')}>
-							{mode === 'ready' ? 'Usar ilustração' : mode === 'loading' ? 'Carregando…' : 'Ver Ora 03 em 3D'}
-						</button>
-						<button aria-pressed={accent} onClick={() => light(!accent)}>
-							Luz âmbar
-						</button>
-					</div>
-					{mode === 'failed' && <p role="status">3D indisponível. Continue pela ilustração.</p>}
+					{mode === 'failed' && <p role="status">Prévia 3D indisponível neste navegador.</p>}
 					<small>
-						Prévia de cores ilustrativas ·{' '}
-						<a href="https://sketchfab.com/3d-models/gwm-ora-good-cat-03-es11-97956f36470c4ec4aa5a85164d2e22f3">
-							Ora 03 por Nieve5677
+						Cores do GS · modelo de referência ·{' '}
+						<a href="https://sketchfab.com/3d-models/2024-byd-dolphin-premium-long-range-8d30880667524cf3abb9e3e66c5299b5">
+							Dolphin Premium por Nazh Design
 						</a>{' '}
 						· <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · pintura adaptada
 					</small>

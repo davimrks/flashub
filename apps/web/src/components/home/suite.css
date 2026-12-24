@@ -117,20 +117,12 @@
 	gap: 16px;
 	min-width: 0;
 }
-.show-floor[data-warm='true'] {
-	background: radial-gradient(ellipse at 50% 32%, #9e6336, #201914 64%);
-}
+
 .show-floor .driver-sample {
 	background: transparent;
 	padding: 0;
 }
-.show-floor .lab-row button {
-	border-color: #fffa;
-}
-.show-floor .lab-row button[aria-pressed='true'] {
-	background: #ffe1b1;
-	color: #12201d;
-}
+
 .show-floor small {
 	color: #c7d2cf;
 	font-size: 12px;
@@ -150,7 +142,9 @@
 	accent-color: #d4ee88;
 }
 .rotor {
-	display: none;
+	border-radius: 14px;
+	overflow: hidden;
+	display: block;
 	height: clamp(220px, 24vw, 340px);
 	touch-action: pan-y;
 	cursor: grab;
@@ -160,12 +154,7 @@
 	width: 100%;
 	height: 100%;
 }
-.show-floor[data-live='true'] .rotor {
-	display: block;
-}
-.show-floor[data-live='true'] .driver-sample :is(.ora-still, small) {
-	display: none;
-}
+
 @media (max-width: 1040px) {
 	.mosaic {
 		grid-template-columns: 1fr 1fr;
@@ -192,10 +181,7 @@
 	.show-floor {
 		padding: 16px;
 	}
-	.show-floor .lab-row button {
-		font-size: 13px;
-		padding: 0 10px;
-	}
+
 	.show-floor .sample-paint {
 		flex-wrap: wrap;
 	}
@@ -343,12 +329,6 @@
 	}
 }
 
-.ora-still {
-	width: 100%;
-	aspect-ratio: 2;
-	object-fit: contain;
-	background: radial-gradient(ellipse 42% 11% at 50% 78%, #000a, transparent);
-}
 .flashub-showcase :focus-visible {
 	scroll-margin-block: 105px;
 }

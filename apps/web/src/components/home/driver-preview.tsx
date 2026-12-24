@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { paints } from '@/lib/vehicle-colors';
 import { Trophy, Check } from 'lucide-react';
 import './driver-preview.css';
 
 const visits = [12, 26, 15, 22, 32, 25, 36];
-export const paint = ['#f3f6e8', '#72b6cf', '#df6270'];
-const colors = ['Branco', 'Azul', 'Vermelho'];
+const palette = paints['BYD Dolphin'].colors;
+export const paint = Object.values(palette);
+const colors = Object.keys(palette);
 
 export function DriverPreview({
 	tab,
@@ -75,12 +77,7 @@ export function DriverPreview({
 				</>
 			) : (
 				<>
-					<img
-						className="ora-still"
-						loading="lazy"
-						src={'/flashub-ora-' + tone + '.webp'}
-						alt={'GWM Ora 03 · ' + colors[tone]}
-					/>
+					<b>BYD Dolphin GS · {colors[tone]}</b>
 					<div className="sample-paint">
 						{colors.map((name, i) => (
 							<button
@@ -93,7 +90,7 @@ export function DriverPreview({
 								{i === tone && <Check size={16} />}
 							</button>
 						))}{' '}
-						Experimente uma cor
+						Escolha a cor
 					</div>
 				</>
 			)}

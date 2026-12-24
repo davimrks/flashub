@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export async function mountCar(host: HTMLDivElement, signal: AbortSignal) {
-	const response = await fetch('/vehicles/gwm/ora-03.glb', { signal });
+	const response = await fetch('/vehicles/byd/dolphin.glb', { signal });
 	if (!response.ok) throw Error();
 	const { scene: car } = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
 	const materials = new Set<T.Material>();
@@ -20,6 +20,7 @@ export async function mountCar(host: HTMLDivElement, signal: AbortSignal) {
 				}
 			}
 	});
+	if (!paints.size) throw Error('Pintura indisponível');
 	const renderer = new T.WebGLRenderer({ alpha: true, antialias: true });
 	const scene = new T.Scene(),
 		camera = new T.PerspectiveCamera(32, 1, 0.1, 80);
@@ -36,6 +37,42 @@ export async function mountCar(host: HTMLDivElement, signal: AbortSignal) {
 	const turn = new T.Group();
 	turn.add(car);
 	scene.add(turn);
+	const floor = (-center.getSize(new T.Vector3()).y * scale) / 2;
+	function panel(width: number, height: number, x: number, y: number, z: number, color: number, horizontal = false) {
+		const material = new T.MeshBasicMaterial({ color });
+		materials.add(material);
+		const mesh = new T.Mesh(new T.PlaneGeometry(width, height), material);
+		mesh.position.set(x, y, z);
+		if (horizontal) mesh.rotation.x = -Math.PI / 2;
+		scene.add(mesh);
+		return mesh;
+	}
+	panel(30, 30, 0, floor, 0, 0x24342f, true);
+	panel(30, 10, 0, floor + 5, -4, 0x101d1c);
+	for (let i = -6; i <= 6; i++) {
+		panel(0.012, 10, i, floor + 5, -3.99, 0x32433e);
+		panel(0.012, 16, i, floor + 0.001, 0, 0x17251e, true);
+		panel(18, 0.012, 0, floor + 0.001, i, 0x17251e, true);
+	}
+	for (const side of [-1, 1]) {
+		panel(0.045, 3, side * 2.8, floor + 1.5, -3.96, 0xd4ee88);
+		panel(0.045, 8, side * 2.8, floor + 0.004, 0, 0x8ea878, true);
+	}
+	const shade = document.createElement('canvas');
+	shade.width = shade.height = 128;
+	const ctx = shade.getContext('2d')!;
+	const gradient = ctx.createRadialGradient(64, 64, 24, 64, 64, 64);
+	gradient.addColorStop(0, '#000f');
+	gradient.addColorStop(0.46, '#000c');
+	gradient.addColorStop(1, '#0000');
+	ctx.fillStyle = gradient;
+	ctx.fillRect(0, 0, 128, 128);
+	const shadow = panel(3.25, 5.75, 0, floor + 0.01, 0, 0xffffff, true);
+	shadow.material.map = new T.CanvasTexture(shade);
+	shadow.material.transparent = true;
+	shadow.material.depthWrite = false;
+	turn.add(shadow);
+
 	const sun = new T.DirectionalLight(0xfff8ed, 2.4);
 	sun.position.set(3, 5, 4);
 	scene.add(sun);
@@ -55,7 +92,7 @@ export async function mountCar(host: HTMLDivElement, signal: AbortSignal) {
 		if (!w || !h) return;
 		renderer.setSize(w, h, false);
 		camera.aspect = w / h;
-		camera.zoom = Math.min(1.38, camera.aspect * 0.79);
+		camera.zoom = Math.min(1.12, camera.aspect * 0.75);
 		camera.updateProjectionMatrix();
 		draw();
 	});
@@ -64,7 +101,7 @@ export async function mountCar(host: HTMLDivElement, signal: AbortSignal) {
 		cancelAnimationFrame(frame);
 		renderer.domElement.remove();
 		reflection.dispose();
-		car.traverse((o) => {
+		scene.traverse((o) => {
 			if (o instanceof T.Mesh) o.geometry.dispose();
 		});
 		materials.forEach((m) => {
