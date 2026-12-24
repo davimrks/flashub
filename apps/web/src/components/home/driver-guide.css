@@ -1,56 +1,3 @@
-.flashub-activity .driver-heading img {
-	width: 100%;
-	aspect-ratio: 1.95;
-	object-fit: cover;
-	margin-bottom: 24px;
-}
-.flashub-activity .driver-heading {
-	top: 5vh;
-}
-.flashub-activity .driver-example {
-	padding-bottom: clamp(30px, 7vw, 90px);
-}
-.flashub-activity .driver-sample {
-	border-radius: 4px;
-	border-left: 4px solid #607d52;
-}
-.driver-sample .wallet-preview,
-.driver-sample .offer-preview {
-	width: 100%;
-	max-width: 100%;
-}
-.driver-sample .demo-wallet {
-	box-shadow:
-		0 6px #66856e,
-		0 11px #31483c;
-	margin-bottom: 20px;
-}
-.guide-podium {
-	display: flex;
-	align-items: flex-end;
-	gap: 4px;
-}
-.guide-podium .sample-rank {
-	flex: 1;
-	display: grid;
-	align-content: end;
-	padding: 12px 6px;
-	border-bottom: 5px solid #d4af56;
-}
-.guide-podium .sample-rank:nth-child(2) {
-	order: -1;
-	border-color: #bac7c3;
-}
-.guide-podium .sample-rank:nth-child(3) {
-	border-color: #b98868;
-}
-.guide-podium .sample-rank:first-child {
-	padding-bottom: 36px;
-}
-.driver-sample progress {
-	width: 100%;
-	accent-color: #d4ee88;
-}
 .faq-guide {
 	padding-block: clamp(48px, 7vw, 110px);
 	border-bottom: 1px solid #42544d;
@@ -139,35 +86,15 @@
 	.guide-columns nav button {
 		flex: none;
 	}
-	.flashub-activity .driver-heading {
-		position: static;
-	}
 }
 @media (prefers-reduced-motion: no-preference) {
 	.guide-columns details[open] p {
 		animation: guide-enter 0.24s ease-out;
 	}
-	@supports (animation-timeline: view()) {
-		.driver-example .driver-sample {
-			animation: guide-enter linear both;
-			animation-timeline: view();
-			animation-range: entry 0% entry 80%;
-		}
-		.sample-bars span {
-			animation: bar-grow linear both;
-			animation-timeline: view();
-			animation-range: entry 0% entry 100%;
-		}
-	}
 	@keyframes guide-enter {
 		from {
 			opacity: 0.45;
 			transform: translateY(12px);
-		}
-	}
-	@keyframes bar-grow {
-		from {
-			transform: scaleY(0.25);
 		}
 	}
 }

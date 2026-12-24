@@ -22,12 +22,12 @@ export function PublicHeader() {
 				<Brand animated />
 			</Link>
 			<nav className="public-links" aria-label="Navegação principal">
-				<a href="#motoristas" className="public-section-link">
+				<Link to="#motoristas" className="public-section-link">
 					Motoristas
-				</a>
-				<a href="#operadoras" className="public-section-link">
+				</Link>
+				<Link to="#operadoras" className="public-section-link">
 					Operadoras
-				</a>
+				</Link>
 				<Link className="header-ghost" to={user ? destination : '/login'}>
 					{user ? 'Meu ambiente' : 'Entrar'}
 				</Link>

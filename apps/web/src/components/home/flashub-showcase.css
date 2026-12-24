@@ -9,8 +9,7 @@
 }
 .flashub-showcase :is(.public-header, .landing-footer),
 .story-width,
-.charge-film-copy,
-.charge-journey {
+.charge-film-copy {
 	width: var(--frame);
 	margin-inline: auto;
 }
@@ -91,7 +90,6 @@
 	color: var(--lime-ink);
 }
 .charge-film-copy p,
-.discovery-copy p,
 .network-spread p:not(.story-kicker) {
 	max-width: 37ch;
 	font-size: clamp(16px, 1.38vw, 20px);
@@ -99,181 +97,34 @@
 	margin: 26px 0 30px;
 	color: #e1e8e2;
 }
-.charge-journey {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 3vw;
-	padding-bottom: 24px;
-}
-.charge-journey a {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	border-top: 1px solid #ffffff59;
-	padding: 20px 0;
-	font-size: clamp(14px, 1.35vw, 21px);
-	font-weight: 600;
-}
-.charge-journey svg,
 .journey-link svg {
 	margin-left: auto;
 	flex: none;
 }
-.charge-journey small,
-.discovery-tabs small,
-.story-kicker,
-.discovery-stage figcaption {
+.story-kicker {
 	font:
 		500 12px/1.4 ui-monospace,
 		monospace;
 	text-transform: uppercase;
 	letter-spacing: 0.09em;
 }
-.charge-journey small,
-.charge-journey a:hover,
 .story-kicker {
 	color: var(--lime-ink);
 }
-.charge-journey a:hover {
-	border-color: currentColor;
-}
 .flashub-showcase h2 {
 	font-size: clamp(50px, 6.25vw, 100px);
-}
-.discovery {
-	padding-block: clamp(64px, 11vh, 140px);
-}
-.discovery-suite {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-}
-#charge-track.guided::after {
-	display: block;
-	content: '';
-	height: 210svh;
-}
-.guided .discovery-suite {
-	position: sticky;
-}
-.discovery-suite .discovery-tabs {
-	display: grid;
-	position: relative;
-	grid-template-columns: repeat(3, 1fr);
-	padding: 0;
-	border-bottom: 1px solid var(--line);
-	height: auto;
-	border-radius: 0;
-	background: none;
-}
-.discovery-suite .discovery-tabs button {
-	border: 0;
-	background: none;
-	box-shadow: none;
-	justify-content: flex-start;
-	padding: 18px 0;
-	gap: 10px;
-	font-size: 18px;
-	color: #95a59e;
-}
-.discovery-suite .discovery-tabs button[data-state='active'] {
-	color: var(--lime-ink);
-}
-.guided .discovery-tabs::after {
-	content: '';
-	position: absolute;
-	inset: auto 0 -1px;
-	height: 2px;
-	background: var(--lime-ink);
-	transform-origin: left;
-	transform: scaleX(var(--charge, 0));
-}
-.discovery-content[data-state='inactive'] {
-	visibility: hidden;
-	pointer-events: none;
-}
-.discovery-content {
-	grid-area: 2 / 1;
-	display: grid;
-	grid-template-columns: 1fr 1.13fr;
-	align-items: center;
-	gap: 5%;
-	padding-top: clamp(28px, 6vh, 80px);
-	margin: 0;
-}
-.discovery-copy,
-.discovery-stage {
-	min-width: 0;
 }
 .flashub-showcase .flashub-text-link {
 	width: fit-content;
 	color: var(--lime-ink);
 	border-bottom: 1px solid currentColor;
 }
-.discovery-stage {
-	position: relative;
-	display: grid;
-	align-items: center;
-	overflow: clip;
-	border-radius: 24px;
-	background: radial-gradient(ellipse at top left, #374d40, #142422 80%);
-	height: clamp(410px, 51vh, 530px);
-}
-.discovery-stage figcaption {
-	position: absolute;
-	top: 18px;
-	left: 20px;
-	z-index: 2;
-	font-size: 10px;
-	color: #e4eedf;
-	padding: 6px 10px;
-	border-radius: 20px;
-	background: #081413ce;
-	pointer-events: none;
-}
-.discovery-map,
-.discovery-map > svg {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-}
-.discovery-map .discovery-pin {
-	position: absolute;
-	translate: -50% -50%;
-	width: 48px;
-	height: 48px;
-	border-radius: 50% 50% 50% 10%;
-	background: #0c1717;
-	border: 1px solid #d4ee88;
-	color: #d4ee88;
-	font-size: 15px;
-	font-weight: 800;
-	box-shadow: 0 6px 18px #0005;
-}
-.discovery-pin[aria-pressed='true'] {
-	background: var(--lime-ink);
-	color: #081210;
-	box-shadow: 0 0 0 10px #d4ee882b;
-}
-.station-readout,
 .demo-wallet b,
 .offer-ticket div,
 .wallet-preview label {
 	display: flex;
 	gap: 8px;
 	align-items: center;
-}
-.station-readout {
-	position: absolute;
-	inset: auto 5% 5%;
-	border-radius: 14px;
-	padding: 16px;
-	background: #0a1414;
-	font-size: 15px;
-}
-.station-readout span {
-	margin-left: auto;
-	color: var(--lime-ink);
 }
 .wallet-preview,
 .offer-preview {
@@ -437,16 +288,9 @@
 	.charge-film h1 {
 		font-size: 8vw;
 	}
-	.discovery-content {
-		gap: 3%;
-	}
 	.wallet-preview,
 	.offer-preview {
 		width: 90%;
-	}
-	.station-readout {
-		font-size: 13px;
-		padding: 12px;
 	}
 }
 @media (max-width: 760px) {
@@ -466,8 +310,7 @@
 	.charge-film h1 {
 		font-size: clamp(46px, 13.6vw, 82px);
 	}
-	.charge-film-copy p,
-	.discovery-copy p {
+	.charge-film-copy p {
 		margin: 16px 0 20px;
 	}
 	.flashub-showcase :is(.flashub-primary, .flashub-secondary) {
@@ -480,51 +323,8 @@
 	.flashub-hero-actions {
 		gap: 10px 16px;
 	}
-	.charge-journey {
-		gap: 10px;
-		padding-bottom: 10px;
-	}
-	.charge-journey a {
-		display: block;
-		padding: 12px 0;
-		font-size: 13px;
-	}
-	.charge-journey small {
-		display: block;
-		margin-bottom: 4px;
-	}
-	.charge-journey svg {
-		display: none;
-	}
 	.flashub-showcase h2 {
 		font-size: clamp(40px, 10.8vw, 68px);
-	}
-	.discovery-suite .discovery-tabs button {
-		padding: 12px 0;
-		font-size: 14px;
-		gap: 5px;
-	}
-	.discovery-tabs small {
-		font-size: 10px;
-	}
-	.discovery-content {
-		grid-template-columns: minmax(0, 1fr);
-		align-content: start;
-		gap: 18px;
-		padding-top: 22px;
-	}
-	.discovery-copy p {
-		font-size: 15px;
-		line-height: 1.4;
-		margin: 12px 0 0;
-	}
-	.discovery-stage {
-		height: 338px;
-		border-radius: 16px;
-	}
-	.discovery-stage figcaption {
-		top: 10px;
-		left: 10px;
 	}
 	.demo-wallet {
 		margin: 10px 0;
@@ -558,10 +358,6 @@
 	.offer-ticket b {
 		font-size: 16px;
 	}
-	.station-readout {
-		flex-wrap: wrap;
-		gap: 4px;
-	}
 	.flashub-activity .story-width {
 		grid-template-columns: 1fr;
 		gap: 36px;
@@ -577,19 +373,13 @@
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
-	.flashub-showcase :is(a svg, summary svg, .discovery-pin) {
+	.flashub-showcase :is(a svg, summary svg) {
 		transition:
 			transform 0.25s ease-out,
 			rotate 0.25s ease-out;
 	}
 	.flashub-showcase a:hover > svg {
 		transform: translate(3px, -3px);
-	}
-	.charge-journey a:hover > svg {
-		transform: translateY(4px);
-	}
-	.discovery-pin:hover {
-		transform: scale(1.08);
 	}
 	.charge-film h1,
 	.offer-ticket {
@@ -605,48 +395,18 @@
 			clip-path: inset(0);
 		}
 	}
-	.discovery-content[data-state='active'] .route-ink {
-		stroke-dasharray: 1;
-		animation: draw-road 0.85s ease-out;
-	}
-	@keyframes draw-road {
-		from {
-			stroke-dashoffset: 1;
-		}
-	}
-	.guided .discovery-copy,
-	.guided .discovery-stage {
-		opacity: calc(1 - max(var(--slide), -1 * var(--slide)) * 0.78);
-		transform: translateY(calc(var(--slide) * 46px));
-	}
-	.guided .discovery-stage {
-		transform: translateY(calc(var(--slide) * 66px)) rotate(calc(var(--slide) * 3deg));
-	}
-	.discovery-content[data-state='active'] :is(.discovery-stage, .discovery-copy) {
-		animation: chapter-in 0.32s ease-out;
-	}
-	@keyframes chapter-in {
-		from {
-			opacity: 0.15;
-			translate: 0 14px;
-		}
-	}
 	@supports (animation-timeline: view()) {
 		.charge-film {
 			view-timeline-name: --film;
 		}
 		.energy-object,
-		.charge-film-copy,
-		.charge-journey {
+.charge-film-copy {
 			animation: scene-out linear both;
 			animation-timeline: --film;
 			animation-range: exit 0% exit 75%;
 		}
 		.energy-object {
 			animation-name: pull-back;
-		}
-		.charge-journey {
-			animation-range: exit 65% exit 100%;
 		}
 		@keyframes scene-out {
 			to {
@@ -660,8 +420,7 @@
 				transform: scale(1.14) translateY(4%);
 			}
 		}
-		.story-reveal,
-		#charge-track:not(.guided) .discovery-suite {
+		.story-reveal {
 			animation: story-pass linear both;
 			animation-timeline: view();
 			animation-range: cover 0% cover 100%;
@@ -685,23 +444,6 @@
 }
 
 @media (max-height: 740px) and (max-width: 760px) {
-	.discovery-suite .discovery-tabs button {
-		padding: 8px 0;
-	}
-	.discovery-content {
-		padding-top: 10px;
-		gap: 10px;
-	}
-	.discovery-content h2 {
-		font-size: clamp(26px, 7.8vw, 36px);
-	}
-	.discovery-copy p {
-		margin-top: 8px;
-		font-size: 14px;
-	}
-	.discovery-stage {
-		height: 300px;
-	}
 	.demo-wallet strong {
 		font-size: 30px;
 		margin-top: 5px;
@@ -721,9 +463,6 @@
 	}
 }
 @media (max-width: 360px) {
-	.station-readout {
-		font-size: 11px;
-	}
 	.charge-film h1 {
 		font-size: 13vw;
 	}
@@ -788,13 +527,6 @@
 	color: #213b2b;
 	max-width: 42ch;
 }
-.charge-journey a {
-	border-color: #31532560;
-}
-.charge-journey a:hover,
-.charge-journey small {
-	color: #345a29;
-}
 .energy-object {
 	min-width: 0;
 	display: grid;
@@ -833,38 +565,8 @@
 	color: #375324;
 	margin-top: 5px;
 }
-.discovery {
-	position: relative;
-	isolation: isolate;
-}
-.passing-bolts {
-	position: absolute;
-	left: 50%;
-	width: 100vw;
-	transform: translateX(-50%);
-	top: 50%;
-	height: max(100%, 100lvh);
-	translate: 0 -50%;
-	container-type: size;
-	overflow: hidden;
-	z-index: -1;
-	pointer-events: none;
-}
-.passing-bolts svg {
-	position: absolute;
-	top: 105%;
-	color: #d4ee88;
-	opacity: 0.23;
-}
 .flashub-showcase {
 	overflow-x: clip;
-}
-.discovery-suite {
-	position: relative;
-	isolation: isolate;
-}
-#charge-track:not(.guided) .discovery-suite {
-	top: auto !important;
 }
 .network-spread {
 	background: linear-gradient(140deg, #122522, #081110);
@@ -1079,9 +781,6 @@
 		to {
 			stroke-dashoffset: -1380;
 		}
-	}
-	.passing-bolts svg {
-		animation: bolt-pass 12s linear infinite;
 	}
 	@keyframes bolt-pass {
 		to {
