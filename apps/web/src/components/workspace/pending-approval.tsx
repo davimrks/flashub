@@ -11,8 +11,8 @@ export function PendingApproval({ workspace }: { workspace: WorkspaceData }) {
 				<span className="icon-box mx-auto mb-5 !h-14 !w-14 !rounded-2xl bg-accent text-accent-foreground">
 					<Clock size={26} />
 				</span>
-				<h1 className="text-2xl font-extrabold tracking-tight">
-					{suspended ? 'Acesso da operadora suspenso' : 'Cadastro em análise'}
+				<h1 className={suspended ? 'text-2xl font-extrabold tracking-tight' : 'duo text-3xl'}>
+					{suspended ? 'Acesso da operadora suspenso' : <>Sua rede está <em>em análise.</em></>}
 				</h1>
 				<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
 					{suspended ? 'Entre em contato com a gestão do Flashub para revisar o acesso desta empresa.' : <>Recebemos a solicitação de cadastro de{' '}

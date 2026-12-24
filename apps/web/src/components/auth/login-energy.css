@@ -77,11 +77,6 @@
 	line-height: 1.03;
 	letter-spacing: -0.045em;
 }
-.access-page h1 em {
-	color: var(--leaf);
-	font-family: Georgia, serif;
-	font-weight: 400;
-}
 .access-page h1 + p {
 	font-size: 15px;
 	line-height: 1.55;

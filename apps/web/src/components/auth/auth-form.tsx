@@ -139,7 +139,7 @@ export function AuthForm() {
 							</>
 						)}
 					</span>
-					<h1 className="font-extrabold">
+					<h1 className="duo">
 						{mode === 'login' ? (
 							<>
 								Entrar na <em>Flashub.</em>

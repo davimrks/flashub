@@ -125,6 +125,13 @@ export function highlights(benefits: Benefit[], now: number, limit = 3): Benefit
 	return picked;
 }
 
+/** Address of a benefit inside the Benefits tab. */
+export function benefitParams(b: Benefit): Record<string, string> {
+	if (b.shop) return { aba: 'beneficios', tipo: 'merchant', ponto: b.shop.station, oferta: b.id };
+	if (b.origin === 'network') return { aba: 'beneficios', tipo: 'operator', rede: b.company, oferta: b.id };
+	return { aba: 'beneficios', tipo: 'general', oferta: b.id };
+}
+
 /** The benefit that needs the fewest points to be reached. */
 export function almostThere(benefits: Benefit[]): Benefit | undefined {
 	return benefits.filter(b => b.situation === 'missing').sort((a, b) => a.missing - b.missing)[0];

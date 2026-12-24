@@ -6,7 +6,8 @@ export function DashboardHeading({ guest, days, onDays, onExport, company }: { g
 		<>
 			<div className="hub-head-row">
 				<div className="hub-greeting">
-					<h1>{company || 'Visão geral da rede'}</h1>
+					{company && <p className="hub-company">{company}</p>}
+					<h1 className="duo">Quem <em>voltou à sua rede?</em></h1>
 					<p>Acompanhe as recargas, os pontos e as campanhas no período selecionado.</p>
 				</div>
 				<div className="hub-head-actions">

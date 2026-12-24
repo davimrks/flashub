@@ -152,7 +152,7 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{retired?'Escolher outro carro':car?.brand?car.brand+' '+modelLabel(car.brand,car.model)+(car.drive?' · '+drives[car.drive]:''):'Cadastrar carro'}</button>{car&&<GarageReference preview={localPreview} installed={!!author} vehicle={car}/>}</div>
   {editing&&car&&<VehicleEditor actual={actual&&(!bundled||!!author)} bundled={bundled&&!author} initial={car} onClose={closeEditor} onSave={v=>{setAuthor('');setLocalPreview(false);setCar(v);closeEditor();if(!requestedCar)revalidator.revalidate();setNotice('Carro salvo na garagem.')}}/>}
   <footer className="garage-foot">
-   <div><h1>Minha garagem</h1><p role="status">{garageStatus()}</p></div>
+   <div><h1 className="duo">{ready&&!car?.brand?<>Sua garagem <em>espera um carro.</em></>:<>Minha <em>garagem.</em></>}</h1><p role="status">{garageStatus()}</p></div>
    {ready&&<div className="car-controls"><button className="btn" aria-label="Afastar" onClick={()=>world.current?.zoom(.88)}><Minus size={17}/></button><button className="btn" aria-label="Aproximar" onClick={()=>world.current?.zoom(1.14)}><Plus size={17}/></button><button className="btn" aria-label="Restaurar ângulo da garagem" onClick={()=>world.current?.reset()}><RotateCcw size={17}/></button></div>}
   </footer>
   <Dialog open={open} onOpenChange={v=>{if(!busy){setOpen(v);setPreview(null);setIssue('')}}}>

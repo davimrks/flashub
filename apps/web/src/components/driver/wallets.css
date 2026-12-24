@@ -36,7 +36,7 @@
   gap: 16px;
 }
 .wallet-heading h1 {
-  flex: none;
+  min-width: 0;
   margin: 0;
 }
 .wallet-heading button {

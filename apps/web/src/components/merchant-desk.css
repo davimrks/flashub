@@ -15,6 +15,7 @@
 .merchant-desk .btn { min-height:44px; }
 .merchant-panel > small,.merchant-list small,.merchant-result small { color:var(--quiet); display:block; margin-top:5px; }
 .merchant-result { border:1px solid var(--edge); border-radius:12px; margin-top:12px; padding:12px; }
+.merchant-done { font-size:30px; margin:4px 0 12px; }
 .merchant-result > b { color:var(--lime) }
 .merchant-result p { margin-top:5px; }
 .merchant-desk .merchant-confirm { display:flex; align-items:center; flex-direction:row; gap:8px; min-height:44px; flex-wrap:wrap; }

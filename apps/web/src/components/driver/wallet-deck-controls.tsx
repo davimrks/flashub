@@ -1,3 +1,4 @@
+import './wallet-deck.css';
 import { useRef, useState, type HTMLAttributes } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 

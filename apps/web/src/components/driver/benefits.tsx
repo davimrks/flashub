@@ -3,7 +3,7 @@ import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type 
 import { Link, useRevalidator, useSearchParams } from 'react-router';
 import { ArrowRight, Check, Crosshair, MapPin, MapPinned, Search, Ticket } from 'lucide-react';
 import { errorText, evAction, number } from '@/lib/ev';
-import { affordable, almostThere, endsSoon, energyFor, highlights, listBenefits, listPlaces, type Benefit, type Place } from '@/lib/benefits';
+import { affordable, almostThere, benefitParams, endsSoon, energyFor, highlights, listBenefits, listPlaces, type Benefit, type Place } from '@/lib/benefits';
 import { getPositionWithFallback } from '@/lib/geolocate';
 import { normalizeMapText } from '@/lib/map-catalogue';
 import { haversineKm, type MapStation } from '@/lib/map-stations';
@@ -11,10 +11,9 @@ import type { WorkspaceData } from '@/lib/workspace-data';
 import { Switch } from '../ui/switch';
 import { untilLabel, useHub } from '../hub';
 import { useInventory, Visual, type Item, type Kind } from '../garage-items';
-import { operatorColor } from './reward-cards';
 import type { Box, Network } from './benefit-map';
 import { CodesDrawer, listCodes } from './benefit-codes';
-import { Back, BenefitAction, BenefitDetail, BenefitRow, CodeTicket, count, far, lacking, Networks, points, price, Progress, routeTo, StationPanel, useWalletName, WalletMark } from './benefit-parts';
+import { networkOf as networkIdentity, Back, BenefitAction, BenefitDetail, BenefitRow, CodeTicket, count, far, lacking, Networks, points, price, Progress, routeTo, StationPanel, useWalletName, WalletMark } from './benefit-parts';
 
 const BenefitMap = lazy(() => import('./benefit-map'));
 
@@ -37,7 +36,7 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 		setParams({ aba: 'beneficios', ...(next === 'you' ? {} : { tipo: next }), ...extra });
 
 	const [onlyFits, setOnlyFits] = useState(false);
-	const [codesOpen, setCodesOpen] = useState<string | false>(false);
+	const [codesOpen, setCodesOpen] = useState<string | false>(params.get('codigo') || false);
 	const [shop, setShop] = useState('');
 	const [hot, setHot] = useState('');
 	const [box, setBox] = useState<Box>();
@@ -106,12 +105,7 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 
 	const wallets = records.wallets.filter(w => w.user === user?.id);
 	const general = wallets.find(w => w.scope === 'general')?.balance ?? garage.balance;
-	const networkOf = (company: string): Network => {
-		const brand = records.brands?.find(b => b.company === company);
-		const program = records.programs.find(p => p.company === company && p.scope === 'operator');
-		const name = hub.operators.find(o => o.id === company)?.name || brand?.name || program?.name || 'Rede';
-		return { name, color: operatorColor(brand?.color, name), id: brand?.id, logo: brand?.logo };
-	};
+	const networkOf = (company: string) => networkIdentity(records, company, hub.operators);
 	const linkedWallets = wallets.filter(w => w.scope === 'operator').sort((a, b) => b.balance - a.balance);
 	const networkId = hub.operators.find(o => o.id === params.get('rede'))?.id || linkedWallets.find(w => hub.operators.some(o => o.id === w.company))?.company || hub.operators[0]?.id || '';
 	const network = networkId ? networkOf(networkId) : undefined;
@@ -158,9 +152,7 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 	const open = (b: Benefit) => {
 		if (b.shop) setShop(b.shop.id);
 		if (area === 'operator' && (b.company === networkId || stationId)) go('operator', { rede: networkId, ...(b.shop && { ponto: b.shop.station }), oferta: b.id });
-		else if (b.shop) go('merchant', { ponto: b.shop.station, oferta: b.id });
-		else if (b.origin === 'network') go('operator', { rede: b.company, oferta: b.id });
-		else go('general', { oferta: b.id });
+		else setParams(benefitParams(b));
 	};
 	const openPlace = (id: string) => {
 		setShop('');
@@ -225,7 +217,7 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 		<Networks.Provider value={context}>
 			<main className="bn" data-area={area} data-depth={depth} data-mapped={mapped || undefined}>
 				<div className="bn-bar">
-					<h1>Benefícios</h1>
+					<h1 className="duo">Seus <em>benefícios.</em></h1>
 					<div className="bn-top">
 						<div className="bn-purse" role="group" aria-label="Suas carteiras">
 							<button data-general onClick={() => go('general')}>
@@ -371,7 +363,11 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 					</div>
 				)}
 			</main>
-			<CodesDrawer open={codesOpen !== false} initial={codesOpen && codesOpen !== 'list' ? codesOpen : undefined} onOpenChange={o => !o && setCodesOpen(false)} codes={codes} campaigns={campaigns} stations={stations} />
+			<CodesDrawer open={codesOpen !== false} initial={codesOpen && codesOpen !== 'list' ? codesOpen : undefined} onOpenChange={o => {
+				if (o) return;
+				setCodesOpen(false);
+				if (params.has('codigo')) setParams({ aba: 'beneficios' }, { replace: true });
+			}} codes={codes} campaigns={campaigns} stations={stations} />
 		</Networks.Provider>
 	);
 }
@@ -615,7 +611,7 @@ function NetworkList({ operators, balances, networkId, shown, places, loading, o
 				</div>
 			) : (
 				<div className="bn-empty">
-					<h2>Você ainda não participa de uma rede</h2>
+					<h2 className="duo">Escolha sua <em>primeira rede.</em></h2>
 					<p>Ao entrar em um programa, cada recarga soma pontos na carteira daquela rede.</p>
 					<button className="btn btn-primary" onClick={onPrograms}>Ver programas</button>
 				</div>

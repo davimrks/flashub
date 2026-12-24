@@ -81,17 +81,17 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-	let message = 'Não foi possível abrir esta tela';
+	let message: React.ReactNode = 'Não foi possível abrir esta tela';
 	let details = 'Tente recarregar a página ou volte ao início.';
 
 	if (isRouteErrorResponse(error)) {
-		message = error.status === 404 ? 'Página não encontrada' : 'Falha ao abrir a página';
+		message = error.status === 404 ? <>Não achamos <em>esta página.</em></> : 'Falha ao abrir a página';
 		details = error.status === 404 ? 'Confira o endereço ou escolha outro caminho.' : error.statusText || details;
 	}
 
 	return (
 		<main className="night-error">
-			<h1>{message}</h1>
+			<h1 className={typeof message === 'string' ? undefined : 'duo'}>{message}</h1>
 			<p>{details}</p><a className="btn btn-primary" href="/">Voltar ao início</a>
 		</main>
 	);

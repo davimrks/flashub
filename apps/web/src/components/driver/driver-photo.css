@@ -80,7 +80,7 @@
 .shop-tile:disabled strong{justify-content:flex-start;gap:6px}
 @media(max-height:670px) and (min-width:701px){
  .garage-stage .garage-world{min-height:380px}
- .garage-stage .garage-foot h1{font-size:20px}
+ .garage-stage .garage-foot h1{font-size:22px}
  .garage-stage .garage-foot p{font-size:11px;max-width:230px}
  .garage-stage .garage-foot{bottom:10px}
  .garage-stage .car-launch{bottom:14px}

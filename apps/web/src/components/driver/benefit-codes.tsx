@@ -82,8 +82,8 @@ export function CodesDrawer({ open, onOpenChange, codes, campaigns, stations, in
 					</>
 				) : (
 					<>
-						<SheetTitle>Meus códigos</SheetTitle>
-						<SheetDescription>{ready.length ? count(ready.length, 'pronto para usar', 'prontos para usar') : 'Seus códigos aparecem aqui depois do resgate.'}</SheetDescription>
+						<SheetTitle className={codes.length || campaigns.length ? undefined : 'duo'}>{codes.length || campaigns.length ? 'Meus códigos' : <>Seu primeiro código <em>aparece aqui.</em></>}</SheetTitle>
+						<SheetDescription>{ready.length ? count(ready.length, 'pronto para usar', 'prontos para usar') : codes.length ? 'Nenhum código pronto agora.' : 'Depois do resgate, ele fica guardado nesta lista.'}</SheetDescription>
 						{ready.map(c => (
 							<button className="bn-code" key={c.id} onClick={() => choose(c.id)}>
 								<Ticket size={22} aria-hidden="true" />

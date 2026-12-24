@@ -398,7 +398,7 @@ await test('I12','vale local do programa geral é visível e estornável pela ad
    await p.getByRole('button',{name:'Consultar código'}).click();
    await p.getByLabel('Confirmei o eletroposto indicado').check();
    await p.getByRole('button',{name:'Validar e baixar vale'}).click();
-   await p.getByRole('status').getByText('Vale validado e baixado.').waitFor();
+   await p.getByRole('heading',{name:'Código válido, pode entregar.',exact:true}).waitFor();
  }finally{await p.close();}
  const used=(await collection(driver,'redemptions').list()).find(x=>x.code===first);
  assert.equal(used.status,'used');
@@ -415,7 +415,7 @@ await test('I12','vale local do programa geral é visível e estornável pela ad
  await action(admin,'merchant_access',{merchant,id:access.id,active:false});
  await action(cashierToken,'merchant_lookup',{merchant,code:first},403);
 });
-await test('U11','Benefícios no celular: do eletroposto ao código, com uma só baixa',async()=>{
+await test('U11','Benefícios no celular: do eletroposto ao código, com uma só baixa, e atalho no Início',async()=>{
  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   p.setDefaultTimeout(12000);
@@ -437,6 +437,14 @@ await test('U11','Benefícios no celular: do eletroposto ao código, com uma só
   assert.equal((await collection(driver,'redemptions').list()).filter(x=>x.code===code).length,1);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.screenshot({path:join(evidence,'beneficios-codigo.png')});
+  await page(p,'/motorista');
+  await p.getByRole('heading',{level:1,name:'Seu código está pronto.',exact:true}).waitFor();
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.screenshot({path:join(evidence,'inicio-codigo.png')});
+  await p.getByRole('link',{name:'Mostrar código'}).click();
+  assert.match(await p.locator('.bn-ticket strong').innerText(),/^EV-/);
+  await p.keyboard.press('Escape');
+  await p.waitForURL(url=>!url.searchParams.has('codigo'));
  }catch(error){
   await p.screenshot({path:join(evidence,'U11-beneficios.png')});
   throw error;
@@ -462,7 +470,7 @@ await test('OPE01','segunda rede isolada, suspensão, retomada e convite da equi
   await desktop.getByRole('heading',{name:'Acesso da operadora suspenso'}).waitFor();
   await action(admin,'company_save',{id:otherCompany,name:companyName,status:'active'});
   await desktop.reload();
-  await desktop.getByRole('heading',{name:companyName,exact:true}).waitFor();
+  await desktop.locator('.hub-company').getByText(companyName,{exact:true}).waitFor();
  }finally{await desktop.close();}
  await action(otherOperator,'record_save',{collection:'units',name:'Rede retomada',status:'active'});
 });
@@ -554,7 +562,7 @@ await test('U07','cadastro de empresa em duas etapas mantém os dados ao revisar
   await p.locator('[name=email]').fill(email('nova-rede'));
   await p.locator('[name=password]').fill(secret);
   await p.getByRole('button',{name:'Solicitar cadastro'}).click();
-  await p.getByText('Solicitação enviada!').waitFor();
+  await p.getByRole('heading',{name:'Cadastro recebido, agora é conosco.',exact:true}).waitFor();
  }finally{await p.close()}
 });
 await test('U08','animação de acesso pausa, retoma e respeita a redução de movimento',async()=>{

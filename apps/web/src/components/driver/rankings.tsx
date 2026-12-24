@@ -511,7 +511,7 @@ export function DriverRankings({
 			<header className="rk-header">
 				<div className="rk-header-titles">
 
-					<h1 className="page-title">Rankings</h1>
+					<h1 className="page-title duo">Sua posição <em>no ranking.</em></h1>
 					<p className="page-subtitle">{prizeId?'Confira sua posição e as regras da disputa.':'Compare suas recargas ou escolha uma disputa com prêmios.'}</p>
 				</div>
 				<div className="rk-header-meta">

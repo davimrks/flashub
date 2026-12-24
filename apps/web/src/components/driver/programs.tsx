@@ -124,7 +124,7 @@ export function DriverPrograms({
 	return (
 		<div className="wallet-page">
 			<div className="program-bar">
-				<header className="wallet-heading"><h1 className="page-title">Programas</h1>{privacy}</header>
+				<header className="wallet-heading"><h1 className="page-title duo">Programas <em>que dão pontos.</em></h1>{privacy}</header>
 				<nav className="program-tools" aria-label="Atalhos dos programas">
 					<button type="button" className="program-ledger-shortcut" onClick={() => openLedger(selected)}>
 						<ReceiptText size={22} aria-hidden="true" />

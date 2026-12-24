@@ -3,7 +3,16 @@
  * `--lime` is the accent and `--ink` is what goes on top of it.
  * `--leaf` and `--deep` are the brand pair.
  */
+/* Georgia is missing on most Android phones. Gelasio has the same widths and only downloads there. */
+@font-face {
+	font-family: Gelasio;
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url(/fonts/gelasio-italic.woff2) format('woff2');
+}
 html {
+	--serif: Georgia, Gelasio, 'Times New Roman', serif;
 	--leaf: #d4ee88;
 	--deep: #12201d;
 }
@@ -29,6 +38,7 @@ html.dark {
 	--bad-bg: #3c2024;
 	--info: #8fc0ec;
 	--plate: #eff7d8;
+	--ticket: #e4efcb;
 	--shade: #0008;
 	--background: 164 33% 7%;
 	--foreground: 80 60% 94%;
@@ -53,6 +63,23 @@ html.dark {
 html.dark body {
 	background: var(--night);
 	color: var(--paper);
+}
+/*
+ * The two-voice title: it starts firm and ends in italics, where the sentence turns to the reader.
+ * One per screen, 22px or more, never on numbers, names, buttons or errors.
+ */
+html .duo {
+	font-weight: 750;
+	letter-spacing: -0.045em;
+	line-height: 1.08;
+	text-wrap: balance;
+}
+.duo em,
+.brand em {
+	font-family: var(--serif);
+	font-weight: 400;
+	font-style: italic;
+	color: var(--duo, var(--leaf));
 }
 .dark .brand {
 	color: var(--paper) !important;

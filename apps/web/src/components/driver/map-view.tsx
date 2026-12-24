@@ -399,7 +399,7 @@ export function DriverMap() {
 		<div className="fm-map-workspace">
 			<div className="fm-explore">
 				<header className="charge-map-head">
-					<h1 className="charge-title">Onde recarregar?</h1>
+					<h1 className="charge-title duo">Onde <em>recarregar?</em></h1>
 					<p className="charge-catalogue-count" role="status">
 						{count !== null ? <><strong>{count}</strong> {catalogue?.length === 1 && !activeFilters ? 'eletroposto cadastrado' : 'eletropostos cadastrados'}</>
 							: catalogueError ? 'Catálogo indisponível' : 'Carregando eletropostos…'}

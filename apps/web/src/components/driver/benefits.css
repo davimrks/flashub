@@ -836,7 +836,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	padding: 20px 0;
 }
 .bn-empty h2 {
-	font-size: 22px;
+	font-size: 26px;
 }
 .bn-empty p {
 	color: var(--quiet);
@@ -1061,6 +1061,14 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 .bn-ticket h2 {
 	font-size: 28px;
 	margin: 8px 0 6px;
+}
+.bn-ticket .duo {
+	--duo: currentColor;
+	font-size: 36px;
+	margin: 6px 0 10px;
+}
+.bn-ticket h2 + b {
+	font-size: 18px;
 }
 .bn-ticket p {
 	font-size: 15px;
@@ -1456,7 +1464,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 		padding-bottom: 0;
 	}
 	.bn-bar h1 {
-		font-size: 28px;
+		font-size: clamp(22px, 6.1vw, 28px);
 		align-self: center;
 	}
 	.bn-top {
@@ -1753,4 +1761,23 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	.bn-drawer * {
 		transition: none !important;
 	}
+}
+
+/* One two-voice title per screen: the invitation wins over the tab name. */
+.bn:has(.bn-empty .duo) .bn-bar .duo em {
+	font: inherit;
+	color: inherit;
+}
+@media (max-width: 400px) {
+	.bn-bar h1 em {
+		display: block;
+	}
+}
+@media (max-width: 350px) {
+	.bn-ticket .btn {
+		padding-inline: 8px;
+	}
+}
+.bn-drawer > h2.duo {
+	padding-right: 56px;
 }

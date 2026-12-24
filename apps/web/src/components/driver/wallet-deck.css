@@ -1,0 +1,95 @@
+/* Wallet card shared by Início and Programs. */
+.wallet-deck {
+	position: relative;
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	isolation: isolate;
+}
+.wallet-deck:has(.deck-back) {
+	padding-bottom: 9px;
+}
+.deck-back {
+	position: absolute;
+	inset: 14px 12px 0;
+	border-radius: 20px;
+	z-index: -1;
+}
+.wallet-deck header,
+.deck-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.wallet-deck h2 {
+	margin: 0;
+	overflow-wrap: anywhere;
+	line-height: 1.2;
+}
+.wallet-deck h2 > svg,
+.wallet-deck .network-mark {
+	flex: none;
+}
+.wallet-deck .network-mark {
+	display: grid;
+	place-items: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 9px;
+	overflow: hidden;
+}
+.wallet-deck .wallet-engraving {
+	stroke: currentColor;
+	opacity: 0.18;
+}
+.deck-controls {
+	gap: 1px;
+	flex: none;
+	font-weight: 700;
+	font-size: 12px;
+}
+.deck-controls button {
+	width: 40px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	border-radius: 12px;
+}
+.deck-controls button:hover {
+	background: #0002;
+}
+.deck-controls button:focus-visible {
+	outline-color: currentColor;
+}
+.deck-balance {
+	padding-block: 7px;
+}
+.wallet-deck .rewards-action {
+	margin-top: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.deck-balance {
+		animation: deck-in 0.24s ease-out;
+	}
+	@keyframes deck-in {
+		from {
+			opacity: 0.5;
+			transform: translateX(8px);
+		}
+	}
+}
+.wallet-deck {
+	scroll-margin-bottom: 100px;
+}
+.wallet-deck:has(.deck-back) {
+	touch-action: pan-y pinch-zoom;
+	user-select: none;
+	overflow: clip;
+	border-radius: 24px;
+}
+@media (max-width: 460px) {
+	.wallet-deck h2 {
+		font-size: 16px;
+	}
+}

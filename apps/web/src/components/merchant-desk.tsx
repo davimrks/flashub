@@ -39,6 +39,7 @@ export function MerchantDesk({manage=false}: {manage?:boolean}) {
   const [busy,setBusy]=useState(true);
   const [error,fail]=useState('');
   const [notice,say]=useState('');
+  const [done,setDone]=useState(false);
 
   useEffect(()=>{
     let current=true;
@@ -57,7 +58,7 @@ export function MerchantDesk({manage=false}: {manage?:boolean}) {
   const settlement=desk.settlement??[];
   const update=()=>reload(n=>n+1);
   async function run(operation:()=>Promise<void>) {
-    fail('');say('');setBusy(true);
+    fail('');say('');setDone(false);setBusy(true);
     try{await operation();}catch(err){fail(errorText(err));}finally{setBusy(false);}
   }
   function lookup(event:FormEvent) {
@@ -73,7 +74,8 @@ export function MerchantDesk({manage=false}: {manage?:boolean}) {
       const result=await evAction('merchant_consume',{merchant:shop,code:receipt.code,station:receipt.station});
       setReceipt(result.receipt as Receipt);
       setChecked(false);
-      say(result.consumed?'Vale validado e baixado.':'A situação mudou. Confira o estado deste vale.');
+      setDone(!!result.consumed);
+      if(!result.consumed)say('A situação mudou. Confira o estado deste vale.');
       update();
     });
   }
@@ -94,7 +96,7 @@ export function MerchantDesk({manage=false}: {manage?:boolean}) {
       <Store size={22} aria-hidden="true"/>
       <label>Loja vinculada
         <select value={shop} disabled={busy}
-          onChange={e=>{setDesk({shops:desk.shops});setShop(e.target.value);setReceipt(undefined);setCode('');setChecked(false);say('');fail('');}}>
+          onChange={e=>{setDesk({shops:desk.shops});setShop(e.target.value);setReceipt(undefined);setCode('');setChecked(false);setDone(false);say('');fail('');}}>
           <option value="">Selecione uma loja</option>
           {desk.shops.map(s=><option key={s.id} value={s.id}>{s.name} · {s.address}</option>)}
         </select>
@@ -108,11 +110,12 @@ export function MerchantDesk({manage=false}: {manage?:boolean}) {
       <section className="merchant-panel" aria-labelledby="merchant-scan-title">
         <h2 id="merchant-scan-title"><ScanLine size={20} aria-hidden="true"/> Consultar vale</h2>
         <form onSubmit={lookup} className="merchant-scan">
-          <label>Código do vale<input name="code" placeholder="EV-XXXXXXXX" value={code} onChange={e=>{setCode(e.target.value);setReceipt(undefined);setChecked(false);}} autoComplete="off" autoCapitalize="characters" required maxLength={11}/></label>
+          <label>Código do vale<input name="code" placeholder="EV-XXXXXXXX" value={code} onChange={e=>{setCode(e.target.value);setReceipt(undefined);setChecked(false);setDone(false);}} autoComplete="off" autoCapitalize="characters" required maxLength={11}/></label>
           <button className="btn btn-primary" disabled={busy}>Consultar código</button>
         </form>
         <small>Digite o código ou use um leitor configurado como teclado.</small>
         {receipt&&<div className="merchant-result" aria-live="polite">
+          {done&&<h3 className="duo merchant-done">Código válido, <em>pode entregar.</em></h3>}
           <b>{statuses[receipt.status]??receipt.status}</b>
           <p>{receipt.place}</p>
           {receipt.terms&&<p>{receipt.terms}</p>}

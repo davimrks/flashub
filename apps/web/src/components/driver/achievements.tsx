@@ -252,9 +252,7 @@ export function DriverAchievements() {
 								<Crest entry={celebrate}/>
 							</div>
 							<div>
-								<p className="flex items-center justify-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-primary">
-									<Sparkles size={13} /> Conquista desbloqueada
-								</p>
+								<DialogTitle className="duo text-3xl">Você conquistou <em>mais uma.</em></DialogTitle>
 								<h3 className="mt-2 text-lg font-extrabold tracking-tight">{celebrate.name}</h3>
 								<p className="mt-1 text-xs text-muted-foreground">{celebrate.description}</p>
 								{celebrate.points_reward > 0 && (

@@ -84,7 +84,7 @@
 	letter-spacing: -0.055em;
 }
 .flashub-showcase em {
-	font-family: Georgia, 'Times New Roman', serif;
+	font-family: var(--serif);
 	font-weight: 400;
 	letter-spacing: -0.055em;
 	color: var(--lime-ink);

@@ -30,7 +30,7 @@ export function LandingFooter() {
 				</nav>
 			</div>
 			<Link to="/#conteudo" aria-label="Flashub — início">
-				<Brand />
+				<Brand plain />
 			</Link>
 			<Link to="#conteudo" className="flashub-footer-top">
 				Voltar ao topo ↑
