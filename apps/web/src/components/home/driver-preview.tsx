@@ -1,28 +1,18 @@
-import { useScrollDemo } from './use-scroll-demo';
-import { paints } from '@/lib/vehicle-colors';
+import { useState } from 'react';
 import { Trophy, Check } from 'lucide-react';
 import './driver-preview.css';
 
 const visits = [12, 26, 15, 22, 32, 25, 36];
-const palette = paints['BYD Dolphin'].colors;
-export const paint = Object.values(palette);
-const colors = Object.keys(palette);
+const paint = ['#f3f6e8', '#72b6cf', '#df6270'];
+const colors = ['Branco', 'Azul', 'Vermelho'];
 
-export function DriverPreview({
-	tab,
-	tone = 1,
-	setTone = () => {},
-}: {
-	tab: string;
-	tone?: number;
-	setTone?: (n: number) => void;
-}) {
-	const [bars, visit, setVisit] = useScrollDemo(6, [0, 1, 2, 3, 4, 5, 6]);
-	const [podium, hybrid, setHybrid] = useScrollDemo(false, [false, true, false]);
-
+export function DriverPreview({ tab }: { tab: string }) {
+	const [visit, setVisit] = useState(6);
+	const [hybrid, setHybrid] = useState(false);
+	const [tone, setTone] = useState(1);
 	return (
 		<div className="driver-sample">
-			<small>Exemplo ilustrativo</small>
+			<small>Demonstração · dados fictícios</small>
 			{tab === 'inicio' ? (
 				<>
 					<div aria-live="polite">
@@ -32,15 +22,13 @@ export function DriverPreview({
 							currency: 'BRL',
 						})}
 					</div>
-					<div ref={bars} className="sample-bars">
+					<div className="sample-bars">
 						{visits.map((energy, i) => (
 							<button
 								key={i}
 								aria-label={i + 1 + ' de maio, ' + energy + ' kWh'}
 								aria-pressed={visit === i}
 								onClick={() => setVisit(i)}
-								onFocus={() => setVisit(i)}
-								onMouseEnter={() => setVisit(i)}
 							>
 								<span
 									style={{
@@ -61,25 +49,15 @@ export function DriverPreview({
 							</button>
 						))}
 					</div>
-					<div ref={podium} className="preview-podium">
-						{(hybrid
-							? [
-									['Caio', 78],
-									['Bia', 92],
-									['Ivo', 51],
-								]
-							: [
-									['Você', 168],
-									['Ana', 210],
-									['Leo', 145],
-								]
-						).map(([name, kwh], i) => (
-							<div key={name}>
-								<b>{name}</b>
-								<span>{kwh} kWh</span>
-								<strong>{[2, 1, 3][i]}º</strong>
-							</div>
-						))}
+					<div key={String(hybrid)} aria-live="polite">
+						{(hybrid ? ['Bia · 92', 'Caio · 78', 'Ivo · 51'] : ['Ana · 210', 'Você · 168', 'Leo · 145']).map(
+							(row, i) => (
+								<div className="sample-rank" key={row}>
+									<b>{i + 1}º</b>
+									{row} kWh
+								</div>
+							),
+						)}
 					</div>
 					<span>
 						<Trophy size={17} /> {hybrid ? 'Comparação · categoria híbrida' : 'Você entrou no pódio dos elétricos'}
@@ -87,7 +65,19 @@ export function DriverPreview({
 				</>
 			) : (
 				<>
-					<b>BYD Dolphin GS · {colors[tone]}</b>
+					<svg viewBox="0 0 360 135" role="img" aria-label={'Carro ilustrativo em ' + colors[tone]}>
+						<path d="M4 122H356M5 119L109 15H251L355 119M0 60H360" fill="none" stroke="#415850" />
+						<g fill="#060e0c">
+							<rect x="76" y="86" width="34" height="41" rx="8" />
+							<rect x="250" y="86" width="34" height="41" rx="8" />
+						</g>
+						<g className="sample-body" style={{ fill: paint[tone], transition: 'fill .35s' }}>
+							<path d="M74 110V78Q75 65 96 55L119 20Q124 12 180 12T241 20L264 55Q285 65 286 78V110Q280 120 180 120T74 110" />
+						</g>
+						<path fill="#213532" d="M104 55L125 23Q180 16 235 23L256 55Z M99 112L111 96H249L261 112Z" />
+						<path stroke="#fff" strokeWidth="5" fill="none" d="M82 73L122 81H238L278 73" />
+						<path stroke="#14201d" strokeWidth="3" d="M123 81H237" />
+					</svg>
 					<div className="sample-paint">
 						{colors.map((name, i) => (
 							<button
@@ -100,7 +90,7 @@ export function DriverPreview({
 								{i === tone && <Check size={16} />}
 							</button>
 						))}{' '}
-						Escolha a cor
+						Experimente uma cor
 					</div>
 				</>
 			)}

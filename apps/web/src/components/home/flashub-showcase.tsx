@@ -1,41 +1,15 @@
-import { useScrollDemo } from './use-scroll-demo';
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowDown, ArrowUpRight, Zap } from 'lucide-react';
-import { usePublicDestination } from './public-header';
-import { PublicHeader } from './public-header';
+import { PublicHeader, usePublicDestination } from './public-header';
 import { LandingFooter } from './landing-footer';
-import { Discover } from './discover';
+import { Discover, sections, seekChapter } from './discover';
 import './flashub-showcase.css';
-import './arrival.css';
 
 import { ChargingCity } from './charging-city';
-import { Showroom } from './showroom';
+import { DriverPreview } from './driver-preview';
 import { NetworkStory } from './network-story';
 
-function Counter({ value }: { value: number }) {
-	const [shown, set] = useState(value);
-	const last = useRef(value);
-	useEffect(() => {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-			last.current = value;
-			set(value);
-			return;
-		}
-		const from = last.current,
-			start = performance.now();
-		let frame = 0;
-		function step(now: number) {
-			const t = Math.min(1, Math.max(0, (now - start) / 210));
-			last.current = Math.round(from + (value - from) * t);
-			set(last.current);
-			if (t < 1) frame = requestAnimationFrame(step);
-		}
-		frame = requestAnimationFrame(step);
-		return () => cancelAnimationFrame(frame);
-	}, [value]);
-	return <>{shown}</>;
-}
 function EnergySculpture({ energy, onEnergy }: { energy: number; onEnergy: (n: number) => void }) {
 	return (
 		<div className="energy-object">
@@ -84,151 +58,122 @@ function EnergySculpture({ energy, onEnergy }: { energy: number; onEnergy: (n: n
 					onChange={(e) => onEnergy(+e.target.value)}
 					aria-label="Simular energia em kWh"
 				/>
-				<small>Simulação · primeira recarga confirmada nesta estação, com adesão aos dois programas.</small>
+				<output>
+					{energy} {energy === 1 ? 'ponto' : 'pontos'} ·{' '}
+					{energy >= 20
+						? 'Já dá para um café'
+						: energy === 19
+							? 'Falta 1 pt para um café'
+							: 'Faltam ' + (20 - energy) + ' pts para um café'}
+				</output>
+				<small>Exemplo de 1 ponto por kWh. Cada rede define suas regras.</small>
 			</label>
 		</div>
 	);
 }
 
+const activity = [
+	[
+		'inicio',
+		'Minhas recargas',
+		'Quanto você gastou neste mês? Veja o histórico, a energia e o custo médio por sessão.',
+	],
+	[
+		'rankings',
+		'Rankings e conquistas',
+		'Compare sua posição com motoristas de elétricos ou híbridos. Confira as regras e premiações de cada disputa.',
+	],
+	[
+		'perfil',
+		'Minha garagem',
+		'Cadastre o modelo e a cor do carro. Complete conquistas e use seus pontos para personalizar o perfil.',
+	],
+];
+
 export function FlashubShowcase() {
 	const { user, destination } = usePublicDestination();
+	const [stage, setStage] = useState('mapa');
 	const [energy, setEnergy] = useState(36);
-	const walletDemo = useScrollDemo(false, [false, true, false]);
-	const simulation = { general: Math.floor(energy), network: Math.floor(energy * 2), xp: 60 + Math.floor(energy) };
-	const root = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		if (!root.current || !('IntersectionObserver' in window)) return;
-		const origin = root.current.querySelector<HTMLElement>('.bolt-origin')!;
-		const bolt = origin.firstElementChild as HTMLElement;
-		const dock = root.current.querySelector<HTMLElement>('.bolt-dock')!;
-		const motion = matchMedia('(prefers-reduced-motion: reduce)');
-		let frame = 0;
-		function place() {
-			frame = 0;
-			const start = origin.getBoundingClientRect();
-			const end = dock.getBoundingClientRect();
-			const distance = end.top - start.top + (end.height - start.height) / 2;
-			const remaining = dock.closest('section')!.getBoundingClientRect().top - 100;
-			const t = motion.matches ? 0 : Math.max(0, Math.min(1, 1 - remaining / Math.max(1, distance - 90)));
-			bolt.style.transform = 'translateY(' + distance * t + 'px)';
-			bolt.classList.toggle('docked', t > 0.45);
-		}
-		function schedule() {
-			if (!frame) frame = requestAnimationFrame(place);
-		}
-		const resize = new ResizeObserver(schedule);
-		resize.observe(origin);
-		resize.observe(dock);
-		resize.observe(root.current);
-		window.addEventListener('scroll', schedule, { passive: true });
-		motion.addEventListener('change', schedule);
-		const io = new IntersectionObserver((entries) =>
-			entries.forEach((e) => e.target.classList.toggle('in-frame', e.isIntersecting)),
-		);
-		root.current.querySelectorAll('main>section').forEach((el) => io.observe(el));
-		return () => {
-			io.disconnect();
-			resize.disconnect();
-			cancelAnimationFrame(frame);
-			window.removeEventListener('scroll', schedule);
-			motion.removeEventListener('change', schedule);
-		};
-	}, []);
-
+	function driverLink(tab: string) {
+		const path = '/motorista?aba=' + tab;
+		return user ? path : '/login?next=' + encodeURIComponent(path);
+	}
 	return (
-		<div className="flashub-showcase" ref={root}>
+		<div className="flashub-showcase">
 			<PublicHeader />
 			<main id="conteudo">
-				<section className="charge-film" aria-labelledby="flashub-title">
-					<div className="hero-grid story-width">
+				<section id="energia" className="charge-film" aria-labelledby="flashub-title">
+					<div className="story-width hero-grid">
 						<div className="charge-film-copy">
 							<h1 id="flashub-title">
-								Sua energia
+								Recarregue.
 								<br />
-								<em>vale mais.</em>
+								<em>Ganhe pontos.</em>
 							</h1>
 							<p>
-								Encontre eletropostos, acumule pontos nas redes participantes e transforme suas recargas em novas
-								experiências.
+								Encontre eletropostos compatíveis com o seu carro. Nas redes participantes, troque pontos das recargas
+								por descontos, cafés e itens para sua garagem.
 							</p>
 							<div className="flashub-hero-actions">
-								<Link className="flashub-primary" to={user ? destination : '/cadastro-motorista'}>
-									{user ? 'Meu ambiente' : 'Criar minha conta'} <ArrowUpRight size={19} />
+								<Link className="flashub-primary" to={driverLink('mapa')}>
+									Explorar mapa <ArrowUpRight size={20} />
 								</Link>
-								<a className="flashub-secondary" href="#energia">
-									Conhecer o Flashub <ArrowDown size={17} />
+								<a className="flashub-secondary" href="#motoristas">
+									Como funciona <ArrowDown size={17} />
 								</a>
 							</div>
 						</div>
-						<div className="bolt-origin">
-							<EnergySculpture energy={energy} onEnergy={setEnergy} />
-						</div>
+						<EnergySculpture energy={energy} onEnergy={setEnergy} />
 					</div>
-				</section>
-				<section id="energia">
-					<div className="story-width conversion">
-						<div className="bolt-dock" aria-hidden="true" />
-						<div>
-							<p className="story-kicker">Simulador · taxas ilustrativas</p>
-							<h2>
-								Uma recarga,
-								<br />
-								<em>três efeitos.</em>
-							</h2>
-							<dl aria-live="polite">
-								{[
-									['Flashub Rewards', '1 ponto por kWh · personalização', simulation.general],
-									['Carteira da rede', '2 pontos por kWh · ofertas da operadora', simulation.network],
-									['Experiência', '20 pela sessão + 40 pela nova estação + 1 por kWh inteiro', simulation.xp],
-								].map(([name, hint, n], i) => (
-									<div key={name}>
-										<dt>
-											<button
-												onClick={() => {
-													const target = document.getElementById(i === 2 ? 'garagem' : 'wallet-demo');
-													if (i !== 2) walletDemo[2](i === 1);
-													target?.scrollIntoView({
-														block: 'center',
-														behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-													});
-												}}
-											>
-												{name} <ArrowUpRight size={16} />
-											</button>
-											<small>{hint}</small>
-										</dt>
-										<dd>
-											<Counter value={Number(n)} /> {i === 2 ? 'XP' : 'pts'}
-										</dd>
-									</div>
-								))}
-							</dl>
-							<p>Os saldos são independentes. XP faz seu nível subir e não pode ser gasto.</p>
-						</div>
-					</div>
+					<nav className="charge-journey" aria-label="Etapas da recarga">
+						{sections.map(({ id, label }, i) => (
+							<a
+								key={id}
+								href="#motoristas"
+								onClick={(event) => {
+									event.preventDefault();
+									setStage(id);
+									seekChapter(id);
+								}}
+							>
+								<small>0{i + 1}</small>
+								{label}
+								<ArrowDown size={16} />
+							</a>
+						))}
+					</nav>
 				</section>
 
-				<Discover walletDemo={walletDemo} simulation={simulation} />
-				<Showroom xp={simulation.xp} />
-				<NetworkStory />
-				<section className="ecosystem story-width" id="rede">
-					<p className="story-kicker">Ecossistema Flashub</p>
-					<h2>
-						A energia que <em>conecta tudo.</em>
-					</h2>
-					<div>
-						<p>
-							<b>01　Motorista</b>Escolha uma estação compatível e confira as ofertas disponíveis ali.
-						</p>
-						<p>
-							<b>02　Operadora</b>A rede confirma a sessão. Cada programa elegível credita sua própria carteira.
-						</p>
-						<p>
-							<b>03　Comércio</b>Resgate a oferta e apresente o vale ao parceiro indicado para validação.
-						</p>
+				<Discover signedIn={!!user} stage={stage} onStage={setStage} energy={energy} onEnergy={setEnergy} />
+
+				<section className="flashub-activity">
+					<div className="story-width">
+						<div className="driver-heading">
+							<p className="story-kicker">Área do motorista</p>
+							<h2>
+								Cada recarga
+								<br />
+								<em>conta.</em>
+							</h2>
+						</div>
+						<div>
+							{activity.map(([tab, title, description]) => (
+								<article className="driver-example" key={tab} id={tab === 'perfil' ? 'garagem' : undefined}>
+									<Link className="journey-link" to={driverLink(tab)}>
+										<span>
+											<b>{title}</b>
+											<small>{description}</small>
+										</span>
+										<ArrowUpRight />
+									</Link>
+									<DriverPreview tab={tab} />
+								</article>
+							))}
+						</div>
 					</div>
 				</section>
-				<section className="story-width faqs" id="duvidas">
+				<NetworkStory />
+				<section id="duvidas" className="story-width faqs">
 					<h2>
 						Antes de <em>recarregar.</em>
 					</h2>
@@ -286,7 +231,7 @@ export function FlashubShowcase() {
 						))}
 					</div>
 				</section>
-				<section className="flashub-start">
+				<section id="rede" className="flashub-start">
 					<ChargingCity />
 					<span className="brand-mark">
 						<Zap fill="currentColor" size={22} strokeWidth={1.6} />
