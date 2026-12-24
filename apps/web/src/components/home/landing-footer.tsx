@@ -6,7 +6,7 @@ export function LandingFooter() {
 	return (
 		<footer className="landing-footer">
 			<div className="footer-type" aria-hidden="true">
-				Flash<em>ub</em>
+				Flas<em>hub</em>
 				<span>.</span>
 			</div>
 			<div className="footer-groups">
