@@ -1,6 +1,6 @@
 import { useWalletLedger } from './wallets';
 import { CurrentLines, ink, operatorColor } from './reward-cards';
-import { NetworkMark } from './benefit-stations';
+import { NetworkMark } from './network-mark';
 import { WalletDeckControls, useWalletSwipe } from './wallet-deck-controls';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useRevalidator } from 'react-router';

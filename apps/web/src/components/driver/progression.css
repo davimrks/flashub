@@ -15,7 +15,7 @@
 .pass-inner p,
 .pass-inner dt {
 	font-size: 14px;
-	color: var(--day-quiet, #c0cecb);
+	color: var(--quiet);
 }
 .rank-car {
 	display: block;
@@ -32,14 +32,14 @@
 	min-height: 44px;
 	padding: 0 14px;
 	border-radius: 12px;
-	background: var(--day-raised, #192526);
-	color: var(--day-paper, #d6e4e1);
+	background: var(--raised);
+	color: var(--paper);
 	font-size: 14px;
 	font-weight: 600;
 }
 .drive-options button[aria-pressed='true'] {
-	background: #d4ee88;
-	color: #102007;
+	background: var(--lime);
+	color: var(--ink);
 }
 .medal-options {
 	margin-block: 18px;
@@ -78,7 +78,7 @@
 }
 .driver-pass > button {
 	color: white;
-	background: var(--day-raised, #203032);
+	background: var(--raised);
 	border-radius: 50%;
 	padding: 12px;
 }
@@ -109,7 +109,7 @@
 	font-size: clamp(16px, 4vw, 26px);
 }
 .pass-level strong {
-	color: var(--day-lime, #d4ee88);
+	color: var(--lime);
 	font-size: 26px;
 }
 .pass-inner progress {
@@ -121,7 +121,7 @@
 	margin: 20px 0;
 }
 .pass-inner dl div {
-	border-bottom: 1px solid var(--day-line, #2a3939);
+	border-bottom: 1px solid var(--line);
 	padding-block: 10px;
 }
 .pass-inner dd {
@@ -167,7 +167,7 @@
 .pass-inner .crest-info {
 	font-size: 14px;
 	margin-bottom: 12px;
-	color: var(--day-paper, #e6f0df);
+	color: var(--paper);
 }
 .driver-pass .driver-identity:has(.level-crest) .identity-photo {
 	margin: 5%;

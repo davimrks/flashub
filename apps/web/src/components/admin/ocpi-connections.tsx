@@ -123,7 +123,7 @@ export function AdminOcpi({ connections, onReload }: { connections: EvRecord[]; 
 			</p>
 
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="max-h-[90dvh] max-w-[520px] overflow-y-auto rounded-xl border-border bg-white p-6">
+				<DialogContent className="max-h-[90dvh] max-w-[520px] overflow-y-auto rounded-xl border-border bg-card p-6">
 					<DialogHeader>
 						<DialogTitle className="text-xl font-extrabold tracking-tight">{editing ? 'Editar conexão OCPI' : 'Nova conexão OCPI'}</DialogTitle>
 						<DialogDescription className="text-xs">Configure o endpoint da operadora. As credenciais ficam armazenadas com segurança e são usadas apenas para sincronização.</DialogDescription>
@@ -160,7 +160,7 @@ export function AdminOcpi({ connections, onReload }: { connections: EvRecord[]; 
 			</Dialog>
 
 			<Dialog open={!!confirmDel} onOpenChange={(v) => !v && setConfirmDel(null)}>
-				<DialogContent className="max-w-sm rounded-xl bg-white p-6">
+				<DialogContent className="max-w-sm rounded-xl bg-card p-6">
 					<DialogHeader>
 						<DialogTitle>Excluir conexão?</DialogTitle>
 						<DialogDescription className="text-xs">A conexão <strong>{confirmDel?.name}</strong> será removida. Os eletropostos já importados permanecem na base.</DialogDescription>
@@ -173,7 +173,7 @@ export function AdminOcpi({ connections, onReload }: { connections: EvRecord[]; 
 			</Dialog>
 
 			<Dialog open={!!syncReport} onOpenChange={(v) => !v && setSyncReport(null)}>
-				<DialogContent className="max-w-md rounded-xl bg-white p-6">
+				<DialogContent className="max-w-md rounded-xl bg-card p-6">
 					<DialogHeader>
 						<DialogTitle>Resultado da sincronização</DialogTitle>
 						<DialogDescription className="text-xs">{syncReport?.name}</DialogDescription>
@@ -188,7 +188,7 @@ export function AdminOcpi({ connections, onReload }: { connections: EvRecord[]; 
 
 function SyncReport({ data }: { data: Record<string, unknown> }) {
 	if (data.configured === false) {
-		return <div className="mt-3 rounded-lg border border-[#e4e8d7] bg-[#f3f7e8] p-4 text-xs">
+		return <div className="mt-3 rounded-lg border border-border bg-secondary p-4 text-xs">
 			<p className="font-bold">Conexão não configurada</p>
 			<p className="mt-1 text-muted-foreground">Informe a Base URL e o token da operadora para habilitar a sincronização OCPI.</p>
 		</div>;

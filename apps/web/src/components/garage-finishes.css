@@ -1,0 +1,88 @@
+.finish-swatch {
+	display: grid;
+	grid-template-rows: 60% 40%;
+	width: 52px;
+	height: 52px;
+	border-radius: 12px;
+	overflow: hidden;
+	flex: none;
+	isolation: isolate;
+}
+.finish-swatch > span {
+	background-size: cover;
+	background-color: var(--coat);
+	background-blend-mode: multiply;
+}
+.finish-swatch > span + span {
+	transform-origin: top;
+	transform: perspective(100px) rotateX(38deg) scaleY(1.8);
+	box-shadow: inset 0 6px 12px #0007;
+}
+.skin-gate .finish-swatch,
+.skin-texture .finish-swatch,
+.surface-sample .finish-swatch {
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+}
+.surface-sample {
+	position: relative;
+	height: clamp(140px, 28dvh, 260px);
+	border-radius: 16px;
+	flex: none;
+}
+.surface-sample small {
+	position: absolute;
+	bottom: 8px;
+	left: 10px;
+	color: white;
+	background: #12201de6;
+	padding: 4px 10px;
+	border-radius: 8px;
+}
+.boutique .style-tabs button {
+	min-width: 0;
+}
+@media (max-width: 720px) {
+	.garage-shop.boutique .style-tabs {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.garage-shop.boutique .style-tabs button {
+		flex-direction: column;
+		font-size: 12px;
+	}
+}
+
+.surface-sample canvas:not([hidden]) {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center 56%;
+	border-radius: inherit;
+}
+
+.plain-swatch {
+	background: #283135;
+}
+.gate-swatch {
+	background-blend-mode: multiply;
+	background-size: cover;
+}
+.gate-swatch:after {
+	content: '';
+	grid-row: 1/3;
+	background: repeating-linear-gradient(transparent 0 17%, #090f12 17% 18%, #ffffff50 18% 19%);
+}
+
+.surface-sample canvas[data-kind='gate'] {
+	object-fit: contain;
+	background: #101919;
+}
+@media (max-width: 720px) {
+	.surface-sample canvas[data-kind='gate'] {
+		object-fit: cover;
+		object-position: center;
+	}
+}

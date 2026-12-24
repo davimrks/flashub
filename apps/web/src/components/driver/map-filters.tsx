@@ -1,4 +1,4 @@
-import { NetworkMark } from './benefit-stations';
+import { NetworkMark } from './network-mark';
 import { useState } from 'react';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { DEFAULT_MAP_FILTERS, type MapFilters } from '@/lib/map-catalogue';

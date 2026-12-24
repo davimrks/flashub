@@ -1,114 +1,92 @@
-import { Zap } from 'lucide-react';
+import { Zap, Store, CarFront } from 'lucide-react';
 import './charging-city.css';
 
-// Static geometry keeps the illustration identical across SSR and hydration.
-const towers = [
-	[4, 500, 82, 140],
-	[100, 476, 94, 194],
-	[204, 486, 62, 98],
-	[278, 520, 76, 260],
-	[347, 542, 85, 144],
-	[436, 562, 52, 72],
-	[496, 584, 99, 136],
-	[584, 601, 53, 62],
-	[1065, 589, 60, 95],
-	[1140, 547, 96, 146],
-	[1232, 524, 68, 85],
-	[1300, 507, 92, 247],
-	[1402, 480, 70, 130],
-	[1474, 471, 86, 200],
-	[1557, 488, 68, 113],
+const stops = [
+	[170, 182],
+	[416, 108],
+	[554, 268],
+	[800, 194],
+	[1046, 268],
+	[1184, 108],
+	[1430, 182],
 ];
 const routes = [
-	'M-40 515 L124 597 Q151 610 178 597 L310 531 Q331 520 359 534 L627 668 Q657 683 687 668 L921 551 Q944 539 972 553 L1162 648 Q1187 661 1212 648 L1615 447',
-	'M44 701 L226 610 Q245 600 276 615 L420 687 M890 694 L1094 592 Q1121 578 1146 590 L1354 694 M1309 600 L1485 512 Q1501 504 1517 512 L1640 574',
+	'M-16 294L170 182L293 256L416 182V108L554 191V268L800 120L1046 268V191L1184 108V182L1307 256L1430 182L1616 294',
+	'M-16 70L170 182L293 108H416M554 268L677 342L800 268V194L923 268L1046 194M1184 108H1307L1430 182L1616 70',
+	'M416 108L539 34L800 194L1061 34L1184 108',
 ];
-function Tower({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
-	const half = width / 2,
-		roof = width / 4;
+function Tower({ x, y, h }: { x: number; y: number; h: number }) {
 	return (
-		<g transform={`translate(${x} ${y - height})`} stroke="#315046" strokeWidth="1" strokeLinejoin="round">
-			<path fill="#18342d" d={`M0 0 l${half} ${roof} v${height} l${-half} ${-roof}Z`} />
-			<path fill="#10221f" d={`M0 0 l${-half} ${roof} v${height} l${half} ${-roof}Z`} />
-			<path fill="#28493d" d={`M0 0 l${half} ${roof} -${half} ${roof} -${half} -${roof}Z`} />
-			<g transform={`translate(0 ${roof * 2})`}>
-				{[-1, 1].map((side) => (
-					<g key={side} transform={`scale(${side},1) skewY(-26.565)`}>
-						<rect
-							x={3}
-							width={half - 5}
-							height={height - 3}
-							fill={side === 1 ? '#122a25' : '#0b1b19'}
-							stroke="none"
-						/>
-						<rect x={4} y={4} width={half - 7} height={height - 12} fill="url(#hub-windows)" stroke="none" />
-					</g>
-				))}
-			</g>
+		<g transform={`translate(${x} ${y - h})`} stroke="#497161" strokeWidth=".7">
+			<path fill="#1a3933" d={`M-38 0L0 21v${h}L-38 ${h}Z`} />
+			<path fill="#102824" d={`M38 0L0 21v${h}L38 ${h}Z`} />
+			<path fill="#325749" d="M-38 0L0 -21L38 0L0 21Z" />
+			<path fill="#21433b" d="M-20 0L0 -11L20 0L0 11Z" />
+			{Array.from({ length: Math.floor(h / 12) }, (_, i) => (
+				<path
+					key={i}
+					transform={`translate(0 ${i * 12 + 6})`}
+					d="M-33 2L-5 18M5 18L33 2"
+					strokeDasharray="5 4"
+					strokeWidth="3"
+					stroke={(x + i) % 5 === 0 ? '#bbd877' : '#427566'}
+				/>
+			))}
 		</g>
 	);
 }
 export function ChargingCity() {
 	return (
 		<div className="charging-city" aria-hidden="true">
-			<svg viewBox="0 0 1600 680" fill="none">
+			<svg viewBox="0 -42 1600 426" width="100%" fill="none">
 				<defs>
-					<pattern id="hub-windows" width="32" height="42" patternUnits="userSpaceOnUse">
-						<path
-							stroke="#335648"
-							strokeWidth="3"
-							strokeDasharray="4 4"
-							d="M0 4H32M0 12H32M0 20H32M0 28H32M0 36H32"
-						/>
-						<path stroke="#93b87e" strokeWidth="3" d="M0 12h4M16 20h4M8 36h4" />
+					<pattern id="city-block" width="246" height="148" x="47" y="34" patternUnits="userSpaceOnUse">
+						<path d="M0 0L246 148M246 0L0 148" stroke="#25463c" strokeWidth="10" />
+						<path d="M0 0L246 148M246 0L0 148" stroke="#618073" strokeDasharray="5 10" />
 					</pattern>
-					<pattern id="hub-streets" width="160" height="80" patternUnits="userSpaceOnUse">
-						<path stroke="#29423b" d="M0 0L160 80M160 0L0 80" />
-					</pattern>
-					<linearGradient id="hub-haze" x2="0" y2="1">
-						<stop stopColor="#0a1212" stopOpacity="0" />
-						<stop offset="1" stopColor="#224439" />
-					</linearGradient>
 				</defs>
-				<path d="M0 230H1600V680H0Z" fill="url(#hub-haze)" />
-				<g fill="#10251f" stroke="#335247">
-					{Array.from({ length: 68 }, (_, i) => {
-						const h = 40 + ((i * 37) % 125);
-						return <rect key={i} x={i * 24} y={495 - h} width={18 + (i % 13)} height={h} />;
-					})}
-				</g>
-				<path d="M0 448H1600V680H0Z" fill="#0c1d1b" />
-				<path d="M0 448H1600V680H0Z" fill="url(#hub-streets)" />
-				{towers.map(([x, y, width, height]) => (
-					<Tower key={x} x={x} y={y} width={width} height={height} />
-				))}
+				<rect y="34" width="1600" height="360" fill="url(#city-block)" />
 				{routes.map((d) => (
 					<g key={d}>
-						<path d={d} stroke="#699169" strokeWidth="2" />
-						<path d={d} className="city-current" stroke="#d4ee88" strokeLinecap="round" strokeWidth="3" />
+						<path d={d} stroke="#0a1917" strokeWidth="15" />
+						<path d={d} stroke="#659464" strokeWidth="2" />
+						<path d={d} className="city-current" stroke="#d4ee88" strokeWidth="4" />
 					</g>
 				))}
 				{[
-					[144, 603],
-					[332, 525],
-					[603, 656],
-					[1056, 595],
-					[1190, 653],
-					[1450, 529],
-				].map(([x, y], i) => (
+					[56, 172, 118],
+					[165, 100, 83],
+					[329, 185, 66],
+					[466, 269, 108],
+					[678, 156, 93],
+					[799, 91, 85],
+					[928, 156, 72],
+					[1108, 265, 132],
+					[1266, 180, 98],
+					[1440, 98, 70],
+					[1540, 177, 115],
+					[93, 345, 63],
+					[290, 364, 104],
+					[424, 345, 54],
+					[797, 360, 44],
+					[1100, 374, 63],
+					[1320, 368, 82],
+					[1515, 355, 112],
+				].map(([x, y, h]) => (
+					<Tower key={x} x={x} y={y} h={h} />
+				))}
+				{stops.map(([x, y], i) => (
 					<g key={x} transform={`translate(${x} ${y})`}>
-						<ellipse
-							rx="22"
-							ry="10"
-							stroke="#d4ee88"
-							className="city-ping"
-							style={{ animationDelay: -i * 0.78 + 's' }}
-						/>
-						<ellipse rx="6" ry="3" fill="#d4ee88" />
-						<path d="M0 0V-28" stroke="#d4ee88" />
-						<g className="city-beacon" style={{ animationDelay: -i * 0.81 + 's' }}>
-							<rect x="-18" y="-62" width="36" height="36" rx="11" fill="#d4ee88" />
-							<Zap x="-11" y="-55" size={22} color="#12201d" fill="currentColor" />
+						<g className="city-stop">
+							<circle r="24" stroke="#d4ee88" className="city-ping" style={{ animationDelay: -i * 0.7 + 's' }} />
+							<rect width="40" height="40" x="-20" y="-20" rx="12" fill="#d4ee88" />
+							{i === 2 ? (
+								<CarFront x="-12" y="-12" color="#12201d" />
+							) : i === 4 ? (
+								<Store x="-12" y="-12" color="#12201d" />
+							) : (
+								<Zap x="-11" y="-11" size={22} strokeWidth={1.6} color="#12201d" fill="#12201d" />
+							)}
 						</g>
 					</g>
 				))}

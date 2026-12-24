@@ -30,7 +30,7 @@ As rotas exigem uma sessão com permissões compatíveis. Os papéis são `drive
 | **Minhas recargas** | Consultar energia, gasto total, médias por recarga e dia da semana mais frequente. O gráfico mostra até 12 recargas recentes. Toque, foco ou mouse revelam data, hora, kWh e valor. Os totais usam todo o histórico confirmado. |
 | **Mapa** | Pesquisar por unidade, endereço, cidade ou rede, localizar o aparelho com permissão, explorar grupos por zoom, conferir legenda e ficha do ponto, conectores, potência, disponibilidade, preços, horários e parceiros cadastrados. |
 | **Programas** | Consultar Flashub Rewards e programas de rede, aderir quando elegível, ver saldo, taxa por kWh e validade, ocultar pontos, fixar redes e ordenar por nome ou saldo. O extrato tem atalho no topo, prévia de quatro movimentações, expansão para o histórico e filtros por carteira, entrada e saída. |
-| **Benefícios** | Alternar cartões e lista, consultar ofertas do Flashub, da operadora e do comércio, selecionar um ponto, conferir condições, saldo e estoque, resgatar e consultar códigos emitidos. |
+| **Benefícios** | Ver o que cabe no saldo, achar no mapa os comércios de cada eletroposto pelo nome, consultar ofertas da operadora e do Flashub, conferir condições, saldo e estoque, resgatar e abrir os códigos emitidos. O código aparece somente depois do resgate. |
 | **Rankings** | Selecionar motorização, abrangência, período e métrica. Consultar classificação, evolução, pódio, distância para a posição acima e regras das disputas premiadas. |
 | **Perfil** | Editar dados e foto, cadastrar veículo e cor, abrir o cartão em tela cheia, acompanhar nível e conquistas por raridade, acessar indicações, conexões, loja e coleção. |
 | **Garagem 3D** | Explorar o ambiente com rotação e zoom, acessar atalhos, experimentar itens, adquirir personalizações e equipar itens próprios. O carregador da cena é decorativo. |
@@ -167,6 +167,17 @@ node --conditions=development --env-file=.env server.ts
 ```
 
 Abra [Flashub](http://127.0.0.1:13001/) ou [Entrar](http://127.0.0.1:13001/login). Use a mesma origem no navegador para preservar a sessão. O atalho `iniciar.bat` é destinado a uma instalação local já preparada.
+
+### Acesso de motorista pelo Google
+
+O ambiente local usa um cliente OAuth Web em modo de teste. O login solicita somente `userinfo.email` e `userinfo.profile`. Para esse conjunto, o [Google dispensa a lista de testadores](https://support.google.com/cloud/answer/15549945?hl=pt_BR). Reavalie o público se acrescentar permissões. Habilite Google na coleção `users` do PocketBase, com nome e foto mapeados para `name` e `avatar`. Autorize estes retornos no cliente web:
+
+- `http://127.0.0.1:13001/hcgi/platform/api/oauth2-redirect`
+- `http://localhost:13001/hcgi/platform/api/oauth2-redirect`
+
+No primeiro acesso, confira o perfil importado e conclua o cadastro. O carro é opcional nessa etapa. Saia e entre novamente com a mesma conta para verificar o retorno ao painel sem novo cadastro. Esse fluxo foi validado com o Google real em 127.0.0.1. A suíte automatizada continua usando provedor simulado em base isolada.
+
+Configure as credenciais separadamente por ambiente, sem incluir JSON, segredos ou migrações geradas com essas configurações no Git. A publicação exige configurar o retorno HTTPS do domínio e revisar o público do aplicativo no Google.
 
 ### 4. Preparar o primeiro acesso
 

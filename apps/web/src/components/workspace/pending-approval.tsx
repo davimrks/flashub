@@ -22,7 +22,7 @@ export function PendingApproval({ workspace }: { workspace: WorkspaceData }) {
 					e este painel ficará disponível.</> }
 				</p>
 				<div className="mt-6 flex items-center justify-center gap-2 text-[10px] font-semibold text-muted-foreground">
-					<ShieldCheck size={14} className="text-[#7a952b]" />
+					<ShieldCheck size={14} className="text-primary" />
 					{suspended ? 'Operações da rede pausadas' : 'Validação de documentação e dados da empresa em andamento'}
 				</div>
 				<Link to="/login" className="btn mt-7">

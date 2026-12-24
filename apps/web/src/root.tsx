@@ -10,6 +10,7 @@ import {
 import type { Route } from './+types/root';
 import night from '@/night.css?url';
 import stylesheet from '@/index.css?url';
+import theme from '@/theme.css?url';
 import { siteOrigin } from '@/lib/site-origin.server';
 import { HorizonsPreviewScripts } from './horizons-preview-scripts';
 import { CookieBanner } from '@/components/cookie-banner';
@@ -17,6 +18,7 @@ import { CookieBanner } from '@/components/cookie-banner';
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet, precedence: 'default' },
 	{ rel: 'stylesheet', href: night, precedence: 'default' },
+	{ rel: 'stylesheet', href: theme, precedence: 'default' },
 	{ rel: 'icon', href: '/flashub-192.png', type: 'image/png' },
 	{ rel: 'manifest', href: '/manifest.webmanifest' },
 	{ rel: 'apple-touch-icon', href: '/flashub-192.png' },
@@ -54,12 +56,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 	return (
 		// suppressHydrationWarning absorbs attributes injected by browser extensions
 		// and theme scripts before hydration; attribute-only, one element deep. Keep both.
-		<html className="dark" style={{background:"#090e10"}} lang="pt-BR" suppressHydrationWarning>
+		<html className="dark" style={{ background: '#0c1815' }} lang="pt-BR" suppressHydrationWarning>
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
 				<meta name="color-scheme" content="dark" />
-				<meta name="theme-color" content="#0b1514" />
+				<meta name="theme-color" content="#0c1815" />
 				<Meta />
 				<Links />
 				<HorizonsPreviewScripts />

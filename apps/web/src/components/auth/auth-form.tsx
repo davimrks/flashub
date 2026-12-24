@@ -161,14 +161,6 @@ export function AuthForm() {
 								? 'Comece com seus dados. Você pode adicionar o carro agora ou depois, na Garagem.'
 								: 'Informe o e-mail da conta para receber o link de redefinição.'}
 					</p>
-					{mode !== 'reset' && !completing && (
-						<GoogleAccess
-							signup={mode === 'signup'}
-							disabled={form.isSubmitting || googleBusy}
-							onSuccess={onGoogle}
-							onBusy={setGoogleBusy}
-						/>
-					)}
 					<form key={completing ? 'google' : mode} method="post" onSubmit={form.onSubmit} className="mt-7">
 						<fieldset disabled={!ready || googleBusy} className="grid min-w-0 gap-4">
 							<input {...form.honeypotProps} />
@@ -276,6 +268,14 @@ export function AuthForm() {
 							</button>
 						</fieldset>
 					</form>
+					{mode !== 'reset' && !completing && (
+						<GoogleAccess
+							signup={mode === 'signup'}
+							disabled={form.isSubmitting || googleBusy}
+							onSuccess={onGoogle}
+							onBusy={setGoogleBusy}
+						/>
+					)}
 					{mode === 'login' ? (
 						<div className="access-options">
 							<button type="button" onClick={() => switchMode('signup')}>

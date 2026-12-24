@@ -91,9 +91,9 @@
 .program-search label,
 .program-search button {
 	padding: 0 14px;
-	background: var(--day-surface, #152123);
+	background: var(--surface);
 	border-radius: 13px;
-	border: 1px solid var(--day-line, #3b4a4b);
+	border: 1px solid var(--line);
 }
 .program-search label {
 	flex: 1;
@@ -103,7 +103,7 @@
 	width: 100%;
 	min-width: 0;
 	background: transparent;
-	color: white;
+	color: var(--paper);
 	min-height: 44px;
 	font-size: 14px;
 }

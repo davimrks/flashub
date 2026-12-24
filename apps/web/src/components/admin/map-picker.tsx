@@ -1,4 +1,5 @@
 import { validLocation } from '@/lib/map-stations';
+import { mapStyle } from '@/lib/map-style';
 import { useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -8,7 +9,6 @@ maplibregl.setWorkerUrl(workerUrl);
 
 type GeocodeResult = { id: string; label: string; latitude: number; longitude: number };
 
-const OSM_STYLE = 'https://tiles.openfreemap.org/styles/dark';
 
 /** Mini map for picking a station location: draggable marker, click-to-place, address search. */
 export function MapPicker({ lat, lng, onChange }: { lat: number; lng: number; onChange: (lat: number, lng: number) => void }) {
@@ -24,7 +24,7 @@ export function MapPicker({ lat, lng, onChange }: { lat: number; lng: number; on
 		if (!containerRef.current || mapRef.current) return;
 		const map = new maplibregl.Map({
 			container: containerRef.current,
-			style: OSM_STYLE,
+			style: mapStyle(),
 			center: validLocation(lat,lng) ? [lng,lat] : [-51.9253,-14.235],
 			renderWorldCopies: false,
 			zoom: validLocation(lat,lng) ? 18 : 4,
@@ -32,7 +32,7 @@ export function MapPicker({ lat, lng, onChange }: { lat: number; lng: number; on
 		mapRef.current = map;
 
 		map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
-		const marker = new maplibregl.Marker({ draggable: true, color: '#00664e', subpixelPositioning: true });
+		const marker = new maplibregl.Marker({ draggable: true, color: '#3a7a2a', subpixelPositioning: true });
 		markerRef.current = marker;
 		marker.on('dragend', () => {
 			const point = marker.getLngLat().wrap();
@@ -97,7 +97,7 @@ export function MapPicker({ lat, lng, onChange }: { lat: number; lng: number; on
 				<div className="map-picker-suggestions">
 					{suggestions.map((r) => (
 						<button type="button" key={r.id} className="map-suggestion" onClick={() => goTo(r)}>
-							<MapPin size={14} className="text-[#8caa28]" /> <span>{r.label}</span>
+							<MapPin size={14} className="text-primary" /> <span>{r.label}</span>
 						</button>
 					))}
 				</div>

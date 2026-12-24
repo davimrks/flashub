@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Zap } from 'lucide-react';
 import { number } from '@/lib/ev';
 import type { WorkspaceData } from '@/lib/workspace-data';
-import { NetworkMark } from './benefit-stations';
+import { NetworkMark } from './network-mark';
 import { WalletDeckControls, useWalletSwipe } from './wallet-deck-controls';
 import { CurrentLines, ink, operatorColor } from './reward-cards';
 

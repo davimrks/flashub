@@ -131,7 +131,7 @@ export function DriverAchievements() {
 			<section className="panel achievements-panel">
 				<div className="achievements-head">
 					<div className="flex items-center gap-3">
-						<span className="icon-box !bg-[#1c242e] !text-[#d4ee88]">
+						<span className="icon-box !bg-card !text-primary">
 							<Trophy size={20} />
 						</span>
 						<div>
@@ -210,7 +210,7 @@ export function DriverAchievements() {
 							</div>
 							<div className="medal-detail-row">
 								<dt>Seu progresso</dt>
-								<dd className={selected.unlocked ? 'text-[#d4ee88]' : ''}>
+								<dd className={selected.unlocked ? 'text-primary' : ''}>
 									{formatStat(selected.category, Math.min(selected.current, selected.threshold))} / {formatStat(selected.category, selected.threshold)}
 								</dd>
 							</div>
@@ -252,13 +252,13 @@ export function DriverAchievements() {
 								<Crest entry={celebrate}/>
 							</div>
 							<div>
-								<p className="flex items-center justify-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-[#8caa28]">
+								<p className="flex items-center justify-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-primary">
 									<Sparkles size={13} /> Conquista desbloqueada
 								</p>
 								<h3 className="mt-2 text-lg font-extrabold tracking-tight">{celebrate.name}</h3>
 								<p className="mt-1 text-xs text-muted-foreground">{celebrate.description}</p>
 								{celebrate.points_reward > 0 && (
-									<p className="mt-3 inline-flex rounded-lg bg-[#eff8d8] px-3 py-1.5 text-xs font-bold text-[#426713]">
+									<p className="mt-3 inline-flex rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold text-primary">
 										+{celebrate.points_reward} pontos na carteira Flashub Rewards
 									</p>
 								)}

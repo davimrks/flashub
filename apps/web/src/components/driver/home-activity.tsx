@@ -3,7 +3,7 @@ import { ArrowUpRight, Zap } from 'lucide-react';
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog';
 import { money, number, type EvRecord } from '@/lib/ev';
 import type { WorkspaceData } from '@/lib/workspace-data';
-import { NetworkMark } from './benefit-stations';
+import { NetworkMark } from './network-mark';
 import { CurrentLines, operatorColor } from './reward-cards';
 import './home-activity.css';
 

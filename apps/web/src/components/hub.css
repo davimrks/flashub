@@ -1,64 +1,39 @@
-.hub-page,.hub-admin fieldset,.hub-admin form,.perk-modal,.car-form{display:grid;gap:18px;min-width:0}
-.hub-page,.hub-admin{container-type:inline-size}
-.hub-page>*,.hub-admin section,.hub-columns>*{min-width:0}
-.perks-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 94% 35%,#628a23,transparent 55%),linear-gradient(115deg,#121f1d,#263f17);border:1px solid #455d30;padding:clamp(20px,4vw,40px)}
-.perks-hero:after{content:'';z-index:-1;position:absolute;top:-100%;right:-15%;width:54%;height:300%;transform:skew(-27deg);background:repeating-radial-gradient(ellipse at 70% 50%,transparent 0 12px,#d4ee8866 13px 14px);mask-image:linear-gradient(90deg,transparent,black)}
-.perk-kicker,.perks-hero>div,.perks-hero a,.hub-line,.perk-cost,.perk-skin>span:last-child,.perk-controls>div{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.perk-kicker{color:var(--lime);font-size:12px;font-weight:800;letter-spacing:.09em}
-.perks-hero h1{font-size:clamp(34px,6vw,62px);letter-spacing:-.055em;line-height:1.15;font-weight:840;margin:10px 0 5px}
-.perks-hero>div{margin-top:22px;font-size:14px}
-.perks-hero a,.perks-hero b,.perk-controls button{padding:11px 15px;border-radius:24px;background:#0b1617df;border:1px solid #52605d;font-weight:680}
-.perks-hero b,.perk-controls button[aria-pressed=true]{color:#132209;background:var(--lime);border-color:var(--lime)}
-.hub-page h2,.hub-admin h2{font-size:21px;font-weight:770;letter-spacing:-.025em;line-height:1.2}
-.hub-page p,.hub-admin p,.hub-line small,.perk-copy small,.perk-skin small{font-size:14px;color:var(--day-quiet, #c1cfca);line-height:1.55}
-.perks-hero p{color:#eff5e9;font-size:16px}
-.perk-controls,.hub-columns,.hub-pair{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:14px}
-.perk-controls{grid-template-columns:minmax(200px,1fr) auto;font-size:13px}
-.hub-page label,.hub-admin label,.car-form label{display:grid;gap:6px;font-size:14px;font-weight:650;min-width:0}
-.hub-page select,.hub-admin :is(input,select,textarea),.car-form :is(input,select){background:var(--day-surface, #0b1315);color:var(--day-paper, #f1f7f6);border:1px solid var(--day-line, #435453);border-radius:12px;padding:10px;width:100%;min-width:0;min-height:46px;font-size:16px;font-weight:450}
-.perk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,275px),1fr));gap:16px}
-.perk,.perk-skin,.hub-admin section,#meus-vales,.perk-empty{background:var(--day-surface, #101b1d);border:1px solid var(--day-line, #304343);border-radius:20px;overflow:hidden;overflow-wrap:anywhere}
-.perk,.perk-copy{display:flex;flex-direction:column}
-.perk-copy{flex:1;gap:10px;padding:18px}
-.perk-cost,.hub-line{justify-content:space-between}
-.perk-cost{margin-top:auto;padding-top:16px;border-top:1px dashed var(--day-line, #415451);font-size:13px}
-.perk-cost b,.perk-empty a,.perk-skin>span:last-child{color:var(--lime)}
-.perk-cost b{font-size:20px}
-.perk-copy progress{width:100%;accent-color:var(--lime);height:10px}
+.hub-admin fieldset,.hub-admin form,.car-form{display:grid;gap:18px;min-width:0}
+.hub-admin{container-type:inline-size}
+.hub-admin section,.hub-columns>*{min-width:0}
+.hub-line{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.hub-admin h2{font-size:21px;font-weight:770;letter-spacing:-.025em;line-height:1.2}
+.hub-admin p,.hub-line small{font-size:14px;color:var(--quiet);line-height:1.55}
+.hub-columns,.hub-pair{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:14px}
+.hub-admin label,.car-form label{display:grid;gap:6px;font-size:14px;font-weight:650;min-width:0}
+.hub-admin :is(input,select,textarea),.car-form :is(input,select){background:var(--surface);color:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;width:100%;min-width:0;min-height:46px;font-size:16px;font-weight:450}
+.hub-admin section{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;overflow-wrap:anywhere}
+.hub-line{justify-content:space-between}
 .perk-cover{--tone:#d4ee88;position:relative;height:164px;display:grid;place-items:center;overflow:hidden;background:repeating-linear-gradient(125deg,#fff2 0 2px,transparent 2px 18px),linear-gradient(113deg,var(--tone),color-mix(in srgb,var(--tone),black 35%));color:#13200e}
 .perk-cover.sky{--tone:#77dfff}.perk-cover.sun{--tone:#ffb359}.perk-cover.iris{--tone:#c0a1ff}
 .perk-cover>svg{transform:rotate(-13deg) translateY(-12px)}
 .perk-cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .perk-cover span{position:absolute;bottom:12px;left:12px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;background:#0b1719ee;color:white;border-radius:22px;padding:7px 12px}
 .perk-cover span svg{display:inline;margin-right:5px}
-.digital,#meus-vales,.hub-admin section,.perk-skin{display:grid;gap:12px;align-content:start}
-#meus-vales,.perk-empty,.hub-admin section,.perk-skin{padding:18px}
-.perk-skin{gap:7px;background:linear-gradient(130deg,#1d302d,#10191c)}
-.perk-skin .item-visual{width:100%;height:94px;border-radius:12px}
-.perk-skin .item-visual svg{width:42px;height:42px}
-.perk-skin b{font-size:19px}.perk-skin>span:last-child{font-size:14px;font-weight:700}
-.hub-line{padding:14px 0;border-top:1px solid var(--day-line, #344646)}
+.hub-admin section{display:grid;gap:12px;align-content:start}
+.hub-admin section{padding:18px}
+.hub-line{padding:14px 0;border-top:1px solid var(--line)}
 .hub-line small{display:block}.hub-columns{align-items:start}
 .hub-admin>p{position:sticky;bottom:14px;z-index:3}
 .hub-admin textarea{min-height:110px}
-.perk-modal,.car-dialog{max-height:90dvh;overflow-y:auto;overflow-wrap:anywhere}
-@container(max-width:820px){.perk-controls,.hub-columns{grid-template-columns:minmax(0,1fr)}.perk-controls button{padding:10px 11px;min-height:44px}}
+.car-dialog{max-height:90dvh;overflow-y:auto;overflow-wrap:anywhere}
+@container(max-width:820px){.hub-columns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){
- .perk,.perk-skin{animation:perk-in .32s ease-out;transition:transform .18s,border-color .18s}
- .perk:hover,.perk-skin:hover{transform:translateY(-3px);border-color:#84a347}
- .perk-modal .success-box{animation:perk-in .35s ease-out}
  @keyframes perk-in{from{opacity:0;transform:translateY(8px)}}
 }
 
-.garage-stage .car-launch{position:absolute;left:50%;transform:translateX(-50%);bottom:106px;max-width:min(80%,400px);background:#0d191cef;border:1px solid var(--day-line, #7a9385);z-index:4;overflow:hidden;white-space:nowrap}
+.garage-stage .car-launch{position:absolute;left:50%;transform:translateX(-50%);bottom:106px;max-width:min(80%,400px);background:#0d191cef;border:1px solid var(--line);z-index:4;overflow:hidden;white-space:nowrap}
 .car-controls,.car-paints{display:flex;gap:6px}
 .car-controls .btn{min-width:44px;min-height:44px;padding:8px}
 .car-paints{flex-wrap:wrap}
-.car-paints button{width:40px;height:40px;border-radius:50%;border:2px solid var(--day-line, #859594)}
+.car-paints button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line)}
 .car-paints button[aria-pressed=true]{outline:2px solid var(--lime);outline-offset:2px}
-@media(max-width:600px){.car-controls{display:grid;position:absolute;right:0;bottom:0}.garage-foot>div:first-child{max-width:78%}.garage-stage .car-launch{bottom:112px;max-width:65%}.perk-controls>div{gap:5px}.perk-controls button{font-size:12px;padding-inline:8px}}
-
-.hub-page .perk-skin{display:flex;padding:0;gap:0}
+@media(max-width:600px){.car-controls{display:grid;position:absolute;right:0;bottom:0}.garage-foot>div:first-child{max-width:78%}.garage-stage .car-launch{bottom:112px;max-width:65%}}
 .skin-scene{display:grid;place-items:center;position:relative;overflow:hidden;height:164px;background:repeating-radial-gradient(ellipse at 50% 50%,#fff2 0 1px,transparent 2px 16px),radial-gradient(ellipse at center,#a35419,#351e18)}
 .skin-cover{background:linear-gradient(130deg,#287291,#153747)}
 .skin-light{background:radial-gradient(ellipse at center,#8459b9,#231931)}
@@ -66,46 +41,3 @@
 .skin-cover .item-visual{width:156px;outline:1px solid var(--tint);box-shadow:6px 7px 0 #173747,7px 8px 0 var(--tint),12px 14px 0 #132b36,13px 15px 0 var(--tint)}
 .skin-light .item-visual{border-radius:50%;color:#fff;box-shadow:0 0 35px var(--tint),inset 0 0 12px var(--tint)}
 @media(min-width:761px){.garage-stage .car-launch{bottom:26px;max-width:34%}}
-@media(max-width:760px){.perk-controls>div{display:grid;grid-template-columns:1fr 1fr}.perk-controls button{font-size:13px}}
-
-
-.hub-page .perk-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
-.perk-controls>div{grid-column:1/-1}
-.perk-controls label{min-width:0}
-.perk-controls :is(input,select){width:100%;min-width:0;text-overflow:ellipsis}
-
-.perk-controls .perk-selector{grid-column:1/-1;min-width:0;display:grid;gap:12px}
-.perk-selector header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.perk-selector header h2{font-size:17px;letter-spacing:-.025em;font-weight:750}
-.perk-selector header button{display:flex;align-items:center;gap:3px;color:var(--lime);border:0;background:none;padding:8px 0;min-height:44px}
-.perk-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
-.perk-options button.perk-choice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:17px;text-align:left;border-radius:16px;background:var(--day-surface, #101b1e);color:var(--day-paper, #f0f6f5);border:1px solid var(--day-line, #34484b);width:100%}
-.perk-options button.perk-choice:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--lime);background:var(--day-raised, #1a2c24);color:white}
-.perk-choice>svg{width:18px;color:var(--day-quiet, #aec0be)}
-.perk-choice .network-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--day-raised, #243638);color:var(--lime);font-size:15px;font-weight:850}
-.perk-choice .network-mark[style]{color:#112121}
-.perk-choice b,.perk-choice small,.perk-choice em{display:block;line-height:1.35;overflow-wrap:anywhere}
-.perk-choice b{font-weight:750;font-size:15px}
-.perk-choice small{color:var(--day-quiet, #bac9c8);font-size:12px;font-weight:450;margin:4px 0 7px}
-.perk-choice em{font-size:12px;color:var(--lime);font-style:normal;font-weight:700}
-.perk-choice em.muted{color:var(--day-quiet, #a5b3b3)}
-.dark .station-browser{width:min(94vw,550px);max-height:88dvh;background:var(--day-surface, #0e171a);color:white;grid-template-rows:auto auto auto minmax(0,1fr);border-radius:20px}
-.station-browser .perk-options{overflow:auto;display:flex;flex-direction:column;min-height:0}
-.station-browser label{display:flex;align-items:center;gap:12px;background:var(--day-raised, #1a2729);padding:0 14px;border-radius:12px}
-.station-browser input{min-width:0;width:100%;min-height:46px;background:transparent;color:white}
-.station-browser label:focus-within{outline:2px solid var(--lime)}
-@media(max-width:600px){
- .perk-selector header h2{font-size:15px}
- .perk-selector header button{font-size:12px;flex-shrink:0}
- .perk-options button.perk-choice{padding:12px}
- .perk-controls>div[role=group]{display:flex;flex-wrap:wrap;gap:6px}
- .perk-controls>div[role=group]>button{flex-shrink:0}
-}
-
-.hub-page .perks-hero{padding:22px 26px}
-.hub-page .perks-hero h1{font-size:clamp(32px,4vw,44px);margin:4px 0}
-.hub-page .perks-hero>div{margin-top:12px}
-@container(min-width:820px){.hub-page .perks-hero{padding-right:360px}.hub-page .perks-hero>div{position:absolute;right:24px;top:50%;transform:translateY(-50%);margin:0}}
-@container(max-width:540px){.hub-page .perks-hero{padding:16px}.hub-page .perks-hero>div{font-size:12px}.hub-page .perks-hero :is(a,b){padding:9px}}
-
-.dark .station-browser label input:focus-visible{outline:none!important;box-shadow:none}

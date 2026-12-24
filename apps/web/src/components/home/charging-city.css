@@ -1,68 +1,57 @@
-.flashub-start {
-	position: relative;
-	isolation: isolate;
-	overflow: clip;
+.flashub-showcase .flashub-start {
+	padding: clamp(68px, 8vw, 128px) 0 0;
+	overflow: hidden;
+	gap: 24px;
+}
+.flashub-start h2 {
+	text-shadow: none;
 }
 .charging-city {
-	position: absolute;
-	inset: 0;
-	z-index: -1;
+	order: 5;
+	width: 100%;
 	pointer-events: none;
-	background: radial-gradient(ellipse at 50% 95%, #294c3b, transparent 74%);
-	mask-image: linear-gradient(transparent, #000 26%);
 }
 .charging-city > svg {
-	position: absolute;
-	bottom: 0;
-	left: 50%;
-	transform: translateX(-50%);
-	width: max(100%, 920px);
-	max-width: none;
-	mask-image: radial-gradient(ellipse 34% 39% at 50% 52%, transparent 30%, #0005 70%, black 100%);
+	display: block;
+	width: 100%;
+	height: auto;
+}
+@media (max-width: 800px) {
+	.charging-city {
+		width: 172%;
+		justify-self: center;
+	}
+	.city-stop {
+		transform: scale(1.65);
+	}
+}
+.flashub-start {
+	grid-template-columns: minmax(0, 1fr);
 }
 .city-current {
-	stroke-dasharray: 52 363;
-}
-.city-beacon {
-	filter: drop-shadow(0 0 12px #b8e46460);
-}
-@media (max-width: 700px) {
-	.charging-city > svg {
-		width: 800px;
-		mask-image: linear-gradient(transparent 32%, #0003 65%, #000 85%);
-	}
-	.flashub-showcase .flashub-start {
-		padding: 80px 12px 146px;
-	}
+	stroke-dasharray: 58 390;
+	stroke-linecap: round;
 }
 @media (prefers-reduced-motion: no-preference) {
 	.city-current {
-		animation: city-flow 4s linear infinite;
+		animation: city-flow 3s linear infinite;
 	}
 	.city-ping {
-		animation: city-pulse 3.2s ease-out infinite;
-	}
-	.city-beacon {
-		animation: city-float 3.8s ease-in-out infinite alternate;
+		animation: city-pulse 3s ease-out infinite;
 	}
 	@keyframes city-flow {
 		to {
-			stroke-dashoffset: -415;
+			stroke-dashoffset: -448;
 		}
 	}
 	@keyframes city-pulse {
 		from {
-			transform: scale(0.4);
+			transform: scale(0.8);
 			opacity: 1;
 		}
 		to {
-			transform: scale(1.6);
+			transform: scale(1.8);
 			opacity: 0;
-		}
-	}
-	@keyframes city-float {
-		to {
-			transform: translateY(-7px);
 		}
 	}
 }

@@ -115,10 +115,10 @@ await test('U01','login e navegação do motorista no Chrome móvel com oferta p
  assert(driverPage);
  await login(driverPage,'driver','/motorista');
  const nav=driverPage.locator('.driver-nav');
- await driverPage.getByRole('button',{name:'Ativar modo escuro'}).click();
+ await driverPage.evaluate(()=>localStorage.setItem('flashub.workspace-theme','light'));
  await driverPage.reload();
- await driverPage.getByRole('button',{name:'Ativar modo claro'}).click();
- await driverPage.locator('html[data-workspace="light"]').waitFor();
+ await driverPage.locator('html.dark').waitFor();
+ assert.equal(await driverPage.locator('.theme-switch').count(),0);
  for(const label of ['Mapa','Programas','Benefícios','Rankings','Perfil','Início','Benefícios']){
    const button=nav.getByRole('button',{name:label,exact:true});
    await button.click({timeout:8000});
@@ -244,7 +244,7 @@ await test('U02','operadora consulta vale da própria rede no desktop',async()=>
  const p=await browser.newPage({viewport:{width:1366,height:900}});
  try{
   await login(p,'operator','/app/dashboard');
-  await p.locator('html[data-workspace="light"]').waitFor();
+  await p.locator('html.dark').waitFor();
   await p.screenshot({path:join(evidence,'tema-operadora.png')});
   await page(p,'/app/fidelidade');
   await p.getByRole('button',{name:'Resgates',exact:true}).click();
@@ -304,6 +304,28 @@ await test('I09','gerência publica catálogo de garagem e motorista equipa um i
  const inventory=await action(driver,'garage_list');
  assert(inventory.items.find(x=>x.id===row.id).equipped);
 });
+await test('I09b','ambiente permanente, sem dupla cobrança ou perda de iluminação',async()=>{
+ const before=await action(driver,'garage_list');
+ assert.equal(before.items.filter(x=>x.kind==='texture'&&x.active).length,4);
+ assert.equal(before.items.filter(x=>x.kind==='gate'&&x.active).length,3);
+ const gate=await action(admin,'garage_save',{kind:'gate',design:'wood',color:'#ba9a78',name:'Portão QA',cost:1,active:true});
+ const pack=await action(admin,'garage_save',{kind:'texture',design:'gallery',color:'#efefef',name:'Ambiente QA',cost:1,active:true});
+ const data={item:pack.id,version:1,cost:1};
+ await action(driver,'garage_equip',data,400);
+ await action(driver,'garage_redeem',data);
+ await action(driver,'garage_redeem',data);
+ await action(driver,'garage_redeem',{item:gate.id,version:1,cost:1});
+ const after=await action(driver,'garage_list');
+ assert.equal(after.balance,before.balance-2);
+ assert(after.items.some(i=>i.id===gate.id&&i.equipped));
+ assert(after.items.some(i=>i.id===pack.id&&i.equipped&&i.owned));
+ assert(after.items.some(i=>i.kind==='light'&&i.equipped));
+ await action(driver,'garage_equip',{kind:'texture',item:''});
+ const reset=await action(driver,'garage_list');
+ assert(reset.items.some(i=>i.id===gate.id&&i.equipped));
+ assert(reset.items.some(i=>i.id===pack.id&&!i.equipped&&i.owned));
+ await action(driver,'garage_equip',data);
+});
 await test('I10','lote inválido reverte a primeira linha e preserva o histórico',async()=>{
  const id='rollback-'+marker;
  const good={external_id:id,driver_id:email('driver'),unit,occurred:new Date(Date.now()-6000).toISOString(),status:'confirmed',kwh:4,amount:5};
@@ -336,7 +358,7 @@ await test('I11','administração publica prêmio e motorista consulta a competi
  await driverPage.locator('.race-toggle').click();
  await driverPage.locator('.prize-places').waitFor();
  await driverPage.locator('.race-toggle').click();
- for(const mode of ['light','dark']){
+ { const mode='dark';
    await driverPage.locator('.rk-tab').first().click();
    await driverPage.waitForTimeout(600);
    await driverPage.screenshot({path:join(evidence,'rank-'+mode+'.png'),fullPage:true});
@@ -347,7 +369,7 @@ await test('I11','administração publica prêmio e motorista consulta a competi
    assert(await podiumScore.evaluate(el=>getComputedStyle(el).color===getComputedStyle(document.body).color));
    await driverPage.locator('.rk-podium').screenshot({path:join(evidence,'podium-'+mode+'.png')});
    assert(await driverPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   await driverPage.locator('.theme-switch').click();
+   assert.equal(await driverPage.locator('.theme-switch').count(),0);
  }
  await driverPage.setViewportSize({width:1440,height:960});
  await driverPage.getByRole('button',{name:'Evolução',exact:true}).click();
@@ -392,6 +414,33 @@ await test('I12','vale local do programa geral é visível e estornável pela ad
  const access=(await action(admin,'merchant_desk',{merchant})).staff.find(s=>s.email===email(cashier));
  await action(admin,'merchant_access',{merchant,id:access.id,active:false});
  await action(cashierToken,'merchant_lookup',{merchant,code:first},403);
+});
+await test('U11','Benefícios no celular: do eletroposto ao código, com uma só baixa',async()=>{
+ const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  p.setDefaultTimeout(12000);
+  const name='Oferta geral QA '+marker;
+  const balance=async()=>(await collection(driver,'wallets').list()).find(x=>x.program===general).balance;
+  const before=await balance();
+  const sent=[];
+  p.on('request',r=>{if(r.url().endsWith('/ev/action')&&/"redeem"/.test(r.postData()||''))sent.push(r.url());});
+  await login(p,'driver','/motorista');
+  await page(p,'/motorista?aba=beneficios&ponto='+station);
+  await p.locator('.bn-shop h3').getByText('Comércio QA '+marker,{exact:true}).waitFor();
+  await p.locator('.bn-row',{hasText:name}).click();
+  await p.locator('.bn-title').getByText(name,{exact:true}).waitFor();
+  assert.equal(await p.locator('.bn-ticket').count(),0,'o código só existe depois do resgate');
+  await p.locator('.bn-foot .btn-primary').dblclick();
+  const code=(await p.locator('.bn-ticket strong').innerText()).trim();
+  assert.equal(sent.length,1,'dois toques seguidos fazem um pedido só');
+  assert.equal(await balance(),before-1);
+  assert.equal((await collection(driver,'redemptions').list()).filter(x=>x.code===code).length,1);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.screenshot({path:join(evidence,'beneficios-codigo.png')});
+ }catch(error){
+  await p.screenshot({path:join(evidence,'U11-beneficios.png')});
+  throw error;
+ }finally{await p.close();}
 });
 await test('OPE01','segunda rede isolada, suspensão, retomada e convite da equipe',async()=>{
  await request('/ev/company-request',{body:{name:'Rede vizinha '+marker,operator_name:'Operador vizinho',email:email('outra-rede'),password:secret}});
@@ -544,7 +593,7 @@ await test('U03','login de administração e carregamento dos painéis',async()=
  const p=await browser.newPage({viewport:{width:1366,height:900}});
  try{
  await login(p,'admin','/admin');
- await p.locator('html[data-workspace="light"]').waitFor();
+ await p.locator('html.dark').waitFor();
  await p.screenshot({path:join(evidence,'tema-admin.png')});
  const nav=p.getByRole('navigation',{name:'Administração'});
  await nav.waitFor({timeout:8000});
@@ -572,8 +621,8 @@ await test('U10','histórico mantém a última recarga em destaque ao consultar 
  assert.equal(await bars.count(),12);
  assert.equal(await bars.last().getAttribute('aria-current'),'true');
  await summary.evaluate(el=>el.scrollIntoView({block:'center'}));
- for(const theme of ['light','dark']){
-  await driverPage.locator('html[data-workspace='+theme+']').waitFor({timeout:5000});
+ { const theme='dark';
+  await driverPage.locator('html.'+theme).waitFor({timeout:5000});
   await driverPage.waitForTimeout(500);
   await summary.screenshot({path:join(evidence,'recargas-'+theme+'.png')});
   const colors=()=>bars.locator('span').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundColor));
@@ -584,7 +633,7 @@ await test('U10','histórico mantém a última recarga em destaque ao consultar 
   assert.deepEqual(await colors(),initial);
   await bars.last().click();
   await summary.getByText('Última recarga').waitFor({timeout:3000});
-  await driverPage.locator('.theme-switch').click();
+  assert.equal(await driverPage.locator('.theme-switch').count(),0);
  }
 });
 await test('U09','cadastro, saída e novo login com provedor Google simulado',()=>testGoogleFlow({base,browser,request,root,email,collection}));

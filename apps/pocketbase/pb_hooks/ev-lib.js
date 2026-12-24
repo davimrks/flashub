@@ -216,7 +216,7 @@ module.exports = {
     if(action==='garage_save'){
       if(!isAdmin)throw new ForbiddenError('Somente a administração pode editar o catálogo.');
       const old=d.id?find('garage_items',d.id):null;
-      const designs={light:['solid'],badge:['bolt','shield','leaf','crown','star','flame','gem'],cover:['circuit','horizon','orbit','grid','wave']};
+      const designs={gate:['wood','stone','cement'],texture:['panels','factory','loft','gallery'],light:['solid'],badge:['bolt','shield','leaf','crown','star','flame','gem'],cover:['circuit','horizon','orbit','grid','wave']};
       const name=clean(d.name),color=clean(d.color).toLowerCase(),kind=clean(d.kind),design=clean(d.design);
       if(!name||name.length>60||!Array.isArray(designs[kind])||!designs[kind].includes(design)||!/^#[0-9a-f]{6}$/.test(color))fail('Confira o nome, a categoria e o visual.');
       if(color==='#c2ef32'&&['solid','bolt','circuit'].includes(design))fail('Este é o visual padrão. Escolha outra cor ou modelo.');
@@ -240,7 +240,7 @@ module.exports = {
       if(action!=='garage_list'){
         const item=items.find(i=>i.id===d.item);
         const kind=item?item.getString('kind'):d.kind;
-        if(!['badge','cover','light'].includes(kind)||(!item&&(d.item||action==='garage_redeem')))fail('Item indisponível.');
+        if(!['badge','cover','light','texture','gate'].includes(kind)||(!item&&(d.item||action==='garage_redeem')))fail('Item indisponível.');
         let ownership=item&&ownedRows.find(o=>o.getString('item')===item.id);
         if(item&&!ownership){
           if(action!=='garage_redeem'||!item.getBool('active'))fail('Este item não está disponível.');

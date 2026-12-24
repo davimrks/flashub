@@ -140,7 +140,7 @@ export function AdminStations({ stations, operators, priceHistory, onReload }: {
 									<td>
 										{s.station_operator ? (
 											<span className="flex items-center gap-2">
-												{(() => { const op = operators.find((o) => o.id === s.station_operator); return op?.logo ? <img src={fileUrl('station_operators', op.id, op.logo)} alt="" className="h-6 w-6 rounded border border-border bg-white object-contain p-0.5" /> : <span className="h-6 w-6 rounded" style={{ background: op?.color || '#8caa28' }} />; })()}
+												{(() => { const op = operators.find((o) => o.id === s.station_operator); return op?.logo ? <img src={fileUrl('station_operators', op.id, op.logo)} alt="" className="h-6 w-6 rounded border border-border bg-card object-contain p-0.5" /> : <span className="h-6 w-6 rounded" style={{ background: op?.color || '#8caa28' }} />; })()}
 												{opName(s.station_operator)}
 											</span>
 										) : <span className="text-muted-foreground">{s.operator_name || '—'}</span>}
@@ -158,11 +158,11 @@ export function AdminStations({ stations, operators, priceHistory, onReload }: {
 									</td>
 									<td>
 										<button className="btn-quiet !p-1.5" onClick={() => quickToggle(s, 'published')} title={s.published ? 'Publicado' : 'Oculto'}>
-											{s.published ? <Eye size={14} className="text-[#60830e]" /> : <EyeOff size={14} />}
+											{s.published ? <Eye size={14} className="text-primary" /> : <EyeOff size={14} />}
 										</button>
 									</td>
 									<td className="flex gap-0.5">
-										{s.deleted ? <button className="btn-quiet !p-1.5 !text-[#60830e]" onClick={() => restore(s)} title="Restaurar"><RotateCcw size={13} /></button> : <>
+										{s.deleted ? <button className="btn-quiet !p-1.5 !text-primary" onClick={() => restore(s)} title="Restaurar"><RotateCcw size={13} /></button> : <>
 											<button className="btn-quiet !p-1.5" onClick={() => startEdit(s)} title="Editar"><Pencil size={13} /></button>
 											<button className="btn-quiet !p-1.5" onClick={() => setHistoryOf(s)} title="Histórico de preços"><History size={13} /></button>
 											<button className="btn-quiet !p-1.5" onClick={() => duplicate(s)} title="Duplicar"><Copy size={13} /></button>
@@ -181,7 +181,7 @@ export function AdminStations({ stations, operators, priceHistory, onReload }: {
 			<StationForm key={editing?.id || 'new'} open={open} onOpenChange={setOpen} editing={editing} operators={operators} onSaved={onReload} />
 
 			<Dialog open={!!confirmDel} onOpenChange={(v) => !v && setConfirmDel(null)}>
-				<DialogContent className="max-w-sm rounded-xl bg-white p-6">
+				<DialogContent className="max-w-sm rounded-xl bg-card p-6">
 					<DialogHeader><DialogTitle>Excluir eletroposto?</DialogTitle>
 						<DialogDescription className="text-xs"><strong>{confirmDel?.name}</strong> será ocultado do mapa (exclusão lógica). O registro é preservado para histórico e pode ser restaurado.</DialogDescription>
 					</DialogHeader>
@@ -193,7 +193,7 @@ export function AdminStations({ stations, operators, priceHistory, onReload }: {
 			</Dialog>
 
 			<Dialog open={!!historyOf} onOpenChange={(v) => !v && setHistoryOf(null)}>
-				<DialogContent className="max-h-[80dvh] max-w-lg overflow-y-auto rounded-xl bg-white p-6">
+				<DialogContent className="max-h-[80dvh] max-w-lg overflow-y-auto rounded-xl bg-card p-6">
 					<DialogHeader><DialogTitle>Histórico de preços</DialogTitle>
 						<DialogDescription className="text-xs">{historyOf?.name}</DialogDescription>
 					</DialogHeader>
@@ -305,7 +305,7 @@ function StationForm({ open, onOpenChange, editing, operators, onSaved }: { open
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="max-h-[92dvh] max-w-[760px] overflow-y-auto rounded-xl border-border bg-white p-6">
+			<DialogContent className="max-h-[92dvh] max-w-[760px] overflow-y-auto rounded-xl border-border bg-card p-6">
 				<DialogHeader>
 					<DialogTitle className="text-xl font-extrabold tracking-tight">{editing ? 'Editar eletroposto' : 'Cadastrar eletroposto'}</DialogTitle>
 					<DialogDescription className="text-xs">Preencha as informações e defina a localização no mapa. Confira a opção de publicação antes de salvar.</DialogDescription>

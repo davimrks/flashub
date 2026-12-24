@@ -1,0 +1,840 @@
+/* The model stays put while the story scrolls over it. */
+.city,
+.driver {
+	--ink: #12201d;
+	/* From the text frame to the edge of the screen. */
+	--edge: calc((min(1232px, 88vw) - 100vw) / 2);
+	--day: #e8edda;
+	--sheet: #fffef8;
+	--violet: #6f4cc4;
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
+	position: relative;
+	background: var(--day);
+	color: var(--ink);
+}
+.city-stage {
+	--day: 0;
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	height: 100svh;
+	overflow: clip;
+	background: #e8edda;
+}
+/* The lime of the opening gives way to daylight. */
+.city-stage::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(ellipse at 76% 32%, #eefbbd, transparent 46%), var(--lime-ink);
+	opacity: calc(1 - var(--day));
+}
+.city-stage > canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	touch-action: pan-y;
+	cursor: grab;
+}
+.city-stage > canvas:active {
+	cursor: grabbing;
+}
+.city-wash {
+	position: absolute;
+	inset: 0;
+	background: #e8edda;
+	opacity: 0;
+	pointer-events: none;
+}
+.city:not([data-mode='live']) .city-stage > canvas,
+.city:not([data-mode='live']) .city-tag {
+	visibility: hidden;
+}
+.city-tag {
+	position: absolute;
+	top: 0;
+	left: 0;
+	opacity: 0;
+	font-size: 15px;
+	pointer-events: none;
+}
+.city-tag span {
+	position: absolute;
+	translate: 22px -50%;
+	padding: 6px 12px;
+	background: var(--ink);
+	color: var(--sheet);
+	white-space: nowrap;
+}
+.city-tag b {
+	color: var(--lime-ink);
+}
+
+.city-story {
+	margin-top: -100vh;
+	margin-top: -100svh;
+	position: relative;
+	z-index: 1;
+	pointer-events: none;
+}
+.city-story :is(a, button, input, label, .city-note) {
+	pointer-events: auto;
+}
+.city .charge-film {
+	background: none;
+	overflow: visible;
+	grid-template-rows: 1fr;
+}
+.city[data-mode='live'] .energy-object > svg {
+	visibility: hidden;
+}
+
+/* ---------- Scenes ---------- */
+.city:not([data-mode='flat']) .city-act {
+	height: 175vh;
+}
+.city:not([data-mode='flat']) .city-arrival {
+	height: 135vh;
+}
+.city:not([data-mode='flat']) .city-tear {
+	height: 205vh;
+}
+.city-copy {
+	width: var(--frame);
+	margin-inline: auto;
+	display: grid;
+	min-height: 100vh;
+	min-height: 100svh;
+	gap: 24px 5%;
+	padding-block: 56px;
+}
+.city:not([data-mode='flat']) .city-copy {
+	position: sticky;
+	top: 0;
+	opacity: var(--seen, 1);
+}
+.city-words {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 18px;
+}
+.flashub-showcase .city h2 {
+	font-size: clamp(42px, 5vw, 84px);
+	line-height: 0.98;
+	letter-spacing: -0.05em;
+	text-wrap: balance;
+}
+.flashub-showcase .city h2 em {
+	color: inherit;
+	letter-spacing: -0.045em;
+}
+.city-words > p {
+	max-width: 38ch;
+	font-size: clamp(16px, 1.25vw, 19px);
+	line-height: 1.5;
+}
+.city :is(.city-words, .city-panel) > small {
+	max-width: 40ch;
+	font-size: 14px;
+	line-height: 1.4;
+	color: #41534a;
+}
+
+.city-arrival .city-copy {
+	grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+	align-items: center;
+}
+.city-arrival [data-window] {
+	align-self: stretch;
+	margin-right: var(--edge);
+}
+.city-station .city-copy {
+	grid-template: auto 1fr / minmax(0, 0.56fr) minmax(0, 1fr);
+	grid-template-areas: 'words window' 'panel window';
+}
+.city-station .city-panel {
+	align-self: end;
+}
+.city-station [data-window],
+.city-paper [data-window],
+.city-tear :is([data-window], [data-slot]) {
+	grid-area: window;
+	min-height: 0;
+}
+.city-station [data-window] {
+	margin-right: var(--edge);
+}
+.city-words {
+	grid-area: words;
+}
+.city-panel {
+	grid-area: panel;
+}
+.city-arrival .city-words {
+	grid-area: auto;
+}
+.city-paper .city-copy {
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.56fr);
+	grid-template-areas: 'words window panel';
+	align-items: center;
+	padding-block: 36px;
+}
+.city-paper [data-window] {
+	align-self: stretch;
+}
+.city-tear .city-copy {
+	grid-template: auto minmax(0, 1fr) auto / minmax(0, 0.66fr) minmax(0, 0.9fr) minmax(0, 0.7fr);
+	grid-template-areas: 'words window place' '. window place' 'panel window place';
+}
+.city-tear [data-slot] {
+	margin-block: 24vh 16vh;
+}
+/* The café waits further along the street, half hidden behind the voucher. */
+.city-tear [data-window] {
+	grid-area: place;
+	margin: 0 var(--edge) 0 -52%;
+}
+.flashub-showcase .city .city-paper h2 {
+	font-size: clamp(40px, 4.2vw, 72px);
+}
+
+/* ---------- Controls ---------- */
+.city-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	min-height: 44px;
+	font-size: 16px;
+	font-weight: 650;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 6px;
+}
+.city-turn {
+	text-decoration: none;
+}
+.city-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 52px;
+	padding: 0 24px;
+	border-radius: 6px;
+	background: var(--ink, #12201d);
+	color: var(--lime-ink);
+	font-size: 16px;
+	font-weight: 700;
+	transition:
+		background-color 160ms ease,
+		transform 160ms var(--ease-out);
+}
+.city-button:active {
+	transform: scale(0.97);
+}
+.city-panel {
+	display: grid;
+	justify-items: start;
+	gap: 14px;
+	max-width: 400px;
+}
+.city-dial {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	width: 100%;
+	font-weight: 650;
+}
+.city-dial strong {
+	font-size: 34px;
+	font-weight: 760;
+	line-height: 1;
+	letter-spacing: -0.04em;
+	font-variant-numeric: tabular-nums;
+}
+.city-dial strong small {
+	font-size: 17px;
+	letter-spacing: 0;
+}
+.city-dial input {
+	grid-column: 1/-1;
+	width: 100%;
+	height: 44px;
+	accent-color: var(--ink);
+	cursor: ew-resize;
+}
+.city-rates {
+	width: 100%;
+}
+.city-rates div {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	padding: 9px 0;
+	border-top: 1px solid #12201d33;
+}
+.city-rates dt {
+	font-weight: 650;
+	line-height: 1.3;
+}
+.city-rates dt span {
+	display: block;
+	font-size: 14px;
+	font-weight: 450;
+	color: #41534a;
+}
+.city-rates dd {
+	white-space: nowrap;
+	font-size: 28px;
+	font-weight: 760;
+	letter-spacing: -0.04em;
+	font-variant-numeric: tabular-nums;
+}
+.city-rates [data-network] dd {
+	color: var(--violet);
+}
+.city-wallets legend {
+	font-size: 15px;
+	margin-bottom: 8px;
+}
+.city-wallets label {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	min-height: 50px;
+	font-size: 18px;
+	font-weight: 650;
+	cursor: pointer;
+}
+.city-wallets label + label {
+	border-top: 1px solid #12201d33;
+}
+/* A paper swatch of each side of the receipt. */
+.city-wallets input {
+	appearance: none;
+	flex: none;
+	width: 24px;
+	height: 32px;
+	background: linear-gradient(var(--tint) 0 0) 50% 100% / 100% 10px no-repeat var(--sheet);
+	box-shadow: 0 1px 4px #12201d3d;
+	transition: transform 220ms var(--ease-out);
+}
+.city-wallets [data-side='general'] {
+	--tint: #a9ca44;
+}
+.city-wallets [data-side='network'] {
+	--tint: #8f6ae6;
+}
+.city-wallets input:checked {
+	transform: rotate(-9deg) scale(1.18);
+	outline: 2px solid var(--ink);
+}
+.city-wallets label:has(:focus-visible) {
+	outline: 3px solid currentColor;
+	outline-offset: 2px;
+}
+.city-panel > [role='status']:not(.sr-only) {
+	min-height: 3em;
+	text-wrap: balance;
+	font-size: 17px;
+	line-height: 1.5;
+}
+
+.flashub-showcase :is(.city, .driver) :focus-visible {
+	outline: 3px solid var(--ink) !important;
+	outline-offset: 3px;
+}
+.flashub-showcase .city .city-wallets input:focus-visible {
+	outline-width: 2px;
+	outline-offset: 0;
+}
+
+/* The rules open as one more slip of paper. */
+.city-note {
+	position: fixed;
+	inset: auto auto 40px max(24px, 6vw);
+	width: min(420px, calc(100vw - 40px));
+	max-height: calc(100vh - 80px);
+	margin: 0;
+	padding: 28px;
+	border: 0;
+	overflow: auto;
+	background: #fffef8;
+	color: #12201d;
+	box-shadow:
+		0 2px 6px #12201d1f,
+		0 30px 60px -20px #12201d66;
+	font-size: 16px;
+	line-height: 1.5;
+}
+.city-note h3 {
+	font-size: 24px;
+	font-weight: 750;
+	letter-spacing: -0.03em;
+	line-height: 1.15;
+}
+.city-note p {
+	margin: 14px 0;
+	padding-top: 14px;
+	border-top: 1px dashed #12201d59;
+}
+
+/* ---------- Paper ---------- */
+.city-receipt,
+.city-voucher {
+	width: 440px;
+	color: var(--ink);
+	font-family: var(--mono);
+	font-size: 19px;
+	line-height: 1.35;
+}
+.city-stage > :is(.city-receipt, .city-voucher) {
+	position: absolute;
+	top: 0;
+	left: 0;
+	visibility: hidden;
+	transform-origin: 0 0;
+	will-change: transform;
+}
+.city-stage > .city-receipt {
+	/* When words sit above, the paper fades out behind them. */
+	mask: linear-gradient(#0000 var(--cut, 0px), #000 calc(var(--cut, 0px) * 1.0001 + min(var(--cut, 0px), 60px))) no-clip;
+	pointer-events: none;
+}
+.city-receipt-feed {
+	perspective: 1800px;
+}
+/* The slot of the totem hides what has not been printed yet. */
+.city-stage .city-receipt-turn {
+	translate: 0 var(--feed, 0);
+}
+.city-receipt-turn {
+	display: grid;
+	transform-style: preserve-3d;
+	transition: transform 620ms var(--ease-in-out);
+}
+[data-wallet='network'] .city-receipt-turn {
+	transform: rotateY(180deg);
+}
+.city-sheet {
+	grid-area: 1/1;
+	display: flex;
+	flex-direction: column;
+	padding: 30px 34px 26px;
+	background: linear-gradient(#fffef8, #fbf9ee);
+	box-shadow: 0 calc(var(--lift, 1) * 22px) calc(4px + var(--lift, 1) * 40px) calc(var(--lift, 1) * -14px) #12201d70;
+	backface-visibility: hidden;
+}
+.city-sheet[data-side='network'] {
+	background: linear-gradient(#f1ebfd, #e9e0fb);
+	transform: rotateY(180deg);
+}
+.city-sheet-head {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.city-sheet-head svg {
+	width: 44px;
+	height: 50px;
+}
+.city-sheet-kwh {
+	margin: 20px 0 14px;
+	font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
+	font-size: 112px;
+	font-weight: 760;
+	line-height: 0.84;
+	letter-spacing: -0.07em;
+	font-variant-numeric: tabular-nums;
+}
+.city-sheet-kwh span {
+	font-size: 34px;
+	letter-spacing: -0.04em;
+}
+.city-sheet-bars {
+	width: 100%;
+	height: 64px;
+}
+.city-sheet-name {
+	margin: 20px -34px 10px;
+	padding: 9px 34px;
+	background: #d4ee88;
+	font-weight: 700;
+}
+[data-side='network'] .city-sheet-name {
+	background: #7a55cf;
+	color: #fff;
+}
+.city-sheet dl div {
+	display: flex;
+	justify-content: space-between;
+	padding: 6px 0;
+	border-bottom: 1px dashed #12201d59;
+}
+.city-sheet-total {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-top: auto;
+	padding-top: 14px;
+	font-weight: 700;
+}
+.city-sheet-total b {
+	font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
+	font-size: 46px;
+	font-weight: 760;
+	line-height: 1;
+	letter-spacing: -0.05em;
+}
+.city-voucher {
+	filter: drop-shadow(0 16px 18px #12201d3d);
+	cursor: grab;
+	touch-action: pan-y;
+	user-select: none;
+}
+.city-voucher:active {
+	cursor: grabbing;
+}
+.city-voucher[data-torn] {
+	cursor: default;
+}
+/* Half circles on top are the perforation, still open to the receipt above. */
+.city-stub {
+	padding: 34px 34px 30px;
+	background: linear-gradient(#ddf39c, #d4ee88);
+	mask: radial-gradient(circle 5px at 50% 0, #0000 96%, #000) 0 0 / 14.666px 100%;
+}
+.city-stub-what {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
+	font-size: 38px;
+	font-weight: 760;
+	line-height: 1;
+	letter-spacing: -0.045em;
+}
+.city-stub-what span {
+	font-size: 19px;
+	letter-spacing: -0.01em;
+}
+.city-stub-code {
+	margin: 24px 0 20px;
+	padding: 14px 0;
+	border-block: 1px dashed #12201d80;
+	font-size: 47px;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	white-space: nowrap;
+}
+.city-stub-where {
+	display: flex;
+	justify-content: space-between;
+}
+.city-stub-where span:last-child {
+	text-align: right;
+}
+
+/* ---------- Illustrated version ---------- */
+.city[data-mode='flat'] .city-stage {
+	background: var(--day);
+}
+.city[data-mode='flat'] .city-act {
+	background: #e8edda;
+}
+.city-pins {
+	position: relative;
+	width: min(100%, 82vh);
+	margin-inline: auto;
+}
+.city-pins > img {
+	width: 100%;
+}
+.city-pins > svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke-linecap: round;
+}
+.city[data-mode='flat'] .city-tear [data-slot] {
+	z-index: 1;
+}
+.city [data-window] > img {
+	width: 100%;
+	height: 100%;
+	max-height: 82vh;
+	object-fit: contain;
+}
+.city [data-slot] > :is(.city-receipt, .city-voucher) {
+	width: min(100%, 440px);
+	margin-inline: auto;
+}
+.city[data-mode='flat'] .city-voucher {
+	transition: transform 420ms var(--ease-out);
+}
+.city[data-mode='flat'] .city-voucher[data-torn] {
+	transform: translateY(18px) rotate(-2.4deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.city-button:hover {
+		background: #254831;
+	}
+	.city-more:hover {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+}
+
+/* ---------- Portrait: model on top or in the middle, controls by the thumb ---------- */
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+	.city-copy,
+	.city-arrival .city-copy,
+	.city-station .city-copy,
+	.city-paper .city-copy,
+	.city-tear .city-copy {
+		grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+		grid-template-areas: 'words' 'window' 'panel';
+		align-items: start;
+		gap: 10px;
+		padding-block: 28px 18px;
+	}
+	.city {
+		--edge: -4vw;
+	}
+	.city-arrival [data-window] {
+		grid-area: window;
+		margin: 0 var(--edge);
+	}
+	.city-station [data-window],
+	.city-tear :is([data-window], [data-slot]) {
+		grid-area: window;
+		align-self: stretch;
+		margin: 0;
+	}
+	.city-tear [data-slot] {
+		width: min(100%, 460px);
+		justify-self: center;
+		margin-top: 110px;
+	}
+	.flashub-showcase .city h2,
+	.flashub-showcase .city .city-paper h2 {
+		font-size: clamp(36px, 10.4vw, 64px);
+	}
+	.city-words {
+		gap: 8px;
+	}
+	.city-words > p {
+		font-size: 16px;
+		line-height: 1.42;
+	}
+	.city-panel {
+		width: 100%;
+		max-width: none;
+		gap: 8px;
+	}
+	.city-panel .city-button {
+		width: 100%;
+	}
+	.city-rates div {
+		padding: 5px 0;
+	}
+	.city-rates dt {
+		font-size: 15px;
+	}
+	.city-rates dt span {
+		font-size: 13px;
+	}
+	.city-rates dd {
+		font-size: 24px;
+	}
+	.city-dial strong {
+		font-size: 28px;
+	}
+	.city-wallets {
+		width: 100%;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0 18px;
+	}
+	.city-wallets legend {
+		margin-bottom: 0;
+	}
+	.city-wallets label {
+		gap: 14px;
+		font-size: 15px;
+		white-space: nowrap;
+	}
+	.city-tear [data-window] > img {
+		display: none;
+	}
+	.city-wallets label + label {
+		border: 0;
+	}
+	.city-panel > [role='status']:not(.sr-only) {
+		font-size: 16px;
+		min-height: 0;
+	}
+	.city-tear .city-panel {
+		grid-row: 3;
+	}
+	/* Printed on a narrower roll, so the words keep a readable size. */
+	.city-receipt,
+	.city-voucher {
+		width: 300px;
+		font-size: 14px;
+	}
+	.city-sheet {
+		padding: 18px 20px 16px;
+	}
+	.city-sheet-head svg {
+		width: 30px;
+		height: 34px;
+	}
+	.city-sheet-kwh {
+		margin: 12px 0 10px;
+		font-size: 72px;
+	}
+	.city-sheet-kwh span {
+		font-size: 24px;
+	}
+	.city-sheet-bars {
+		height: 38px;
+	}
+	.city-sheet-name {
+		margin: 12px -20px 4px;
+		padding: 6px 20px;
+	}
+	.city-sheet dl div {
+		padding: 3px 0;
+	}
+	.city-sheet-total {
+		padding-top: 8px;
+	}
+	.city-sheet-total b {
+		font-size: 34px;
+	}
+	.city-stub {
+		padding: 24px 22px 20px;
+		mask-size: 12px 100%;
+	}
+	.city-stub-what {
+		font-size: 27px;
+	}
+	.city-stub-what span {
+		font-size: 14px;
+	}
+	.city-stub-code {
+		margin: 14px 0 12px;
+		padding: 11px 0;
+		font-size: 33px;
+	}
+	.city-note {
+		inset: auto 0 0;
+		width: 100%;
+		max-height: 80vh;
+		padding-bottom: calc(28px + env(safe-area-inset-bottom));
+	}
+	.city-note .city-button {
+		width: 100%;
+	}
+}
+
+/* ---------- Short and wide: phone on its side ---------- */
+@media (max-height: 560px) and (min-aspect-ratio: 9/10) {
+	.city-copy,
+	.city-station .city-copy,
+	.city-paper .city-copy,
+	.city-tear .city-copy {
+		gap: 6px 4%;
+		padding-block: 14px;
+	}
+	.city-station .city-copy,
+	.city-paper .city-copy,
+	.city-tear .city-copy {
+		grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.05fr);
+		grid-template-areas: 'words window' 'panel window';
+		align-items: start;
+	}
+	.city-copy > :is([data-window], [data-slot]) {
+		align-self: stretch;
+	}
+	.city-tear :is([data-window], [data-slot]) {
+		grid-area: window;
+		margin: 0;
+	}
+	.city-tear [data-slot] {
+		margin-block: 24vh 10vh;
+	}
+	.flashub-showcase .city h2,
+	.flashub-showcase .city .city-paper h2 {
+		font-size: 30px;
+	}
+	.city-words {
+		gap: 4px;
+	}
+	.city-words > p,
+	.city-panel > [role='status']:not(.sr-only) {
+		font-size: 14px;
+		line-height: 1.35;
+	}
+	.city-panel {
+		gap: 4px;
+		max-width: none;
+	}
+	.city-rates {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+	}
+	.city-rates div {
+		padding: 3px 0;
+	}
+	.city-rates dt {
+		font-size: 13px;
+	}
+	.city-rates dd {
+		font-size: 20px;
+	}
+	.city-dial input {
+		height: 32px;
+	}
+	.city-button {
+		min-height: 44px;
+	}
+	.city-wallets {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0 16px;
+	}
+	.city-wallets label {
+		font-size: 15px;
+	}
+	.city-wallets label + label {
+		border: 0;
+	}
+}
+
+/* No travelling camera: each scene is already in place and fades in. */
+@media (prefers-reduced-motion: reduce) {
+	.city[data-mode='live'] .energy-object > svg {
+		visibility: visible;
+	}
+	.city:not([data-mode='flat']) .city-act {
+		height: 130vh;
+	}
+	.city-receipt-turn {
+		transition: none;
+	}
+	.city-button,
+	.city-wallets input {
+		transition: none;
+	}
+}

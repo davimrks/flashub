@@ -1,0 +1,93 @@
+/*
+ * Flashub is dark green. Never white, cream or grey.
+ * `--lime` is the accent and `--ink` is what goes on top of it.
+ * `--leaf` and `--deep` are the brand pair.
+ */
+html {
+	--leaf: #d4ee88;
+	--deep: #12201d;
+}
+html.dark {
+	color-scheme: dark;
+	--night: #0c1815;
+	--surface: #12201d;
+	--raised: #20362f;
+	--field: #0d1a17;
+	--glass: #12201df5;
+	--line: #395348;
+	--edge: #5d7d6e;
+	--paper: #f3f9e7;
+	--quiet: #bccbc1;
+	--lime: #d4ee88;
+	--lime-strong: #e0f6a5;
+	--ink: #12201d;
+	--good: #8debc5;
+	--good-bg: #12372d;
+	--warn: #ffc469;
+	--warn-bg: #392b14;
+	--bad: #ffb1ad;
+	--bad-bg: #3c2024;
+	--info: #8fc0ec;
+	--plate: #eff7d8;
+	--shade: #0008;
+	--background: 164 33% 7%;
+	--foreground: 80 60% 94%;
+	--card: 167 28% 10%;
+	--card-foreground: 80 60% 94%;
+	--popover: 161 26% 17%;
+	--popover-foreground: 80 60% 94%;
+	--primary: 75 75% 73%;
+	--primary-foreground: 167 28% 10%;
+	--secondary: 161 26% 17%;
+	--secondary-foreground: 80 60% 94%;
+	--muted: 161 26% 17%;
+	--muted-foreground: 140 13% 77%;
+	--accent: 161 26% 17%;
+	--accent-foreground: 75 75% 73%;
+	--input: 152 15% 43%;
+	--border: 155 19% 27%;
+	--ring: 75 75% 73%;
+	--destructive: 3 100% 84%;
+	--destructive-foreground: 167 28% 10%;
+}
+html.dark body {
+	background: var(--night);
+	color: var(--paper);
+}
+.dark .brand {
+	color: var(--paper) !important;
+}
+.dark .brand-mark {
+	background: var(--lime);
+	color: var(--ink);
+}
+
+/* The public page keeps its own colours: what changes in the software must not reach it. */
+.dark .flashub-showcase {
+	--quiet: #adbdb9;
+	--ink: #101608;
+	--border: 194 16% 21%;
+}
+.dark .flashub-showcase .landing-footer .brand {
+	color: #fff !important;
+}
+
+/* The general wallet is the one object that carries the brand pair at full strength. */
+html .reward-surface[data-general='true'],
+html .program-card[data-general='true'] {
+	background: linear-gradient(118deg, #e5f7ab, #d4ee88 65%, #b9d96c);
+	color: #12201d;
+}
+@media (max-width: 450px) {
+	.driver-shell > header .brand {
+		gap: 5px;
+		font-size: 17px;
+	}
+	.driver-shell > header .brand-mark {
+		width: 27px;
+		height: 29px;
+	}
+	.driver-shell > header > div {
+		gap: 1px;
+	}
+}

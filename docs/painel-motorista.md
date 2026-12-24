@@ -39,3 +39,15 @@ O pódio usa as mesmas cores da classificação. Os degraus exibem a colocação
 O cadastro de motorista oferece modelo e cor de forma opcional. A mesma operação grava a conta e o veículo escolhido. Sem veículo, a navegação continua disponível e o aviso leva ao editor da Garagem. O servidor bloqueia adesão a programas, ingresso em campanhas, resgate de benefícios e resgate de itens da Garagem. Depois de salvar um carro, continuam valendo as demais regras da ação, incluindo verificação de e-mail onde exigida. O PocketBase foi testado em uma base temporária com cadastro com carro, cadastro sem carro, modelo inválido e bloqueios antes e depois do registro. [Hooks do PocketBase](https://pocketbase.io/docs/js-event-hooks/)
 
 A identidade voltou ao raio original com o fundo verde-lima, conforme a preferência do projeto. A mesma identidade é usada no cabeçalho, na placa da Garagem, na aba do navegador e na tela inicial. O painel de entrada usa uma versão ampliada do raio com iluminação reativa.
+
+## Benefícios
+
+A aba tem quatro entradas. **Para você** mostra o que cabe no saldo, quanto falta para o próximo benefício e os eletropostos com ofertas na região. **Comércios** abre o mapa. **Operadoras** e **Flashub** reúnem o que não depende de um lugar.
+
+No mapa, cada comércio aparece com o nome e um ícone do ramo. Ao tocar, a tela aproxima o eletroposto e lista as lojas e ofertas dali. O cadastro do comércio não tem posição nem logo próprias. Por isso o marcador usa a posição do eletroposto ao qual a loja está vinculada, e o ícone é escolhido pelo nome da loja.
+
+O código é criado pelo servidor na confirmação do resgate e não aparece antes dela. Dois toques seguidos geram um único pedido. **Meus códigos** guarda os vales prontos e os usados.
+
+O aplicativo usa somente o tema verde-escuro. Não há botão de tema.
+
+O Chrome foi testado de 360 a 1920 px, com toque simulado nas larguras de celular. Foram conferidos o caminho do mapa ao código, saldo insuficiente, oferta esgotada, e-mail não confirmado, conta sem carro, mapa indisponível, busca vazia e eletroposto sem loja. Os resgates foram feitos em uma base temporária. Não foi utilizado celular físico.

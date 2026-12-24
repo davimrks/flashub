@@ -91,7 +91,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 									<td>
 										<div className="flex items-center gap-3">
 											{op.logo ? (
-												<img src={fileUrl('station_operators', op.id, op.logo)} alt={op.name} className="h-9 w-9 rounded-lg border border-border bg-white object-contain p-0.5" />
+												<img src={fileUrl('station_operators', op.id, op.logo)} alt={op.name} className="h-9 w-9 rounded-lg border border-border bg-card object-contain p-0.5" />
 											) : (
 												<span className="flex h-9 w-9 items-center justify-center rounded-lg text-sm font-extrabold text-white" style={{ background: op.color || '#8caa28' }}>{op.name.charAt(0).toUpperCase()}</span>
 											)}
@@ -103,7 +103,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 									</td>
 									<td><span className="inline-block h-5 w-5 rounded-full border border-border" style={{ background: op.color || '#8caa28' }} /></td>
 									<td className="text-[11px]">
-										{op.website && <a href={op.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#60830e]"><ExternalLink size={11} /> Site</a>}
+										{op.website && <a href={op.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-primary"><ExternalLink size={11} /> Site</a>}
 										{op.phone && <span className="text-muted-foreground">{op.phone}</span>}
 										{!op.website && !op.phone && <span className="text-muted-foreground">—</span>}
 									</td>
@@ -127,7 +127,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 			</p>
 
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent className="max-h-[90dvh] max-w-[560px] overflow-y-auto rounded-xl border-border bg-white p-6">
+				<DialogContent className="max-h-[90dvh] max-w-[560px] overflow-y-auto rounded-xl border-border bg-card p-6">
 					<DialogHeader>
 						<DialogTitle className="text-xl font-extrabold tracking-tight">{editing ? 'Editar operadora' : 'Cadastrar operadora'}</DialogTitle>
 						<DialogDescription className="text-xs">A logomarca será exibida nos marcadores do mapa. Use PNG, WebP ou SVG com fundo transparente quando possível.</DialogDescription>
@@ -172,7 +172,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 			</Dialog>
 
 			<Dialog open={!!confirmDel} onOpenChange={(v) => !v && setConfirmDel(null)}>
-				<DialogContent className="max-w-sm rounded-xl bg-white p-6">
+				<DialogContent className="max-w-sm rounded-xl bg-card p-6">
 					<DialogHeader>
 						<DialogTitle>Excluir operadora?</DialogTitle>
 						<DialogDescription className="text-xs">A operadora <strong>{confirmDel?.name}</strong> será removida. Os eletropostos vinculados permanecem, mas passam a exibir o marcador padrão.</DialogDescription>

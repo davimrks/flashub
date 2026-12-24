@@ -1,0 +1,1170 @@
+/* One screen of the app, in the daylight of the city. Colours and papers come from city.css. */
+.driver {
+	--muted: #41534a;
+	background: var(--day);
+	color: var(--ink);
+	padding-block: clamp(56px, 7vw, 104px) clamp(64px, 8vw, 120px);
+}
+.driver-frame {
+	width: var(--frame);
+	margin-inline: auto;
+}
+.flashub-showcase .driver em {
+	color: inherit;
+}
+.driver-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: 16px 48px;
+	margin-bottom: clamp(24px, 3vw, 44px);
+}
+.flashub-showcase .driver h2 {
+	font-size: clamp(42px, 5.6vw, 92px);
+	letter-spacing: -0.05em;
+}
+.driver-head p {
+	max-width: 34ch;
+	font-size: clamp(16px, 1.25vw, 19px);
+	line-height: 1.5;
+}
+.driver-note {
+	display: block;
+	margin-top: 14px;
+	font-size: 14px;
+	color: var(--muted);
+}
+
+/* ---------- The screen ---------- */
+.driver-screen {
+	--ground: #f5f8ea;
+	--on: var(--ink);
+}
+.driver-screen[data-subject='minhas-recargas'] {
+	--ground: #d9e5bf;
+}
+.driver-screen[data-subject='mapa'] {
+	--ground: #8b9b8c;
+}
+.driver-screen[data-subject='ofertas'] {
+	--ground: #e3f1b8;
+}
+.driver-screen[data-subject='garagem'] {
+	--ground: #cad9b2;
+}
+.driver-screen[data-subject='conquistas'] {
+	--ground: #173029;
+	--on: #f2f5e9;
+}
+.driver-screen[data-subject='rankings'] {
+	--ground: #d5e6dc;
+}
+/* Dividers of a file: the open one is the same sheet as the screen. */
+.driver-tabs {
+	display: flex;
+	overflow-x: auto;
+	scrollbar-width: none;
+	overscroll-behavior-x: contain;
+}
+.driver-tabs button {
+	flex: 1 0 auto;
+	min-height: 54px;
+	padding: 0 20px;
+	border-radius: 6px 6px 0 0;
+	font-size: 17px;
+	font-weight: 650;
+	color: var(--muted);
+	white-space: nowrap;
+	user-select: none;
+	scroll-margin-top: 20px;
+	transition: background-color 160ms ease;
+}
+.driver-tabs button[aria-selected='true'] {
+	background: var(--ground);
+	color: var(--on);
+}
+.flashub-showcase .driver .driver-tabs button:focus-visible {
+	outline-offset: -5px;
+	outline-color: var(--on) !important;
+}
+.driver-panel {
+	--pad: clamp(24px, 3vw, 44px);
+	position: relative;
+	isolation: isolate;
+	min-height: 660px;
+	padding: var(--pad);
+	border-radius: 0 0 6px 6px;
+	background: var(--ground);
+	color: var(--on);
+	box-shadow: 0 40px 50px -34px #12201d73;
+	overflow: clip;
+}
+.driver-panel:not([hidden]) {
+	display: grid;
+}
+.driver-words {
+	grid-area: words;
+}
+.driver-words h3 {
+	max-width: 15ch;
+	font-size: clamp(30px, 3vw, 46px);
+	font-weight: 750;
+	line-height: 1.02;
+	letter-spacing: -0.04em;
+	text-wrap: balance;
+}
+.driver-words p {
+	max-width: 40ch;
+	margin-top: 14px;
+	font-size: 17px;
+	line-height: 1.5;
+}
+.driver-actions {
+	grid-area: actions;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 24px;
+}
+.driver fieldset {
+	min-width: 0;
+}
+.driver label {
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Minhas recargas ---------- */
+.driver-minhas-recargas {
+	grid-template: auto auto minmax(290px, 1fr) / 1fr auto;
+	grid-template-areas: 'words readout' 'actions readout' 'strips strips';
+	gap: 20px 32px;
+	padding-bottom: 0;
+}
+.driver-readout {
+	grid-area: readout;
+	display: grid;
+	justify-items: end;
+	align-content: start;
+	min-width: 330px;
+	font-size: 17px;
+	font-variant-numeric: tabular-nums;
+}
+.driver-readout strong {
+	font-size: clamp(84px, 9vw, 136px);
+	font-weight: 760;
+	line-height: 0.98;
+	letter-spacing: -0.06em;
+}
+.driver :is(.driver-readout, .driver-wallets) small {
+	margin-left: -0.28em;
+}
+.driver-readout small {
+	font-size: 28px;
+	letter-spacing: -0.03em;
+}
+.driver-readout b {
+	font-size: 22px;
+}
+.driver-strips {
+	grid-area: strips;
+	display: flex;
+	gap: clamp(3px, 0.8vw, 12px);
+}
+.driver-strips label {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: end;
+}
+.driver-strip {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: calc(var(--share) * 94%);
+	background: linear-gradient(#fffef8, #f2f1e1);
+	box-shadow: 0 8px 20px -8px #12201d5c;
+	font-family: var(--mono);
+	transition:
+		transform 220ms var(--ease-out),
+		height 220ms var(--ease-out);
+}
+.driver-strip i {
+	display: block;
+	padding: 4px 10px;
+	overflow: hidden;
+	background: #b9ca9c;
+	font-size: 15px;
+	font-style: normal;
+}
+[data-friday] .driver-strip i {
+	background: var(--lime-ink);
+	font-weight: 700;
+}
+.driver-strip b {
+	display: block;
+	padding: 6px 10px;
+	font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
+	font-size: clamp(20px, 2.2vw, 32px);
+	font-weight: 760;
+	line-height: 1.1;
+	letter-spacing: -0.04em;
+}
+/* Too short to hold its own words: they stand on top of it. */
+[data-short] .driver-strip > span {
+	position: absolute;
+	bottom: 100%;
+	width: 100%;
+}
+.driver-strips label[data-on] .driver-strip {
+	transform: translateY(-14px);
+	box-shadow:
+		0 14px #f2f1e1,
+		0 14px 34px -6px #12201d8c;
+}
+.driver-strips label:has(:focus-visible) .driver-strip {
+	outline: 3px solid var(--ink);
+	outline-offset: 3px;
+}
+.driver-strips[data-loose] label .driver-strip:nth-child(n) {
+	transform: translateY(calc(-22px - var(--i) * 3px)) rotate(calc((var(--i) - 4.5) * 0.7deg));
+}
+/* The settling, once. Later strips arrive closer together. */
+.driver-strips[data-settle] .driver-strip {
+	transition: transform 420ms var(--ease-out) calc(var(--i) * 34ms - var(--i) * var(--i) * 0.9ms);
+}
+
+/* ---------- Mapa ---------- */
+.driver-mapa {
+	grid-template: 1fr auto / minmax(0, 370px) 1fr;
+	align-items: end;
+}
+.driver-map {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	container-type: size;
+	overflow: hidden;
+}
+.driver-map > div {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: max(100cqw, 200cqh);
+	aspect-ratio: 2;
+	translate: -50% -50%;
+}
+.driver-map img {
+	width: 100%;
+	height: 100%;
+}
+.driver-pin {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	translate: -50% -50%;
+	border-radius: 50%;
+	background: var(--ink);
+	box-shadow:
+		0 0 0 3px #f5f8ea,
+		0 8px 14px #12201d80;
+	transition:
+		transform 200ms var(--ease-out),
+		opacity 200ms ease,
+		background-color 160ms ease;
+}
+.driver-pin svg {
+	width: 20px;
+	height: 24px;
+	fill: var(--lime-ink);
+}
+.driver-pin[aria-pressed='true'] {
+	z-index: 1;
+	transform: scale(1.32);
+	background: var(--lime-ink);
+	box-shadow:
+		0 0 0 3px var(--ink),
+		0 8px 14px #12201d80;
+}
+.driver-pin[aria-pressed='true'] svg {
+	fill: var(--ink);
+}
+.driver-pin:disabled {
+	opacity: 0.32;
+	transform: scale(0.62);
+}
+.driver-map-search > * {
+	grid-area: auto;
+}
+.driver-map-search {
+	grid-row: 1 / -1;
+	align-self: start;
+	display: grid;
+	gap: 22px;
+	padding: 28px;
+	background: #f5f8ea;
+	box-shadow: 0 20px 40px -18px #12201d99;
+}
+.driver-map-search h3 {
+	font-size: clamp(28px, 2.5vw, 38px);
+}
+.driver-filters {
+	display: grid;
+}
+.driver-filters label {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 48px;
+	font-size: 17px;
+	font-weight: 650;
+	border-top: 1px solid #12201d2e;
+}
+.driver-filters label::before {
+	content: '';
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border: 2px solid currentColor;
+	border-radius: 50%;
+	transition: box-shadow 140ms var(--ease-out);
+}
+.driver-filters label[data-on]::before {
+	box-shadow: inset 0 0 0 5px #f5f8ea;
+	background: currentColor;
+}
+.driver-filters span {
+	flex: 1;
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+}
+.driver-filters small {
+	font-size: 14px;
+	font-weight: 450;
+	color: var(--muted);
+}
+.driver-filters label:has(:focus-visible),
+.driver-wallets label:has(:focus-visible),
+.driver-prices label:has(:focus-visible) span,
+.driver-paints label:has(:focus-visible),
+.driver-parts label:has(:focus-visible) {
+	outline: 3px solid currentColor;
+	outline-offset: 2px;
+}
+.driver-station {
+	grid-area: 1 / 2;
+	place-self: start end;
+	display: grid;
+	width: 270px;
+	padding: 20px 22px;
+	background: linear-gradient(#fffef8, #fbf9ee);
+	box-shadow: 0 20px 40px -14px #12201da6;
+	font-size: 15px;
+	line-height: 1.45;
+}
+.driver-station strong {
+	font-size: 27px;
+	font-weight: 760;
+	line-height: 1.1;
+	letter-spacing: -0.04em;
+}
+.driver-station dl {
+	margin-block: 12px;
+}
+.driver-station dl div {
+	display: flex;
+	justify-content: space-between;
+	padding: 5px 0;
+	border-top: 1px dashed #12201d59;
+}
+.driver-station dd {
+	font-weight: 700;
+}
+
+/* ---------- Programas ---------- */
+.driver-programas {
+	grid-template: auto 1fr / 1fr auto;
+	grid-template-areas: 'words actions' 'wallets wallets';
+	gap: 32px;
+}
+.driver-programas .driver-words h3 {
+	max-width: 20ch;
+}
+.driver-programas .driver-actions {
+	grid-area: actions;
+	align-self: end;
+}
+.driver-wallets {
+	grid-area: wallets;
+	display: grid;
+	grid-template-columns: 1.62fr 1fr;
+	margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1);
+	transition: grid-template-columns 250ms var(--ease-out);
+}
+.driver-wallets:has([data-side='network'][data-on]) {
+	grid-template-columns: 1fr 1.62fr;
+}
+.driver-wallets label {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 30px var(--pad);
+	overflow: hidden;
+	background: var(--lime-ink);
+	white-space: nowrap;
+}
+.driver-wallets [data-side='network'] {
+	background: #ddcffa;
+	color: #241546;
+}
+.driver-wallets label:has(:focus-visible) {
+	outline-offset: -8px;
+}
+.driver-wallet-name {
+	font-size: 20px;
+	font-weight: 700;
+}
+.driver-wallets strong {
+	font-size: clamp(88px, 11vw, 168px);
+	font-weight: 760;
+	line-height: 1;
+	letter-spacing: -0.065em;
+	font-variant-numeric: tabular-nums;
+}
+.driver-wallets strong small {
+	font-size: 24px;
+	letter-spacing: -0.02em;
+}
+.driver-statement {
+	display: grid;
+	width: 400px;
+	max-width: 100%;
+	margin-top: auto;
+	font-family: var(--mono);
+	font-size: 16px;
+	opacity: 0;
+	transition: opacity 160ms ease;
+}
+.driver-statement > span {
+	display: flex;
+	justify-content: space-between;
+	padding: 6px 0;
+	border-top: 1px dashed #12201d73;
+}
+[data-on] > .driver-statement {
+	opacity: 1;
+}
+.driver-wallet-hint {
+	position: absolute;
+	bottom: 34px;
+	left: var(--pad);
+	font-weight: 650;
+	text-decoration: underline;
+	text-underline-offset: 6px;
+}
+[data-on] > .driver-wallet-hint {
+	display: none;
+}
+
+/* ---------- Benefícios ---------- */
+.driver-ofertas {
+	grid-template: auto 1fr auto / 1fr auto;
+	grid-template-areas: 'words words' 'shelf shelf' 'verdict actions';
+	gap: 12px 40px;
+	background: radial-gradient(ellipse 60% 70% at 50% 46%, #f6fbdd, #0000) var(--ground);
+}
+.driver-ofertas .driver-words {
+	justify-self: center;
+	text-align: center;
+}
+.driver-ofertas .driver-words h3 {
+	max-width: none;
+}
+.driver-ofertas .driver-words p {
+	max-width: none;
+}
+.driver-shelf {
+	grid-area: shelf;
+	align-self: center;
+	justify-self: center;
+	width: min(100%, 940px);
+}
+.driver-shelf img {
+	width: 100%;
+	height: auto;
+}
+.driver-prices {
+	position: relative;
+	height: 64px;
+	margin-top: -5%;
+}
+.driver-prices label {
+	position: absolute;
+	translate: -50%;
+}
+.driver-prices label:nth-of-type(1) {
+	left: 18%;
+}
+.driver-prices label:nth-of-type(2) {
+	left: 51%;
+}
+.driver-prices label:nth-of-type(3) {
+	left: 84%;
+}
+/* Price tags hanging from the shelf. */
+.driver-prices span {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 48px;
+	padding: 0 18px;
+	background: #fffef8;
+	box-shadow: 0 10px 18px -8px #12201d6b;
+	font-size: 16px;
+	white-space: nowrap;
+	transform-origin: 50% 0;
+	transition:
+		transform 200ms var(--ease-out),
+		background-color 160ms ease;
+}
+.driver-prices [data-on] span {
+	background: var(--ink);
+	color: var(--lime-ink);
+	transform: translateY(8px);
+}
+.driver-verdict {
+	grid-area: verdict;
+	display: grid;
+	min-height: 5.6em;
+	align-content: end;
+	font-size: 16px;
+	line-height: 1.45;
+}
+.driver-verdict span {
+	max-width: 62ch;
+}
+.driver-verdict strong {
+	font-size: clamp(26px, 2.6vw, 38px);
+	font-weight: 760;
+	line-height: 1.15;
+	letter-spacing: -0.04em;
+}
+.driver-ofertas .driver-actions {
+	align-self: end;
+}
+
+/* ---------- Garagem ---------- */
+.driver-garagem {
+	grid-template: auto 1fr auto / 1fr minmax(0, 330px);
+	grid-template-areas: 'room words' 'room paints' 'room actions';
+	gap: 28px;
+	background: linear-gradient(100deg, #dbe7c7, var(--ground) 70%);
+}
+.driver-room {
+	grid-area: room;
+	position: relative;
+	align-self: center;
+	width: calc(100% + var(--pad));
+	margin-left: calc(var(--pad) * -1);
+	aspect-ratio: 1.5;
+}
+.driver-room > * {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+/* The colour goes only where the body of the car is. */
+.driver-room > span {
+	mask: url('/cidade/garagem-cor.webp') 0 0 / 100% 100% no-repeat;
+	mix-blend-mode: multiply;
+	transition: background-color 240ms ease;
+}
+.driver-paints {
+	grid-area: paints;
+	align-self: end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.driver-paints label {
+	display: grid;
+	justify-items: center;
+	gap: 8px;
+	width: 60px;
+	font-size: 14px;
+}
+.driver-paints label::before {
+	content: '';
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--paint);
+	box-shadow:
+		inset 0 -6px 10px #12201d2b,
+		0 4px 10px -2px #12201d66;
+	transition: transform 160ms var(--ease-out);
+}
+.driver-paints label[data-on] {
+	font-weight: 700;
+}
+.driver-paints label[data-on]::before {
+	transform: scale(0.86);
+	outline: 3px solid var(--ink);
+	outline-offset: 5px;
+}
+.driver-garagem .driver-actions {
+	grid-area: actions;
+}
+
+/* ---------- Conquistas ---------- */
+.driver-conquistas {
+	grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 0.8fr);
+	grid-template-areas: 'words crests side' 'sum sum sum';
+	gap: 24px 40px;
+	background: radial-gradient(ellipse 46% 60% at 50% 30%, #31594a, #0000) var(--ground);
+}
+.driver-crests {
+	grid-area: crests;
+	position: relative;
+	align-self: center;
+	height: 330px;
+}
+.driver-crests img {
+	position: absolute;
+	left: 50%;
+	width: auto;
+	filter: drop-shadow(0 20px 20px #050b0a99);
+}
+.driver-crests img:first-child {
+	top: 12%;
+	height: 66%;
+	translate: -108%;
+	rotate: -9deg;
+}
+.driver-crests img:last-child {
+	top: 0;
+	height: 100%;
+	translate: -38%;
+}
+.driver-level {
+	grid-area: side;
+	display: grid;
+	gap: 12px;
+	align-self: start;
+	font-size: 17px;
+}
+.driver-level strong {
+	font-size: 30px;
+	font-weight: 750;
+	line-height: 1.1;
+	letter-spacing: -0.04em;
+}
+.driver-level progress {
+	appearance: none;
+	width: 100%;
+	height: 14px;
+	border: 0;
+	background: #ffffff29;
+}
+.driver-level progress::-webkit-progress-bar {
+	background: #ffffff29;
+}
+.driver-level progress::-webkit-progress-value {
+	background: var(--lime-ink);
+}
+.driver-level progress::-moz-progress-bar {
+	background: var(--lime-ink);
+}
+.driver-conquistas .driver-actions {
+	grid-area: side;
+	align-self: center;
+}
+.driver-conquistas .driver-actions > .city-button {
+	background: var(--lime-ink);
+	color: var(--ink);
+}
+.flashub-showcase .driver .driver-conquistas .driver-actions > :focus-visible {
+	outline-color: var(--lime-ink) !important;
+}
+.driver-sum {
+	grid-area: sum;
+}
+/* The sum itself is the control: each part says where it came from. */
+.driver-parts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	font-size: clamp(64px, 8.3vw, 128px);
+	font-weight: 760;
+	line-height: 0.95;
+	letter-spacing: -0.065em;
+	font-variant-numeric: tabular-nums;
+	color: #8fae9e;
+}
+.driver-parts label:not(:last-child)::after {
+	content: '+';
+	margin-inline: 0.14em;
+	font-weight: 400;
+}
+.driver-parts span {
+	transition: color 140ms ease;
+}
+.driver-parts [data-on] span {
+	color: var(--lime-ink);
+}
+.driver-sum p {
+	min-height: 1.5em;
+	margin-top: 10px;
+	font-size: 18px;
+}
+
+/* ---------- Ranking ---------- */
+.driver-rankings {
+	grid-template: auto 1fr auto / minmax(0, 300px) 1fr;
+	grid-template-areas: 'words podium' 'measures podium' 'actions podium';
+	gap: 28px 4%;
+	background: linear-gradient(#d5e6dc, #e9f1dc);
+}
+.driver-screen[data-subject='rankings'] .driver-measures label[data-on]::before {
+	box-shadow: inset 0 0 0 5px #dfecdc;
+}
+.driver-measures {
+	grid-area: measures;
+	align-self: start;
+}
+.driver-podium {
+	grid-area: podium;
+	position: relative;
+	align-self: end;
+	height: 560px;
+}
+.driver-podium > div {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	display: grid;
+	justify-items: center;
+	width: 20%;
+	font-size: 16px;
+	line-height: 1.3;
+	text-align: center;
+	transform: translateX(calc(var(--place) * 100%));
+	transition: transform 250ms var(--ease-out);
+}
+/* The tower goes down into the ground, cut along its own base. */
+.driver-podium > div > div {
+	width: min(100%, 158px);
+	padding-inline: 4px;
+	overflow: hidden;
+}
+.driver-podium > div > div {
+	clip-path: polygon(0 0, 100% 0, 100% 84.3%, 50% 94.31%, 0 84.3%);
+	margin-bottom: -4%;
+}
+.driver-podium img {
+	width: 100%;
+	height: auto;
+	transform: translateY(calc((1 - var(--share)) * 63.6%));
+	transition: transform 250ms var(--ease-out);
+}
+.driver-podium b {
+	font-size: 30px;
+	font-weight: 760;
+	line-height: 1.1;
+	letter-spacing: -0.05em;
+}
+.driver-podium i {
+	font-style: normal;
+}
+.driver-podium small {
+	font-size: 15px;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+.driver-podium [data-you] > span {
+	padding: 0 12px;
+	background: var(--ink);
+	color: var(--lime-ink);
+	font-weight: 700;
+}
+
+.driver-panel[data-fade] {
+	animation: driver-open 180ms ease;
+}
+@keyframes driver-open {
+	from {
+		opacity: 0.35;
+	}
+}
+@media (hover: hover) and (pointer: fine) {
+	.driver-tabs button:not([aria-selected='true']):hover {
+		background: #12201d14;
+		color: var(--ink);
+	}
+	.driver-pin:not([aria-pressed='true'], :disabled):hover {
+		transform: scale(1.12);
+	}
+	.driver-conquistas .driver-actions > .city-button:hover {
+		background: #e2f7a5;
+	}
+}
+
+@media (max-width: 1080px) {
+	.driver-podium i {
+		display: none;
+	}
+}
+
+/* ---------- Portrait: words, picture, controls by the thumb ---------- */
+@media (max-width: 900px) {
+	.driver-screen {
+		margin-inline: calc(var(--frame-gap, 20px) * -1);
+	}
+	.driver-tabs {
+		padding-inline: 12px;
+	}
+	.driver-tabs button {
+		min-height: 50px;
+		padding: 0 16px;
+		font-size: 16px;
+	}
+	.driver-panel {
+		--pad: 20px;
+		min-height: 720px;
+		border-radius: 0;
+	}
+	.driver-panel:not([hidden]) {
+		grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+		grid-template-areas: none;
+		grid-auto-rows: auto;
+		align-items: stretch;
+		gap: 16px;
+	}
+	.driver-panel > *,
+	.driver-map-search > * {
+		grid-area: auto !important;
+	}
+	.driver-words h3 {
+		max-width: 18ch !important;
+		font-size: 31px;
+	}
+	.driver-words p {
+		margin-top: 8px;
+		font-size: 16px;
+		line-height: 1.42;
+	}
+	.driver-actions {
+		align-self: end;
+		gap: 4px 20px;
+	}
+	.driver-actions .city-button {
+		flex: 1 0 auto;
+		padding-inline: 14px;
+	}
+
+	.driver-panel.driver-minhas-recargas:not([hidden]) {
+		grid-template-rows: auto auto minmax(220px, 1fr) auto;
+	}
+	.driver-minhas-recargas {
+		padding-bottom: var(--pad);
+	}
+	.driver-readout {
+		grid-template-columns: 1fr auto;
+		justify-items: start;
+		align-items: baseline;
+		min-width: 0;
+		font-size: 16px;
+	}
+	.driver-readout span {
+		grid-column: 1 / -1;
+	}
+	.driver-readout strong {
+		font-size: 72px;
+	}
+	.driver-readout small {
+		margin-left: 0;
+		font-size: 22px;
+	}
+	.driver-strips {
+		margin-inline: -8px;
+		border-bottom: 4px solid var(--ink);
+		touch-action: pan-y;
+	}
+	.driver-strip {
+		background: linear-gradient(#fffef8, #f2f1e1);
+	}
+	.driver-strip i,
+	.driver-strip b {
+		padding-inline: 0;
+		text-align: center;
+		letter-spacing: -0.05em;
+	}
+	.driver-strip i {
+		font-size: 14px;
+	}
+	.driver-strips label[data-on] .driver-strip {
+		transform: none;
+		background: var(--ink);
+		box-shadow: none;
+		color: var(--lime-ink);
+	}
+	.driver-strips label[data-on] .driver-strip i {
+		color: var(--ink);
+	}
+	[data-short][data-on] .driver-strip b {
+		color: var(--ink);
+	}
+
+	.driver-panel.driver-mapa:not([hidden]) {
+		grid-template-rows: auto minmax(max(270px, 44vw), 1fr) auto auto auto;
+	}
+	.driver-screen[data-subject='mapa'] {
+		--ground: #f5f8ea;
+	}
+	.driver-map-search {
+		display: contents;
+	}
+	.driver-mapa .driver-words {
+		order: -2;
+	}
+	.driver-map {
+		order: -1;
+		position: relative;
+		z-index: 0;
+		margin-inline: calc(var(--pad) * -1);
+	}
+	.driver-mapa .driver-actions {
+		order: 2;
+	}
+	.driver-mapa .driver-filters {
+		order: 0;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 8px;
+	}
+	.driver-mapa .driver-filters small {
+		display: none;
+	}
+	.driver-mapa .driver-filters label {
+		border: 0;
+		gap: 9px;
+	}
+	.driver-station {
+		order: 1;
+		place-self: stretch;
+		width: auto;
+		grid-template-columns: 1fr auto;
+		padding: 14px 16px;
+		box-shadow: 0 6px 18px -8px #12201d73;
+	}
+	.driver-station strong {
+		font-size: 22px;
+	}
+	.driver-station dl {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: auto auto auto;
+		margin-block: 6px;
+	}
+	.driver-station dl div {
+		display: block;
+		border: 0;
+		padding: 0;
+	}
+	.driver-station dt {
+		font-size: 14px;
+		color: var(--muted);
+	}
+
+	.driver-panel.driver-programas:not([hidden]) {
+		grid-template-rows: auto 1fr auto;
+	}
+	.driver-wallets,
+	.driver-wallets:has([data-side='network'][data-on]) {
+		grid-template: 1.6fr 1fr / 1fr;
+		margin-bottom: 0;
+		transition: none;
+	}
+	.driver-wallets:has([data-side='network'][data-on]) {
+		grid-template-rows: 1fr 1.6fr;
+	}
+	.driver-wallets label {
+		padding-block: 16px;
+	}
+	.driver-wallet-name {
+		font-size: 17px;
+	}
+	.driver-wallets strong {
+		font-size: 68px;
+	}
+	.driver-wallets strong small {
+		font-size: 19px;
+	}
+	.driver-statement {
+		width: auto;
+		font-size: 14px;
+	}
+	.driver-wallets label:not([data-on]) .driver-statement {
+		display: none;
+	}
+	.driver-wallet-hint {
+		top: 14px;
+		bottom: auto;
+		left: auto;
+		right: var(--pad);
+	}
+
+	.driver-panel.driver-ofertas:not([hidden]) {
+		grid-template-rows: auto 1fr auto auto;
+	}
+	.driver-ofertas .driver-words {
+		justify-self: start;
+		text-align: left;
+	}
+	/* The shelf slides until the chosen item is in the middle. */
+	.driver-shelf {
+		width: auto;
+		justify-self: stretch;
+		margin-inline: calc(var(--pad) * -1);
+		overflow: hidden;
+	}
+	.driver-shelf img {
+		width: 225%;
+		max-width: none;
+		transform: translateX(calc(var(--at) * -27.7%));
+		transition: transform 250ms var(--ease-out);
+	}
+	.driver-prices {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 6px;
+		height: auto;
+		margin: -7% 0 10px;
+		padding-inline: var(--pad);
+	}
+	.driver-prices label {
+		position: static;
+		translate: none;
+	}
+	.driver-prices span {
+		flex-direction: column;
+		justify-content: center;
+		gap: 0;
+		min-height: 58px;
+		padding: 0 4px;
+		line-height: 1.25;
+	}
+	.driver-prices b {
+		font-size: 14px;
+	}
+	.driver-prices [data-on] span {
+		transform: none;
+	}
+	.driver-verdict {
+		min-height: 6.6em;
+		align-content: start;
+	}
+
+	.driver-panel.driver-garagem:not([hidden]) {
+		grid-template-rows: auto 1fr auto auto;
+	}
+	.driver-room {
+		width: calc(100% + var(--pad) * 2);
+		margin-right: calc(var(--pad) * -1);
+	}
+	.driver-paints {
+		gap: 0;
+	}
+	.driver-paints label {
+		width: 20%;
+	}
+
+	.driver-panel.driver-conquistas:not([hidden]) {
+		grid-template-rows: auto 1fr auto auto auto;
+	}
+	.driver-crests {
+		height: 210px;
+	}
+	.driver-parts {
+		font-size: min(10.7vw, 92px);
+		flex-wrap: nowrap;
+	}
+	.driver-parts label:not(:last-child)::after {
+		margin-inline: 0.06em;
+	}
+	.driver-sum p {
+		min-height: 3em;
+		font-size: 16px;
+	}
+	.driver-level,
+	.driver-conquistas .driver-actions {
+		align-self: end;
+	}
+
+	.driver-panel.driver-rankings:not([hidden]) {
+		grid-template-rows: auto 1fr auto auto;
+	}
+	.driver-podium {
+		order: 1;
+		align-self: center;
+		height: 340px;
+		margin-inline: -8px;
+	}
+	.driver-measures {
+		order: 2;
+		grid-template-columns: repeat(3, auto);
+		justify-content: space-between;
+	}
+	.driver-measures label {
+		gap: 8px;
+		border: 0;
+		font-size: 16px;
+	}
+	.driver-rankings .driver-actions {
+		order: 3;
+	}
+	.driver-podium > div > div {
+		width: min(100%, 100px);
+	}
+	.driver-podium b {
+		font-size: 24px;
+	}
+	.driver-podium small {
+		font-size: 14px;
+	}
+	.driver-podium [data-you] > span {
+		padding: 0 8px;
+	}
+}
+
+/* Tablet: there is room for the whole shelf. */
+@media (min-width: 600px) and (max-width: 900px) {
+	.driver-shelf img {
+		width: 100%;
+		transform: none;
+	}
+	.driver-prices {
+		margin-top: -4%;
+	}
+	.driver-room {
+		width: 560px;
+		max-width: 100%;
+		margin-inline: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.driver *,
+	.driver-panel[data-fade] {
+		animation: none;
+		transition: none !important;
+	}
+	.driver-strips[data-loose] label .driver-strip:nth-child(n) {
+		transform: none;
+	}
+}

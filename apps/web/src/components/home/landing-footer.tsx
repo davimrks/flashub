@@ -5,16 +5,40 @@ import { openCookiePreferences } from '@/lib/cookie-consent';
 export function LandingFooter() {
 	return (
 		<footer className="landing-footer">
-			<Link to="/" aria-label="Flashub — início">
+			<div className="footer-type" aria-hidden="true">
+				Flas<em>hub</em>
+				<span>.</span>
+			</div>
+			<div className="footer-groups">
+				<nav aria-label="Seções do rodapé">
+					<b>Para motoristas</b>
+					<Link to="#energia">Simulador</Link>
+					<Link to="#motoristas">Motoristas</Link>
+					<Link to="#garagem">Garagem</Link>
+				</nav>
+				<nav aria-label="Para redes">
+					<b>Para operadoras</b>
+					<Link to="#operadoras">Operadoras</Link>
+					<Link to="/cadastro-empresa">Cadastrar empresa</Link>
+					<Link to="#rede">Ecossistema</Link>
+				</nav>
+				<nav aria-label="Conta e ajuda">
+					<b>Conta e ajuda</b>
+					<Link to="/login">Entrar</Link>
+					<Link to="/cadastro-motorista">Criar conta</Link>
+					<Link to="#duvidas">Dúvidas</Link>
+				</nav>
+			</div>
+			<Link to="/#conteudo" aria-label="Flashub — início">
 				<Brand />
 			</Link>
-			<a href="#conteudo" className="flashub-footer-top">
+			<Link to="#conteudo" className="flashub-footer-top">
 				Voltar ao topo ↑
-			</a>
+			</Link>
 			<div className="flex items-center gap-4">
 				<button
 					type="button"
-					className="text-[10px] font-bold text-[#7d878d] underline"
+					className="text-[10px] font-bold text-muted-foreground underline"
 					onClick={openCookiePreferences}
 				>
 					Configurações de cookies
