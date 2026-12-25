@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { affordable, almostThere, endsSoon, energyFor, highlights, listBenefits, listPlaces, pointName, shopKind } from '../src/lib/benefits.ts';
+import { affordable, almostThere, endsSoon, energyFor, goalOf, highlights, listBenefits, listPlaces, pointName, shopKind } from '../src/lib/benefits.ts';
 import type { EvRecord } from '../src/lib/ev.ts';
 import type { MapStation } from '../src/lib/map-stations.ts';
 
@@ -96,4 +96,14 @@ test('o tipo de loja vem do nome e, na falta dele, das ofertas', () => {
 	assert.equal(shopKind('Lava-Rápido Central'), 'wash');
 	assert.equal(shopKind('Ponto 21', ['Suco natural']), 'juice');
 	assert.equal(shopKind('Ponto 21'), 'store');
+});
+
+test('a balance points to what it covers, then to the closest benefit, always in its own program', () => {
+	const b = (id: string, program: string, cost: number, balance: number, extra = {}) =>
+		({ id, program: { id: program }, wallet: {}, stock: 1, origin: 'network', company: program, cost, balance, missing: Math.max(0, cost - balance), situation: cost > balance ? 'missing' : 'fits', ...extra }) as unknown as Parameters<typeof goalOf>[0][number];
+	const list = [b('longe', 'a', 90, 50), b('perto', 'a', 60, 50), b('outro', 'b', 10, 50), b('carro', 'c', 10, 50, { situation: 'car' })];
+	assert.equal(goalOf(list, 'a', 0)?.id, 'perto');
+	assert.equal(goalOf([...list, b('cabe', 'a', 40, 50)], 'a', 0)?.id, 'cabe');
+	assert.equal(goalOf(list, 'c', 0)?.id, 'carro');
+	assert.equal(goalOf(list, 'vazio', 0), undefined);
 });

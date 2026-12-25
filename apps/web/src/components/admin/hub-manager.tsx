@@ -1,3 +1,4 @@
+import { AllLoyaltyCards } from '../loyalty/all-cards';
 import { MerchantDesk } from '../merchant-desk';
 import {useState,type FormEvent} from 'react';
 import {useRevalidator} from 'react-router';
@@ -65,6 +66,7 @@ export function HubManager({r}:{r:Record<string,EvRecord[]>}){
  <button className="btn btn-primary">Publicar benefício neste ponto</button>
  </form></section></div>}
  </fieldset>
+ <AllLoyaltyCards/>
  <section><h2>Balcão e acessos</h2><MerchantDesk manage/></section>
  {(error||hub.error||msg)&&<p className={error||hub.error?'error-box':'success-box'} role="status">{error||hub.error||msg}</p>}
  </div>

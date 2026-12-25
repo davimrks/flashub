@@ -4,14 +4,14 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 // PocketBase runs these hooks as CommonJS even though the workspace uses ESM.
-function hook(file: string, progression = {}) {
+function hook(file: string, hooks: Record<string, object> = {}) {
   const module = {exports: {}};
   const code = readFileSync(new URL('../../pocketbase/pb_hooks/' + file + '.js', import.meta.url), 'utf8');
-  runInNewContext(code, { module, __hooks: '.', require: () => progression, BadRequestError: Error });
+  runInNewContext(code, { module, __hooks: '.', require: (path: string) => hooks[path], BadRequestError: Error });
   return module.exports as Record<string, any>;
 }
 const rules = hook('progression');
-const api = hook('ev-lib', rules);
+const api = hook('ev-lib', { './progression.js': rules, './loyalty.js': hook('loyalty') });
 function row(id: string, fields: Record<string, unknown>) {
   const read = (key: string) => fields[key];
   return { id, getString: (key: string) => String(read(key) ?? ''), getBool: read, getFloat: read, getInt: read };

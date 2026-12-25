@@ -1,3 +1,4 @@
+import { ink } from './reward-cards';
 import { useEffect, useState } from 'react';
 import {
 	ArrowLeft,
@@ -45,7 +46,7 @@ function OperatorLogo({ oc, size = 48 }: { oc: OperatorConnection; size?: number
 	return (
 		<span
 			className="conn-logo-fallback"
-			style={{ width: size, height: size, background: op.color || '#8caa28' }}
+			style={{ width: size, height: size, background: op.color || '#8caa28', color: ink(op.color || '#8caa28') }}
 		>
 			{op.name.charAt(0).toUpperCase()}
 		</span>

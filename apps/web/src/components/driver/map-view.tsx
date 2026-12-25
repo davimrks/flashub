@@ -395,11 +395,11 @@ export function DriverMap() {
 
 	const recenter = <button className="fm-icon-button" onClick={() => manual ? restoreDevice() : locate()} disabled={locating} aria-label="Recentralizar na minha localização" title="Recentralizar na minha localização">{locationButton}</button>;
 
-	return <section className="fm-map" aria-label="Mapa de eletropostos">
+	return <section className="fm-map on-dark" aria-label="Mapa de eletropostos">
 		<div className="fm-map-workspace">
 			<div className="fm-explore">
 				<header className="charge-map-head">
-					<h1 className="charge-title">Onde recarregar?</h1>
+					<h1 className="charge-title duo">Onde <em>recarregar?</em></h1>
 					<p className="charge-catalogue-count" role="status">
 						{count !== null ? <><strong>{count}</strong> {catalogue?.length === 1 && !activeFilters ? 'eletroposto cadastrado' : 'eletropostos cadastrados'}</>
 							: catalogueError ? 'Catálogo indisponível' : 'Carregando eletropostos…'}

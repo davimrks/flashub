@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeLedger } from '../src/lib/wallet-ledger.ts';
+import { levelOf, summarizeLedger } from '../src/lib/wallet-ledger.ts';
 
 const points = [
 	{ wallet: 'geral', amount: 100 },
@@ -28,4 +28,12 @@ test('todas preserva a ordem e não altera os registros', () => {
 		debits: 32.5,
 	});
 	assert.deepEqual(summarizeLedger(points, 'nova', 'Todas'), { rows: [], credits: 0, debits: 0 });
+});
+
+test('levels show the one reached and what is left for the next', () => {
+	const tiers = 'Prata: 100\nOuro: 500\nsem valor\nVazio:';
+	assert.deepEqual(levelOf(tiers, 40), { name: 'Essencial', next: { name: 'Prata', missing: 60 } });
+	assert.deepEqual(levelOf(tiers, 100), { name: 'Prata', next: { name: 'Ouro', missing: 400 } });
+	assert.deepEqual(levelOf(tiers, 900), { name: 'Ouro', next: undefined });
+	assert.equal(levelOf('', 900), null);
 });

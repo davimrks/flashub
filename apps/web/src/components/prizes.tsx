@@ -45,7 +45,7 @@ export function PrizeRules({p}:{p:Prize}){
   {p.note&&<div className="prize-note">{p.note}</div>}
  </div>;
 }
-export function Places({p}:{p:Prize}){
+function Places({p}:{p:Prize}){
  return <ol className="prize-places">{p.cents.map((v,i)=><li key={i}><Medal size={18}/><span>{i+1}º lugar</span><b>{money(v/100)}</b></li>)}</ol>
 }
 export function PrizeBoard({p,now,ranking=false}:{p:Prize;now:number;ranking?:boolean}){
@@ -58,30 +58,4 @@ export function PrizeBoard({p,now,ranking=false}:{p:Prize;now:number;ranking?:bo
   <details className="prize-details"><summary>Regras e desempates <ChevronDown size={17}/></summary><PrizeRules p={p}/></details>
   {!ranking&&<Link className="btn btn-primary" to={'/motorista?aba=rankings&premio='+p.id}>Ver ranking e regras <ArrowRight size={16}/></Link>}
  </article>
-}
-export function RankingPrizes({source,current,expanded}:{source:ReturnType<typeof usePrizes>;current?:Prize;expanded:boolean}){
- const {list,loading,error,now,retry}=source;
- const active=list.filter(p=>phase(p,now)!=='Encerrada');
- const recent=list.filter(p=>phase(p,now)==='Encerrada').reverse();
- const featured=current||active[0];
- const [open,setOpen]=useState(expanded);
- if(loading&&!current)return <p role="status">Consultando prêmios…</p>;
- if(error&&!current)return <button className="btn" onClick={retry}>Não foi possível consultar os prêmios. Tentar de novo</button>;
- return <div className={'race-strip '+(featured?'race-live':'')}>
-  <button className="race-toggle" aria-expanded={open} aria-controls="race-content" onClick={()=>setOpen(!open)}>
-   <span className="race-symbol"><Trophy size={24}/></span>
-   <span><small>{featured?phase(featured,now)+' · '+featured.cents.length+(featured.cents.length===1?' lugar premiado':' lugares premiados'):'Prêmios do ranking'}</small>
-    <b>{featured ? featured.title+' · '+drives[featured.drive] : 'Nenhuma disputa aberta'}</b></span>
-   {featured&&<strong>{total(featured)}<small>{current?(open?'Ocultar prêmios':'Ver prêmios e regras'):'em prêmios'}</small></strong>}
-   <ChevronDown size={18}/>
-  </button>
-  {featured&&<div className="race-deadline"><Timer size={16}/>{phase(featured,now)==='Em breve'?'Início '+when(featured.start):phase(featured,now)==='Encerrada'?'Encerrada em '+when(featured.end):'Termina em '+when(featured.end)} · {metricNames[featured.metric]}</div>}
-  {open&&<div id="race-content">
-   {current?<><Places p={current}/><PrizeRules p={current}/></>:!active.length&&<p>As próximas disputas aparecerão aqui com datas, valores e regras. O ranking livre continua disponível.</p>}
-   {active.filter(p=>p.id!==current?.id).map(p=><Link className="race-choice" key={p.id} to={'/motorista?aba=rankings&premio='+p.id}>
-    <span><b>{p.title}</b><small>{drives[p.drive]} · {metricNames[p.metric]} · {phase(p,now)==='Em breve'?'Começa '+when(p.start):'Até '+when(p.end)}</small></span><strong>{total(p)}</strong><ArrowRight size={16}/></Link>)}
-   {!!recent.length&&<details className="prize-details"><summary>Disputas encerradas ({recent.length})<ChevronDown size={16}/></summary>{recent.map(p=><Link key={p.id} className="race-choice" to={'/motorista?aba=rankings&premio='+p.id}>{p.title}<strong>{total(p)}</strong><ArrowRight size={16}/></Link>)}</details>}
-  </div>}
-  {featured&&!current&&!open&&<Link className="featured-link" to={'/motorista?aba=rankings&premio='+featured.id}>Ver disputa e regras <ArrowRight size={16}/></Link>}
- </div>
 }

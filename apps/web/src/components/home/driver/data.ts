@@ -6,24 +6,24 @@ export const today = '2026-10-16';
 type Connector = 'CCS2' | 'Tipo 2';
 /** `at` is the place on the map picture, in percent. */
 export const stations: { name: string; network: string; power: number; connector: Connector; price: number; hours: string; at: [number, number] }[] = [
-	{ name: 'Alameda', network: example.network, power: 120, connector: 'CCS2', price: 1.9, hours: 'Aberto 24 horas', at: [47.4, 43] },
-	{ name: 'Centro', network: example.network, power: 60, connector: 'CCS2', price: 1.9, hours: 'Das 6h às 22h', at: [60, 29] },
-	{ name: 'Rodoviária', network: example.network, power: 60, connector: 'CCS2', price: 1.9, hours: 'Aberto 24 horas', at: [41, 22] },
-	{ name: 'Orla', network: 'Outra rede', power: 50, connector: 'CCS2', price: 1.7, hours: 'Aberto 24 horas', at: [71.5, 50] },
-	{ name: 'Mercado', network: 'Outra rede', power: 22, connector: 'Tipo 2', price: 1.5, hours: 'Das 8h às 22h', at: [41, 74] },
-	{ name: 'Parque Central', network: 'Outra rede', power: 22, connector: 'Tipo 2', price: 0, hours: 'Das 6h às 20h', at: [68.7, 84] },
+	{ name: 'Alameda', network: example.network, power: 120, connector: 'CCS2', price: 1.9, hours: 'Aberto 24 horas', at: [49.4, 44.4] },
+	{ name: 'Hospital', network: example.network, power: 60, connector: 'CCS2', price: 1.9, hours: 'Das 6h às 22h', at: [52.6, 27.6] },
+	{ name: 'Shopping', network: 'Outra rede', power: 22, connector: 'Tipo 2', price: 1.5, hours: 'Das 8h às 22h', at: [39.7, 27.6] },
+	{ name: 'Praia', network: 'Outra rede', power: 50, connector: 'CCS2', price: 1.7, hours: 'Aberto 24 horas', at: [75.0, 49.7] },
+	{ name: 'Mercado', network: example.network, power: 60, connector: 'CCS2', price: 1.9, hours: 'Aberto 24 horas', at: [39.8, 74.2] },
+	{ name: 'Parque', network: 'Outra rede', power: 22, connector: 'Tipo 2', price: 0, hours: 'Das 6h às 20h', at: [67.2, 75.9] },
 ];
 
 const before: [day: string, station: string, kwh: number][] = [
-	['2026-07-11', 'Orla', 28],
-	['2026-07-24', 'Mercado', 19],
-	['2026-08-07', 'Orla', 41],
-	['2026-08-16', 'Mercado', 22],
-	['2026-08-28', 'Orla', 37],
-	['2026-09-09', 'Mercado', 16],
-	['2026-09-19', 'Orla', 33],
-	['2026-09-26', 'Rodoviária', 55],
-	['2026-10-06', 'Orla', 33],
+	['2026-07-11', 'Praia', 28],
+	['2026-07-24', 'Shopping', 19],
+	['2026-08-07', 'Praia', 41],
+	['2026-08-16', 'Shopping', 22],
+	['2026-08-28', 'Praia', 37],
+	['2026-09-09', 'Shopping', 16],
+	['2026-09-19', 'Praia', 33],
+	['2026-09-26', 'Mercado', 55],
+	['2026-10-06', 'Praia', 33],
 ];
 const weekdays = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -79,12 +79,12 @@ export function experience(kwh: number) {
 	};
 }
 
-/** `spent` means the café voucher already left the balance. */
+/** `spent` means the offer of the café already left the balance. */
 export function offers(kwh: number, spent: boolean) {
-	const { generalBalance, afterCoffee, networkBalance } = recharge(kwh);
-	const general = spent ? afterCoffee : generalBalance;
+	const { generalBalance, afterDeal, networkBalance } = recharge(kwh);
+	const general = spent ? afterDeal : generalBalance;
 	return [
-		{ name: 'Um café', short: 'Café', cost: example.coffee, wallet: 'Flashub Rewards', where: 'Vale só no Café da Alameda, ao lado do carregador.', balance: general, done: spent },
+		{ name: 'O benefício do café', short: 'Café', cost: example.deal, wallet: 'Flashub Rewards', where: 'Vale só no Café da Alameda, ao lado do carregador.', balance: general, done: spent },
 		{ name: '20% de desconto na recarga', short: 'Desconto', cost: 160, wallet: example.network, where: 'A rede confere o código. O app não muda o preço no carregador.', balance: networkBalance, done: false },
 		{ name: 'Estúdio de concreto', short: 'Estúdio', cost: 60, wallet: 'Flashub Rewards', where: 'Um ambiente para a sua garagem virtual. Fica na sua coleção.', balance: general, done: false },
 	];

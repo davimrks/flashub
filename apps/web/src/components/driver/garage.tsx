@@ -26,7 +26,6 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
  const [actual,loaded]=useState(false);
  const [localPreview,setLocalPreview]=useState(false);
  const [author,setAuthor]=useState('');
- const [bundled,setBundled]=useState(false);
  const [ready,setReady]=useState(false);
  const [fallback,setFallback]=useState(false);
  const [allKinds,showAll]=useState(true);
@@ -90,9 +89,9 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   setReady(false);setFallback(false);
   let disposed=false;const request=new AbortController();loaded(false);
   const container=host.current;
-  Promise.all([import('./garage-scene'),car.brand&&!retiredVehicle(car)?loadCar(car,request.signal).catch(()=>{if(!disposed)setNotice('Modelo detalhado indisponível. Exibindo miniatura.');return undefined}):undefined]).then(([{garageScene},asset])=>{
+  Promise.all([import('./garage-scene'),car.brand&&!retiredVehicle(car)?loadCar(car,request.signal).catch(()=>{if(!disposed)setNotice('Não foi possível carregar o modelo 3D. Recarregue a página.');return undefined}):undefined]).then(([{garageScene},asset])=>{
    if(!host.current||disposed)return;
-   world.current=garageScene(host.current,Array.from(host.current.querySelectorAll('button')),'#d4ee88',car,asset);loaded(!!asset);setLocalPreview(!!asset?.userData.localPreview);setAuthor(asset?.userData.creator||'');setBundled(!!asset?.userData.bundled);
+   world.current=garageScene(host.current,Array.from(host.current.querySelectorAll('button')),'#d4ee88',asset);loaded(!!asset);setLocalPreview(!!asset?.userData.localPreview);setAuthor(asset?.userData.creator||'');
    setReady(true);
   }).catch(()=>{if(!disposed){container?.querySelector('canvas')?.remove();setFallback(true)}});
   return ()=>{disposed=true;request.abort();world.current?.dispose();world.current=null};
@@ -132,12 +131,12 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
   if(retired)return 'Seu modelo saiu do catálogo. O cadastro foi preservado.';
   if(!ready)return fallback?'Use os atalhos para acessar a garagem.':'Perfil do motorista';
   if(localPreview)return 'Prévia não comercial · Ddiaz Design · CC BY-NC-SA 4.0';
-  if(!car?.brand)return 'Arraste para girar · Use + e − para o zoom';
+  if(!car?.brand)return 'Cadastre o carro para vê-lo aqui.';
   if(author)return '3D por '+author+' · CC BY 4.0';
-  if(actual&&!bundled)return 'Modelo 3D do catálogo';
-  return 'Miniatura aproximada · Toque no nome do carro para editar';
+  if(actual)return 'Modelo 3D do catálogo';
+  return 'O modelo 3D do '+modelLabel(car.brand,car.model)+' ainda não está disponível.';
  }
- return <section className="garage-stage" style={{'--finish':tone} as CSSProperties} aria-label="Minha garagem">
+ return <section className="garage-stage on-dark" style={{'--finish':tone} as CSSProperties} aria-label="Minha garagem">
   <div className={'garage-world '+(ready?'loaded':'')} ref={host}>
    {!ready&&<p role="status">{fallback?'Visualização 3D indisponível. Use os atalhos abaixo.':'Montando a garagem…'}</p>}
    {stops.map(({view,name,icon:Icon})=><button data-stop={view} key={view} onClick={()=>onNavigate(view)}><Icon size={16}/>{name}</button>)}
@@ -150,9 +149,9 @@ export function Garage({onNavigate,name,photo}:{photo:string;onNavigate:(view:Pr
    </div>
   </header>
   <div className="car-launch flex items-center rounded-xl"><button className="btn min-w-0 truncate" onClick={()=>editCar(true)} disabled={!car}><CarFront size={18}/>{retired?'Escolher outro carro':car?.brand?car.brand+' '+modelLabel(car.brand,car.model)+(car.drive?' · '+drives[car.drive]:''):'Cadastrar carro'}</button>{car&&<GarageReference preview={localPreview} installed={!!author} vehicle={car}/>}</div>
-  {editing&&car&&<VehicleEditor actual={actual&&(!bundled||!!author)} bundled={bundled&&!author} initial={car} onClose={closeEditor} onSave={v=>{setAuthor('');setLocalPreview(false);setCar(v);closeEditor();if(!requestedCar)revalidator.revalidate();setNotice('Carro salvo na garagem.')}}/>}
+  {editing&&car&&<VehicleEditor installed={actual} initial={car} onClose={closeEditor} onSave={v=>{setAuthor('');setLocalPreview(false);setCar(v);closeEditor();if(!requestedCar)revalidator.revalidate();setNotice('Carro salvo na garagem.')}}/>}
   <footer className="garage-foot">
-   <div><h1>Minha garagem</h1><p role="status">{garageStatus()}</p></div>
+   <div><h1 className="duo">{ready&&!car?.brand?<>Sua garagem <em>espera um carro.</em></>:<>Minha <em>garagem.</em></>}</h1><p role="status">{garageStatus()}</p></div>
    {ready&&<div className="car-controls"><button className="btn" aria-label="Afastar" onClick={()=>world.current?.zoom(.88)}><Minus size={17}/></button><button className="btn" aria-label="Aproximar" onClick={()=>world.current?.zoom(1.14)}><Plus size={17}/></button><button className="btn" aria-label="Restaurar ângulo da garagem" onClick={()=>world.current?.reset()}><RotateCcw size={17}/></button></div>}
   </footer>
   <Dialog open={open} onOpenChange={v=>{if(!busy){setOpen(v);setPreview(null);setIssue('')}}}>

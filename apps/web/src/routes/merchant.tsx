@@ -16,7 +16,7 @@ export function HydrateFallback(){return <LoadingState/>;}
 export default function MerchantPage(){
   const {logout}=useAuth();
   return <main className="merchant-shell">
-    <header><Link to="/" aria-label="Flashub"><Brand animated/></Link><Link className="btn" to="/login" onClick={logout}>Sair</Link></header>
+    <header><Link to="/" aria-label="Flashub"><Brand animated/></Link><nav className="flex gap-2" aria-label="Ajuda e conta"><Link className="btn" to="/duvidas#lojas">Dúvidas</Link><Link className="btn" to="/login" onClick={logout}>Sair</Link></nav></header>
     <h1 className="page-title">Balcão do comércio</h1>
     <MerchantDesk/>
   </main>;

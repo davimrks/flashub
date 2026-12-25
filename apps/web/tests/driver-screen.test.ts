@@ -32,7 +32,7 @@ test('a décima recarga leva do 7 ao 9 em qualquer posição do controle', () =>
 
 test('benefícios usam os mesmos saldos da cidade', () => {
 	const [coffee, discount, studio] = offers(36, false);
-	assert.equal(coffee.balance - coffee.cost, recharge(36).afterCoffee);
+	assert.equal(coffee.balance - coffee.cost, recharge(36).afterDeal);
 	assert.equal(discount.balance - discount.cost, 22);
 	assert.equal(offers(36, true)[2].balance - studio.cost, 31);
 	assert.equal(offers(24, true)[1].balance - discount.cost, -2);
@@ -46,6 +46,6 @@ test('o ranking muda com a medida e com a energia escolhida', () => {
 
 test('estações combinam com a cidade', () => {
 	const by = (name: string) => stations.find((s) => s.name === name)!;
-	assert.deepEqual([by('Alameda').power, by('Centro').power, by('Centro').connector, by('Parque Central').connector], [120, 60, 'CCS2', 'Tipo 2']);
+	assert.deepEqual([by('Alameda').power, by('Hospital').power, by('Hospital').connector, by('Parque').connector], [120, 60, 'CCS2', 'Tipo 2']);
 	assert.equal(thousands(1200), '1.200');
 });

@@ -84,10 +84,11 @@ module.exports = {
     };
     const validateRel=(name,id)=>{if(id)owned(name,id);return id||'';};
     const merchantActions = ['merchant_access','merchant_desk','merchant_lookup','merchant_consume','merchant_settle'];
-    if(merchantActions.includes(action)){
-      const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
-      return require(__hooks+'/merchant.js').execute(action,d,{actor,role,list,first,find,make,patch,fail,audit,clean,today,app});
-    }
+    const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
+    const context={actor,role,cid,list,first,find,make,patch,fail,audit,clean,today,app,credit};
+    if(merchantActions.includes(action)) return require(__hooks+'/merchant.js').execute(action,d,context);
+    const loyalty=require(__hooks+'/loyalty.js');
+    if(action.startsWith('loyalty_')||action==='merchant_client'||action==='merchant_stamp') return loyalty.execute(action,d,context);
     if(role==='merchant') throw new ForbiddenError('Use o painel de balcão para operar sua loja.');
     if(action==='achievements_status') {return syncAchievements(app,actor.id);}
     if(action==='notifications_read') {list('notifications','user = {:u} && read = false',{u:actor.id}).forEach(n=>patch(n,{read:true}));return {ok:true};}
@@ -106,7 +107,6 @@ module.exports = {
       }
       return {catalog,vehicle:car?{drive:catalog[vehicleName(car)]||'',brand:car.getString('brand'),model:car.getString('model'),color:car.getString('color'),body:car.getString('body')}:null};
     }
-    const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
     const published=s=>s.getBool('published')&&!s.getBool('deleted');
     const validateOffer=(r,o,m,s)=>o&&m&&s&&published(s)&&m.getBool('active')&&m.getString('station')===s.id&&r.getString('station_id')===s.id&&o.getString('merchant')===m.id&&o.getString('until')>=today()&&r.getString('status')==='active'&&find('programs',r.getString('program')).getString('status')==='active'&&(!r.getString('company')||find('companies',r.getString('company')).getString('status')==='active');
     if(action==='reward_delete'){
@@ -129,6 +129,7 @@ module.exports = {
       const merchant=find('hub_merchants',d.id);
       if(first('hub_offers','merchant={:m}',{m:merchant.id}))fail('Remova as ofertas deste parceiro primeiro. Se há vales emitidos, pause o comércio para preservar o histórico.');
       if(first('hub_merchant_staff','merchant={:m}',{m:merchant.id}))fail('Pause o comércio para preservar os vínculos de acesso.');
+      if(loyalty.shopCard(context,merchant))fail('Pause o comércio para preservar o cartão fidelidade dos clientes.');
       audit('comercio.excluido',merchant);
       app.delete(merchant);
       return {ok:true};
@@ -583,6 +584,7 @@ module.exports = {
           patch(part,{status:'converted',session:s.id});patch(cp,{spent:cp.getFloat('spent')+cost});if(cu)patch(cu,{uses:cu.getInt('uses')+1});patch(s,{campaign:cp.id,campaign_cost:cost});
         });
         list('missions','company = {:c} && status = "active"',{c:cid}).forEach(m=>{if(previous.length+1>=m.getInt('target_sessions')){const p=find('programs',m.getString('program'));credit(dr,p,m.getInt('points'),'mission:'+m.id+':'+dr.id,'Missão: '+m.getString('name'),s.id);}});
+        loyalty.stampSession(context,s,dr);
       });
       Object.keys(affectedUsers).forEach((uid)=>{try{syncAchievements(app,uid);}catch(err){$app.logger().error('achievement sync failed','user',uid,'err',String(err));}});
       const marker=make('audit_logs',{company:cid,actor:actor.id,action:'recargas.importadas',entity:'sessions',details:{imported,duplicates,unmatched}});return {ok:true,imported,duplicates,unmatched,id:marker.id};
@@ -591,7 +593,7 @@ module.exports = {
       const s=owned('sessions',d.id);if(s.getString('status')==='cancelled')return {ok:true};
       list('points','session = {:s} && amount > 0',{s:s.id}).forEach(p=>{const key='cancel:'+p.id;if(first('points','key = {:k}',{k:key}))return;const w=find('wallets',p.getString('wallet'));const expired=first('points','key = {:k}',{k:'expiry:'+p.id});const amount=Math.max(0,p.getFloat('amount')+(expired?expired.getFloat('amount'):0));make('points',{company:w.getString('company'),wallet:w.id,session:s.id,amount:-amount,key,reason:'Estorno de recarga cancelada'});patch(w,{balance:w.getFloat('balance')-amount});});
       list('participations','session = {:s} && status = "converted"',{s:s.id}).forEach(p=>{const cp=find('campaigns',p.getString('campaign'));patch(cp,{spent:Math.max(0,cp.getFloat('spent')-s.getFloat('campaign_cost'))});if(p.getString('coupon')){const cu=find('coupons',p.getString('coupon'));patch(cu,{uses:Math.max(0,cu.getInt('uses')-1)});}patch(p,{status:'pending',session:''});});
-      list('referrals','session = {:s}',{s:s.id}).forEach(r=>patch(r,{status:'pending',session:''}));patch(s,{status:'cancelled',reactivated:false,campaign_cost:0});audit('recarga.cancelada',s);return {ok:true};
+      list('referrals','session = {:s}',{s:s.id}).forEach(r=>patch(r,{status:'pending',session:''}));patch(s,{status:'cancelled',reactivated:false,campaign_cost:0});loyalty.cancelSession(context,s);audit('recarga.cancelada',s);return {ok:true};
     }
     if(action==='station_price_log') {
       if(!isAdmin)throw new ForbiddenError('Acesso exclusivo da administração.');

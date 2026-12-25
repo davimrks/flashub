@@ -13,7 +13,7 @@ const subjects = [
 	{ id: 'conquistas', label: 'Conquistas', Panel: Awards },
 	{ id: 'rankings', label: 'Ranking', Panel: Ranking },
 ];
-const pictures = ['mapa', 'loja', 'garagem', 'garagem-cor', 'brasao-prata', 'brasao-bronze', 'torre-branca', 'torre-lima'];
+const pictures = ['mapa','loja'];
 
 export function DriverScreen({ driverLink, ...example }: Omit<PanelProps, 'link'> & { driverLink: (tab: string) => string }) {
 	const { hash, key } = useLocation();
@@ -120,7 +120,7 @@ export function DriverScreen({ driverLink, ...example }: Omit<PanelProps, 'link'
 							data-fade={fade || undefined}
 							hidden={i !== active}
 						>
-							<Panel {...example} link={driverLink} />
+							{(id !== 'garagem' || i === active) && <Panel {...example} link={driverLink} />}
 						</div>
 					))}
 				</div>

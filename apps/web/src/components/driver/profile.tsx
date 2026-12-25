@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import type { WorkspaceData } from '@/lib/workspace-data';
 import { ProfileOverview, type ProfileView } from '@/components/driver/profile-overview';
@@ -52,6 +52,7 @@ export function DriverProfile({ workspace, initialView, onViewChange }: { worksp
 		);
 	return <ProfileOverview workspace={workspace} onNavigate={navigate} />;
  }
- if(showGarage || view==="overview")return content();
- return <div className="account-space"><nav aria-label="Meu perfil"><select aria-label="Ir para outra área do perfil" value={view} onChange={e=>navigate(e.target.value as ProfileView)}>{pages.map(([key,title])=><option key={key} value={key}>{title}</option>)}</select>{pages.map(([key,title])=><button key={key} aria-current={view===key?"page":undefined} onClick={()=>navigate(key)}>{title}</button>)}</nav>{content()}</div>;
+ const help = <nav className={'flex flex-wrap gap-x-6 py-3 text-sm font-semibold'+(showGarage||view==='overview'?' px-6':'')} aria-label="Ajuda">{[['/duvidas#conta','Dúvidas'],['/privacidade','Privacidade'],['/termos','Termos de uso']].map(([to,label])=><Link key={to} to={to} className="flex min-h-11 items-center underline underline-offset-4">{label}</Link>)}</nav>;
+ if(showGarage || view==="overview")return <>{content()}{help}</>;
+ return <div className="account-space"><nav aria-label="Meu perfil"><select aria-label="Ir para outra área do perfil" value={view} onChange={e=>navigate(e.target.value as ProfileView)}>{pages.map(([key,title])=><option key={key} value={key}>{title}</option>)}</select>{pages.map(([key,title])=><button key={key} aria-current={view===key?"page":undefined} onClick={()=>navigate(key)}>{title}</button>)}</nav>{content()}{help}</div>;
 }

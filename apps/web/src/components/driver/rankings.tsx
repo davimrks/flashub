@@ -1,674 +1,226 @@
-import { CarFront, BatteryCharging, Fuel, Layers, ArrowUpRight } from 'lucide-react';
-import './rank-focus.css';
-import './rank-stage.css';
-import { Link,useSearchParams } from 'react-router';
-import { RankingPrizes, usePrizes } from '@/components/prizes';
-import { evAction } from '@/lib/ev';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Building2, Check, Zap, MapPin, Leaf, TrendingDown, Repeat2, Trophy, Crown, ChevronUp, ChevronDown, Minus, Sparkles, Info, TrendingUp, Users, Clock, Target, Medal, Search, X, List } from 'lucide-react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
-import { drives, type Drive, SCOPES, METRICS, PERIOD_PRESETS, fetchRankings, formatScore, type RankingScope, type RankingMetric, type RankingView, type PeriodPreset, type RankingResult, type RankingEntry } from '@/lib/rankings';
-import { errorText } from '@/lib/ev';
-import { POCKETBASE_API_URL } from '@/lib/pocketbase-client';
-import { EmptyState } from '@/components/empty-state';
+import './rankings.css';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { ArrowLeft, ChevronDown, RotateCw, SlidersHorizontal } from 'lucide-react';
+import { phase, usePrizes, when } from '@/components/prizes';
+import { errorText, evAction } from '@/lib/ev';
+import { around, cheer, podium, standing, type Cheer } from '@/lib/rank-step';
+import { fetchRankings, PERIOD_PRESETS, type Drive, type PeriodPreset, type RankingMetric, type RankingResult, type RankingScope } from '@/lib/rankings';
 import type { WorkspaceData } from '@/lib/workspace-data';
-const METRIC_ICONS: Record<RankingMetric, typeof Zap> = {
-  kwh: Zap,
-  units: MapPin,
-  co2: Leaf,
-  economy: TrendingDown,
-  charges: Repeat2
-};
-const metricTitles:Record<RankingMetric,string>={kwh:'Energia (kWh)',units:'Estações visitadas',co2:'CO₂ evitado',economy:'Economia estimada',charges:'Recargas'};
-const periodHints:Record<PeriodPreset,string>={today:'Desde a meia-noite','7d':'Últimos sete dias','30d':'Últimos trinta dias',month:'Desde o início do mês',year:'Desde 1º de janeiro',custom:'Escolha o primeiro e o último dia'};
-function RankChoice<T extends string>({label,value,items,onPick}:{
- label:string; value:T; items:{id:T;label:string;description?:string;icon:typeof Zap}[]; onPick:(id:T)=>void;
-}){
- const [open,setOpen]=useState(false);
- const current=items.find(i=>i.id===value)??items[0];
- if(!current)return null;
- const Icon=current.icon;
- return <Popover open={open} onOpenChange={setOpen}>
-  <PopoverTrigger asChild><button className="rank-choice">
-   <span>{label}</span><strong><Icon size={17}/>{current.label}<ChevronDown size={16}/></strong>
-  </button></PopoverTrigger>
-  <PopoverContent align="start" collisionPadding={12} className="rank-menu" aria-label={label}>
-   <h3>{label}</h3>
-   {items.map(({id,label:option,description,icon:Symbol})=><button key={id} aria-pressed={id===value} onClick={()=>{onPick(id);setOpen(false)}}>
-    <Symbol size={18}/><span><b>{option}</b>{description&&<small>{description}</small>}</span>{id===value&&<Check size={18}/>}
-   </button>)}
-  </PopoverContent>
- </Popover>;
+import { RankAround, RankEvolution, RankGuide, RankList, RankPodium } from './rank-board';
+import { RankHero, RankInvite, RankPanel } from './rank-hero';
+import { OtherPrizes, RankPrize } from './rank-prize';
+
+const metrics: Record<RankingMetric, string> = { kwh: 'Energia', charges: 'Recargas', units: 'Eletropostos', co2: 'CO₂ evitado', economy: 'Economia' };
+const scopes: Record<RankingScope, string> = { global: 'Todas as redes', operator: 'Minha rede', regional: 'Meu estado' };
+const cars: Record<Drive, string> = { ev: 'Elétricos', hybrid: 'Híbridos', all: 'Todos os carros' };
+const periods: Record<PeriodPreset, string> = { today: 'hoje', '7d': 'últimos 7 dias', '30d': 'últimos 30 dias', month: 'este mês', year: 'este ano', custom: 'período escolhido' };
+const contests = { ev: 'carros 100% elétricos', hybrid: 'carros híbridos' };
+
+type Filters = { drive?: Drive; scope: RankingScope; metric: RankingMetric; preset: PeriodPreset; network: string; customStart: string; customEnd: string };
+const initial: Filters = { scope: 'global', metric: 'kwh', preset: '30d', network: '', customStart: '', customEnd: '' };
+/** What is on screen keeps the filters it was asked with, so old numbers never wear a new label. */
+type Shown = { data: RankingResult; asked: Filters; cheer: Cheer };
+
+const datesProblem = (f: Filters) =>
+	f.preset !== 'custom' ? '' : !f.customStart || !f.customEnd ? 'Escolha as duas datas para ver o ranking.' : f.customStart > f.customEnd ? 'A data de início deve ser anterior à data de fim.' : '';
+
+/** Remembers the position on this device, per account and per selection, only to notice a climb. */
+function sinceLastVisit(user: string, board: string, data: RankingResult): Cheer {
+	if (!user || !data.me) return null;
+	const key = 'flashub:rank:' + user + ':' + board;
+	try {
+		const before = Number(localStorage.getItem(key)) || undefined;
+		localStorage.setItem(key, String(data.me.position));
+		return cheer(before, data.me);
+	} catch {
+		return null;
+	}
 }
-const PLACE_META = [{
-  place: 1,
-  ring: 'rk-gold',
-  medal: Medal,
-  label: 'Ouro'
-}, {
-  place: 2,
-  ring: 'rk-silver',
-  medal: Medal,
-  label: 'Prata'
-}, {
-  place: 3,
-  ring: 'rk-bronze',
-  medal: Medal,
-  label: 'Bronze'
-}];
-function Avatar({
-  entry,
-  size = 40,
-  ring
-}: {
-  entry: RankingEntry;
-  size?: number;
-  ring?: string;
-}) {
-  const url = entry.avatar && entry.userId ? `${POCKETBASE_API_URL}/api/files/users/${entry.userId}/${entry.avatar}` : null;
-  const cls = `rk-avatar ${ring ?? ''}`;
-  if (url) {
-    return <img src={url} alt="" className={cls} style={{
-      width: size,
-      height: size
-    }} />;
-  }
-  const initials = (entry.name || '?').slice(0, 2).toUpperCase();
-  return <span className={cls} style={{
-    width: size,
-    height: size
-  }}>
-			{initials}
-		</span>;
+
+function Choice<T extends string>({ label, value, options, onPick, extra }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void; extra?: string }) {
+	return (
+		<fieldset className={extra}>
+			<legend>{label}</legend>
+			<div>{options.map(([id, text]) => <button type="button" key={id} aria-pressed={value === id} onClick={() => onPick(id)}>{text}</button>)}</div>
+		</fieldset>
+	);
 }
-function TrendPill({
-  entry,
-  compact
-}: {
-  entry: RankingEntry;
-  compact?: boolean;
-}) {
-  if (entry.trend === 'new' || entry.prevPosition === null) {
-    return <span className="rk-trend rk-trend-new">Nova</span>;
-  }
-  if (entry.trend === 'up') {
-    return <span className="rk-trend rk-trend-up">
-				<ChevronUp size={12} /> {compact ? entry.prevPosition - entry.position : `${entry.prevPosition - entry.position} pos.`}
-			</span>;
-  }
-  if (entry.trend === 'down') {
-    return <span className="rk-trend rk-trend-down">
-				<ChevronDown size={12} /> {compact ? entry.position - entry.prevPosition : `${entry.position - entry.prevPosition} pos.`}
-			</span>;
-  }
-  return <span className="rk-trend rk-trend-same"><Minus size={12} /></span>;
-}
-function Podium({
-  entries,
-  metric,
-  immersive
-}: {
-  entries: RankingEntry[];
-  metric: RankingMetric;
-  immersive?: boolean;
-}) {
-  if (entries.length === 0) {
-    return <EmptyState title="Sem pódio" description="Não há participantes suficientes neste período." />;
-  }
-  if(entries.some(e=>e.tied))return <div className="rk-leaderboard panel">{entries.map(entry=><LeaderboardRow key={entry.key} entry={entry} metric={metric}/>)}</div>;
-  // Keep shared positions together and include every tied entrant.
-  const display = entries.length >= 2 && !entries.some(e=>e.tied)
-    ? [entries[1],entries[0],...entries.slice(2)] : entries;
-  const mapped = display.map(entry => ({
-    entry,
-    place: entry.position
-  }));
-  const sizes: Record<number, number> = {
-    1: immersive ? 76 : 64,
-    2: immersive ? 60 : 52,
-    3: immersive ? 54 : 48
-  };
-  return <div className={`rk-podium ${immersive ? 'rk-podium-immersive' : ''}`}>
-			<div className="rk-podium-stage">
-				{mapped.map(({
-        entry,
-        place
-      }) => {
-        const meta = PLACE_META[place - 1];
-        const Icon = meta.medal;
-        return <div key={entry.key} className={`rk-podium-col rk-podium-${place}`}>
-							{place === 1 && <Crown className="rk-crown" size={immersive ? 30 : 24} />}
-							<div className="rk-podium-avatar-wrap">
-								<Avatar entry={entry} size={sizes[place]} ring={meta.ring} />
-								{entry.tied && <span className="rk-podium-you">Empate</span>}
-							</div>
-							<p className="rk-podium-name">{entry.isMe ? 'Você' : entry.name}</p>
-            <small className="rank-car">{[entry.vehicle, entry.drive && drives[entry.drive]].filter(Boolean).join(' · ')}</small>
-							<p className="rk-podium-score">{formatScore(metric, entry.score)}</p>
-							<div className={`rk-podium-block ${meta.ring}`}>
-								<Icon size={19} className="rk-podium-medal-icon" aria-hidden="true" />
-								<span className="rk-podium-place">{place}º</span>
-								<small className="rk-podium-finish">{entry.prizeCents&&!entry.tied?(entry.prizeCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):meta.label}</small>
-							</div>
-						</div>;
-      })}
+
+function RankFilters({ f, drive, networks, phrase, set }: { f: Filters; drive: Drive; networks: { id: string; name: string }[]; phrase: string; set: (next: Partial<Filters>) => void }) {
+	const [open, setOpen] = useState(false);
+	const problem = datesProblem(f);
+	const changed = f.drive !== undefined || f.scope !== 'global' || f.metric !== 'kwh' || f.preset !== '30d';
+	const periodOptions = PERIOD_PRESETS.map(p => [p.id, p.label] as [PeriodPreset, string]);
+	const carOptions = Object.entries(cars) as [Drive, string][];
+	const pick = <T extends string>(label: string, value: T, options: [T, string][], onPick: (v: T) => void) => (
+		<label className="rank-chip rank-wide">
+			<span className="sr-only">{label}</span>
+			<select value={value} onChange={e => onPick(e.target.value as T)}>{options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}</select>
+			<ChevronDown size={17} aria-hidden="true" />
+		</label>
+	);
+	return (
+		<div className="rank-filters">
+			<p aria-live="polite">{phrase}</p>
+			<div className="rank-chips">
+				{pick('Período', f.preset, periodOptions, preset => set({ preset }))}
+				{pick('Carros', drive, carOptions, v => set({ drive: v }))}
+				<button className="rank-chip" aria-expanded={open} aria-controls="rank-more" onClick={() => setOpen(!open)}>
+					<SlidersHorizontal size={17} aria-hidden="true" /><span className="rank-wide">Mais opções</span><span className="rank-narrow">Filtros</span>
+				</button>
 			</div>
-		</div>;
-}
-function LeaderboardRow({
-  entry,
-  metric
-}: {
-  entry: RankingEntry;
-  metric: RankingMetric;
-}) {
-  const isTop3 = entry.position <= 3;
-  return <div className={`rk-row ${entry.isMe ? 'rk-row-me' : ''} ${isTop3 ? `rk-row-top rk-row-top-${entry.position}` : ''}`}>
-			<div className="rk-row-pos">
-				{isTop3 ? <span className={`rk-pos-medal ${PLACE_META[entry.position - 1].ring}`}>{entry.position}</span> : <span className="rk-pos-num">{entry.position}</span>}
-			</div>
-			<Avatar entry={entry} size={38} />
-			<div className="rk-row-main">
-				<p className="rk-row-name">{entry.isMe ? 'Você' : entry.name}</p>
-            <small className="rank-car">{[entry.vehicle, entry.drive && drives[entry.drive]].filter(Boolean).join(' · ')}</small>
-        {entry.prizeCents&&!entry.tied&&<small className="place-award">{(entry.prizeCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</small>}
-        {!!entry.criteria?.length&&<small>Desempate · {entry.criteria.join(' · ')}</small>}
-        {entry.tied&&<small>Posição compartilhada</small>}
-        {entry.tiebreak!=null&&<small>Desempate · {formatScore(metric==='units'||metric==='charges'?'kwh':'charges',entry.tiebreak)}</small>}
-			</div>
-			<div className="rk-row-score">{formatScore(metric, entry.score)}</div>
-			<div className="rk-row-trend"><TrendPill entry={entry} compact /></div>
-		</div>;
-}
-function timeAgo(iso?: string): string {
-  if (!iso) return '—';
-  const diff = Date.now() - new Date(iso).getTime();
-  const min = Math.round(diff / 60000);
-  if (min < 1) return 'agora';
-  if (min < 60) return `${min} min atrás`;
-  const h = Math.floor(min / 60);
-  if (h < 24) return `${h} h atrás`;
-  return `${Math.floor(h / 24)} d atrás`;
-}
-function EvolutionChart({
-  data,
-  metric
-}: {
-  data: RankingResult;
-  metric: RankingMetric;
-}) {
-  const series = data.series ?? [];
-  if (series.length < 2) {
-    return <EmptyState title="Sem histórico suficiente" description="A evolução aparece com pelo menos dois pontos no período. Tente um intervalo maior, como 30 dias ou este ano." />;
-  }
-  const shortPeriod = Date.parse(series.at(-1)!.at)-Date.parse(series[0].at)<86400000;
-  const chartData = series.map(p => ({
-    at: p.at,
-    pos: p.position || null,
-    score: p.score,
-    leader: p.leader,
-    label: new Date(p.at).toLocaleString('pt-BR',shortPeriod?{dateStyle:'short',timeStyle:'short'}:{day:'2-digit',month:'2-digit'})
-  }));
-  const hasPos = chartData.some(p => p.pos !== null && p.pos > 0);
-  return <div className="rk-charts">
-			<div className="panel rk-chart-panel">
-				<div className="rk-chart-head">
-					<span className="rk-chart-title"><TrendingUp size={15} /> Sua pontuação acumulada</span>
-					<span className="rk-chart-sub">{formatScore(metric, chartData.at(-1)?.score ?? 0)}</span>
-				</div>
-				<div className="rk-chart-canvas">
-					<ResponsiveContainer width="100%" height="100%">
-						<LineChart data={chartData} margin={{
-            top: 10,
-            right: 12,
-            bottom: 4,
-            left: -8
-          }}>
-							<CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-							<XAxis dataKey="label" tick={{
-              fontSize: 12,
-              fill: 'hsl(var(--muted-foreground))'
-            }} tickLine={false} axisLine={false} minTickGap={16} />
-							<YAxis tick={{
-              fontSize: 12,
-              fill: 'hsl(var(--muted-foreground))'
-            }} tickLine={false} axisLine={false} width={40} />
-							<RechartsTooltip contentStyle={{
-              background: 'hsl(var(--card))',
-              border: '1px solid hsl(var(--border))',
-              borderRadius: 10,
-              fontSize: 11,
-              color: 'hsl(var(--foreground))'
-            }} labelStyle={{
-              color: 'hsl(var(--muted-foreground))',
-              fontWeight: 700
-            }} formatter={(v: number) => [formatScore(metric, v), 'Pontuação']} />
-							<Line type="monotone" dataKey="score" stroke="var(--lime)" strokeWidth={2.5} dot={{
-              r: 3,
-              fill: 'var(--lime)'
-            }} activeDot={{
-              r: 5
-            }} isAnimationActive={false} />
-						</LineChart>
-					</ResponsiveContainer>
-				</div>
-			</div>
-
-			<div className="panel rk-chart-panel">
-				<div className="rk-chart-head">
-					<span className="rk-chart-title"><Trophy size={15} /> Sua posição no ranking</span>
-					<span className="rk-chart-sub">{hasPos ? `${chartData.at(-1)?.pos ?? '—'}º` : '—'}</span>
-				</div>
-				<div className="rk-chart-canvas">
-					<ResponsiveContainer width="100%" height="100%">
-						<LineChart data={chartData} margin={{
-            top: 10,
-            right: 12,
-            bottom: 4,
-            left: -8
-          }}>
-							<CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-							<XAxis dataKey="label" tick={{
-              fontSize: 12,
-              fill: 'hsl(var(--muted-foreground))'
-            }} tickLine={false} axisLine={false} minTickGap={16} />
-							<YAxis reversed tick={{
-              fontSize: 12,
-              fill: 'hsl(var(--muted-foreground))'
-            }} tickLine={false} axisLine={false} width={40} allowDecimals={false} domain={[1,Math.max(2,...chartData.map(p=>p.pos??1))]} />
-							<RechartsTooltip contentStyle={{
-              background: 'hsl(var(--card))',
-              border: '1px solid hsl(var(--border))',
-              borderRadius: 10,
-              fontSize: 11,
-              color: 'hsl(var(--foreground))'
-            }} labelStyle={{
-              color: 'hsl(var(--muted-foreground))',
-              fontWeight: 700
-            }} formatter={(v: number) => [v ? `${v}º` : '—', 'Posição']} />
-							<Line type="monotone" dataKey="pos" stroke="var(--rank-chart)" strokeWidth={2.5} dot={{
-              r: 3,
-              fill: 'var(--rank-chart)'
-            }} activeDot={{
-              r: 5
-            }} isAnimationActive={false} />
-						</LineChart>
-					</ResponsiveContainer>
-				</div>
-			</div>
-		</div>;
-}
-function rankingSummary(me: RankingEntry | null, total: number): string {
-  if (!me) return 'Você ainda não tem recargas confirmadas nesta seleção.';
-  if (me.tied) return 'Você divide o '+me.position+'º lugar. A premiação em caso de empate depende do regulamento.';
-  if (me.position === 1) return 'Você lidera esta classificação parcial.';
-  if (me.prevPosition) return 'Sua posição passou de '+me.prevPosition+'º no intervalo anterior para '+me.position+'º entre '+total+' participantes.';
-  return 'Você está em '+me.position+'º lugar. Não há posição sua no intervalo anterior para comparar.';
-}
-function ClassificationGuide({metric,scope}:{metric:RankingMetric;scope:RankingScope}){
- const [show,setShow]=useState(false);
- const tie=metric==='charges'||metric==='units'?'mais energia carregada':'mais recargas confirmadas';
- const examples:Record<RankingMetric,string>={
-  kwh:'Duas recargas de 12 e 18 kWh somam 30 kWh.',
-  units:'Três recargas na mesma estação contam como uma estação visitada.',
-  charges:'Duas recargas confirmadas no mesmo local contam como duas recargas.',
-  co2:'10 kWh equivalem a uma estimativa de 9 kg de CO₂ evitado.',
-  economy:'10 kWh equivalem a R$ 30 de economia estimada. Esse valor não é um prêmio.'
- };
- return <details className="rank-guide rule-card">
-  <summary><Info size={18}/>Como funciona a classificação?<ChevronDown size={17}/></summary>
-  <div className="rule-steps">
-   <div><Users size={19}/><b>Quem participa</b><p>{SCOPES.find(s=>s.id===scope)?.description}. Só entram recargas confirmadas e associadas a um motorista.</p></div>
-   <div><Target size={19}/><b>{metricTitles[metric]}</b><p>O maior resultado no período fica em primeiro. {examples[metric]}</p></div>
-   <div><Medal size={19}/><b>Se houver empate</b><p>Fica à frente quem tiver {tie}. Se ainda houver empate, os motoristas dividem a posição.</p></div>
-  </div>
-  <button className="rule-more" aria-expanded={show} onClick={()=>setShow(!show)}><TrendingUp size={16}/>Como interpretar as setas?<ChevronDown size={15}/></button>
-  {show&&<div className="rule-example"><b>8º → 5º <span>↑ 3</span></b><p>Você subiu três posições em relação ao intervalo anterior de mesma duração. “Nova” indica que não havia posição anterior.</p></div>}
-  <p>A lista mostra até 100 participantes. Sua posição considera todos. Horários locais. Para disputar prêmios, abra uma competição acima e confira as regras dela.</p>
- </details>
-}
-export function DriverRankings({
-  workspace: _workspace
-}: {
-  workspace: WorkspaceData;
-}) {
-  const [params]=useSearchParams();
-  const prizeId=params.get('premio');
-  const races=usePrizes();
-  const {now}=races;
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [vehicle,setVehicle]=useState('');
-  const [ownDrive,setOwnDrive]=useState<Drive>();
-  const [drive, setDrive] = useState<Drive>();
-  const [scope, setScope] = useState<RankingScope>('global');
-  const [regularMetric, setMetric] = useState<RankingMetric>('kwh');
-  const [view, setView] = useState<RankingView>('general');
-  const [preset, setPreset] = useState<PeriodPreset>('30d');
-  const [network,setNetwork]=useState('');
-  const [networks,setNetworks]=useState<{id:string;name:string}[]>([]);
-  const [retry,setRetry]=useState(0);
-  const [customStart, setCustomStart] = useState('');
-  const [customEnd, setCustomEnd] = useState('');
-  const [data, setData] = useState<RankingResult | null>(null);
-  const metric=data?.prize?.metric??regularMetric;
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [compareLeader,setCompareLeader]=useState(false);
-  const [visible, setVisible] = useState(10);
-  useEffect(() => {
-    let active = true;
-    setData(null);
-    if(!prizeId&&preset==='custom'&&(!customStart||!customEnd||customStart>customEnd)){
-      setLoading(false);
-      setError(!customStart||!customEnd?'Escolha as duas datas para ver o ranking.':'O início deve ser anterior ou igual ao fim.');
-      return;
-    }
-    setLoading(true);
-    setError('');
-    setVisible(10);
-    setCompareLeader(false);
-    const request=prizeId?evAction('rankings',{prize:prizeId}) as unknown as Promise<RankingResult>:fetchRankings({
-      drive, network:scope==="operator"?network:undefined,
-      scope,
-      metric:regularMetric,
-      preset,
-      customStart,
-      customEnd
-    });
-    request.then(res => {
-      if (active) {
-        setData(res);
-        if(res.myVehicle) setVehicle(res.myVehicle);
-        if(!drive && !prizeId && res.drive) setOwnDrive(res.drive);
-        if(scope==="operator")setNetworks(res.networks??[]);
-        setLoading(false);
-      }
-    }).catch(e => {
-      if (active) {
-        setError(errorText(e));
-        setLoading(false);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [scope, regularMetric, preset, customStart, customEnd,network,retry,prizeId,drive]);
-  const startsAt=data?.upcoming?data.prize?.start:undefined;
-  useEffect(()=>{if(startsAt&&Date.parse(startsAt)<=now)setRetry(n=>n+1)},[startsAt,now]);
-  const me = data?.me ?? null;
-  const entries = useMemo(()=>data?.prize?data.entries.map(e=>({
-    ...e,criteria:e.tieScores?.map((v,i)=>formatScore(data.prize!.ties[i],v)),
-    prizeCents:data.prize!.cents[e.position-1]
-  })):data?.entries??[],[data]);
-  const leader = data?.leader ?? entries[0] ?? null;
-
-  const showEstimate = metric === 'co2' || metric === 'economy';
-  const hasActiveFilters = (!!drive && drive!==ownDrive) || scope !== 'global' || metric !== 'kwh' || preset !== '30d' || !!customStart || !!customEnd;
-  const clearFilters = () => {
-    setDrive(undefined);
-    setScope('global');setNetwork('');
-    setMetric('kwh');
-    setPreset('30d');
-    setCustomStart('');
-    setCustomEnd('');
-  };
-  const above = me && me.position <= entries.length+1
-    ? [...entries].reverse().find(entry=>entry.position < me.position) : undefined;
-  const target = compareLeader || !above ? leader : above;
-  const change = me?.prevPosition != null ? me.prevPosition - me.position : null;
-  const total = data?.total ?? 0;
-  const payout = me && data?.prize?.cents[me.position-1];
-  const top3 = entries.filter(e=>e.position<=3);
-  const rest = entries.slice(top3.length);
-  const visibleRest = rest.slice(0, Math.max(0,visible-top3.length));
-  const hasData = entries.length > 0;
-  const tabs: {
-    id: RankingView;
-    label: string;
-    icon: typeof Trophy;
-  }[] = [{
-    id: 'general',
-    label: 'Classificação',
-    icon: Trophy
-  }, {
-    id: 'evolution',
-    label: 'Evolução',
-    icon: TrendingUp
-  }, {
-    id: 'podium',
-    label: 'Pódio',
-    icon: Crown
-  }];
-  const standing = me && target && !data?.upcoming && (
-    <section className="race-score" aria-label="Seu desempenho">
-      <div className="race-standing">
-        <span>
-          {me.tied
-            ? 'Posição compartilhada'
-            : data?.prize
-              ? 'Sua posição'
-              : 'Sua posição · ' + PERIOD_PRESETS.find((p) => p.id === preset)?.label}
-        </span>
-        <div>
-          <strong>{me.position}º</strong>
-          <span>de {total}</span>
-        </div>
-        <small>
-          {change === null
-            ? 'Sem posição no período anterior'
-            : !change
-              ? 'Mesma posição'
-              : (change > 0 ? 'Subiu ' : 'Caiu ') +
-                Math.abs(change) +
-                (Math.abs(change) === 1 ? ' posição' : ' posições')}
-        </small>
-      </div>
-      <div className="race-comparison">
-        <div className="race-measure">
-          <strong>{formatScore(metric, me.score)}</strong>
-          {above && above.position !== 1 && (
-            <button type="button" onClick={() => setCompareLeader((v) => !v)}>
-              {compareLeader ? 'Comparar com o ' + above.position + 'º' : 'Comparar com o líder'}
-              <ArrowUpRight size={15} />
-            </button>
-          )}
-        </div>
-        <div className="race-line" aria-hidden="true">
-          <i
-            style={{ width: (target.score > 0 ? Math.min(100, (100 * me.score) / target.score) : 100) + '%' }}
-          />
-        </div>
-        <p aria-live="polite">
-          {me.position === 1
-            ? me.tied
-              ? 'Você divide o primeiro lugar.'
-              : 'Você lidera esta classificação.'
-            : target.score === me.score
-              ? 'Pontuação igual à do ' + target.position + 'º. A ordem depende do desempate.'
-              : 'Diferença de ' +
-                formatScore(metric, target.score - me.score) +
-                ' para o ' +
-                target.position +
-                'º lugar (' +
-                formatScore(metric, target.score) +
-                ').'}
-        </p>
-        {data?.prize && (
-          <b>
-            {me.tied
-              ? 'Empate em análise'
-              : payout
-                ? 'Prêmio previsto · ' +
-                  (payout / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-                : 'Fora das posições premiadas'}
-          </b>
-        )}
-      </div>
-    </section>
-  );
-  return <div className="rk-page">
-			<header className="rk-header">
-				<div className="rk-header-titles">
-
-					<h1 className="page-title">Rankings</h1>
-					<p className="page-subtitle">{prizeId?'Confira sua posição e as regras da disputa.':'Compare suas recargas ou escolha uma disputa com prêmios.'}</p>
-				</div>
-				<div className="rk-header-meta">
-					<span className="rk-meta-pill"><Users size={13} /> {data?.total ?? '—'} {data?.total===1?'participante':'participantes'}</span>
-					<button className="rk-meta-pill" onClick={()=>setRetry(r=>r+1)} disabled={loading} title="Atualizar ranking"><Clock size={14}/> {loading?'Atualizando…':'Atualizar'} {data?.updatedAt&&'· '+timeAgo(data.updatedAt)}</button>
-				</div>
-			</header>
-
-			{!prizeId && <section className="drive-panel">
-        <div className="rank-car-info">
-          <CarFront size={32}/><div><small>Seu veículo</small><strong>{vehicle || 'Comparar veículos'}</strong>
-          <p>{ownDrive && ownDrive!=='all'?drives[ownDrive]:'Comparação livre'}</p></div>
-        </div>
-        <div className="class-options" role="group" aria-label="Motorização">
-          {(['ev','hybrid','all'] as const).map(key=>{
-            const Icon = {ev:BatteryCharging,hybrid:Fuel,all:Layers}[key];
-            return <button key={key} aria-pressed={(drive ?? data?.drive ?? ownDrive) === key} onClick={()=>setDrive(key)}>
-              <Icon size={22}/>{drives[key]}</button>
-          })}
-        </div>
-        <small>{(drive ?? data?.drive ?? ownDrive)==='all'?'Comparação entre todas as motorizações, sem premiação.':'Conta o veículo registrado na importação de cada recarga.'}</small>
-      </section>}
-      {!prizeId && standing}
-      <RankingPrizes key={prizeId || 'livre'} source={races} current={prizeId?data?.prize:undefined} expanded={params.get('aba')==='premiacoes'}/>
-      {prizeId && standing}
-      {prizeId&&<Link className="ranking-return" to="/motorista?aba=rankings">← Voltar ao ranking livre</Link>}
-      {!prizeId&&<><div className="compact-ranking">
-        <button className="rank-settings" aria-expanded={filtersOpen} aria-controls="ranking-filters" onClick={()=>setFiltersOpen(!filtersOpen)}>
-          <span><b>{metricTitles[metric]} · {PERIOD_PRESETS.find(p=>p.id===preset)?.label}</b>
-          <small>{scope==='global'?'Todas as redes':scope==='regional'?'Meu estado':networks.find(n=>n.id===network)?.name || 'Minha rede'}</small></span>
-          <span>Filtros {filtersOpen?<ChevronUp size={18}/>:<ChevronDown size={18}/>}</span>
-        </button>
-        <div id="ranking-filters" className="rk-toolbar panel" data-open={filtersOpen}>
-				<div className="ranking-pickers">
-          <RankChoice<RankingScope> label="Abrangência" value={scope} items={SCOPES.map(s=>({...s,icon:s.id==='regional'?MapPin:s.id==='operator'?Building2:Users,label:s.id==='global'?'Todas as redes':s.id==='regional'?'Meu estado':'Minha rede'}))} onPick={setScope}/>
-          <RankChoice<PeriodPreset> label="Período" value={preset} items={PERIOD_PRESETS.map(p=>({...p,description:periodHints[p.id],icon:CalendarDays}))} onPick={setPreset}/>
-          <RankChoice<RankingMetric> label="Classificar por" value={metric} items={METRICS.map(m=>({...m,icon:METRIC_ICONS[m.id],label:metricTitles[m.id]}))} onPick={setMetric}/>
-          {scope==='operator'&&networks.length>0&&<RankChoice label="Operadora" value={network||networks[0].id} items={networks.map(n=>({id:n.id,label:n.name,icon:Building2}))} onPick={setNetwork}/>}
-        </div>
-        {hasActiveFilters && <button className="ranking-reset" onClick={clearFilters}><X size={14}/>Limpar filtros</button>}
-        {preset === 'custom' && <div className="rk-custom">
-						<label className="rk-date-field">
-							<span>De</span>
-							<input type="date" value={customStart} onChange={e => setCustomStart(e.target.value)} />
-						</label>
-						<label className="rk-date-field">
-							<span>Até</span>
-							<input type="date" value={customEnd} onChange={e => setCustomEnd(e.target.value)} />
-						</label>
-					</div>}
-			</div>
-
-			</div>
-      <ClassificationGuide metric={metric} scope={scope}/></>}
-      {!prizeId&&data?.start&&data.end&&<p className="rank-period">{new Date(data.start).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} até {new Date(data.end).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</p>}
-      {/* Tabs */}
-			<div className="rk-tabs" role="group" aria-label="Visualização do ranking">
-				{tabs.map(t => {
-        const Icon = t.icon;
-        return <button key={t.id} aria-pressed={view===t.id} className={`rk-tab ${view === t.id ? 'active' : ''}`} onClick={event=>{
-          setView(t.id);
-          const tabs = event.currentTarget.parentElement;
-          if (tabs && tabs.getBoundingClientRect().bottom > window.innerHeight - 460) {
-            tabs.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-          }
-        }}>
-							<Icon size={20} /> {t.label}
-						</button>;
-      })}
-			</div>
-
-			{error && <p className="error-box" role="alert">{error}</p>}
-
-			{error ? null : data?.upcoming?<p className="panel p-5">A disputa ainda não começou. Confira as regras e a data de início acima.</p>:loading ? <div className="rk-loading">
-					<div className="rk-podium-skeleton">
-						<div className="skeleton h-24 rounded-xl" />
-						<div className="skeleton h-32 rounded-xl" />
-						<div className="skeleton h-16 rounded-xl" />
-					</div>
-					<div className="panel p-4">
-						{[0, 1, 2, 3].map(i => <div className="skeleton mb-3 h-12 w-full rounded-lg" key={i} />)}
-					</div>
-				</div> : data?.needsRegion ? <EmptyState title="Informe sua região" description="Para o ranking regional, adicione seu estado no perfil. Assim comparamos você com motoristas da sua região." /> : data?.needsCompany ? <EmptyState title="Nenhuma operadora vinculada" description="Você precisa de um cadastro de motorista vinculado a uma rede para consultar esta classificação." /> : !hasData ? <div className="rk-empty">
-					<div className="rk-empty-icon"><Search size={28} /></div>
-					<h3>Sem recargas neste período</h3>
-					<p>{prizeId?'A classificação aparecerá quando houver recargas confirmadas nesta disputa.':'Escolha outro período para consultar a classificação.'}</p>
-          {!prizeId&&<div className="rk-empty-actions">
-            {preset!=='30d' && <button className="btn" onClick={()=>setPreset('30d')}>Ver últimos 30 dias</button>}
-            {preset!=='year' && <button className="btn" onClick={()=>setPreset('year')}>Ver este ano</button>}
-          </div>}
-        </div> : <>
-
-
-					{(!me||!leader?.score)&&<div className="rk-motivational">
-						<Info size={16} className="rk-motiv-icon" />
-						<p>{rankingSummary(me, total)}</p>
-					</div>}
-
-					{view === 'general' && <div className="rk-general">
-
-							<section className="rk-section">
-								<div className="rk-section-head">
-									<span className="eyebrow"><List size={12} /> Classificação geral</span>
-									<span className="rk-section-count">{total} {total===1?'participante':'participantes'}</span>
-								</div>
-								<div className="rk-leaderboard panel">
-									<div className="rk-leaderboard-head">
-										<span className="rk-col-pos">#</span>
-										<span className="rk-col-name">Participante</span>
-										<span className="rk-col-score">Pontuação</span>
-										<span className="rk-col-trend">Variação</span>
-									</div>
-									<div className="rk-leaderboard-body">
-										{top3.map(e => <LeaderboardRow key={e.key} entry={e} metric={metric} />)}
-										{visibleRest.map(e => <LeaderboardRow key={e.key} entry={e} metric={metric} />)}
-									</div>
-								</div>
-								{entries.length > visible && <button className="btn rk-show-more" onClick={() => setVisible(v => v + 10)}>
-										Ver mais colocados
-									</button>}
-							</section>
-						</div>}
-
-					{view === 'evolution' && <section className="rk-section">
-							<div className="rk-section-head">
-								<span className="eyebrow"><TrendingUp size={12} /> Evolução no período</span>
-							</div>
-							<EvolutionChart data={data!} metric={metric} />
-							<div className="rk-movers panel">
-								<div className="rk-movers-head">
-									<Sparkles size={15} /> Maiores altas no período
-								</div>
-								<div className="rk-movers-list">
-									{[...entries].filter(e => e.prevPosition !== null && e.prevPosition - e.position > 0).sort((a, b) => b.prevPosition! - b.position - (a.prevPosition! - a.position)).slice(0, 5).map(e => <div key={e.key} className={`rk-mover ${e.isMe ? 'rk-row-me' : ''}`}>
-												<Avatar entry={e} size={32} />
-												<div className="rk-mover-main">
-													<span className="rk-mover-name">{e.isMe ? 'Você' : e.name}</span>
-													<span className="rk-mover-pos">{e.position}º · {formatScore(metric, e.score)}</span>
-												</div>
-												<span className="rk-trend rk-trend-up"><ChevronUp size={12} /> {e.prevPosition! - e.position}</span>
-											</div>)}
-									{entries.filter(e => e.prevPosition !== null && e.prevPosition - e.position > 0).length === 0 && <p className="rk-movers-empty">Nenhuma variação de posição registrada neste período.</p>}
-								</div>
-							</div>
-						</section>}
-
-					{view === 'podium' && <section className="rk-section">
-							<div className="rk-section-head rk-section-head-center">
-								<span className="eyebrow"><Crown size={12} /> Pódio</span>
-							</div>
-							<Podium entries={top3} metric={metric} immersive />
-							</section>}
-
-					{showEstimate && <p className="rk-footnote">
-							<Info size={13} className="shrink-0" />
-							{metric === 'co2' ? 'Estimativa de CO₂ evitado: 0,9 kg por kWh carregado, considerando a matriz elétrica brasileira versus veículos a combustão. Valor aproximado, não uma medição oficial.' : 'Estimativa de economia: R$ 3,00 por kWh, diferença média entre recarga elétrica e abastecimento a combustão. Valor aproximado, não uma medição oficial.'}
-						</p>}
+			<div id="rank-more" className="rank-more" hidden={!open && f.preset !== 'custom'}>
+				{open && <>
+					<Choice label="Período" value={f.preset} options={periodOptions} onPick={preset => set({ preset })} extra="rank-narrow" />
+					<Choice label="Carros" value={drive} options={carOptions} onPick={v => set({ drive: v })} extra="rank-narrow" />
+					<Choice label="Classificar por" value={f.metric} options={Object.entries(metrics) as [RankingMetric, string][]} onPick={metric => set({ metric })} />
+					<Choice label="Quem entra" value={f.scope} options={Object.entries(scopes) as [RankingScope, string][]} onPick={scope => set({ scope, network: '' })} />
+					{f.scope === 'operator' && networks.length > 1 && <Choice label="Rede" value={f.network || networks[0].id} options={networks.map(n => [n.id, n.name])} onPick={network => set({ network })} />}
 				</>}
-		</div>;
+				{f.preset === 'custom' && (
+					<div className="rank-dates">
+						<label>De<input type="date" value={f.customStart} onChange={e => set({ customStart: e.target.value })} /></label>
+						<label>Até<input type="date" value={f.customEnd} onChange={e => set({ customEnd: e.target.value })} /></label>
+						{problem && <p role="status">{problem}</p>}
+					</div>
+				)}
+				{open && changed && <button className="rank-link" onClick={() => set(initial)}>Voltar para a seleção inicial</button>}
+			</div>
+		</div>
+	);
+}
+
+const Skeleton = () => (
+	<div role="status">
+		<span className="sr-only">Carregando o ranking</span>
+		<div className="rank-hero on-dark rank-hold" />
+		<div className="rank-two"><div className="skeleton rank-hold" /><div className="skeleton rank-hold" /></div>
+	</div>
+);
+
+export function DriverRankings({ workspace, onData }: { workspace: WorkspaceData; onData: () => void }) {
+	const [params] = useSearchParams();
+	const prizeId = params.get('premio') ?? '';
+	const prizes = usePrizes();
+	const { now } = prizes;
+	const [f, setFilters] = useState<Filters>(initial);
+	const [shown, setShown] = useState<Shown | null>(null);
+	const [featured, setFeatured] = useState<{ id: string; result: RankingResult } | null>(null);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState('');
+	const [round, setRound] = useState(0);
+	const [networks, setNetworks] = useState<{ id: string; name: string }[]>([]);
+	const [ownDrive, setOwnDrive] = useState<Drive>();
+	const user = workspace.user?.id ?? '';
+	const waiting = !prizeId && !!datesProblem(f);
+	const retry = () => setRound(n => n + 1);
+
+	useEffect(() => {
+		if (waiting) return setLoading(false);
+		let active = true;
+		setLoading(true);
+		const request = prizeId ? (evAction('rankings', { prize: prizeId }) as unknown as Promise<RankingResult>) : fetchRankings({ ...f, network: f.scope === 'operator' ? f.network : undefined });
+		request.then(data => {
+			if (!active) return;
+			const plain = !f.drive && f.scope === 'global' && f.metric === 'kwh' && f.preset === '30d';
+			setShown({ data, asked: f, cheer: prizeId || plain ? sinceLastVisit(user, prizeId || data.drive || 'all', data) : null });
+			if (!prizeId && !f.drive) setOwnDrive(data.drive);
+			if (f.scope === 'operator') setNetworks(data.networks ?? []);
+			setError('');
+		}).catch(e => {
+			// Keeping the previous list here would show one selection under the name of another.
+			if (active) { setShown(null); setError(navigator.onLine ? errorText(e) : 'Você está sem conexão. O ranking volta quando a internet voltar.'); }
+		}).finally(() => { if (active) setLoading(false); });
+		return () => { active = false; };
+	}, [f, prizeId, round, waiting, user]);
+
+	useEffect(() => {
+		if (!error) return;
+		const again = () => setRound(n => n + 1);
+		window.addEventListener('online', again);
+		return () => window.removeEventListener('online', again);
+	}, [error]);
+
+	// The contest opens while the person is looking at it.
+	const startsAt = shown?.data.upcoming ? shown.data.prize?.start : undefined;
+	const opened = useRef('');
+	useEffect(() => {
+		if (!startsAt || Date.parse(startsAt) > now || opened.current === startsAt) return;
+		opened.current = startsAt;
+		setRound(n => n + 1);
+	}, [startsAt, now]);
+
+	const open = prizes.list.filter(p => phase(p, now) !== 'Encerrada');
+	const next = prizeId ? undefined : open.find(p => p.drive === ownDrive && phase(p, now) === 'Em disputa') ?? open.find(p => phase(p, now) === 'Em disputa') ?? open[0];
+	const nextId = next?.id;
+	useEffect(() => {
+		if (!nextId) return;
+		let active = true;
+		evAction('rankings', { prize: nextId }).then(r => { if (active) setFeatured({ id: nextId, result: r as unknown as RankingResult }); }).catch(() => {});
+		return () => { active = false; };
+	}, [nextId, round]);
+
+	const data = shown?.data;
+	const contest = data?.prize;
+	const asked = shown?.asked ?? f;
+	const metric = contest?.metric ?? asked.metric;
+	const me = data?.me ?? null;
+	const entries = data?.entries ?? [];
+	const total = data?.total ?? 0;
+	const drive = f.drive ?? ownDrive ?? 'all';
+	const mine = new Set((workspace.records.drivers ?? []).filter(d => d.user === user).map(d => d.id));
+	const charged = (workspace.records.sessions ?? []).some(s => s.status === 'confirmed' && mine.has(s.driver));
+	// Until both dates are chosen, the page still shows the previous selection, and says so.
+	const said = waiting && shown ? shown.asked : f;
+	const where = said.scope === 'operator' ? networks.find(n => n.id === (said.network || networks[0]?.id))?.name ?? 'minha rede' : 'meu estado';
+	const phrase = [metrics[said.metric], periods[said.preset], drive === 'all' ? 'todos os carros' : drive === 'ev' ? 'carros elétricos' : 'carros híbridos', said.scope === 'global' ? '' : where].filter(Boolean).join(', ');
+
+	function hero(result: RankingResult): ReactNode {
+		if (result.needsRegion) return <RankPanel title={<>Falta só o <em>seu estado.</em></>} action={<button className="rank-go" onClick={onData}>Informar meu estado</button>}>Com ele, comparamos você com motoristas da mesma região.</RankPanel>;
+		if (result.needsCompany) return <RankPanel title={<>Entre em <em>uma rede.</em></>} action={<Link className="rank-go" to="/motorista?aba=programas">Ver programas</Link>}>Esta classificação reúne quem participa da mesma rede que você.</RankPanel>;
+		if (contest) {
+			if (result.upcoming) return <RankPanel title={<>A disputa <em>já tem data.</em></>}>Começa em {when(contest.start)}. As recargas passam a contar a partir daí.</RankPanel>;
+			const over = phase(contest, now) === 'Encerrada';
+			if (me) return <RankHero me={me} state={standing(me, entries)} total={total} metric={metric} cheer={over ? null : shown!.cheer} contest ended={over} />;
+			if (over) return <RankPanel title={<>A disputa <em>terminou.</em></>}>Você não teve recarga confirmada nela.</RankPanel>;
+			return <RankInvite charged={charged} text={'Nesta disputa contam as recargas confirmadas de ' + contests[contest.drive] + '.'} />;
+		}
+		if (me) return <RankHero me={me} state={standing(me, entries)} total={total} metric={metric} cheer={shown!.cheer} />;
+		return <RankInvite charged={charged} text={charged ? 'Você não tem recarga confirmada nesta seleção.' : 'Uma recarga confirmada já coloca você na classificação.'} action={charged && f.preset !== 'year' && <button className="rank-link" onClick={() => setFilters({ ...f, preset: 'year' })}>Ver este ano</button>} />;
+	}
+
+	const cents = contest?.cents;
+	const top = podium(entries);
+	const close = entries.length > 5 ? around(entries) : [];
+	const prizeCard = contest ? <RankPrize key="prize" p={contest} now={now} result={data} open />
+		: next && <RankPrize key="prize" p={next} now={now} result={featured?.id === next.id ? featured.result : null} drive={ownDrive} />;
+	const aroundCard = !!close.length && <RankAround key="around" entries={close} metric={metric} />;
+	const podiumCard = !!top.length && <RankPodium key="podium" entries={top} metric={metric} cents={cents} />;
+	const listCard = !!total && (
+		<RankList key={'list' + prizeId} entries={entries} me={me} metric={metric} total={total} skip={top.length} cents={cents} joined={!!me} onPrivacy={onData}
+			refresh={<button className="rank-link" onClick={retry} disabled={loading}><RotateCw size={17} aria-hidden="true" />{loading ? 'Atualizando…' : 'Atualizar'}{data?.updatedAt && !loading && ', visto às ' + new Date(data.updatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</button>} />
+	);
+	const guide = <RankGuide key="guide" metric={metric} contest={!!contest} />;
+	const evolution = me && (data?.series?.filter(p => p.position > 0).length ?? 0) > 1 && <RankEvolution key="evolution" series={data!.series} metric={metric} />;
+	const rows = !me ? (prizeCard ? [[prizeCard, guide], [podiumCard, listCard]] : [[podiumCard, listCard], [guide]])
+		: prizeCard ? [[prizeCard, aroundCard || podiumCard || listCard], aroundCard ? [podiumCard, listCard] : podiumCard ? [listCard] : [], [evolution, guide]]
+		: aroundCard ? [[aroundCard, podiumCard || listCard], podiumCard ? [listCard] : [], [evolution, guide]]
+		: [[podiumCard, listCard], [evolution, guide]];
+
+	return (
+		<div className="rank" aria-busy={loading}>
+			{prizeId ? <div className="rank-filters"><p>{contest?.title ?? 'Disputa com prêmio'}</p><Link className="rank-chip" to="/motorista?aba=rankings"><ArrowLeft size={17} aria-hidden="true" />Ranking livre</Link></div>
+				: <RankFilters f={f} drive={drive} networks={networks} phrase={phrase} set={next => setFilters(old => ({ ...old, ...next, ...(next === initial && { drive: undefined }) }))} />}
+			{error ? (
+				<RankPanel title={<>O ranking <em>não carregou.</em></>} action={<button className="rank-go" onClick={retry} disabled={loading}>{loading ? 'Tentando…' : 'Tentar de novo'}</button>}>{error}</RankPanel>
+			) : !data ? <Skeleton /> : (
+				<div className="rank-body">
+					{hero(data)}
+					{!data.needsRegion && !data.needsCompany && rows.map((row, i) => { const cards = row.filter(Boolean); return !!cards.length && <div className="rank-two" key={i}>{cards}</div>; })}
+				</div>
+			)}
+			{!prizes.loading && <OtherPrizes list={prizes.list} now={now} shown={contest ?? next} error={prizes.error} retry={prizes.retry} />}
+		</div>
+	);
 }

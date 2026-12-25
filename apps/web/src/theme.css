@@ -1,13 +1,29 @@
 /*
- * Flashub is dark green. Never white, cream or grey.
- * `--lime` is the accent and `--ink` is what goes on top of it.
- * `--leaf` and `--deep` are the brand pair.
+ * Two themes, one set of names. The public page, sign-in and sign-up are dark green.
+ * Everything after sign-in is cream (`data-theme="cream"`, set in root.tsx by route).
+ *
+ * `--lime` only fills shapes, and `--ink` goes on top of it. It nearly vanishes on cream (1.14:1).
+ * `--leaf` is the brand green for text, icons, lines and focus: it changes with the ground.
+ * `.on-dark` marks a dark green block inside the cream, such as the map, and restores the dark set.
+ * `.on-cream` does the opposite for a cream card inside a dark block.
  */
-html {
-	--leaf: #d4ee88;
-	--deep: #12201d;
+/* Georgia is missing on most Android phones. Gelasio has the same widths and only downloads there. */
+@font-face {
+	font-family: Gelasio;
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url(/fonts/gelasio-italic.woff2) format('woff2');
 }
-html.dark {
+html {
+	--serif: Georgia, Gelasio, 'Times New Roman', serif;
+	--deep: #12201d;
+	/* The one strong block of a screen. */
+	--force: linear-gradient(115deg, #12201d, #1d352c);
+	--on-ink: #f3f9e7;
+}
+html.dark,
+.on-dark {
 	color-scheme: dark;
 	--night: #0c1815;
 	--surface: #12201d;
@@ -20,6 +36,8 @@ html.dark {
 	--quiet: #bccbc1;
 	--lime: #d4ee88;
 	--lime-strong: #e0f6a5;
+	--leaf: #d4ee88;
+	--leaf-strong: #e0f6a5;
 	--ink: #12201d;
 	--good: #8debc5;
 	--good-bg: #12372d;
@@ -29,7 +47,11 @@ html.dark {
 	--bad-bg: #3c2024;
 	--info: #8fc0ec;
 	--plate: #eff7d8;
+	--ticket: #e4efcb;
 	--shade: #0008;
+	--scrim: #000c;
+	--field-edge: var(--line);
+	--bar: #5d7d6e;
 	--background: 164 33% 7%;
 	--foreground: 80 60% 94%;
 	--card: 167 28% 10%;
@@ -50,9 +72,88 @@ html.dark {
 	--destructive: 3 100% 84%;
 	--destructive-foreground: 167 28% 10%;
 }
+html.dark[data-theme='cream'],
+.on-cream {
+	color-scheme: light;
+	--night: #f6f1e3;
+	--surface: #fffcf3;
+	--raised: #ece5d1;
+	--field: #fffcf3;
+	--glass: #fffcf3f5;
+	--line: #d9d0b8;
+	--edge: #717c6a;
+	--paper: #12201d;
+	--quiet: #4a5b52;
+	--lime-strong: #c5e36c;
+	--leaf: #3f6b1f;
+	--leaf-strong: #2f5416;
+	--good: #1c6b4a;
+	--good-bg: #dcebd2;
+	--warn: #8a5200;
+	--warn-bg: #f6e4c0;
+	--bad: #a3322b;
+	--bad-bg: #f6dcd4;
+	--info: #25608f;
+	--plate: #fffcf3;
+	--shade: #12201d26;
+	--scrim: #12201d99;
+	--field-edge: var(--edge);
+	--bar: #788d58;
+	--background: 44 51% 93%;
+	--foreground: 167 28% 10%;
+	--card: 45 100% 98%;
+	--card-foreground: 167 28% 10%;
+	--popover: 45 100% 98%;
+	--popover-foreground: 167 28% 10%;
+	--secondary: 44 42% 87%;
+	--secondary-foreground: 167 28% 10%;
+	--muted: 44 42% 87%;
+	--muted-foreground: 148 10% 32%;
+	--accent: 44 42% 87%;
+	--accent-foreground: 167 28% 10%;
+	--input: 97 8% 45%;
+	--border: 44 30% 79%;
+	--ring: 95 55% 27%;
+	--destructive: 4 58% 40%;
+	--destructive-foreground: 45 100% 98%;
+}
+.on-dark {
+	color-scheme: dark;
+	color: var(--paper);
+}
+.on-cream {
+	color: var(--paper);
+}
+html[data-theme='cream'] body::before {
+	content: none;
+}
+html[data-theme='cream'] .driver-nav {
+	box-shadow: 0 6px 22px #12201d40;
+}
+html[data-theme='cream'] ::selection {
+	background: #d4ee88;
+	color: #12201d;
+}
 html.dark body {
 	background: var(--night);
 	color: var(--paper);
+}
+/*
+ * The two-voice title: it starts firm and ends in italics, where the sentence turns to the reader.
+ * One per screen, 22px or more, never on numbers, names, buttons or errors.
+ */
+html .duo {
+	font-weight: 750;
+	letter-spacing: -0.045em;
+	line-height: 1.08;
+	text-wrap: balance;
+}
+.duo em,
+.brand em {
+	font-family: var(--serif);
+	font-weight: 400;
+	font-style: italic;
+	color: var(--duo, var(--leaf));
 }
 .dark .brand {
 	color: var(--paper) !important;
@@ -72,12 +173,6 @@ html.dark body {
 	color: #fff !important;
 }
 
-/* The general wallet is the one object that carries the brand pair at full strength. */
-html .reward-surface[data-general='true'],
-html .program-card[data-general='true'] {
-	background: linear-gradient(118deg, #e5f7ab, #d4ee88 65%, #b9d96c);
-	color: #12201d;
-}
 @media (max-width: 450px) {
 	.driver-shell > header .brand {
 		gap: 5px;

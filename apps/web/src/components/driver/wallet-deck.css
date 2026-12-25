@@ -1,0 +1,170 @@
+/* Wallets on Início: the chosen one on top, the whole list below. */
+.network-mark.face-bolt {
+	background: var(--lime);
+	color: var(--ink);
+}
+.deck {
+	border-radius: 26px;
+	overflow: hidden;
+	background: var(--surface);
+}
+.deck-lane {
+	overflow: clip;
+	transition: background-color 180ms ease-out;
+}
+.deck-lane[data-swipe] {
+	touch-action: pan-y pinch-zoom;
+	user-select: none;
+}
+.deck-top {
+	padding: 22px 24px 14px;
+}
+.deck-top h3 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 17px;
+	font-weight: 750;
+	line-height: 1.2;
+}
+.deck-top h3 > span:last-child {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+/* The mark sits on its own colour here: a ring keeps its shape. */
+.deck-top .network-mark {
+	box-shadow: 0 0 0 1.5px currentColor;
+}
+.deck-top strong {
+	display: block;
+	margin-top: 16px;
+	font-size: 58px;
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.06em;
+	overflow-wrap: anywhere;
+}
+.deck-top strong small {
+	display: inline;
+	font-size: 20px;
+	font-weight: 750;
+	letter-spacing: -0.02em;
+	color: inherit;
+}
+.deck-top p {
+	margin-top: 5px;
+}
+.deck-goal {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 52px;
+	margin-top: 14px;
+	padding-top: 8px;
+	border-top: 1.5px solid color-mix(in srgb, currentColor 38%, transparent);
+}
+.deck-goal span {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.deck-goal svg {
+	flex: none;
+}
+.deck-goal:focus-visible {
+	outline-color: currentColor;
+}
+.deck li button,
+.deck-open {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	width: 100%;
+	min-height: 64px;
+	padding: 9px 22px;
+	text-align: left;
+}
+.deck :is(li button, .deck-open, .deck-all):focus-visible {
+	outline-offset: -3px;
+}
+.deck li + li button,
+.deck-open,
+.deck-all {
+	border-top: 1px solid var(--line);
+}
+.deck li button[aria-pressed='true'] {
+	background: var(--raised);
+}
+.deck li button > span:nth-child(2),
+.deck-open > span:nth-child(2) {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.deck li button > span:nth-child(2) {
+	font-weight: 700;
+}
+.deck li strong {
+	font-size: 18px;
+	white-space: nowrap;
+}
+.deck li strong small {
+	display: inline;
+}
+.deck-all {
+	width: 100%;
+	padding: 6px 22px;
+}
+.deck-open {
+	color: var(--quiet);
+}
+.deck-open b {
+	color: var(--leaf);
+}
+.deck-marks {
+	display: flex;
+}
+.deck-marks .network-mark {
+	width: 34px;
+	height: 34px;
+	box-shadow: 0 0 0 2px var(--surface);
+}
+.deck-marks .network-mark + .network-mark {
+	margin-left: -8px;
+}
+@media (hover: hover) and (pointer: fine) {
+	.deck li button:hover,
+	.deck-open:hover {
+		background: color-mix(in srgb, var(--raised) 60%, transparent);
+	}
+	.deck li button[aria-pressed='true']:hover {
+		background: var(--raised);
+	}
+}
+@media (max-width: 900px) {
+	.deck-top {
+		padding: 18px 20px 10px;
+	}
+	.deck-top strong {
+		margin-top: 12px;
+		font-size: 48px;
+	}
+	.deck li button,
+	.deck-open,
+	.deck-all {
+		padding-inline: 18px;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.deck-top:not([data-dragging]) {
+		transition: transform 200ms ease-out;
+	}
+	.deck-top > div {
+		animation: deck-in 200ms ease-out;
+	}
+	@keyframes deck-in {
+		from {
+			opacity: 0.4;
+		}
+	}
+}

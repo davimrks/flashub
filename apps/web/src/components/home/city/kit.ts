@@ -10,16 +10,24 @@ type Fit = {
 	scale?: V3;
 	/** Brightness at the foot of the piece. Fakes the soft occlusion of a real model. */
 	foot?: number;
+	/** Light the piece gives at night, from 0 to 1. */
+	glow?: number;
 };
 
 const unit = new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0).toNonIndexed();
 const tone = new T.Color();
 
+/** Lamps, shop windows and part of the glass panes are lit at night. */
+const lamps: Record<string, number> = { '#fff3cf': 1, '#f3dfae': 0.85, '#a9cdb6': 0.4, '#5c7d6c': 0.6 };
+export const panes = ['#48675b', '#5a7c6c', '#3a584c', '#6a8b79'];
+const lights = (color: string, x: number, y: number, z: number) =>
+	lamps[color] ?? (panes.includes(color) && Math.abs(Math.sin(x * 12.9 + y * 78.2 + z * 37.7) * 437.5) % 1 > 0.42 ? 0.7 : 0);
+
 /** Glues many painted pieces into one mesh, so a detailed city costs a few draw calls. */
 export class Kit {
 	private parts: T.BufferGeometry[] = [];
 
-	add(source: T.BufferGeometry, color: string, [x, y, z]: V3, { turn = 0, tilt = 0, scale = [1, 1, 1], foot = 1 }: Fit = {}) {
+	add(source: T.BufferGeometry, color: string, [x, y, z]: V3, { turn = 0, tilt = 0, scale = [1, 1, 1], foot = 1, glow = lights(color, x, y, z) }: Fit = {}) {
 		const g = source.index ? source.toNonIndexed() : source.clone();
 		g.deleteAttribute('uv');
 		g.applyMatrix4(
@@ -40,6 +48,7 @@ export class Kit {
 			paint.set([tone.r * light, tone.g * light, tone.b * light], i * 3);
 		}
 		g.setAttribute('color', new T.BufferAttribute(paint, 3));
+		g.setAttribute('glow', new T.BufferAttribute(new Float32Array(count).fill(glow), 1));
 		this.parts.push(g);
 		return this;
 	}

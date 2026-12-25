@@ -1,40 +1,81 @@
 # Início e rankings
 
-A carteira geral e as carteiras individuais compartilham um cartão com setas, índice e prévia da cor seguinte. O saldo continua separado por programa. A troca de carteira não abre outra página nem faz movimentações.
+O Início abre com um destaque que mostra só a próxima ação. Vale a primeira situação verdadeira desta ordem:
 
-O gráfico de energia apresenta até 12 recargas confirmadas em ordem cronológica, com a última em verde-lima. Foco, toque e mouse mostram data, hora local, kWh e valor. As médias e a frequência por dia da semana usam todo o histórico confirmado. Empates mostram os dias empatados. Não há cálculo de potência em kW a partir do consumo.
+1. Código pronto para usar. Se termina hoje ou amanhã, o prazo ganha destaque.
+2. Cartão fidelidade completo, com o prêmio à espera do resgate.
+3. Os benefícios não carregaram, com **Tentar de novo**.
+4. O saldo cobre um benefício, ou ele é grátis.
+5. O saldo cobre, mas falta cadastrar o carro, confirmar o e-mail ou os dois.
+6. A pessoa tem metade dos pontos ou mais para um benefício.
+7. A pessoa tem pontos, mas menos da metade.
+8. A pessoa tem pontos e não há benefício para trocar.
+9. Já recarregou e não participa de programa que dê pontos.
+10. Já recarregou e está com saldo zero.
+11. Ainda não recarregou. Se já está em um programa, a tela diz qual.
 
-A categoria do carro recebe destaque próprio. A comparação livre permite elétricos, híbridos ou todos. A abrangência geográfica e por rede permanece independente da motorização. Em telas pequenas o botão Filtros exibe o critério e período. O resumo unifica colocação, pontuação, distância e variação. A classificação lista os participantes e o pódio ganhou uma visualização exclusiva. A comparação com todos continua fora das premiações.
+A regra fica em `lib/home-step.ts`, com testes em `tests/home-step.test.ts`. Esgotados e códigos usados não entram. Um programa inativo ainda aceita trocas, mas nunca vira meta. Saldos de programas diferentes não se somam.
 
-A revisão local usou Chrome em 1280 e 390 px, com dados de demonstração, três carteiras, doze recargas e as três categorias e visualizações do ranking. Nenhuma regra de apuração ou crédito foi alterada.
+Abaixo vêm as carteiras, as campanhas e missões ativas, o mapa da região e a energia. O mapa do Início não prende a rolagem. Um toque abre o mapa completo.
 
-## Navegação entre carteiras
+O destaque escuro traz o benefício em um vale claro: nome, loja, lugar, custo e uma barra com o que sobra ou falta. O dado do programa aparece uma vez só.
 
-O cartão do Início acompanha o gesto horizontal em telas de toque. Arrastar à esquerda avança e à direita volta, inclusive entre a primeira e a última carteira. Deslocamentos curtos retornam à posição de origem. O navegador mantém a rolagem vertical e o zoom por pinça. As setas continuam disponíveis.
+As carteiras ficam em um bloco. Em cima, a escolhida, com a cor da rede, o saldo e o benefício mais próximo. Embaixo, todas em lista. A ordem não muda ao escolher: Flashub primeiro, depois pelo saldo, e os programas inativos no fim. A lista mostra até quatro. Os programas ainda abertos ficam na última linha. O saldo continua separado por programa.
 
-Ver programas envia a carteira exibida para a aba Programas. O carrossel abre nessa carteira e o extrato já usa o filtro correspondente. A entrada direta em Programas abre a carteira geral e mostra movimentações de todas as carteiras. Quando a carteira geral reúne mais de uma conta, o extrato mantém a opção agregada.
+O gráfico de energia apresenta até 12 recargas confirmadas em ordem cronológica. A última é verde-clara, as anteriores são verde-escuras. A barra em uso recebe por dentro uma borda na cor da outra. Sem uma barra em uso, o número é o total de todo o histórico, e a tela diz isso. Mouse, toque e teclado trocam o total pela recarga escolhida. Sair devolve o total. Abaixo ficam a média por recarga, o dia em que a pessoa mais recarrega e o preço médio do kWh. O dia só aparece com quatro recargas ou mais e sem empate, no horário de São Paulo. A média e o preço têm uma linha do menor ao maior valor, com um ponto na média, e o dia tem as sete letras da semana. A barra em uso acende o lugar dela nas três marcas. As contas ficam em `lib/energy.ts`. Não há cálculo de potência em kW a partir do consumo.
 
-Na verificação, a tarefa Flashub Local estava parada e foi reativada sem alterar sua configuração. No Chrome com toque simulado em 390 px foram conferidos os dois sentidos, rolagem vertical, retorno à carteira geral e abertura das duas redes com extrato correspondente. Em 1280 px foi conferida a seleção por seta. As verificações de tipos, lint, compilação e 23 testes passaram. Não foi utilizado celular físico.
+O cartão de convite mostra a regra real da rede: os pontos vêm de `referral_points`, e valem para as duas pessoas depois da primeira recarga do convidado. Com várias redes, começa pela que dá mais pontos. Se a rede não dá pontos, o cartão não promete nada. Quem não tem código vê como conseguir um.
 
-## Extrato em Programas e capas da garagem
+A revisão local usou Chrome em 1280 e 390 px, com dados de demonstração, três carteiras, doze recargas e as três categorias do ranking. Nenhuma regra de apuração ou crédito foi alterada.
 
-O botão Extrato de pontos aparece no topo da aba Programas e leva ao resumo da carteira selecionada. O resumo mostra até quatro movimentações recentes. O controle Ver extrato completo alterna entre a lista inteira e o resumo. A troca de carteira, de filtro ou o atalho do programa retorna à prévia. Totais de entradas e saídas usam todos os lançamentos da seleção. O extrato ampliado ainda usa todos os registros já carregados pelo aplicativo.
+## Tema creme
 
-Programas usa uma pilha de carteiras com setas e gesto lateral. Na abertura, o cartão mostra o nome e o saldo. **Ver detalhes** abre o cartão em largura total, com saldo, pontos por kWh e validade na mesma linha quando há espaço. A descrição fica no rodapé com o botão **Ver benefícios** ou **Participar**. **Recolher detalhes** retorna ao tamanho inicial. O extrato fica ao lado com o cartão reduzido em telas largas e abaixo em telas estreitas ou com o cartão expandido. O atalho do topo expande o cartão quando necessário, aguarda a transição e leva o foco ao extrato. As listras variam em posição e brilho sem depender de hover e ficam estáticas quando há preferência por movimento reduzido.
+Depois do login, o fundo é creme e os blocos de força são verde-escuros. A página pública, o login, os cadastros e o convite continuam no verde-escuro. Não há botão de tema. O `root.tsx` marca as rotas `/app`, `/motorista`, `/comercio` e `/admin` com `data-theme="cream"`, e as cores ficam em `theme.css`.
+
+As cores são escolhidas pelo papel:
+
+- `--lime` é só preenchimento, com texto escuro por cima.
+- `--leaf` é o verde de texto, ícone, linha e foco. No creme ele é escuro, no fundo escuro ele é o verde-lima.
+- `--field-edge` é a borda de campo e `--scrim` é o véu atrás das janelas.
+- A classe `on-dark` devolve as cores do tema escuro a um bloco. Usam essa classe os menus, os mapas, a garagem e o destaque do Ranking.
+
+O mapa e o cartão do mapa seguem escuros em Mapa e em Benefícios. Só o fundo da página muda.
+
+## Ranking
+
+A tela começa pela posição da pessoa: colocação, distância para quem está logo à frente e um botão para recarregar. Depois vêm o prêmio, as pessoas ao redor, o pódio, a classificação, a evolução e a explicação. A frase do destaque muda com a situação. As regras dela ficam em `lib/rank-step.ts`, com testes em `tests/rank-step.test.ts`.
+
+- **Filtros:** período e carro ficam visíveis. Métrica, abrangência e rede ficam em **Mais opções**. No celular há um botão só. A seleção ativa aparece escrita.
+- **Lista:** o servidor envia até 100 pessoas. Quem está abaixo disso vê a própria posição e a comparação com o líder. A linha da pessoa acompanha a rolagem da lista.
+- **Prêmio:** o valor previsto só aparece em posição premiada e sem empate. Sem disputa aberta, resta uma linha discreta.
+- **Pódio:** aparece com exatamente três pessoas nas três primeiras posições. Com menos gente, ou com um empate que inclua uma quarta, a lista basta.
+- **Comemoração:** só quando a posição melhorou desde a última visita. A última posição fica no próprio aparelho, por conta e por seleção. Com movimento reduzido, nada se move.
+- **Atualização:** ao trocar o filtro, a lista anterior fica visível até a resposta chegar. Em erro ela sai da tela, para não mostrar números de outra seleção.
+
+A apuração, os desempates, os prêmios e o banco não mudaram.
+
+## Títulos em duas vozes
+
+Alguns títulos começam em letra firme e terminam em itálico serifado. O estilo é um só, a classe `duo` em `theme.css`. Vale no máximo um por tela, com 22 px ou mais, e nunca em números, nomes, botões ou erros. O itálico usa Georgia. Onde ela não existe, o navegador baixa a Gelasio, incluída em `public/fonts` com a licença OFL. O logotipo segue o mesmo desenho no aplicativo. A página pública mantém o anterior.
+
+## Programas
+
+A tela mostra todos os programas da pessoa em uma lista. O escolhido abre ao lado, na cor da rede, com saldo, benefício mais próximo, pontos por kWh, validade e nível, quando houver. No celular a lista vira uma faixa que rola para o lado. Com mais de seis programas aparece a busca. Um programa inativo continua na lista, no fim, com o extrato disponível.
+
+- **Ocultar pontos** esconde os saldos, as barras e o que falta para o benefício.
+- **Movimentações:** a tela traz as quatro últimas do programa escolhido. **Extrato completo** abre uma janela com filtro de programa e de entradas ou saídas. Os totais só aparecem com um programa selecionado, porque pontos de redes diferentes não se somam.
+- **Participar:** os programas abertos ficam no fim da tela. Ao entrar, o programa novo já fica selecionado. Quem ainda não participa de nenhum vê três passos e os programas abertos.
+- **Campanhas e missões** da rede escolhida aparecem abaixo do cartão.
+
+**Ver programas**, no Início, envia a carteira exibida em `carteira`, e a tela abre nela. No celular, o cartão do Início também troca com o gesto lateral. O navegador mantém a rolagem vertical e o zoom por pinça.
+
+O Chrome foi testado de 320 a 1920 px, com toque simulado, mouse e teclado, de nenhum a oito programas. Não foi utilizado celular físico.
+
+## Capas da garagem
 
 O padrão da capa se move no cartão de identidade compacto e no perfil ampliado. O circuito desloca as linhas em ciclos curtos e as outras capas percorrem um trajeto suave. O movimento usa CSS e respeita a preferência do sistema por movimento reduzido. A foto, o texto e os emblemas ficam fixos.
 
-O Chrome foi testado a 390 e 1280 px. A lista de demonstração passou de quatro para 22 registros e voltou ao resumo. Também foram verificados a troca de carteira, o estado sem saídas, a continuidade do circuito e da onda e o modo de movimento reduzido. O teste de capas usou respostas de demonstração no navegador, sem gravar mudanças no inventário.
-
-## Cabeçalho de Programas e posições no ranking
-
-O título de Programas ocupa uma linha própria com o controle de privacidade. O Extrato de pontos é a primeira ação da linha seguinte. Em telas estreitas, Benefícios e Conexões ficam lado a lado abaixo do atalho. O Chrome confirmou o título em uma linha e a abertura do extrato com quatro registros em 320, 390, 768, 1024 e 1280 px.
-
-Os três primeiros recebem acabamentos de ouro, prata e bronze com números escuros. As demais colocações usam um acabamento neutro. O reflexo discreto e o realce ao passar o mouse foram conferidos no navegador, junto com a preferência por movimento reduzido.
-
-## Pódio, cadastro do veículo e marca
-
-O pódio usa as mesmas cores da classificação. Os degraus exibem a colocação e o acabamento em texto. Ao passar o mouse, o avatar e o degrau sobem ligeiramente e um reflexo atravessa a superfície. Em movimento reduzido, o acabamento permanece estático. O Chrome foi conferido em 320, 390 e 1280 px, com os degraus acima da navegação fixa ao final da rolagem.
+## Cadastro do veículo e marca
 
 O cadastro de motorista oferece modelo e cor de forma opcional. A mesma operação grava a conta e o veículo escolhido. Sem veículo, a navegação continua disponível e o aviso leva ao editor da Garagem. O servidor bloqueia adesão a programas, ingresso em campanhas, resgate de benefícios e resgate de itens da Garagem. Depois de salvar um carro, continuam valendo as demais regras da ação, incluindo verificação de e-mail onde exigida. O PocketBase foi testado em uma base temporária com cadastro com carro, cadastro sem carro, modelo inválido e bloqueios antes e depois do registro. [Hooks do PocketBase](https://pocketbase.io/docs/js-event-hooks/)
 
@@ -47,7 +88,5 @@ A aba tem quatro entradas. **Para você** mostra o que cabe no saldo, quanto fal
 No mapa, cada comércio aparece com o nome e um ícone do ramo. Ao tocar, a tela aproxima o eletroposto e lista as lojas e ofertas dali. O cadastro do comércio não tem posição nem logo próprias. Por isso o marcador usa a posição do eletroposto ao qual a loja está vinculada, e o ícone é escolhido pelo nome da loja.
 
 O código é criado pelo servidor na confirmação do resgate e não aparece antes dela. Dois toques seguidos geram um único pedido. **Meus códigos** guarda os vales prontos e os usados.
-
-O aplicativo usa somente o tema verde-escuro. Não há botão de tema.
 
 O Chrome foi testado de 360 a 1920 px, com toque simulado nas larguras de celular. Foram conferidos o caminho do mapa ao código, saldo insuficiente, oferta esgotada, e-mail não confirmado, conta sem carro, mapa indisponível, busca vazia e eletroposto sem loja. Os resgates foram feitos em uma base temporária. Não foi utilizado celular físico.

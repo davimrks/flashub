@@ -1,0 +1,205 @@
+.loym {
+	display: grid;
+	gap: 18px;
+	font-size: 15px;
+	line-height: 1.45;
+}
+.loym > p:empty {
+	display: none;
+}
+.loym-main {
+	display: grid;
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	gap: 36px;
+	align-items: start;
+	padding: 26px 28px;
+	border-radius: 22px;
+	background: var(--surface);
+	color: var(--paper);
+}
+.loym fieldset {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.loym h2 {
+	font-size: 24px;
+	font-weight: 750;
+	letter-spacing: -0.04em;
+}
+.loym-side > h3 {
+	margin-bottom: 10px;
+	font-size: 16px;
+	font-weight: 700;
+}
+.loym-count {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 18px 0;
+}
+.loym-count span {
+	flex: 1;
+	font-weight: 680;
+}
+.loym-count strong {
+	min-width: 52px;
+	font-size: 32px;
+	font-weight: 790;
+	letter-spacing: -0.04em;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+.loym-count button {
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	border: 1px solid var(--field-edge);
+	border-radius: 13px;
+	background: var(--field);
+	touch-action: manipulation;
+}
+.loym-kinds {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 9px;
+}
+.loym .loym-kinds {
+	margin-bottom: 18px;
+}
+.loym-kinds legend {
+	margin-bottom: 9px;
+	font-weight: 680;
+}
+.loym-kinds label {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	min-height: 54px;
+	padding: 8px 16px;
+	border-radius: 14px;
+	box-shadow: inset 0 0 0 1px var(--field-edge);
+	font-weight: 680;
+	cursor: pointer;
+}
+.loym-kinds label:has(:checked) {
+	background: var(--deep);
+	color: var(--on-ink);
+	box-shadow: none;
+}
+.loym-kinds label:has(:focus-visible) {
+	outline: 2px solid var(--leaf);
+	outline-offset: 2px;
+}
+.loym-kinds input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+.loym-pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+	gap: 16px;
+	align-items: start;
+}
+.loym-field {
+	display: grid;
+	gap: 6px;
+	font-weight: 680;
+}
+.loym-field + .loym-pair {
+	margin-top: 16px;
+}
+.loym-field input {
+	width: 100%;
+	min-height: 48px;
+	padding: 0 14px;
+	border: 1px solid var(--field-edge);
+	border-radius: 13px;
+	background: var(--field);
+	color: var(--paper);
+	font-size: 16px;
+	font-weight: 600;
+}
+.loym-field small {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--quiet);
+}
+.loym-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 22px;
+}
+.loym .btn {
+	min-height: 48px;
+	font-size: 15px;
+}
+.loym-side > p {
+	margin-top: 13px;
+	color: var(--quiet);
+}
+.loym-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+	gap: 18px 24px;
+	padding: 20px 28px;
+	border-radius: 22px;
+	background: var(--surface);
+	color: var(--paper);
+}
+.loym-stats dt {
+	color: var(--quiet);
+}
+.loym-stats dd {
+	font-size: 28px;
+	font-weight: 780;
+	letter-spacing: -0.045em;
+	line-height: 1.25;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Prize codes a network checks, and the cards the administration follows */
+.loym-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 18px;
+	padding: 13px 0;
+	font-size: 15px;
+}
+.loym-list li + li {
+	border-top: 1px solid var(--line);
+}
+.loym-list li > span:first-child {
+	flex: 1 1 230px;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.loym-list small {
+	display: block;
+	font-size: 14px;
+	color: var(--quiet);
+}
+.loym-list .btn {
+	min-height: 44px;
+	font-size: 14px;
+}
+@media (max-width: 860px) {
+	.loym-main {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 28px;
+		padding: 20px 18px;
+	}
+	.loym-stats {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		padding: 18px;
+	}
+	.loym-actions .btn {
+		flex: 1 1 160px;
+	}
+}

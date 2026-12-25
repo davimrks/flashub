@@ -212,6 +212,10 @@ const serveProduction = async () => {
 
 	app.use('/assets', express.static(path.join(clientDirectory, 'assets'), { immutable: true, maxAge: '1y' }));
 	app.use(express.static(clientDirectory, { maxAge: '1h' }));
+	// Car models for non commercial use, kept out of the build. Only the demonstration on this computer asks for them.
+	if (process.env.FLASHUB_LOCAL_MODELS === '1' && ['127.0.0.1', 'localhost'].includes(host)) {
+		app.use('/local-previews', express.static(path.join(appDirectory, 'local-previews'), { maxAge: '1h' }));
+	}
 	app.use(morgan('tiny'));
 	app.use(serverApp.app);
 

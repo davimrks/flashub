@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Building2, CheckCircle2, House } from 'lucide-react';
+import { LegalNotice } from '@/components/auth/legal-notice';
 import { LoginEnergy } from '@/components/auth/login-energy';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
@@ -66,7 +67,7 @@ export function CompanySignupView() {
 							<span className="icon-box mx-auto mb-6 !h-14 !w-14 !rounded-2xl bg-accent text-accent-foreground">
 								<CheckCircle2 size={26} />
 							</span>
-							<h2 className="text-2xl font-extrabold tracking-tight">Solicitação enviada!</h2>
+							<h2 className="duo text-3xl">Cadastro recebido, <em>agora é conosco.</em></h2>
 							<p className="mt-3 text-xs leading-relaxed text-muted-foreground">
 								Recebemos o cadastro da sua rede. Nossa administração vai validar as informações e liberar o
 								acesso pelo e-mail do responsável. Você já pode entrar com sua conta — o painel ficará
@@ -93,7 +94,7 @@ export function CompanySignupView() {
 							<span className="access-tag">
 								<Building2 size={16} /> Operadora
 							</span>
-							<h1>
+							<h1 className="duo">
 								Cadastre <em>sua rede</em>
 							</h1>
 							<p className="mt-3" aria-live="polite">
@@ -227,6 +228,7 @@ export function CompanySignupView() {
 										Após o envio, a equipe Flashub analisa sua solicitação antes de liberar o painel. Use o
 										e-mail do responsável para acessar.
 									</small>
+									<LegalNotice />
 								</fieldset>
 								{Object.entries(form.fieldErrors).map(([key, text]) => (
 									<p className="text-xs text-destructive" key={key}>

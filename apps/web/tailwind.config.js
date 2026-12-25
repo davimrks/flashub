@@ -13,6 +13,13 @@ export default {
 			},
 		},
 		extend: {
+			// Lime fills, but never writes: text in the brand colour follows the ground it sits on.
+			textColor: {
+				primary: {
+					DEFAULT: 'var(--leaf)',
+					foreground: 'hsl(var(--primary-foreground))',
+				},
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

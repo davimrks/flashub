@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { ArrowUpRight, Crosshair, Loader2, MapPin, Zap } from 'lucide-react';
+import { Crosshair, Loader2, Zap } from 'lucide-react';
 import { type StationCollection, type MapStation } from '@/lib/map-stations';
 import { stationBounds, useStationPins } from '@/lib/use-station-pins';
 import { localCenter, rememberCamera } from '@/lib/map-camera';
@@ -15,11 +15,13 @@ maplibregl.setWorkerUrl(workerUrl);
 
 /**
  * Compact map preview for the driver home. Renders a lightweight MapLibre map
- * with nearby stations and an overlay CTA that opens the full map experience.
+ * with nearby stations. A tap anywhere opens the full map experience.
  * It only mounts while the home tab is active, so it never conflicts with the
  * full-screen DriverMap on the "mapa" tab.
  */
 export function MapPreview({ onOpen }: { onOpen: () => void }) {
+	const stageRef = useRef<HTMLDivElement | null>(null);
+	const [near, setNear] = useState(false);
 	const canvasRef = useRef<HTMLDivElement | null>(null);
 	const mapRef = useRef<maplibregl.Map | null>(null);
 	const requestRef = useRef(0);
@@ -53,7 +55,18 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 	}, []);
 
 	useEffect(() => {
-		if (!canvasRef.current || mapRef.current) return;
+		// The map only starts when it is about to be seen.
+		const watch = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			watch.disconnect();
+			setNear(true);
+		}, { rootMargin: '200px' });
+		watch.observe(stageRef.current!);
+		return () => watch.disconnect();
+	}, []);
+
+	useEffect(() => {
+		if (!near || !canvasRef.current || mapRef.current) return;
 		let cancelled = false;
 		const map = new maplibregl.Map({
 			container: canvasRef.current,
@@ -62,7 +75,8 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 			center: localCenter,
 			zoom: 11,
 			attributionControl: { compact: true },
-			cooperativeGestures: false,
+			// A still picture: dragging scrolls the page, and a tap opens the full map.
+			interactive: false,
 		});
 		mapRef.current = map;
 
@@ -99,23 +113,11 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 			mapRef.current = null;
 			setReady(false);
 		};
-	}, [loadStations]);
+	}, [near, loadStations]);
 
 	return (
-		<section className="panel map-preview" aria-label="Mapa de eletropostos">
-			<div className="map-preview-head">
-				<div className="flex items-center gap-2">
-					<span className="map-preview-icon"><MapPin size={16} /></span>
-					<div>
-						<h2 className="section-title">Onde recarregar?</h2>
-						<p className="map-preview-sub">Selecione um ponto para ver preço e conectores.</p>
-					</div>
-				</div>
-				<button className="btn btn-primary" onClick={()=>open()}>
-					Explorar mapa <ArrowUpRight size={14} />
-				</button>
-			</div>
-			<div className="map-preview-stage" onClickCapture={e=>{if (!(e.target as Element).closest("a, .station-pin, .map-preview-locate, .map-preview-cta, .maplibregl-ctrl")) {e.stopPropagation();open();}}}>
+		<section className="map-preview on-dark" aria-label="Mapa de eletropostos">
+			<div className="map-preview-stage" ref={stageRef} onClickCapture={e=>{if (!(e.target as Element).closest("a, .station-pin, .map-preview-locate, .maplibregl-ctrl")) {e.stopPropagation();open();}}}>
 				<div ref={canvasRef} className="map-preview-canvas" role="region" aria-label="Prévia do mapa de eletropostos" />
 				{!ready && (
 					<div className="map-preview-placeholder">
@@ -129,12 +131,9 @@ export function MapPreview({ onOpen }: { onOpen: () => void }) {
 							<Crosshair size={16} />
 						</button>
 						<div className="map-preview-overlay">
-							<span className="map-preview-count"><Zap size={12} fill="currentColor" /> {failed ? 'Falha ao atualizar a região' : <>{count} {count === 1 ? 'ponto' : 'pontos'} na região{features.externalUnavailable || features.zoomRequired ? ' · cobertura parcial' : ''}</>}</span>
-							<button className="map-preview-cta" onClick={()=>open()}>
-								Ver detalhes <ArrowUpRight size={13} />
-							</button>
+							<span className="map-preview-count"><Zap size={12} fill="currentColor" /> {failed ? 'Falha ao atualizar a região' : loading && !count ? 'Buscando eletropostos' : <>{count} {count === 1 ? 'eletroposto' : 'eletropostos'} na região{features.externalUnavailable || features.zoomRequired ? ' · cobertura parcial' : ''}</>}</span>
 						</div>
-						{loading && <div className="map-preview-loading"><Loader2 size={12} className="animate-spin" /> Atualizando</div>}
+						{loading && count > 0 && <div className="map-preview-loading"><Loader2 size={12} className="animate-spin" /> Atualizando</div>}
 					</>
 				)}
 			</div>

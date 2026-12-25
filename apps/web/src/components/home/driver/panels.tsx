@@ -3,11 +3,12 @@ import { Link } from 'react-router';
 import { HowItWorks } from '../city/how-it-works';
 import { walletLines, type Wallet } from '../city/papers';
 import { example, plural } from '../city/story';
-import { experience, measures, money, offers, ranking, stations, summary, thousands, visits, type Measure } from './data';
+import { money, offers, stations, summary, visits } from './data';
+import { boltPath } from '../city/bolt-path';
 
 export type PanelProps = {
 	kwh: number;
-	/** The café voucher was torn off in the city, so its points already left the balance. */
+	/** The offer of the café was taken in the city, so its points already left the balance. */
 	spent: boolean;
 	link: (tab: string) => string;
 };
@@ -130,7 +131,7 @@ export function Map({ link }: PanelProps) {
 								onClick={() => setName(s.name)}
 							>
 								<svg viewBox="44 10 330 376" aria-hidden="true">
-									<path d="M258 20Q271 10 268 30L239 152L357 146Q385 146 365 169L163 371Q148 384 153 362L190 234L68 240Q44 240 58 220Z" />
+									<path d={boltPath} />
 								</svg>
 							</button>
 						);
@@ -265,9 +266,9 @@ export function Offers({ kwh, spent, link }: PanelProps) {
 				/>
 			</div>
 			<p className="driver-verdict" role="status">
-				<strong>{done ? 'Este vale já é seu.' : left >= 0 ? `Cabe. Sobram ${plural(left, 'ponto', 'pontos')}.` : `${left === -1 ? 'Falta' : 'Faltam'} ${plural(-left, 'ponto', 'pontos')}.`}</strong>
+				<strong>{done ? 'Este benefício já é seu.' : left >= 0 ? `Cabe. Sobram ${plural(left, 'ponto', 'pontos')}.` : `${left === -1 ? 'Falta' : 'Faltam'} ${plural(-left, 'ponto', 'pontos')}.`}</strong>
 				<span>
-					{done ? `Você destacou o café e ficou com ${plural(balance, 'ponto', 'pontos')} no ${wallet}.` : `${name} custa ${cost} dos seus ${balance} pontos ${wallet === example.network ? 'na' : 'no'} ${wallet}.`} {where}
+					{done ? `Você destacou o benefício do café e ficou com ${plural(balance, 'ponto', 'pontos')} no ${wallet}.` : `${name} custa ${cost} dos seus ${balance} pontos ${wallet === example.network ? 'na' : 'no'} ${wallet}.`} {where}
 				</span>
 			</p>
 			<div className="driver-actions">
@@ -283,143 +284,4 @@ export function Offers({ kwh, spent, link }: PanelProps) {
 	);
 }
 
-const paints = [
-	{ name: 'Verde', color: '#2f7a5e' },
-	{ name: 'Lima', color: '#c9ea6a' },
-	{ name: 'Branco', color: '#ffffff' },
-	{ name: 'Azul', color: '#6fa9d2' },
-	{ name: 'Vermelho', color: '#d9534a' },
-];
-
-export function Garage({ link }: PanelProps) {
-	const [paint, setPaint] = useState(paints[0]);
-	return (
-		<>
-			<Words title="A vaga é sua.">Cadastre o modelo e a cor do seu carro. Depois, monte o ambiente com os seus pontos.</Words>
-			<div className="driver-room" role="img" aria-label={`Carro ${paint.name.toLowerCase()} em uma garagem com carregador na parede`}>
-				<img src={picture('garagem')} alt="" loading="lazy" decoding="async" width="1400" height="933" />
-				<span style={{ backgroundColor: paint.color }} />
-			</div>
-			<Choice
-				name="cor"
-				legend="Cor do carro"
-				className="driver-paints"
-				options={paints.map((p) => ({
-					key: p.name,
-					checked: p === paint,
-					pick: () => setPaint(p),
-					style: css({ '--paint': p.color }),
-					children: <span>{p.name}</span>,
-				}))}
-			/>
-			<div className="driver-actions">
-				<Link className="city-button" to={link('perfil')}>
-					Montar minha garagem
-				</Link>
-				<HowItWorks title="Carro e ambiente">
-					<p>Experimentar não gasta pontos. Eles só saem quando você confirma o resgate.</p>
-					<p>O que você resgata fica na coleção. Trocar de item não custa de novo.</p>
-					<p>O carro desta página é ilustrativo. No app, você escolhe entre os modelos do catálogo.</p>
-				</HowItWorks>
-			</div>
-		</>
-	);
-}
-
-export function Awards({ kwh, link }: PanelProps) {
-	const { parts, from, to } = experience(kwh);
-	const [part, setPart] = useState(3);
-	return (
-		<>
-			<Words title="A décima recarga trocou o brasão.">
-				Você saiu do nível {from.level}, Bronze, para o nível {to.level}, Prata. XP é a experiência que faz você subir. Ele nunca é gasto.
-			</Words>
-			<div className="driver-crests" role="img" aria-label="Brasão de Prata à frente do brasão de Bronze">
-				<img src={picture('brasao-bronze')} alt="" loading="lazy" decoding="async" width="520" height="605" />
-				<img src={picture('brasao-prata')} alt="" loading="lazy" decoding="async" width="520" height="605" />
-			</div>
-			<div className="driver-sum">
-				<Choice
-					name="xp"
-					legend="De onde veio cada parte do XP"
-					className="driver-parts"
-					options={parts.map((p, i) => ({ key: String(i), checked: i === part, pick: () => setPart(i), hover: true, children: <span>{thousands(p.xp)}</span> }))}
-				/>
-				<p role="status">{parts[part].why}</p>
-			</div>
-			<div className="driver-level">
-				<strong>Nível {to.level}</strong>
-				<progress max={to.required} value={to.earned} aria-label={`Progresso no nível ${to.level}`} />
-				<span>
-					{to.earned} de {to.required} XP para o nível {to.level + 1}
-				</span>
-			</div>
-			<div className="driver-actions">
-				<Link className="city-button" to={link('perfil')}>
-					Ver minhas conquistas
-				</Link>
-				<HowItWorks title="Níveis e medalhas">
-					<p>As medalhas vão de Bronze a Lendário. Algumas também dão pontos, uma única vez.</p>
-					<p>Para subir de nível também é preciso ter recargas confirmadas. O XP que sobra fica guardado.</p>
-				</HowItWorks>
-			</div>
-		</>
-	);
-}
-
-export function Ranking({ kwh, link }: PanelProps) {
-	const [measure, setMeasure] = useState<Measure>('kwh');
-	const { people, place, ahead } = ranking(measure, kwh);
-	const { phrase, unit } = measures[measure];
-	return (
-		<>
-			<Words title="Quem está logo à sua frente?">
-				<span role="status">
-					Você é o {place + 1}º {phrase}. {ahead ? `${ahead.gap === 1 ? 'Falta' : 'Faltam'} ${plural(ahead.gap, unit[0], unit[1])} para alcançar o ${ahead.name}.` : 'Ninguém está à sua frente.'}
-				</span>
-			</Words>
-			<Choice
-				name="medida"
-				legend="Comparar por"
-				className="driver-filters driver-measures"
-				options={(Object.keys(measures) as Measure[]).map((key) => ({ key, checked: key === measure, pick: () => setMeasure(key), children: <span>{measures[key].label}</span> }))}
-			/>
-			<div className="driver-podium" aria-hidden="true">
-				{people.map((p) => (
-					<div key={p.name} data-you={p.name === 'Você' || undefined} style={css({ '--place': p.place, '--share': p.share })}>
-						<div>
-							<img src={picture(p.name === 'Você' ? 'torre-lima' : 'torre-branca')} alt="" loading="lazy" decoding="async" width="260" height="772" />
-						</div>
-						<b>{p.place + 1}º</b>
-						<span>
-							{p.name.startsWith('Motorista') ? <i>Motorista </i> : null}
-							{p.name.replace('Motorista ', '')}
-						</span>
-						<small>
-							{p.value} {measure === 'kwh' ? 'kWh' : ''}
-						</small>
-					</div>
-				))}
-			</div>
-			<ol className="sr-only">
-				{[...people]
-					.sort((a, b) => a.place - b.place)
-					.map((p) => (
-						<li key={p.name}>
-							{p.name}: {plural(p.value, unit[0], unit[1])}
-						</li>
-					))}
-			</ol>
-			<div className="driver-actions">
-				<Link className="city-button" to={link('rankings')}>
-					Abrir o ranking
-				</Link>
-				<HowItWorks title="Como a comparação funciona">
-					<p>Compare só elétricos, só híbridos ou todos, na sua rede, no seu estado ou em todas as redes.</p>
-					<p>Quando há disputa com prêmio, as regras, as datas e o desempate são publicados antes. Nenhum pagamento é automático.</p>
-					<p>Perfis privados podem aparecer sem nome.</p>
-				</HowItWorks>
-			</div>
-		</>
-	);
-}
+export {Garage,Awards,Ranking} from './previews';

@@ -89,7 +89,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
-	color: var(--lime);
+	color: var(--leaf);
 }
 
 /* Wallets, codes and areas */
@@ -169,7 +169,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	min-height: 48px;
 	padding: 0 14px 0 16px;
 	border-radius: 14px;
-	border: 2px solid var(--lime);
+	border: 2px solid var(--leaf);
 	font-size: 15px;
 	font-weight: 750;
 	white-space: nowrap;
@@ -201,7 +201,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 .bn-tabs button[aria-current] {
 	color: var(--paper);
 	background: var(--raised);
-	box-shadow: inset 0 -3px var(--lime);
+	box-shadow: inset 0 -3px var(--leaf);
 }
 .bn-only {
 	display: flex;
@@ -367,7 +367,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	gap: 7px;
 	font-size: 15px;
 	font-weight: 720;
-	color: var(--lime);
+	color: var(--leaf);
 }
 .bn-cost {
 	display: flex;
@@ -475,7 +475,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	display: block;
 	height: 100%;
 	border-radius: inherit;
-	background: var(--lime);
+	background: var(--leaf);
 }
 .bn-around {
 	padding: 8px 0 0;
@@ -517,7 +517,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	width: 44px;
 	height: 44px;
 	border-radius: 13px;
-	border: 2px solid var(--lime);
+	border: 2px solid var(--leaf);
 	font-style: normal;
 	font-weight: 850;
 	font-size: 18px;
@@ -557,7 +557,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	color: var(--quiet);
 }
 .bn-spot em[data-fits] {
-	color: var(--lime);
+	color: var(--leaf);
 }
 
 /* Map with its panel */
@@ -639,8 +639,8 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	color: var(--quiet);
 }
 .bn-search:focus-within {
-	border-color: var(--lime);
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--lime) 40%, transparent);
+	border-color: var(--leaf);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--leaf) 40%, transparent);
 }
 .bn-search input,
 .dark .bn-search input {
@@ -702,7 +702,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 }
 .bn-links a {
 	min-height: 44px;
-	color: var(--lime);
+	color: var(--leaf);
 }
 .bn-shop {
 	padding: 18px 0 4px;
@@ -724,7 +724,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	height: 52px;
 	border-radius: 15px;
 	background: var(--raised);
-	color: var(--lime);
+	color: var(--leaf);
 }
 .bn-shop[data-on] header i {
 	background: var(--lime);
@@ -792,7 +792,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	color: var(--quiet);
 }
 .bn-row[data-situation='fits'] .bn-status {
-	color: var(--lime);
+	color: var(--leaf);
 }
 .bn-row[data-situation='missing'] .bn-status {
 	color: var(--warn);
@@ -836,7 +836,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	padding: 20px 0;
 }
 .bn-empty h2 {
-	font-size: 22px;
+	font-size: 26px;
 }
 .bn-empty p {
 	color: var(--quiet);
@@ -871,7 +871,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	white-space: nowrap;
 }
 .bn-networks button[aria-pressed='true'] {
-	border-color: var(--lime);
+	border-color: var(--leaf);
 	background: var(--surface);
 }
 .bn-networks strong {
@@ -927,7 +927,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	color: var(--quiet);
 }
 .bn-account:is([data-situation='fits'], [data-situation='car']) > p {
-	color: var(--lime);
+	color: var(--leaf);
 }
 .bn-account[data-situation='missing'] > p {
 	color: var(--paper);
@@ -1062,6 +1062,14 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	font-size: 28px;
 	margin: 8px 0 6px;
 }
+.bn-ticket .duo {
+	--duo: currentColor;
+	font-size: 36px;
+	margin: 6px 0 10px;
+}
+.bn-ticket h2 + b {
+	font-size: 18px;
+}
 .bn-ticket p {
 	font-size: 15px;
 }
@@ -1100,7 +1108,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	color: var(--quiet);
 }
 .bn-kept button {
-	color: var(--lime);
+	color: var(--leaf);
 	font-weight: 750;
 	text-decoration: underline;
 	text-underline-offset: 3px;
@@ -1361,7 +1369,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 		color: var(--paper);
 	}
 	.bn-tile:hover {
-		border-color: var(--lime);
+		border-color: var(--leaf);
 	}
 	.bn-purse button:not([data-general]):hover {
 		color: var(--paper);
@@ -1456,7 +1464,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 		padding-bottom: 0;
 	}
 	.bn-bar h1 {
-		font-size: 28px;
+		font-size: clamp(22px, 6.1vw, 28px);
 		align-self: center;
 	}
 	.bn-top {
@@ -1753,4 +1761,23 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	.bn-drawer * {
 		transition: none !important;
 	}
+}
+
+/* One two-voice title per screen: the invitation wins over the tab name. */
+.bn:has(.bn-empty .duo) .bn-bar .duo em {
+	font: inherit;
+	color: inherit;
+}
+@media (max-width: 400px) {
+	.bn-bar h1 em {
+		display: block;
+	}
+}
+@media (max-width: 350px) {
+	.bn-ticket .btn {
+		padding-inline: 8px;
+	}
+}
+.bn-drawer > h2.duo {
+	padding-right: 56px;
 }

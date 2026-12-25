@@ -28,7 +28,7 @@ const finishes=[
  ['#ffad77','#793d28'],['#b8d6ee','#455f78'],['#ffd563','#925314'],
  ['#65e8ff','#175aa3'],['#cd9aff','#6429b7'],['#cbff49','#297f52']
 ];
-function Crest({entry}:{entry:AchievementEntry}){
+export function Crest({entry}:{entry:Pick<AchievementEntry,'category'|'level'|'unlocked'>}){
  const id=useId().replace(/:/g,'');
  const n=Math.min(6,Math.max(1,entry.level));
  const [light,dark]=finishes[n-1];
@@ -60,7 +60,7 @@ function Crest({entry}:{entry:AchievementEntry}){
 
 function Medal({entry,onClick}:{entry:AchievementEntry;onClick:()=>void}){
  const tier=TIER_LABEL[tierClass(entry.level)];
- return <button type="button" className="badge-step" onClick={onClick} aria-label={entry.name+' · '+tier+(entry.unlocked?' · desbloqueada':' · bloqueada')} style={{'--metal':finishes[Math.min(5,Math.max(0,entry.level-1))][0]} as CSSProperties}>
+ return <button type="button" className={entry.unlocked?'badge-step on-dark':'badge-step'} onClick={onClick} aria-label={entry.name+' · '+tier+(entry.unlocked?' · desbloqueada':' · bloqueada')} style={{'--metal':finishes[Math.min(5,Math.max(0,entry.level-1))][0]} as CSSProperties}>
  <Crest entry={entry}/>
  <small>{tier} · +{entry.xp} XP</small><b>{entry.name}</b>
  <progress value={Math.min(entry.current,entry.threshold)} max={entry.threshold} aria-label="Progresso"/>
@@ -252,9 +252,7 @@ export function DriverAchievements() {
 								<Crest entry={celebrate}/>
 							</div>
 							<div>
-								<p className="flex items-center justify-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-primary">
-									<Sparkles size={13} /> Conquista desbloqueada
-								</p>
+								<DialogTitle className="duo text-3xl">Você conquistou <em>mais uma.</em></DialogTitle>
 								<h3 className="mt-2 text-lg font-extrabold tracking-tight">{celebrate.name}</h3>
 								<p className="mt-1 text-xs text-muted-foreground">{celebrate.description}</p>
 								{celebrate.points_reward > 0 && (

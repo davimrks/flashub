@@ -109,7 +109,7 @@
 	font-size: clamp(16px, 4vw, 26px);
 }
 .pass-level strong {
-	color: var(--lime);
+	color: var(--leaf);
 	font-size: 26px;
 }
 .pass-inner progress {

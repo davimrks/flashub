@@ -27,3 +27,21 @@ export function summarizeLedger<T extends Movement>(
 	}
 	return { rows, credits, debits };
 }
+
+/** Level reached and the next one, from lines such as "Ouro: 500". Null when the program has no levels. */
+export function levelOf(tiers: unknown, balance: number) {
+	const levels = String(tiers || '')
+		.split('\n')
+		.flatMap(line => {
+			const [name, value = ''] = line.split(':');
+			const from = value.trim() ? Number(value) : NaN;
+			return name.trim() && Number.isFinite(from) ? [{ name: name.trim(), from }] : [];
+		})
+		.sort((a, b) => a.from - b.from);
+	if (!levels.length) return null;
+	const next = levels.find(l => l.from > balance);
+	return {
+		name: levels.filter(l => l.from <= balance).at(-1)?.name ?? 'Essencial',
+		next: next && { name: next.name, missing: next.from - balance },
+	};
+}

@@ -1,5 +1,3 @@
-import './reward-cards.css';
-
 // Stable visual identity while a program has no registered brand color.
 export function operatorColor(color: string | undefined, name: string) {
 	if (color && /^#[a-f0-9]{6}$/i.test(color)) return color;
@@ -17,22 +15,4 @@ export function ink(hex: string) {
 		return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
 	});
 	return r * 0.2126 + g * 0.7152 + b * 0.0722 > 0.179 ? '#000' : '#fff';
-}
-
-export function CurrentLines() {
-	return (
-		<svg
-			className="wallet-engraving"
-			viewBox="0 0 320 300"
-			aria-hidden="true"
-			preserveAspectRatio="xMaxYMid slice"
-		>
-			{Array.from({ length: 29 }, (_, i) => (
-				<path
-					key={i}
-					d={`M ${80 + i * 6} -20 C ${425 + i * 3} 70 ${-80 + i * 12} 196 ${240 + i * 6} 330`}
-				/>
-			))}
-		</svg>
-	);
 }

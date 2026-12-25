@@ -1,13 +1,14 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowLeft, ArrowRight, CalendarClock, Check, Copy, Info, Navigation2, PlugZap, Store, Ticket, Wifi, Zap } from 'lucide-react';
-import { number } from '@/lib/ev';
+import { number, type EvRecord } from '@/lib/ev';
 import { endsSoon, energyFor, type Benefit, type Place } from '@/lib/benefits';
 import { distanceLabel, mapPower, powerLabel, type MapStation } from '@/lib/map-stations';
 import { rememberCamera } from '@/lib/map-camera';
 import { untilLabel } from '../hub';
 import type { Network } from './benefit-map';
 import { NetworkMark } from './network-mark';
+import { operatorColor } from './reward-cards';
 import { ShopIcon } from './shop-icon';
 
 export const Networks = createContext<{ of: (company: string) => Network; at: (station: string, fallback?: string) => string; now: number }>({
@@ -15,6 +16,13 @@ export const Networks = createContext<{ of: (company: string) => Network; at: (s
 	at: (_, fallback = '') => fallback,
 	now: 0,
 });
+
+export function networkOf(records: Record<string, EvRecord[]>, company: string, operators: { id: string; name: string }[] = []): Network {
+	const brand = records.brands?.find(b => b.company === company);
+	const program = records.programs.find(p => p.company === company && p.scope === 'operator');
+	const name = operators.find(o => o.id === company)?.name || brand?.name || program?.name || 'Rede';
+	return { name, color: operatorColor(brand?.color, name), id: brand?.id, logo: brand?.logo };
+}
 
 export const points = (n: number) => number(n) + (n === 1 ? ' ponto' : ' pontos');
 export const lacking = (n: number) => (n === 1 ? 'Falta ' : 'Faltam ') + points(n);
@@ -263,7 +271,7 @@ export function CodeTicket({ fresh, name, place, note, code, route }: {
 		<section className="bn-ticket" data-fresh={fresh || undefined}>
 			<div className="bn-ticket-top" role={fresh ? 'status' : undefined}>
 				<span>{fresh ? <Check size={19} strokeWidth={2.6} aria-hidden="true" /> : <Ticket size={19} aria-hidden="true" />} {fresh ? 'Resgate confirmado' : 'Pronto para usar'}</span>
-				<h2 tabIndex={-1}>{name}</h2>
+				{fresh ? <><h2 className="duo" tabIndex={-1}>Pronto, <em>é seu.</em></h2><b>{name}</b></> : <h2 tabIndex={-1}>{name}</h2>}
 				{place && <p>{place}</p>}
 			</div>
 			<div className="bn-ticket-code">
