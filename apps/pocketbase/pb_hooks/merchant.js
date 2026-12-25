@@ -1,5 +1,6 @@
 function execute(action, data, context) {
   const {actor, role, list, first, find, make, patch, fail, audit, clean, today, app} = context;
+  const loyalty = require(__hooks + '/loyalty.js');
   const manager = role === 'admin';
   if (!manager && role !== 'merchant') throw new ForbiddenError('Acesso exclusivo da loja ou da gestão.');
 
@@ -32,7 +33,11 @@ function execute(action, data, context) {
     if (data.id) {
       const grant=find('hub_merchant_staff',data.id);
       if(grant.getString('merchant')!==shop.id) fail('O vínculo pertence a outra loja.');
-      const active=data.active===true;
+      if(typeof data.owner==='boolean'&&grant.getBool('owner')!==data.owner){
+        patch(grant,{owner:data.owner});
+        audit(data.owner?'comercio.responsavel_definido':'comercio.responsavel_removido',grant,{merchant:shop.id});
+      }
+      const active=typeof data.active==='boolean'?data.active:grant.getBool('active');
       if(grant.getBool('active')!==active){
         patch(grant,{active});
         audit(active?'comercio.acesso_restaurado':'comercio.acesso_revogado',grant,{merchant:shop.id});
@@ -62,7 +67,7 @@ function execute(action, data, context) {
   if(action==='merchant_desk'){
     const access=grants();
     const shops=(manager ? list('hub_merchants','id != ""') : [...new Set(access.map(r=>r.getString('merchant')))].map(id=>find('hub_merchants',id)))
-      .map(shop=>({id:shop.id,name:shop.getString('name'),station:shop.getString('station'),address:shop.getString('address'),active:shop.getBool('active')}));
+      .map(shop=>({id:shop.id,name:shop.getString('name'),station:shop.getString('station'),address:shop.getString('address'),active:shop.getBool('active'),owner:manager||access.some(r=>r.getString('merchant')===shop.id&&r.getBool('owner'))}));
     if(!data.merchant) return {shops};
     const shop=permittedShop(clean(data.merchant));
     const station=find('map_stations',shop.getString('station'));
@@ -77,13 +82,15 @@ function execute(action, data, context) {
         reversed:receipts.filter(r=>r.getString('status')==='reversed').length,
       };
     });
-    const rows=app.findRecordsByFilter('redemptions','merchant_id={:m}','-created',100,0,params).map(receiptView);
+    const rows=app.findRecordsByFilter('redemptions','merchant_id={:m}','-created',100,0,params).map(receiptView)
+      .concat(loyalty.shopHolders(context,shop).map(h=>loyalty.shopReceipt(context,shop,h)))
+      .sort((a,b)=>Date.parse(b.issued.replace(' ','T'))-Date.parse(a.issued.replace(' ','T'))).slice(0,100);
     const settlement=list('redemptions','merchant_id={:m} && settlement!=""',params).map(receiptView);
     const staff=manager ? access.filter(r=>r.getString('merchant')===shop.id).map(r=>{
       const u=find('users',r.getString('user'));
-      return {id:r.id,name:u.getString('name'),email:u.getString('email'),active:r.getBool('active')};
+      return {id:r.id,name:u.getString('name'),email:u.getString('email'),active:r.getBool('active'),owner:r.getBool('owner')};
     }) : [];
-    return {shops,stationName:station.getString('name'),offers,rows,settlement,staff};
+    return {shops,stationName:station.getString('name'),offers,rows,settlement,staff,loyalty:!!loyalty.shopCard(context,shop)?.getBool('active')};
   }
 
   const shop=permittedShop(clean(data.merchant));
@@ -101,6 +108,17 @@ function execute(action, data, context) {
   const code=clean(data.code).toUpperCase();
   if(!/^EV-[A-Z0-9]{8}$/.test(code)) fail('Informe o código completo do vale.');
   const r=first('redemptions','merchant_id={:m} && code={:c}',{m:shop.id,c:code});
+  if(!r){
+    const holder=loyalty.findShopPrize(context,shop,code);
+    if(holder){
+      const receipt=loyalty.shopReceipt(context,shop,holder);
+      if(action==='merchant_lookup')return {receipt};
+      if(!shop.getBool('active'))fail('Esta loja está desativada.');
+      if(receipt.status!=='available')return {consumed:false,receipt};
+      loyalty.use(context,holder,{merchant:shop.id});
+      return {consumed:true,receipt:loyalty.shopReceipt(context,shop,holder)};
+    }
+  }
   if(!r)fail('Vale não encontrado nesta loja. Confira o código, o comércio e o ponto.');
   const receipt=receiptView(r);
   if(action==='merchant_lookup')return {receipt};

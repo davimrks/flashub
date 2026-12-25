@@ -1,12 +1,10 @@
-import { useState } from 'react';
+import { useInvite } from './use-invite';
 import { Share2, Copy, UserRoundPlus, Check, ShieldCheck } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import { date } from '@/lib/ev';
 import type { WorkspaceData } from '@/lib/workspace-data';
 export function DriverReferrals({workspace}:{workspace:WorkspaceData}) {
- const r=workspace.records;const [message,setMessage]=useState('');const own=r.drivers.filter(d=>d.user===workspace.user?.id);
- async function share(code:string){const text=`Recarregue com mais benefícios! Meu código de indicação Flashub: ${code}`;const url=`${window.location.origin}/motorista?indicacao=${encodeURIComponent(code)}`;try{if(navigator.share)await navigator.share({title:'Flashub',text,url});else{await navigator.clipboard.writeText(`${text}\n${url}`);setMessage('Código e link copiados. Compartilhe com um amigo.');}}catch{setMessage('Compartilhamento não concluído. Você também pode copiar o código abaixo.');}}
- async function copy(code:string){try{await navigator.clipboard.writeText(code);setMessage('Código copiado.');}catch{setMessage(`Seu código: ${code}`);}}
+ const r=workspace.records;const {message,share,copy}=useInvite();const own=r.drivers.filter(d=>d.user===workspace.user?.id);
  return <><section className="panel invite-steps">
  <h2 className="section-title"><UserRoundPlus size={20}/> Como indicar um amigo</h2>
  <ol><li>Compartilhe o código da operadora.</li><li>Seu amigo usa o código antes da primeira recarga na mesma rede.</li><li>Com a recarga confirmada, vocês podem ganhar pontos conforme as regras da operadora.</li></ol>

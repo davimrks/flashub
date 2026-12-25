@@ -165,7 +165,7 @@
 	align-items: center;
 	padding: 44px 48px;
 	border-radius: 30px;
-	background: linear-gradient(115deg, #12201d, #1d352c);
+	background: var(--force);
 	overflow: hidden;
 	overflow: clip;
 }

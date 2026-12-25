@@ -81,16 +81,20 @@ function fixture(withVehicle = true) {
 			});
 		},
 	};
-	const progression = { exports: {} };
-  runInContext(
-    readFileSync(new URL('../../pocketbase/pb_hooks/progression.js', import.meta.url), 'utf8'),
-    createContext({ module: progression }),
-  );
+	const load = (file: string) => {
+		const module = { exports: {} };
+		runInContext(
+			readFileSync(new URL('../../pocketbase/pb_hooks/' + file, import.meta.url), 'utf8'),
+			createContext({ module, BadRequestError: Error }),
+		);
+		return module.exports;
+	};
+	const hooks: Record<string, object> = { './progression.js': load('progression.js'), './loyalty.js': load('loyalty.js') };
   const sandbox = {
     __hooks: '.',
     require: (path: string) => {
-      assert.equal(path, './progression.js');
-      return progression.exports;
+      assert.ok(hooks[path], path);
+      return hooks[path];
     },
 		module: {
 			exports: {} as {

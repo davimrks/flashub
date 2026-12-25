@@ -1,15 +1,26 @@
 import * as T from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { BOLT_HEIGHT, createBolt } from './bolt';
+import { BOLT_HEIGHT, createBolt, tints } from './bolt';
+import { createLight } from './light';
 import { createCity, PITCH } from './model';
+import { coins, coinsFor, networkStamps, stampsAt, type Side } from './story';
 
 /** What the page tells the scene. React writes it, the scene reads it every frame. */
 export type CityState = {
 	kwh: number;
-	/** The visitor moved the slider, so the pins answer at once instead of charging. */
+	/** The visitor is holding the bolt of the opening. */
+	held: boolean;
+	/** The visitor moved the slider, so the points answer at once instead of charging. */
 	touched: boolean;
-	/** `scroll` puts the voucher back when the visitor scrolls up. `hand` keeps it. */
-	torn: false | 'scroll' | 'hand';
+	/** Programs the visitor takes part in. The column of the other one stays empty. */
+	joined: Record<Side, boolean>;
+	/** Charging point under the finger, in the order of the labels. */
+	point: number;
+	/** Offer on the counter of the café. */
+	deal: number;
+	/** Loyalty card of the café. `done` is null while the scroll fills it. */
+	visits: number;
+	done: number | null;
 };
 
 type Parts = {
@@ -17,15 +28,18 @@ type Parts = {
 	stage: HTMLElement;
 	canvas: HTMLCanvasElement;
 	wash: HTMLElement;
-	tag: HTMLElement;
+	veil: HTMLElement;
+	/** Labels over the charging points: the station of the story first, then the others in the order of the model. */
+	labels: HTMLElement[];
+	/** The operator's card, where the flying stamps land. */
+	card: HTMLElement;
 	/** Box of the flat bolt in the opening. The 3D bolt starts from the same place. */
 	anchor: Element;
 	opening: HTMLElement;
-	/** One per scene, in order: arrival, station, receipt, voucher. */
+	/** One per scene, in order: map, station, receipt, network, café, counter, codes. */
 	acts: HTMLElement[];
 	receipt: HTMLElement;
-	voucher: HTMLElement;
-	onTear: (by: CityState['torn']) => void;
+	onStamps: (network: number, shop: number) => void;
 };
 
 type Matrix = [number, number, number, number, number, number];
@@ -50,15 +64,28 @@ const LAND = 0.8;
  * Where the camera looks in each scene. `w` and `h` are the extents that must fit the free window the layout
  * reserves for the model, so every screen size gets its own framing from the CSS alone.
  */
-const shots = [
-	{ at: [0, 2.6, 0], w: 84, h: 66, focus: [0, 0], spread: 0, wash: 0 },
-	{ at: [0, 1.5, 0], w: 27.5, h: 22, focus: [0, 0], spread: 1, wash: 0 },
-	{ at: [-2.4, 3.2, -1.6], w: 17, h: 15, focus: [0, 0], spread: 1, wash: 0.7 },
-	{ at: [-1, 2.5, 0], w: 27, h: 22, focus: [-1, 0], spread: 1.7, wash: 0.3 },
+type Shot = { at: [number, number, number]; w: number; h: number; focus: [number, number]; spread: number; wash: number; keep?: boolean };
+const shots: Shot[] = [
+	{ at: [0, 2.6, 0], w: 107, h: 76, focus: [0.5, 0], spread: 0, wash: 0 },
+	{ at: [0, 1.5, 0], w: 27.5, h: 22, focus: [0, 0], spread: 1.8, wash: 0 },
+	{ at: [-2.4, 3.2, -1.6], w: 17, h: 15, focus: [0, 0], spread: 1.8, wash: 0.7 },
+	{ at: [0, 2.6, 0], w: 107, h: 76, focus: [0.5, 0], spread: 0, wash: 0 },
+	{ at: [0, 3.6, 0], w: 27.5, h: 27, focus: [-1, 0], spread: 2.4, wash: 0 },
+	{ at: [-2, 1.6, -1.9], w: 11.4, h: 9, focus: [-1, 0], spread: 2.4, wash: 0 },
+	// Café and station side by side: `keep` holds both boards in place.
+	{ at: [0, 1.5, 0], w: 45, h: 33, focus: [-0.5, 0], spread: 4.5, wash: 0, keep: true },
 ];
+const LAST = shots.length;
+/** The visitor arrives at night, with the bolts lit. The rest of the story is by day. */
+const nightAt = (p: number) => 1 - smooth(1.3, 1.72, p);
+/** How much of the scene is the whole city: the bolts grow and the rings of the networks show up. */
+const wholeAt = (p: number) => Math.max(nightAt(p), smooth(3.3, 3.72, p) * (1 - smooth(4.28, 4.7, p)));
+/** How far a board stands from its place in the city. */
+const stray = ({ focus, spread, keep }: Shot, x: number, z: number, axis: 0 | 1) =>
+	keep && z === 0 && x <= 0 ? 0 : ((axis ? z : x) - focus[axis]) * spread * 46;
 
 export async function createCityScene(parts: Parts, state: CityState) {
-	const { root, stage, canvas, acts, receipt, voucher } = parts;
+	const { root, stage, canvas, acts, receipt } = parts;
 	const still = matchMedia('(prefers-reduced-motion: reduce)');
 	// A software renderer would only stutter: those visitors get the illustrated version.
 	const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
@@ -78,15 +105,15 @@ export async function createCityScene(parts: Parts, state: CityState) {
 	const matte = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 });
 	const gloss = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.2, envMap: studio.texture, envMapIntensity: 0.65 });
 
-	const sun = new T.DirectionalLight('#fff3da', 2.5);
-	sun.castShadow = true;
+	const light = createLight();
+	const { sun } = light;
 	const detail = innerWidth < 760 ? 1536 : 2048;
 	sun.shadow.mapSize.set(detail, detail);
 	sun.shadow.radius = 3.2;
 	sun.shadow.normalBias = 0.06;
 	sun.shadow.camera.near = 1;
 	sun.shadow.camera.far = 260;
-	world.add(sun, sun.target, new T.HemisphereLight('#f6fbff', '#c9cfa9', 1.5));
+	world.add(...light.all);
 
 	const city = createCity(gloss, matte);
 	world.add(city.root);
@@ -95,9 +122,24 @@ export async function createCityScene(parts: Parts, state: CityState) {
 		step();
 		await new Promise((next) => setTimeout(next));
 	}
-	const { station, boards, traffic, bolt } = city;
+	const { station, cafe, boards, traffic, bolt, marks } = city;
+
+	/* The network: a line that leaves the station in use for each of the others. */
+	// Drawn before the bolts, so it never crosses one of them.
+	const violet = new T.MeshBasicMaterial({ color: '#7a55cf', transparent: true, depthWrite: false });
+	const web = new T.Group();
+	const lines = marks.slice(1).flatMap(({ mine, at }) => {
+		if (!mine) return [];
+		const a = marks[0].at;
+		const line = new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a, a.clone().lerp(at, 0.5).setY(19), at), 60, 0.17, 8), violet);
+		return [{ line, size: line.geometry.index!.count }];
+	});
+	for (const { line } of lines) line.renderOrder = 1;
+	web.add(...lines.map((l) => l.line));
+	world.add(web);
 
 	const flying = createBolt();
+	flying.uniforms.uTint.value.set(...tints.mine);
 	const sky = new T.Scene();
 	sky.add(flying.mesh);
 	const lens = new T.PerspectiveCamera(35, 1, 0.1, 100);
@@ -110,12 +152,8 @@ export async function createCityScene(parts: Parts, state: CityState) {
 	let tops: { top: number; hold: number }[] = [];
 	let windows: Box[] = [];
 	let slotA: Box = { x: 0, y: 0, w: 1, h: 1 };
-	let slotB = slotA;
 	let home = { x: 0, y: 0, h: 1 };
 	let paper = { w: 1, h: 1 };
-	let ticket = { w: 1, h: 1 };
-	/** Where the words above the voucher end. Zero when the voucher stands beside them. */
-	let wordsEnd = 0;
 	let stale = true;
 	/** Phase of the picture now on the canvas. */
 	let drawn = -1;
@@ -144,31 +182,27 @@ export async function createCityScene(parts: Parts, state: CityState) {
 			return { top: act.getBoundingClientRect().top - start, hold: Math.max(1, act.offsetHeight - copies[i].offsetHeight) };
 		});
 		windows = acts.map((act, i) => inside(act.querySelector('[data-window]'), copies[i].getBoundingClientRect()));
-		[slotA, slotB] = [2, 3].map((i) => inside(acts[i].querySelector('[data-slot]'), copies[i].getBoundingClientRect()));
+		slotA = inside(acts[2].querySelector('[data-slot]'), copies[2].getBoundingClientRect());
 		const r = parts.anchor.getBoundingClientRect();
 		home = { x: r.left + r.width / 2, y: r.top - start + r.height / 2, h: r.height };
 		paper = { w: receipt.offsetWidth, h: receipt.offsetHeight };
-		ticket = { w: voucher.offsetWidth, h: voucher.offsetHeight };
-		const words = inside(acts[3].querySelector('.city-words'), copies[3].getBoundingClientRect());
-		wordsEnd = words.x + words.w > slotB.x + 8 && words.y < slotB.y ? words.y + words.h : 0;
 	}
 	const watcher = new ResizeObserver(() => {
 		stale = true;
 		wake();
 	});
-	for (const el of [root, stage, receipt, voucher, ...acts]) watcher.observe(el);
+	for (const el of [root, stage, receipt, ...acts]) watcher.observe(el);
 
 	/* ---------- Input ---------- */
 	let yaw = 0;
 	let yawTo = 0;
 	let turnedAt = 0;
 	let grab: { id: number; x: number; yaw: number } | null = null;
-	let pull: { id: number; x: number; y: number; t: number; dx: number; dy: number } | null = null;
 	const abort = new AbortController();
 	const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement, type: K, fn: (e: HTMLElementEventMap[K]) => void) => el.addEventListener(type, fn, { signal: abort.signal });
 
 	on(canvas, 'pointerdown', (e) => {
-		if (grab || phase < 0.9 || phase > 2.4) return;
+		if (grab || phase < 0.9 || washed > 0.3) return;
 		grab = { id: e.pointerId, x: e.clientX, yaw: yawTo };
 		canvas.setPointerCapture(e.pointerId);
 	});
@@ -189,36 +223,10 @@ export async function createCityScene(parts: Parts, state: CityState) {
 	on(canvas, 'pointerup', drop);
 	on(canvas, 'pointercancel', drop);
 
-	on(voucher, 'pointerdown', (e) => {
-		if (state.torn || pull || phase < 3.6) return;
-		pull = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, dy: 0 };
-		voucher.setPointerCapture(e.pointerId);
-	});
-	on(voucher, 'pointermove', (e) => {
-		if (pull?.id !== e.pointerId) return;
-		pull.dx = e.clientX - pull.x;
-		pull.dy = Math.max(0, e.clientY - pull.y);
-		wake();
-	});
-	const release = (e: PointerEvent) => {
-		if (pull?.id !== e.pointerId) return;
-		const far = Math.hypot(pull.dx, pull.dy);
-		const speed = far / Math.max(1, performance.now() - pull.t);
-		const cancelled = e.type === 'pointercancel';
-		pull = null;
-		if (!cancelled && (far > 72 || (speed > 0.5 && far > 24))) tear('hand');
-		wake();
-	};
-	on(voucher, 'pointerup', release);
-	on(voucher, 'pointercancel', release);
-	function tear(by: CityState['torn']) {
-		state.torn = by;
-		parts.onTear(by);
-	}
-
 	/* ---------- Drawing ---------- */
 	const v = new T.Vector3();
 	const look = new T.Vector3();
+	const up = new T.Vector3(0, 1, 0);
 	const sunFrom = new T.Vector3(-30, 58, 34);
 	let ppu = 1;
 	/** Model point to pixels inside the stage. */
@@ -227,8 +235,8 @@ export async function createCityScene(parts: Parts, state: CityState) {
 		return [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H];
 	};
 
-	const pinNow = new Float32Array(100);
-	const pinSpeed = new Float32Array(100);
+	const pinNow = new Float32Array(station.pile.length);
+	const pinSpeed = new Float32Array(station.pile.length);
 	const pinMatrix = new T.Matrix4();
 	let charge = 0;
 	let print = 0;
@@ -238,21 +246,27 @@ export async function createCityScene(parts: Parts, state: CityState) {
 	let jolt = 9;
 	let phase = 0;
 	let shown = -1;
-	/** Voucher offset, turn and how far it has left the receipt. */
-	const slip = { x: 0, y: 0, r: 0, off: 0 };
+	/** How much of each offer is on the counter, and the days that went by while the café's card filled. */
+	const served = [1, 0, 0];
+	let days = 0;
+	/** How much each bolt of the city stands out. */
+	const lit = marks.map(() => 0);
+	let press = 0;
+	let stamps = [-1, -1];
+	let wallCard = '';
 	let shadowKey = '';
 	let washed = -1;
 
 	const affine = (a: Matrix, b: Matrix, t: number) => a.map((n, i) => mix(n, b[i], t)) as Matrix;
 
 	function drawWorld(p: number, dt: number) {
-		const i = clamp(Math.floor(p) - 1, 0, 2);
+		const i = clamp(Math.floor(p) - 1, 0, LAST - 2);
 		const t = smooth(0, 1, p - 1 - i);
 		const a = shots[i];
 		const b = shots[i + 1];
 		// Upright screens let the corners bleed off the sides, so the model stays large.
-		const bleed = W < H ? 0.84 : 1;
-		const fit = (shot: (typeof shots)[number], box: Box) => Math.min(box.w / (shot.w * bleed), box.h / shot.h);
+		const bleed = (shot: Shot) => (W >= H ? 1 : shot.spread ? 0.84 : 0.93);
+		const fit = (shot: Shot, box: Box) => Math.min(box.w / (shot.w * bleed(shot)), box.h / shot.h);
 		ppu = Math.exp(mix(Math.log(fit(a, windows[i])), Math.log(fit(b, windows[i + 1])), t));
 		const cx = mix(windows[i].x + windows[i].w / 2, windows[i + 1].x + windows[i + 1].w / 2, t);
 		const cy = mix(windows[i].y + windows[i].h / 2, windows[i + 1].y + windows[i + 1].h / 2, t);
@@ -265,15 +279,28 @@ export async function createCityScene(parts: Parts, state: CityState) {
 		jolt += dt;
 		for (const { group, x, z, grow } of boards) {
 			const far = Math.hypot(x, z);
-			group.position.set(x * PITCH + (x - fx) * apart * 46, 0, z * PITCH + (z - fz) * apart * 46);
+			const [ox, oz] = ([0, 1] as const).map((axis) => (p < 1 ? ((axis ? z : x) - a.focus[axis]) * apart * 46 : mix(stray(a, x, z, axis), stray(b, x, z, axis), t)));
+			group.position.set(x * PITCH + ox, 0, z * PITCH + oz);
 			const wave = jolt - far * 0.07;
 			group.position.y = (1 - arrive) * -(16 + far * 9) - (wave > 0 && wave < 1.4 ? 0.62 * Math.exp(-wave * 4.6) * Math.sin(wave * 15) : 0);
 			grow.forEach((piece, n) => {
-				const from = LAND - 0.1 + far * 0.05 + n * 0.008;
+				const from = LAND - 0.1 + far * 0.03 + n * 0.006;
 				piece.scale.y = Math.max(0.001, pop(clamp((p - from) / 0.17)));
 			});
 		}
 		look.set(fx * PITCH + mix(a.at[0], b.at[0], t), mix(a.at[1], b.at[1], t), fz * PITCH + mix(a.at[2], b.at[2], t));
+
+		const open = smooth(4.35, 4.95, p);
+		cafe.setOpen(open, smooth(5.05, 5.6, p));
+		cafe.trays.forEach((tray, n) => tray.scale.setScalar(Math.max(0.001, pop(served[n]))));
+
+		// The operator's stations join up once the city is whole again.
+		const joined = p < 4 ? smooth(3.55, 3.98, p) : 1 - smooth(4.04, 4.3, p);
+		web.visible = joined > 0.001;
+		for (const { line, size } of lines) line.geometry.setDrawRange(0, Math.floor((size * joined) / 48) * 48);
+		const night = nightAt(p);
+		light.night(night);
+		city.setNight(night, { whole: wholeAt(p), yaw, time: still.matches ? 0 : time, apart: joined, lit, zoom: W < H ? 1.35 : 1 });
 
 		camera.left = -cx / ppu;
 		camera.right = (W - cx) / ppu;
@@ -285,11 +312,11 @@ export async function createCityScene(parts: Parts, state: CityState) {
 		camera.updateProjectionMatrix();
 		camera.updateMatrixWorld();
 
-		const reach = clamp(Math.max(W, H) / ppu / 1.7, 13, 46);
+		const reach = clamp(Math.max(W, H) / ppu / 1.7, 13, 58);
 		Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach });
 		sun.shadow.camera.updateProjectionMatrix();
 		sun.target.position.copy(look);
-		sun.position.copy(look).add(sunFrom);
+		sun.position.copy(look).add(v.copy(sunFrom).applyAxisAngle(up, Math.sin(days * Math.PI * 2) * 0.5));
 
 		bolt.mesh.visible = p >= LAND;
 		// The car parks while the station opens, then plugs in.
@@ -312,8 +339,10 @@ export async function createCityScene(parts: Parts, state: CityState) {
 
 	function drawPins(dt: number) {
 		let moving = false;
-		for (let i = 0; i < 100; i++) {
-			const goal = i < charge ? 1 : 0;
+		const full = { general: state.joined.general ? coinsFor('general', charge) : 0, network: state.joined.network ? coinsFor('network', charge) : 0 };
+		for (let i = 0; i < pinNow.length; i++) {
+			const coin = station.pile[i];
+			const goal = coin.i < full[coin.side] ? 1 : 0;
 			if (still.matches) pinNow[i] = goal;
 			else if (Math.abs(goal - pinNow[i]) > 0.001 || Math.abs(pinSpeed[i]) > 0.01) {
 				// Two small steps keep the spring stable on slow frames.
@@ -323,9 +352,10 @@ export async function createCityScene(parts: Parts, state: CityState) {
 				}
 				moving = true;
 			} else pinNow[i] = goal;
-			const [x, z] = station.pinPoint(i);
 			const up = Math.max(0, pinNow[i]);
-			pinMatrix.makeScale(1, Math.max(0.001, up), 1).setPosition(x, 0.7, z);
+			// Each coin drops a short way onto the pile.
+			const wide = Math.min(1, 0.7 + up * 0.3);
+			pinMatrix.makeScale(wide, 1, wide).setPosition(coin.x, coins.base + coin.i * coins.height + (1 - Math.min(1, up)) * 0.9, coin.z);
 			station.pins.setMatrixAt(i, up < 0.02 ? pinMatrix.makeScale(0, 0, 0) : pinMatrix);
 		}
 		station.pins.instanceMatrix.needsUpdate = true;
@@ -336,6 +366,8 @@ export async function createCityScene(parts: Parts, state: CityState) {
 	function drawBolt(p: number, y: number) {
 		bolt.uniforms.uLevel.value = flying.uniforms.uLevel.value = level / 100;
 		bolt.uniforms.uClock.value = flying.uniforms.uClock.value = time;
+		// It lights up as it falls, and the city answers.
+		flying.uniforms.uLit.value = smooth(0.42, LAND, p);
 		// Without motion, the flat bolt of the opening stays and this one is never seen in flight.
 		if (p >= LAND || still.matches) return;
 		const go = smooth(0.02, LAND, p) ** 1.25;
@@ -347,23 +379,22 @@ export async function createCityScene(parts: Parts, state: CityState) {
 		// It is thrown up first and then dives into the totem.
 		const top = mix(home.y - y, ey, go) - Math.sin(Math.min(1, go * 1.05) * Math.PI) * H * 0.05;
 		flying.mesh.position.set((x - W / 2) * u, (H / 2 - top) * u, 0);
-		flying.mesh.scale.setScalar(from * (to / from) ** go);
-		flying.mesh.rotation.set(mix(0.16, Math.atan(RISE) + bolt.mesh.rotation.x, go), mix(-0.72 + Math.sin(time * 0.7) * 0.07, Math.PI * 2, go), Math.sin(go * Math.PI) * -0.35);
+		flying.mesh.scale.setScalar(from * (to / from) ** go * (1 - press * 0.05));
+		flying.mesh.rotation.set(mix(0.16, Math.atan(RISE) - 0.5, go), mix(-0.72 + Math.sin(time * 0.7) * 0.07, Math.PI * 2, go), Math.sin(go * Math.PI) * -0.35);
 		renderer.clearDepth();
 		renderer.render(sky, lens);
 	}
 
-	/** Receipt and voucher are one strip of HTML paper, pinned first to the totem and then to the page. */
-	function drawPaper(p: number, dt: number) {
-		const held = slotA;
-		const scaleA = Math.min(held.w / paper.w, held.h / paper.h);
-		const A: Matrix = [scaleA, 0, 0, scaleA, held.x + (held.w - paper.w * scaleA) / 2, held.y + (held.h - paper.h * scaleA) / 2];
-		const show = print > 0.002;
+	/** The receipt is HTML paper, pinned first to the totem and then to the page. */
+	function drawPaper(p: number) {
+		// It leaves upwards when the camera goes back to the city.
+		const gone = still.matches ? (p > 3.5 ? 1 : 0) : smooth(3.08, 3.7, p);
+		const show = print > 0.002 && gone < 1;
 		receipt.style.visibility = show ? 'visible' : 'hidden';
-		if (!show) {
-			voucher.style.visibility = 'hidden';
-			return;
-		}
+		if (!show) return;
+		const held = slotA;
+		const scale = Math.min(held.w / paper.w, held.h / paper.h);
+		const page: Matrix = [scale, 0, 0, scale, held.x + (held.w - paper.w * scale) / 2, held.y + (held.h - paper.h * scale) / 2];
 		const { x, y, z, w } = station.paper;
 		const drop = (w * paper.h) / paper.w;
 		const [ox, oy] = project(x, y, z);
@@ -372,52 +403,50 @@ export async function createCityScene(parts: Parts, state: CityState) {
 		// A flat sheet seen by this camera is exactly an affine transform, so the HTML sits on the model.
 		const totem: Matrix = [(ux - ox) / paper.w, (uy - oy) / paper.w, (vx - ox) / paper.h, (vy - oy) / paper.h, ox, oy];
 		const peel = still.matches ? (p > 2.5 ? 1 : 0) : smooth(2.06, 2.92, p);
-		let m = affine(totem, A, peel);
-		m[5] -= Math.sin(peel * Math.PI) * H * 0.03;
-
-		const scaleB = Math.min(slotB.w / ticket.w, slotB.h / ticket.h);
-		const B: Box = { w: ticket.w * scaleB, h: ticket.h * scaleB, x: slotB.x + (slotB.w - ticket.w * scaleB) / 2, y: slotB.y + (slotB.h - ticket.h * scaleB) / 2 };
-		const feed = smooth(3.02, 3.94, p);
-
-		// Voucher: a hinge while it is pulled, a loose slip after it gives way.
-		const auto = state.torn || still.matches ? 0 : smooth(0.12, 0.5, holdOf(3)) * 0.7;
-		const goal = state.torn ? { x: 0, y: 26, r: -2.4, off: 1 } : { x: 0, y: 0, r: auto * 5, off: 0 };
-		if (pull) {
-			const far = Math.hypot(pull.dx, pull.dy);
-			const give = far < 60 ? 0.3 : mix(0.3, 1, smooth(60, 120, far));
-			Object.assign(goal, { x: pull.dx * give * 0.6, y: pull.dy * give, r: clamp(pull.dx * 0.05 + pull.dy * 0.05, -8, 9) });
-		}
-		const k = still.matches ? 1 : 1 - Math.exp(-dt * (pull ? 40 : 11));
-		let moving = false;
-		for (const key of ['x', 'y', 'r', 'off'] as const) {
-			slip[key] += (goal[key] - slip[key]) * k;
-			if (Math.abs(goal[key] - slip[key]) > 0.01) moving = true;
-		}
-
-		if (feed > 0) {
-			const s = B.w / paper.w;
-			const bottom = mix(A[5] + paper.h * A[3], B.y + 1, feed) - slip.off * (B.y + 60);
-			const scale = mix(A[0], s, feed);
-			m = [scale, 0, 0, scale, mix(A[4], B.x, feed), bottom - paper.h * scale];
-			// Under the words, only the end of the receipt stays in view.
-			const fade = smooth(0.45, 1, feed);
-			const seen = wordsEnd ? mix(paper.h, clamp((B.y - wordsEnd - 8) / scale, 28, paper.h), fade) : paper.h;
-			receipt.style.clipPath = seen < paper.h ? `inset(${(paper.h - seen).toFixed(1)}px ${(-40 * (1 - fade)).toFixed(1)}px 0)` : 'none';
-			receipt.style.setProperty('--cut', (paper.h - seen).toFixed(1) + 'px');
-			const vs = (paper.w * scale) / ticket.w;
-			const vy0 = mix(A[5] + paper.h * A[3], B.y, feed);
-			voucher.style.visibility = 'visible';
-			voucher.style.clipPath = feed < 0.4 ? `inset(0 -40px ${((1 - feed / 0.4) * 100).toFixed(1)}% -40px)` : 'none';
-			voucher.style.transform = `translate(${(m[4] + slip.x).toFixed(2)}px,${(vy0 + slip.y).toFixed(2)}px) rotate(${slip.r.toFixed(3)}deg) scale(${vs.toFixed(4)})`;
-		} else {
-			voucher.style.visibility = 'hidden';
-			receipt.style.setProperty('--cut', '0px');
-			receipt.style.clipPath = print < 0.999 ? 'inset(0 -2px 0 -2px)' : 'none';
-		}
+		const m = affine(totem, page, peel);
+		m[5] -= Math.sin(peel * Math.PI) * H * 0.03 + gone * (page[5] + paper.h * scale + 80);
+		receipt.style.clipPath = print < 0.999 ? 'inset(0 -2px 0 -2px)' : 'none';
 		receipt.style.setProperty('--feed', ((print - 1) * 100).toFixed(2) + '%');
 		receipt.style.setProperty('--lift', peel.toFixed(3));
+		// Whole on the totem, two wallets once it is in the hand.
+		receipt.style.setProperty('--split', (still.matches ? peel : smooth(2.66, 2.98, p)).toFixed(3));
 		receipt.style.transform = css(m);
-		return moving;
+	}
+
+	/** A stamp leaves the station where the recharge happened and lands on the card. */
+	function fly(n: number) {
+		const slot = parts.card.querySelector(`[data-stamp="${n}"]`)?.getBoundingClientRect();
+		if (!slot) return;
+		const box = stage.getBoundingClientRect();
+		const { at } = marks.find((m) => m.name === networkStamps[n])!;
+		const [x, y] = project(at.x, at.y, at.z);
+		const dot = document.createElement('i');
+		dot.className = 'city-fly';
+		stage.append(dot);
+		const x2 = slot.x + slot.width / 2 - box.x;
+		const y2 = slot.y + slot.height / 2 - box.y;
+		dot.animate(
+			[
+				{ transform: `translate(${x}px,${y}px) scale(.4)`, easing: 'cubic-bezier(.3,0,.6,1)' },
+				{ transform: `translate(${(x + x2) / 2}px,${Math.min(y, y2) - 40}px) scale(1)`, easing: 'cubic-bezier(.4,0,.7,1)', offset: 0.45 },
+				{ transform: `translate(${x2}px,${y2}px) scale(1)` },
+			],
+			{ duration: 460 },
+		).onfinish = () => dot.remove();
+	}
+
+	function countStamps(p: number, calm: boolean) {
+		const next = calm ? [networkStamps.length, state.visits] : [stampsAt((holdOf(3) - 0.04) / 0.56, 2, networkStamps.length), stampsAt((holdOf(5) - 0.04) / 0.56, 1, state.visits)];
+		if (next[0] !== stamps[0] || next[1] !== stamps[1]) {
+			if (!calm && stamps[0] >= 0 && p > 3.6 && p < 4.4) for (let n = stamps[0]; n < next[0]; n++) fly(n);
+			stamps = next;
+			parts.onStamps(next[0], next[1]);
+		}
+		const done = Math.min(state.visits, state.done ?? next[1]);
+		const key = state.visits + '/' + done;
+		if (key !== wallCard) cafe.setCard(state.visits, done);
+		wallCard = key;
+		return done;
 	}
 
 	let scroll = 0;
@@ -446,7 +475,19 @@ export async function createCityScene(parts: Parts, state: CityState) {
 
 		if (!calm && before < LAND && phase >= LAND && target >= phase - 0.02 && gap < 400) jolt = 0;
 		before = phase;
-		const frozen = phase > 2.98 && phase === target && phase === drawn && calmPaper && !pull;
+		const visitsDone = countStamps(phase, calm);
+		const near = (value: number, to: number) => (calm || Math.abs(to - value) < 0.002 ? to : value + (to - value) * (1 - Math.exp(-dt * 9)));
+		const was = days + served.join();
+		days = near(days, visitsDone);
+		served.forEach((value, n) => (served[n] = near(value, n === state.deal ? 1 : 0)));
+		const glow = lit.join();
+		lit.forEach((value, n) => (lit[n] = near(value, n === state.point ? 1 : 0)));
+		press = near(press, state.held ? 1 : 0);
+		const busy = was !== days + served.join() || (glow !== lit.join() && Math.abs(phase - 4) < 0.5) || Math.abs(yawTo - yaw) > 0.0004;
+		// The receipt and the last scenes hold still. The city in between has traffic.
+		const steady = phase > 2.98 && Math.abs(phase - 4) > 0.5;
+		const frozen = steady && phase === target && phase === drawn && !busy && !asked;
+		asked = false;
 		if (!calm && !frozen) time += dt;
 		yaw += (yawTo - yaw) * (calm ? 1 : 1 - Math.exp(-dt * 12));
 		// The angle belongs to the scene where it was chosen.
@@ -462,16 +503,14 @@ export async function createCityScene(parts: Parts, state: CityState) {
 		print = toward(print, open && charge >= state.kwh - 0.5 ? 1 : phase > 1.9 ? print : 0, phase > 2.05 ? 4 : 0.85, 3);
 		level += (state.kwh - level) * (calm ? 1 : 1 - Math.exp(-dt * 8));
 
-		if (!state.torn && !calm && phase > 3.9 && holdOf(3) > 0.56) tear('scroll');
-		else if (state.torn === 'scroll' && holdOf(3) < 0.4) tear(false);
-
 		parts.opening.style.opacity = calm ? '' : (1 - smooth(0.12, 0.5, phase)).toFixed(3);
 		acts.forEach((act, i) => {
 			const away = Math.max(0, (tops[i].top - scroll) / H, (scroll - tops[i].top - tops[i].hold) / H);
 			act.style.setProperty('--seen', calm ? '1' : (1 - (W < H ? smooth(0.06, 0.4, away) : smooth(0.3, 0.72, away))).toFixed(3));
 		});
 		stage.style.setProperty('--day', smooth(0.1, 0.62, phase).toFixed(3));
-		const i = clamp(Math.floor(phase) - 1, 0, 2);
+		stage.style.setProperty('--night', nightAt(phase).toFixed(3));
+		const i = clamp(Math.floor(phase) - 1, 0, LAST - 2);
 		const wash = phase < 1 ? 0 : mix(shots[i].wash, shots[i + 1].wash, smooth(0.1, 0.9, phase - 1 - i));
 		if (Math.abs(wash - washed) > 0.004) {
 			washed = wash;
@@ -479,21 +518,32 @@ export async function createCityScene(parts: Parts, state: CityState) {
 			canvas.style.filter = wash > 0.02 ? `blur(${(wash * 7).toFixed(1)}px)` : '';
 		}
 
+		parts.veil.style.opacity = (smooth(5.3, 5.85, phase) * (1 - smooth(6.15, 6.6, phase))).toFixed(3);
+
 		const pinsMove = drawPins(dt);
 		if (!frozen) {
 			renderer.clear();
 			drawWorld(Math.max(phase, 0.0001), calm ? 0 : dt);
-			const key = [phase.toFixed(4), W, H, pinsMove && time, plug, jolt < 2 && time, station.car.position.z, yaw.toFixed(3)].join();
+			const key = [phase.toFixed(4), W, H, pinsMove && time, plug, jolt < 2 && time, station.car.position.z, yaw.toFixed(3), days, served].join();
 			if (key !== shadowKey) renderer.shadowMap.needsUpdate = true;
 			shadowKey = key;
 			if (phase > 0.08) renderer.render(world, camera);
 			drawBolt(phase, scroll);
 			drawn = phase;
 		}
-		const [tx, ty] = project(-3.1, 8.2, -2.9);
-		parts.tag.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`;
-		parts.tag.style.opacity = (smooth(0.94, 1, phase) * (1 - smooth(1.2, 1.6, phase))).toFixed(2);
-		calmPaper = !drawPaper(phase, dt) && phase === target;
+		const onMap = smooth(0.94, 1, phase) * (1 - smooth(1.2, 1.6, phase));
+		const onNet = smooth(3.75, 4, phase) * (1 - smooth(4.08, 4.3, phase));
+		stage.toggleAttribute('data-net', onNet > 0);
+		parts.labels.forEach((label, n) => {
+			const seen = Math.max(onMap, marks[n].mine ? onNet : 0);
+			label.style.visibility = seen > 0.01 ? 'visible' : 'hidden';
+			if (seen <= 0.01) return;
+			const { at } = marks[n];
+			const [x, y] = project(at.x, at.y, at.z);
+			label.style.opacity = seen.toFixed(2);
+			label.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+		});
+		drawPaper(phase);
 
 		// If the device cannot keep up, trade sharpness for motion once.
 		slow = gap > 26 && gap < 200 ? slow + 1 : Math.max(0, slow - 1);
@@ -507,7 +557,8 @@ export async function createCityScene(parts: Parts, state: CityState) {
 		if (!resting || pinsMove || print % 1 || plug % 1) wake();
 	}
 	let before = 0;
-	let calmPaper = false;
+	/** The page changed something, so the next frame is drawn even in a still scene. */
+	let asked = true;
 	let slow = 0;
 	let queued = 0;
 	let visible = true;
@@ -526,10 +577,11 @@ export async function createCityScene(parts: Parts, state: CityState) {
 
 	// Compile and upload everything before the first visible frame, so the landing never hitches.
 	measure();
-	for (const p of [1, 2]) {
+	for (const p of [1, 2, 4.9]) {
 		drawWorld(p, 0);
 		bolt.mesh.visible = true;
 		station.setCord(1);
+		cafe.setCard(state.visits, 1);
 		drawPins(0.02);
 		await renderer.compileAsync(world, camera);
 		renderer.shadowMap.needsUpdate = true;
@@ -539,16 +591,18 @@ export async function createCityScene(parts: Parts, state: CityState) {
 	pinNow.fill(0);
 	pinSpeed.fill(0);
 	// The papers and the blur also cost a pause the first time they are painted. Pay it now, almost invisible.
-	const early = [receipt, voucher, canvas];
+	const early = [receipt, canvas];
 	for (const el of early) el.style.opacity = '0.01';
 	canvas.style.visibility = 'visible';
 	canvas.style.filter = 'blur(2px)';
-	for (const p of [2, 2.5, 3.6]) {
+	for (const p of [2, 2.5]) {
 		print = p === 2 ? 0.4 : 1;
-		drawPaper(p, 0);
+		drawPaper(p);
 		await new Promise((next) => setTimeout(next, 60));
 	}
 	print = 0;
+	// A frame may have run in between: the wall card is drawn again from the real count.
+	wallCard = '';
 	for (const el of early) Object.assign(el.style, { visibility: '', opacity: '' });
 	canvas.style.filter = '';
 	renderer.clear();
@@ -556,7 +610,10 @@ export async function createCityScene(parts: Parts, state: CityState) {
 	wake();
 
 	return {
-		wake,
+		wake() {
+			asked = true;
+			wake();
+		},
 		turn() {
 			turnedAt = phase;
 			yawTo = yawTo > 0.1 ? -TURN * 0.9 : yawTo < -0.1 ? 0 : TURN * 0.9;

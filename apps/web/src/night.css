@@ -433,7 +433,7 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 .invite-steps ol{margin-top:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:step}
 .invite-steps li{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;counter-increment:step}
 .invite-steps li:before{content:counter(step);display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:var(--raised);color:var(--leaf);font-weight:800}
-.dark .driver-shell :is(.profile-center,.wallet-page,.account-space) .page-subtitle{font-size:15px;line-height:1.5;margin-top:6px}
+.dark .driver-shell :is(.profile-center,.account-space) .page-subtitle{font-size:15px;line-height:1.5;margin-top:6px}
 .dark .fm-station-detail .more-info summary{min-height:44px;cursor:pointer;font-size:14px}
 .dark .fm-station-detail .fm-detail-highlights strong{overflow-wrap:anywhere}
 .dark .driver-shell :is(select,button,a,summary):focus-visible{outline:2px solid var(--leaf);outline-offset:3px}
@@ -458,7 +458,6 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 }
 
 /* Conteúdo incorporado nos atalhos e formulários */
-.driver-shortcut .wallet-page{min-width:0}
 .account-space .profile-card-body,.account-space .profile-card-top{width:100%;min-width:0}
 .account-space .profile-data-row{font-size:13px}
 .account-space .profile-data-row dd{max-width:72%}
@@ -775,10 +774,10 @@ button.station-symbol.maplibregl-marker {position:absolute;cursor:pointer;paddin
 	.brand:is(:hover,:focus-within) .brand-mark { transform: rotate(-9deg) scale(1.08); }
 	.brand:hover .brand-mark svg { transform: translate(1px,-1px) rotate(12deg); }
 	@media (hover: hover) {
-		:is(.operator-card,.perk-card,.conn-card,.rewards-action,.btn,.program-tools button,.program-tools a,.account-picker,.map-pills button) {
+		:is(.operator-card,.perk-card,.conn-card,.btn,.map-pills button) {
 			transition: translate 160ms ease-out, border-color 160ms, background-color 160ms, box-shadow 160ms;
 		}
-		:is(.operator-card,.perk-card,.conn-card,.rewards-action,.btn,.program-tools button,.program-tools a,.account-picker,.map-pills button):hover:not(:disabled) {
+		:is(.operator-card,.perk-card,.conn-card,.btn,.map-pills button):hover:not(:disabled) {
 			translate: 0 -2px;
 			box-shadow: 0 6px 16px #0002;
 		}
@@ -810,7 +809,7 @@ html.dark body::before {
 }
 .garage-stage .garage-world button[data-stop] svg { color: var(--finish); }
 @media (prefers-reduced-motion: no-preference) {
-	.dark :is(.wallet-page, .garage-world.loaded canvas) {
+	.dark :is(.prog, .garage-world.loaded canvas) {
 		animation: surface-arrive 240ms cubic-bezier(.2,.72,.25,1);
 	}
 	@keyframes surface-arrive {

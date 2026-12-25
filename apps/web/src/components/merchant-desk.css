@@ -21,3 +21,13 @@
 .merchant-desk .merchant-confirm { display:flex; align-items:center; flex-direction:row; gap:8px; min-height:44px; flex-wrap:wrap; }
 .merchant-list li { align-items:center; justify-content:space-between; padding:9px 0; overflow-wrap:anywhere; }
 .merchant-list li + li { border-top:1px solid var(--line); }
+
+.merchant-tabs { display:flex; gap:8px; }
+.merchant-tabs .btn { flex:0 1 auto; font-size:15px; }
+.merchant-client { display:grid; gap:12px; justify-items:start; }
+.merchant-client .loy { width:100%; max-width:460px; }
+.merchant-client > h3:not(.duo) { font-size:20px; font-weight:740; }
+.merchant-desk .loym-kinds label { display:flex; }
+@media (max-width: 540px) {
+  .merchant-scan label, .merchant-scan .btn { flex:1 1 100%; }
+}

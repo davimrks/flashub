@@ -1,6 +1,7 @@
 import { LoginEnergy } from './login-energy';
 import { GoogleAccess } from './google-access';
 import { cars } from '../driver/vehicle';
+import { LegalNotice } from './legal-notice';
 import { SignupVehicle } from './signup-vehicle';
 import { DriverPhoto, portrait } from '../driver/driver-photo';
 import { useEffect, useState } from 'react';
@@ -27,7 +28,7 @@ export function AuthForm() {
 	const googleUser = completing ? pb.authStore.record : null;
 	const requested = params.get('next');
 	const driverDestination =
-		requested && /^\/motorista\?aba=(?:mapa|programas|beneficios)$/.test(requested)
+		requested && /^\/motorista\?aba=(?:inicio|mapa|programas|beneficios|rankings|perfil)$/.test(requested)
 			? requested
 			: '/motorista';
 
@@ -249,6 +250,7 @@ export function AuthForm() {
 										· {text}
 									</p>
 								))}
+							{mode === 'signup' && <LegalNotice />}
 							{message && (
 								<div role="status" className={form.isError ? 'error-box' : 'success-box'}>
 									{message}

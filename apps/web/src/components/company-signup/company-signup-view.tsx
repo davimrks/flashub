@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Building2, CheckCircle2, House } from 'lucide-react';
+import { LegalNotice } from '@/components/auth/legal-notice';
 import { LoginEnergy } from '@/components/auth/login-energy';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
@@ -227,6 +228,7 @@ export function CompanySignupView() {
 										Após o envio, a equipe Flashub analisa sua solicitação antes de liberar o painel. Use o
 										e-mail do responsável para acessar.
 									</small>
+									<LegalNotice />
 								</fieldset>
 								{Object.entries(form.fieldErrors).map(([key, text]) => (
 									<p className="text-xs text-destructive" key={key}>

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Link } from 'react-router';
 import { useCookieBanner } from '@/hooks/use-cookie-banner';
 import { CookieConsentCategory, isConsentGranted } from '@/lib/cookie-consent';
 
@@ -61,8 +62,8 @@ export function CookieBanner() {
 			<div className="cookie-banner-inner">
 				<p>
 					<strong>Cookies e privacidade.</strong> Cookies essenciais mantêm o site funcionando.
-					Com sua permissão, também carregamos fontes externas, ferramentas de análise e o Google Maps.
-					
+					Com sua permissão, também carregamos fontes externas, ferramentas de análise e o Google Maps.{' '}
+					<Link to="/privacidade#cookies" className="underline">Política de privacidade</Link>
 				</p>
 
 				{banner.isCustomizing && (

@@ -33,7 +33,7 @@ A recompensa vai de 500 a 42.000 XP conforme a raridade. A meta foi manter Bronz
 
 O bônus de XP é recalculado a partir das medalhas conquistadas, sem lançamentos duplicados nem aumento nos pontos de carteira. Na demonstração, o mesmo histórico de quatro medalhas passou de 2.036 XP para 3.236 XP e do nível 7 para o 9. O teste automatizado cobre o avanço com Mestre no nível 100.
 
-A garagem usa o ATTO 2 DM-i Flex brasileiro com a paleta oficial aproximada. A retirada da referência visual do elétrico evita confusão. A miniatura genérica fica disponível quando não há um GLB cadastrado. A classificação é corrigida também para sessões anteriores com o identificador `BYD Atto 2`. A base local tinha zero sessões desse modelo e zero disputas publicadas. Se uma instalação tiver disputas já apuradas com esse modelo, valide os resultados antes de reapurar.
+A garagem usa o ATTO 2 DM-i Flex brasileiro com a paleta oficial aproximada. A retirada da referência visual do elétrico evita confusão. Sem um modelo 3D real do carro, a vaga fica vazia, com um aviso. A classificação é corrigida também para sessões anteriores com o identificador `BYD Atto 2`. A base local tinha zero sessões desse modelo e zero disputas publicadas. Se uma instalação tiver disputas já apuradas com esse modelo, valide os resultados antes de reapurar.
 
 ## Verificação inicial
 

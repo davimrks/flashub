@@ -6,6 +6,7 @@
 	--edge: calc((min(1232px, 88vw) - 100vw) / 2);
 	--day: #e8edda;
 	--sheet: #fffef8;
+	--dark: #0f1d1a;
 	--violet: #6f4cc4;
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -22,8 +23,18 @@
 	height: 100svh;
 	overflow: clip;
 	background: #e8edda;
+	--night: 0;
 }
-/* The lime of the opening gives way to daylight. */
+/* The visitor arrives at night, so the bolts stand out. */
+.city-stage::after {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	background: radial-gradient(ellipse at 66% 46%, #1f3d37, transparent 62%), var(--dark);
+	opacity: var(--night);
+}
+/* The lime of the opening gives way to the city. */
 .city-stage::before {
 	content: '';
 	position: absolute;
@@ -50,27 +61,76 @@
 	pointer-events: none;
 }
 .city:not([data-mode='live']) .city-stage > canvas,
-.city:not([data-mode='live']) .city-tag {
+.city:not([data-mode='live']) .city-spot {
 	visibility: hidden;
 }
-.city-tag {
+/* Words over the counter keep a plain background. */
+.city-veil {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, #e8edda 34%, #e8edda00 50%);
+	opacity: 0;
+	pointer-events: none;
+}
+.city-spot {
 	position: absolute;
 	top: 0;
 	left: 0;
-	opacity: 0;
+	width: 56px;
+	height: 64px;
+	margin: -32px 0 0 -28px;
+	border-radius: 12px;
+	visibility: hidden;
+	color: #12201d;
 	font-size: 15px;
-	pointer-events: none;
+	line-height: 1.3;
 }
-.city-tag span {
+.city-spot[aria-pressed='true'] {
+	z-index: 1;
+}
+.city-spot-label {
 	position: absolute;
-	translate: 22px -50%;
-	padding: 6px 12px;
-	background: var(--ink);
-	color: var(--sheet);
+	left: 100%;
+	top: 50%;
+	translate: 0 -50%;
+	text-align: left;
+	padding: 7px 12px;
+	border-radius: 6px;
+	background: var(--sheet);
+	box-shadow: 0 6px 18px #12201d33;
 	white-space: nowrap;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 160ms ease;
 }
-.city-tag b {
-	color: var(--lime-ink);
+.city-spot-label > * {
+	display: block;
+}
+.city-stage:not([data-net]) .city-spot[aria-pressed='true'] .city-spot-label,
+.city-stage[data-net] .city-spot-label {
+	opacity: 1;
+}
+.city-stage[data-net] .city-spot-label > span {
+	display: none;
+}
+.city-stage[data-net] .city-spot-label {
+	padding: 4px 9px;
+}
+/* These two open to the left, where no other bolt is covered. */
+.city-spot:is([aria-label='Alameda'], [aria-label='Praia']) .city-spot-label {
+	inset: 50% 100% auto auto;
+}
+.city-fly {
+	position: absolute;
+	z-index: 2;
+	top: -12px;
+	left: -12px;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: #7a55cf;
+	box-shadow: 0 0 0 2px #fffef8;
+	pointer-events: none;
 }
 
 .city-story {
@@ -80,7 +140,7 @@
 	z-index: 1;
 	pointer-events: none;
 }
-.city-story :is(a, button, input, label, .city-note) {
+.city-story :is(a, button, input, label, .city-card, .city-note) {
 	pointer-events: auto;
 }
 .city .charge-film {
@@ -88,19 +148,76 @@
 	overflow: visible;
 	grid-template-rows: 1fr;
 }
-.city[data-mode='live'] .energy-object > svg {
+.city[data-mode='live'] .bolt-hold svg {
 	visibility: hidden;
+}
+
+/* ---------- The bolt that charges while it is held ---------- */
+.bolt-hold {
+	display: grid;
+	justify-items: center;
+	gap: 10px;
+	width: 100%;
+	cursor: pointer;
+	/* A finger that moves up still scrolls the page. */
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+	font-size: 17px;
+	font-weight: 700;
+}
+.bolt-hold svg {
+	transition: transform 160ms var(--ease-out);
+}
+.bolt-hold[data-held] svg {
+	transform: scale(0.97);
+}
+.bolt-hold > span {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 20px;
+	border-radius: 6px;
+	background: var(--ink);
+	color: var(--lime-ink);
+	transition: transform 160ms var(--ease-out);
+}
+.bolt-hold[data-held] > span {
+	transform: scale(0.97);
+}
+.charge-steps {
+	display: grid;
+	grid-template-columns: 44px 1fr 44px;
+	align-items: center;
+	text-align: center;
+}
+.charge-steps button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid #12201d80;
+	border-radius: 6px;
+	transition: transform 140ms var(--ease-out);
+}
+.charge-steps button:active {
+	transform: scale(0.94);
+}
+.charge-steps button:disabled {
+	opacity: 0.35;
+	cursor: default;
 }
 
 /* ---------- Scenes ---------- */
 .city:not([data-mode='flat']) .city-act {
-	height: 175vh;
+	height: 170vh;
 }
-.city:not([data-mode='flat']) .city-arrival {
-	height: 135vh;
+.city:not([data-mode='flat']) :is(.city-arrival, .city-paper, .city-shop) {
+	height: 145vh;
 }
-.city:not([data-mode='flat']) .city-tear {
-	height: 205vh;
+.city:not([data-mode='flat']) :is(.city-network, .city-counter, .city-codes) {
+	height: 190vh;
 }
 .city-copy {
 	width: var(--frame);
@@ -132,6 +249,13 @@
 	color: inherit;
 	letter-spacing: -0.045em;
 }
+.flashub-showcase :is(.city-side, .city-arrival) h2 {
+	font-size: clamp(40px, 4.5vw, 78px);
+}
+.flashub-showcase :is(.city-side, .city-arrival, .city-paper) h2 em {
+	display: block;
+	white-space: nowrap;
+}
 .city-words > p {
 	max-width: 38ch;
 	font-size: clamp(16px, 1.25vw, 19px);
@@ -144,38 +268,60 @@
 	color: #41534a;
 }
 
-.city-arrival .city-copy {
-	grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+.city-notice {
+	display: flex;
 	align-items: center;
+	gap: 8px;
+	font-size: 16px;
+	line-height: 1.4;
+	font-weight: 600;
+	color: #2d4a1e;
 }
-.city-arrival [data-window] {
-	align-self: stretch;
-	margin-right: var(--edge);
+.city-notice svg {
+	flex: none;
 }
-.city-station .city-copy {
-	grid-template: auto 1fr / minmax(0, 0.56fr) minmax(0, 1fr);
-	grid-template-areas: 'words window' 'panel window';
-}
-.city-station .city-panel {
-	align-self: end;
-}
-.city-station [data-window],
-.city-paper [data-window],
-.city-tear :is([data-window], [data-slot]) {
-	grid-area: window;
-	min-height: 0;
-}
-.city-station [data-window] {
-	margin-right: var(--edge);
-}
+
 .city-words {
 	grid-area: words;
 }
 .city-panel {
 	grid-area: panel;
 }
-.city-arrival .city-words {
-	grid-area: auto;
+.city-over {
+	grid-area: window;
+	z-index: 1;
+	align-self: end;
+	justify-self: end;
+}
+.city [data-window] {
+	grid-area: window;
+	min-height: 0;
+}
+:is(.city-side, .city-arrival) .city-copy {
+	grid-template: auto 1fr / minmax(0, 0.56fr) minmax(0, 1fr);
+	grid-template-areas: 'words window' 'panel window';
+}
+:is(.city-side, .city-arrival) .city-panel {
+	align-self: end;
+}
+:is(.city-side, .city-arrival) [data-window] {
+	margin-right: var(--edge);
+}
+.city-network [data-window] {
+	margin-bottom: 90px;
+}
+.city-counter [data-window] {
+	margin-block: -56px;
+	margin-left: -4%;
+}
+.city-counter .city-over {
+	justify-self: start;
+}
+.city-codes [data-window] {
+	margin-bottom: 250px;
+}
+.city-codes .city-over {
+	width: 100%;
 }
 .city-paper .city-copy {
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.56fr);
@@ -186,20 +332,8 @@
 .city-paper [data-window] {
 	align-self: stretch;
 }
-.city-tear .city-copy {
-	grid-template: auto minmax(0, 1fr) auto / minmax(0, 0.66fr) minmax(0, 0.9fr) minmax(0, 0.7fr);
-	grid-template-areas: 'words window place' '. window place' 'panel window place';
-}
-.city-tear [data-slot] {
-	margin-block: 24vh 16vh;
-}
-/* The café waits further along the street, half hidden behind the voucher. */
-.city-tear [data-window] {
-	grid-area: place;
-	margin: 0 var(--edge) 0 -52%;
-}
 .flashub-showcase .city .city-paper h2 {
-	font-size: clamp(40px, 4.2vw, 72px);
+	font-size: clamp(38px, 3.8vw, 68px);
 }
 
 /* ---------- Controls ---------- */
@@ -228,6 +362,7 @@
 	color: var(--lime-ink);
 	font-size: 16px;
 	font-weight: 700;
+	text-align: center;
 	transition:
 		background-color 160ms ease,
 		transform 160ms var(--ease-out);
@@ -269,33 +404,174 @@
 .city-rates {
 	width: 100%;
 }
-.city-rates div {
-	display: flex;
-	justify-content: space-between;
+.city-rates label {
+	display: grid;
+	grid-template-columns: 1fr auto auto;
 	align-items: center;
 	gap: 16px;
 	padding: 9px 0;
 	border-top: 1px solid #12201d33;
-}
-.city-rates dt {
 	font-weight: 650;
 	line-height: 1.3;
+	cursor: pointer;
 }
-.city-rates dt span {
+.city-rates small {
 	display: block;
 	font-size: 14px;
 	font-weight: 450;
 	color: #41534a;
 }
-.city-rates dd {
-	white-space: nowrap;
+.city-rates strong {
 	font-size: 28px;
 	font-weight: 760;
 	letter-spacing: -0.04em;
 	font-variant-numeric: tabular-nums;
 }
-.city-rates [data-network] dd {
+.city-rates [data-side='network'] strong {
 	color: var(--violet);
+}
+.city-rates input {
+	appearance: none;
+	width: 46px;
+	height: 28px;
+	border-radius: 28px;
+	background: radial-gradient(circle, #fffef8 0 10px, transparent 10.5px) 0 50% / 28px 28px no-repeat #6d7b72;
+	transition:
+		background-color 160ms ease,
+		background-position 200ms var(--ease-out);
+	cursor: pointer;
+}
+.city-rates input:checked {
+	background-color: var(--ink);
+	background-position: 100% 50%;
+}
+:is(.city-options, .city-deals) {
+	width: 100%;
+}
+.city-options {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+:is(.city-options, .city-deals) legend {
+	margin-bottom: 10px;
+	font-size: 15px;
+	line-height: 1.4;
+}
+.city-options label {
+	position: relative;
+	cursor: pointer;
+}
+.city-options label > span {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	white-space: nowrap;
+	min-height: 56px;
+	padding: 0 clamp(6px, 1vw, 16px);
+	border: 1px solid #12201d80;
+	border-radius: 6px;
+	font-size: clamp(14.5px, 1.25vw, 17px);
+	font-weight: 650;
+	transition:
+		background-color 160ms ease,
+		color 160ms ease;
+}
+.city-options svg {
+	flex: none;
+	width: 21px;
+	height: 21px;
+}
+@media (min-width: 769px) and (max-width: 960px) {
+	.city-options label > span {
+		gap: 5px;
+		font-size: 14px;
+	}
+	.city-options svg {
+		width: 16px;
+		height: 16px;
+	}
+}
+.city-options input:checked + span {
+	background: var(--ink);
+	border-color: var(--ink);
+	color: var(--sheet);
+}
+.city-options input:focus-visible + span,
+.city-deals label:has(:focus-visible) {
+	outline: 3px solid var(--ink);
+	outline-offset: 3px;
+}
+.city-deals label {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-height: 54px;
+	border-top: 1px solid #12201d33;
+	font-size: 17px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.city-deals input {
+	appearance: none;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--ink);
+	border-radius: 50%;
+	outline: 0 !important;
+}
+.city-deals input:checked {
+	background: var(--ink);
+	box-shadow: inset 0 0 0 3px #e8edda;
+}
+/* What the points give and what the card gives, one line each. */
+.city-deals span {
+	padding: 9px 0;
+}
+.city-deals :is(b, small) {
+	display: block;
+}
+.city-deals b {
+	font-weight: 700;
+	line-height: 1.3;
+}
+.city-deals small {
+	font-size: 15px;
+	font-weight: 450;
+	line-height: 1.4;
+	color: #2b3d35;
+}
+.city-stepper {
+	display: grid;
+	grid-template-columns: 1fr 44px 52px 44px;
+	align-items: center;
+	width: 100%;
+	font-weight: 650;
+}
+.city-stepper strong {
+	text-align: center;
+	font-size: 28px;
+	font-weight: 760;
+	letter-spacing: -0.04em;
+	font-variant-numeric: tabular-nums;
+}
+.city-stepper button {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid #12201d80;
+	border-radius: 6px;
+	transition: transform 140ms var(--ease-out);
+}
+.city-stepper button:active {
+	transform: scale(0.94);
+}
+.city-stepper button:disabled {
+	opacity: 0.35;
+	cursor: default;
 }
 .city-wallets legend {
 	font-size: 15px;
@@ -377,6 +653,24 @@
 	letter-spacing: -0.03em;
 	line-height: 1.15;
 }
+.city-note ol {
+	counter-reset: step;
+}
+.city-note li {
+	counter-increment: step;
+	display: grid;
+	grid-template-columns: 34px 1fr;
+	margin: 14px 0;
+	padding-top: 14px;
+	border-top: 1px dashed #12201d59;
+}
+.city-note li::before {
+	content: counter(step);
+	grid-row: span 2;
+	font-size: 24px;
+	font-weight: 760;
+	line-height: 1;
+}
 .city-note p {
 	margin: 14px 0;
 	padding-top: 14px;
@@ -384,54 +678,50 @@
 }
 
 /* ---------- Paper ---------- */
-.city-receipt,
-.city-voucher {
+.city-receipt {
 	width: 440px;
 	color: var(--ink);
 	font-family: var(--mono);
 	font-size: 19px;
 	line-height: 1.35;
 }
-.city-stage > :is(.city-receipt, .city-voucher) {
+.city-stage > .city-receipt {
 	position: absolute;
 	top: 0;
 	left: 0;
 	visibility: hidden;
 	transform-origin: 0 0;
 	will-change: transform;
-}
-.city-stage > .city-receipt {
-	/* When words sit above, the paper fades out behind them. */
-	mask: linear-gradient(#0000 var(--cut, 0px), #000 calc(var(--cut, 0px) * 1.0001 + min(var(--cut, 0px), 60px))) no-clip;
 	pointer-events: none;
 }
-.city-receipt-feed {
-	perspective: 1800px;
-}
 /* The slot of the totem hides what has not been printed yet. */
-.city-stage .city-receipt-turn {
+.city-stage .city-sheet {
 	translate: 0 var(--feed, 0);
 }
-.city-receipt-turn {
-	display: grid;
-	transform-style: preserve-3d;
-	transition: transform 620ms var(--ease-in-out);
-}
-[data-wallet='network'] .city-receipt-turn {
-	transform: rotateY(180deg);
-}
 .city-sheet {
-	grid-area: 1/1;
-	display: flex;
-	flex-direction: column;
-	padding: 30px 34px 26px;
-	background: linear-gradient(#fffef8, #fbf9ee);
-	box-shadow: 0 calc(var(--lift, 1) * 22px) calc(4px + var(--lift, 1) * 40px) calc(var(--lift, 1) * -14px) #12201d70;
-	backface-visibility: hidden;
+	--apart: var(--split, 1);
+	padding-bottom: 34px;
 }
-.city-sheet[data-side='network'] {
-	background: linear-gradient(#f1ebfd, #e9e0fb);
-	transform: rotateY(180deg);
+.city-sheet > div {
+	padding: 14px 34px 20px;
+	box-shadow: 0 calc(var(--lift, 1) * 18px) calc(4px + var(--lift, 1) * 30px) calc(var(--lift, 1) * -14px) #12201d70;
+}
+.city-sheet > .city-sheet-top {
+	padding-block: 26px 18px;
+	background: linear-gradient(#fffef8, #fbf9ee);
+}
+/* Whole at first. Then each wallet leaves with its own paper, in its own colour. */
+.city-sheet > [data-side] {
+	background: linear-gradient(var(--tint) 0 0) no-repeat #fffef8;
+	background-size: 100% calc(var(--apart) * 100%);
+}
+.city-sheet > [data-side='general'] {
+	--tint: #eef8cb;
+	transform: translate(calc(var(--apart) * -14px), calc(var(--apart) * 14px)) rotate(calc(var(--apart) * -1.6deg));
+}
+.city-sheet > [data-side='network'] {
+	--tint: #e6dcfa;
+	transform: translate(calc(var(--apart) * 14px), calc(var(--apart) * 30px)) rotate(calc(var(--apart) * 1.5deg));
 }
 .city-sheet-head {
 	display: flex;
@@ -443,9 +733,9 @@
 	height: 50px;
 }
 .city-sheet-kwh {
-	margin: 20px 0 14px;
+	margin: 16px 0 12px;
 	font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
-	font-size: 112px;
+	font-size: 96px;
 	font-weight: 760;
 	line-height: 0.84;
 	letter-spacing: -0.07em;
@@ -457,17 +747,24 @@
 }
 .city-sheet-bars {
 	width: 100%;
-	height: 64px;
+	height: 40px;
 }
 .city-sheet-name {
-	margin: 20px -34px 10px;
-	padding: 9px 34px;
+	margin: -14px -34px 4px;
+	padding: 8px 34px;
 	background: #d4ee88;
 	font-weight: 700;
 }
 [data-side='network'] .city-sheet-name {
 	background: #7a55cf;
 	color: #fff;
+}
+.city-sheet-wallet dl {
+	display: none;
+	min-height: 117px;
+}
+.city-sheet-wallet[data-open] dl {
+	display: block;
 }
 .city-sheet dl div {
 	display: flex;
@@ -479,72 +776,334 @@
 	display: flex;
 	justify-content: space-between;
 	align-items: baseline;
-	margin-top: auto;
-	padding-top: 14px;
+	padding-top: 8px;
 	font-weight: 700;
 }
 .city-sheet-total b {
 	font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
-	font-size: 46px;
+	font-size: 38px;
 	font-weight: 760;
 	line-height: 1;
 	letter-spacing: -0.05em;
 }
-.city-voucher {
-	filter: drop-shadow(0 16px 18px #12201d3d);
-	cursor: grab;
-	touch-action: pan-y;
-	user-select: none;
+
+/* ---------- Loyalty cards ---------- */
+.city-card {
+	--stamp: #fffef8;
+	--mark: #4c2f97;
+	width: 400px;
+	max-width: 100%;
+	padding: 20px 22px 22px;
+	border-radius: 14px;
+	background: #6340b8;
+	color: #fff;
+	line-height: 1.3;
+	box-shadow: 0 18px 40px -8px #12201d59;
 }
-.city-voucher:active {
-	cursor: grabbing;
+.city-card[data-owner='shop'] {
+	--stamp: #e07a55;
+	--mark: #12201d;
+	background: #fff6e6;
+	color: var(--ink);
 }
-.city-voucher[data-torn] {
-	cursor: default;
-}
-/* Half circles on top are the perforation, still open to the receipt above. */
-.city-stub {
-	padding: 34px 34px 30px;
-	background: linear-gradient(#ddf39c, #d4ee88);
-	mask: radial-gradient(circle 5px at 50% 0, #0000 96%, #000) 0 0 / 14.666px 100%;
-}
-.city-stub-what {
+.city-card-head {
 	display: flex;
 	justify-content: space-between;
-	align-items: baseline;
-	font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
-	font-size: 38px;
+	font-size: 15px;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+}
+.city-card-title {
+	margin: 3px 0 16px;
+	font-size: 23px;
 	font-weight: 760;
-	line-height: 1;
+	letter-spacing: -0.04em;
+	line-height: 1.12;
+}
+.city-stamps {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	gap: 10px;
+}
+.city-stamps:is([data-count='6'], [data-count='11'], [data-count='12']) {
+	grid-template-columns: repeat(6, 1fr);
+}
+.city-stamps:is([data-count='7'], [data-count='8']) {
+	grid-template-columns: repeat(4, 1fr);
+}
+.city-stamps > :is(span, button) {
+	position: relative;
+	display: grid;
+	place-items: center;
+	height: 52px;
+}
+.city-stamps :is(b, i) {
+	grid-area: 1/1;
+	display: grid;
+	place-items: center;
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	font-style: normal;
+	font-weight: 750;
+	font-variant-numeric: tabular-nums;
+}
+.city-stamps b {
+	border: 1.5px dashed currentColor;
+	font-weight: 600;
+}
+.city-stamps i {
+	background: var(--stamp);
+	color: var(--mark);
+	font-size: 18px;
+	opacity: 0;
+	transform: scale(1.35);
+	transition:
+		opacity 120ms ease,
+		transform 200ms var(--ease-out);
+}
+.city-stamps [data-on] i {
+	opacity: 1;
+	transform: none;
+}
+/* The stamp waits for the one flying in from its station. */
+@media (prefers-reduced-motion: no-preference) {
+	.city[data-mode='live'] [data-owner='network'] .city-stamps [data-on] i {
+		transition-delay: 420ms;
+	}
+}
+.city-stamps [data-gift] :is(b, i) {
+	font-size: 12px;
+	letter-spacing: -0.02em;
+}
+.city-stamps button:disabled {
+	cursor: default;
+}
+.city-stamps [aria-pressed='true'] i {
+	box-shadow: 0 0 0 3px #d4ee88;
+}
+/* The prize just chosen lands on the last place. */
+@media (prefers-reduced-motion: no-preference) {
+	.city-stamps [data-gift] :is(b, i) {
+		animation: city-gift 260ms var(--ease-out);
+	}
+}
+@keyframes city-gift {
+	from {
+		translate: 0 -14px;
+		scale: 1.25;
+	}
+}
+.city-stamps [data-gift] i {
+	background: #d4ee88;
+	color: var(--ink);
+}
+.city-stamps svg {
+	width: 24px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+/* The sentence has its own line and the letters come below it. */
+.city-card-key::before {
+	content: attr(data-label);
+	flex: 1 0 100%;
+}
+.city-card-key > span {
+	padding-inline: 7px;
+	margin-inline: -7px;
+	border-radius: 5px;
+	transition: background-color 160ms ease;
+}
+.city-card-key [data-lit] {
+	background: #d4ee88;
+	color: var(--ink);
+}
+.city-card-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 16px;
+	margin-top: 14px;
+	font-size: 14px;
+}
+
+/* ---------- Benefits, each with its code ---------- */
+.city-tickets {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 18px;
+	align-items: end;
+	width: 100%;
+	padding-bottom: 20px;
+}
+.city-ticket {
+	--paper: #fde3d2;
+	--roll: #a94d2b;
+	position: relative;
+	display: block;
+	cursor: pointer;
+	user-select: none;
+	-webkit-user-select: none;
+	transition: transform 260ms var(--ease-out);
+}
+.city-ticket[data-owner='network'] {
+	--paper: #ddd1f7;
+	--roll: #6340b8;
+}
+.city-ticket[data-chosen] {
+	z-index: 1;
+	transform: translateY(-22px);
+	cursor: grab;
+	touch-action: pan-y;
+}
+.city-ticket[data-chosen]:not([data-stage='kept']) {
+	cursor: default;
+}
+.city-roll {
+	display: block;
+	height: 12px;
+	border-radius: 4px 4px 0 0;
+	background: var(--roll);
+}
+.city-slip {
+	display: block;
+	padding: 16px 20px 16px;
+	background: var(--paper);
+	font-size: 15px;
+	line-height: 1.35;
+	filter: drop-shadow(0 12px 14px #12201d2e);
+	/* Half circles on top are the perforation. */
+	mask: radial-gradient(circle 4px at 50% 0, #0000 96%, #000) 0 0 / 12px 100%;
+	transform-origin: 50% 0;
+	transition: transform 380ms var(--ease-out);
+}
+.city-slip[data-held] {
+	transition: none;
+}
+/* The paper still on the roll: a line behind the perforation, and a stub after the pull. */
+.city-ticket::before {
+	content: '';
+	position: absolute;
+	inset: 12px 0 auto;
+	height: 8px;
+	background: color-mix(in srgb, var(--paper), var(--roll) 16%);
+}
+.city-ticket:not([data-stage='kept'])::before {
+	height: 34px;
+}
+.city-ticket:not([data-stage='kept']) .city-slip {
+	transform: translateY(14px) rotate(-2.4deg);
+}
+.city-slip > span {
+	display: block;
+}
+.city-slip-from {
+	font-weight: 650;
+}
+.city-slip-name {
+	margin-bottom: 10px;
+	font-size: clamp(20px, 1.75vw, 27px);
+	font-weight: 760;
 	letter-spacing: -0.045em;
+	line-height: 1.15;
 }
-.city-stub-what span {
-	font-size: 19px;
-	letter-spacing: -0.01em;
-}
-.city-stub-code {
-	margin: 24px 0 20px;
-	padding: 14px 0;
+.city-slip > .city-slip-code {
+	padding: 9px 0;
 	border-block: 1px dashed #12201d80;
-	font-size: 47px;
+	font-family: var(--mono);
+	font-size: clamp(19px, 1.75vw, 27px);
 	font-weight: 700;
-	line-height: 1;
+	line-height: 1.1;
 	letter-spacing: -0.03em;
 	white-space: nowrap;
 }
-.city-stub-where {
-	display: flex;
-	justify-content: space-between;
+.city-slip-code > * {
+	display: block;
+	min-height: 1.1em;
 }
-.city-stub-where span:last-child {
-	text-align: right;
+/* Before the redemption there is no code, only the promise of one. */
+.city-slip-code > span {
+	font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: calc(1.1 * clamp(19px, 1.75vw, 27px));
+	letter-spacing: 0;
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+	.city-slip-code > span {
+		font-size: clamp(11.5px, 1.32vw, 15px);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.city-slip-code > b {
+		animation: city-code 420ms var(--ease-out);
+	}
+}
+@keyframes city-code {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+	to {
+		clip-path: inset(0);
+	}
+}
+.city-ticket[data-stage='used'] .city-slip > :not(.city-slip-used) {
+	opacity: 0.45;
+}
+.city-ticket[data-stage='used'] .city-slip-code b {
+	text-decoration: line-through;
+	text-decoration-thickness: 2px;
+}
+.city-slip > .city-slip-used {
+	position: absolute;
+	right: 14px;
+	bottom: 12px;
+	background: var(--paper);
+	padding: 3px 12px;
+	border: 2px solid var(--roll);
+	border-radius: 6px;
+	color: var(--roll);
+	font-size: 17px;
+	font-weight: 760;
+	rotate: 5deg;
+}
+.city-slip > .city-slip-where {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0 10px;
+	margin-top: 9px;
+	white-space: nowrap;
+}
+.city-ticket:has(:focus-visible) {
+	outline: 3px solid var(--ink);
+	outline-offset: 4px;
+}
+
+/* ---------- The arrival, at night ---------- */
+.city-dark {
+	--ink: #f6f7e9;
+	color: var(--ink);
+}
+.city-dark .city-button {
+	background: #d4ee88;
+	color: #12201d;
+}
+.city-dark .city-notice {
+	color: #cbdcae;
+}
+/* Without the model, the scene brings its own night. */
+.city:not([data-mode='live']) .city-dark {
+	background: radial-gradient(ellipse at 66% 46%, #1f3d37, transparent 62%), var(--dark);
 }
 
 /* ---------- Illustrated version ---------- */
 .city[data-mode='flat'] .city-stage {
 	background: var(--day);
 }
-.city[data-mode='flat'] .city-act {
+.city[data-mode='flat'] .city-act:not(.city-dark) {
 	background: #e8edda;
 }
 .city-pins {
@@ -563,8 +1122,31 @@
 	fill: none;
 	stroke-linecap: round;
 }
-.city[data-mode='flat'] .city-tear [data-slot] {
-	z-index: 1;
+.city-web {
+	container-type: inline-size;
+}
+.city-web > span {
+	position: absolute;
+	translate: 4cqw -50%;
+	padding: 4px 9px;
+	border-radius: 6px;
+	background: var(--sheet);
+	box-shadow: 0 4px 12px #12201d33;
+	color: #12201d;
+	font-size: clamp(11px, 2.4cqw, 15px);
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+.city-web > span:first-of-type {
+	translate: calc(-100% - 4cqw) -50%;
+}
+.city-web > span:last-of-type {
+	translate: -50% 4.5cqw;
+}
+.city-stage[data-net] .city-spot[aria-pressed='true'] .city-spot-label,
+.city-web > [data-lit] {
+	background: #d4ee88;
 }
 .city [data-window] > img {
 	width: 100%;
@@ -572,20 +1154,22 @@
 	max-height: 82vh;
 	object-fit: contain;
 }
-.city [data-slot] > :is(.city-receipt, .city-voucher) {
+.city [data-slot] > .city-receipt {
 	width: min(100%, 440px);
 	margin-inline: auto;
 }
-.city[data-mode='flat'] .city-voucher {
-	transition: transform 420ms var(--ease-out);
-}
-.city[data-mode='flat'] .city-voucher[data-torn] {
-	transform: translateY(18px) rotate(-2.4deg);
-}
-
 @media (hover: hover) and (pointer: fine) {
 	.city-button:hover {
 		background: #254831;
+	}
+	.city-dark .city-button:hover {
+		background: #e4f7a8;
+	}
+	.city-stage:not([data-net]) .city-spot:hover {
+		z-index: 2;
+	}
+	.city-stage:not([data-net]) .city-spot:hover .city-spot-label {
+		opacity: 1;
 	}
 	.city-more:hover {
 		text-decoration: underline;
@@ -595,13 +1179,24 @@
 
 /* ---------- Portrait: model on top or in the middle, controls by the thumb ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
+	.city-stage:not([data-net]) .city-spot-label {
+		width: 112px;
+		padding: 6px 9px;
+		white-space: normal;
+		font-size: 14px;
+	}
+	.city-stage[data-net] .city-spot[aria-label='Mercado'] .city-spot-label {
+		inset: 92% auto auto 50%;
+		translate: -50% 0;
+	}
+	.city-stage:not([data-net]) .city-spot[aria-label='Alameda'] .city-spot-label {
+		translate: 0 -92%;
+	}
 	.city-copy,
-	.city-arrival .city-copy,
-	.city-station .city-copy,
-	.city-paper .city-copy,
-	.city-tear .city-copy {
-		grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-		grid-template-areas: 'words' 'window' 'panel';
+	:is(.city-side, .city-arrival) .city-copy,
+	.city-paper .city-copy {
+		grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+		grid-template-areas: 'words' 'window' 'over' 'panel';
 		align-items: start;
 		gap: 10px;
 		padding-block: 28px 18px;
@@ -609,24 +1204,105 @@
 	.city {
 		--edge: -4vw;
 	}
-	.city-arrival [data-window] {
-		grid-area: window;
+	:is(.city-side, .city-arrival) [data-window] {
+		align-self: stretch;
 		margin: 0 var(--edge);
 	}
-	.city-station [data-window],
-	.city-tear :is([data-window], [data-slot]) {
-		grid-area: window;
-		align-self: stretch;
-		margin: 0;
-	}
-	.city-tear [data-slot] {
+	.city-over,
+	.city-counter .city-over,
+	.city-codes .city-over {
+		grid-area: over;
 		width: min(100%, 460px);
 		justify-self: center;
-		margin-top: 110px;
 	}
-	.flashub-showcase .city h2,
-	.flashub-showcase .city .city-paper h2 {
-		font-size: clamp(36px, 10.4vw, 64px);
+	.city-network [data-window] {
+		margin-bottom: -40px;
+	}
+	.city-counter [data-window] {
+		margin-bottom: -70px;
+	}
+	.city-veil {
+		background: linear-gradient(#e8edda 25%, #e8edda00 36%, #e8edda00 74%, #e8edda 84%);
+	}
+	.city-card {
+		width: 100%;
+		padding: 14px 16px 16px;
+	}
+	.city-card-title {
+		margin-bottom: 11px;
+		font-size: 20px;
+	}
+	.city-stamps {
+		gap: 7px;
+	}
+	.city-stamps > :is(span, button) {
+		height: 42px;
+	}
+	.city-stamps :is(b, i) {
+		width: 42px;
+		height: 42px;
+	}
+	.city-stamps [data-gift] :is(b, i) {
+		font-size: 11px;
+	}
+	.city-card-key {
+		margin-top: 9px;
+	}
+	/* One benefit at a time in front; the other two wait behind and come forward with a tap. */
+	.city-tickets {
+		grid-template-columns: minmax(0, 1fr);
+		padding-bottom: 12px;
+	}
+	.city-ticket {
+		grid-area: 1/1;
+		transition: transform 320ms var(--ease-out);
+	}
+	.city-ticket,
+	.city-ticket[data-chosen] {
+		transform: none;
+	}
+	.city-ticket[data-place='1'] {
+		transform: translateY(-52px) scale(0.965);
+	}
+	.city-ticket[data-place='2'] {
+		transform: translateY(-102px) scale(0.93);
+	}
+	.city-ticket[data-place='1'] {
+		z-index: 0;
+	}
+	.city-ticket[data-place='2'] {
+		z-index: -1;
+	}
+	.city-codes .city-over {
+		margin-top: 104px;
+		z-index: 1;
+		isolation: isolate;
+	}
+	.city-slip {
+		display: flex;
+		flex-direction: column;
+		padding: 10px 18px 12px;
+	}
+	/* The name goes first, so it shows on the ones waiting behind. */
+	.city-slip-from {
+		order: 1;
+		margin-bottom: 7px;
+	}
+	.city-slip > :is(.city-slip-code, .city-slip-where) {
+		order: 2;
+	}
+	.city-slip-name {
+		margin-bottom: 0;
+		font-size: 24px;
+	}
+	.city-codes [data-window] {
+		margin-bottom: -70px;
+	}
+	.city-slip > .city-slip-code {
+		font-size: 26px;
+	}
+	.flashub-showcase .city .city-act h2 {
+		font-size: clamp(32px, 9.8vw, 64px);
 	}
 	.city-words {
 		gap: 8px;
@@ -642,18 +1318,29 @@
 	}
 	.city-panel .city-button {
 		width: 100%;
+		padding-inline: 12px;
 	}
-	.city-rates div {
+	.city-options label > span {
+		padding: 0 10px;
+		min-height: 52px;
+		font-size: clamp(14.5px, 4.1vw, 16px);
+		white-space: nowrap;
+	}
+	.city-rates label {
 		padding: 5px 0;
-	}
-	.city-rates dt {
 		font-size: 15px;
 	}
-	.city-rates dt span {
+	.city-rates small {
 		font-size: 13px;
 	}
-	.city-rates dd {
+	.city-rates strong {
 		font-size: 24px;
+	}
+	.city-deals label {
+		min-height: 46px;
+	}
+	:is(.city-options, .city-deals) legend {
+		margin-bottom: 6px;
 	}
 	.city-dial strong {
 		font-size: 28px;
@@ -672,9 +1359,6 @@
 		font-size: 15px;
 		white-space: nowrap;
 	}
-	.city-tear [data-window] > img {
-		display: none;
-	}
 	.city-wallets label + label {
 		border: 0;
 	}
@@ -682,17 +1366,16 @@
 		font-size: 16px;
 		min-height: 0;
 	}
-	.city-tear .city-panel {
-		grid-row: 3;
-	}
 	/* Printed on a narrower roll, so the words keep a readable size. */
-	.city-receipt,
-	.city-voucher {
+	.city-receipt {
 		width: 300px;
 		font-size: 14px;
 	}
-	.city-sheet {
-		padding: 18px 20px 16px;
+	.city-sheet > div {
+		padding: 10px 20px 12px;
+	}
+	.city-sheet > .city-sheet-top {
+		padding-block: 16px 12px;
 	}
 	.city-sheet-head svg {
 		width: 30px;
@@ -706,35 +1389,23 @@
 		font-size: 24px;
 	}
 	.city-sheet-bars {
-		height: 38px;
+		height: 28px;
 	}
 	.city-sheet-name {
-		margin: 12px -20px 4px;
-		padding: 6px 20px;
+		margin: -10px -20px 2px;
+		padding: 5px 20px;
+	}
+	.city-sheet-wallet dl {
+		min-height: 78px;
 	}
 	.city-sheet dl div {
 		padding: 3px 0;
 	}
 	.city-sheet-total {
-		padding-top: 8px;
+		padding-top: 4px;
 	}
 	.city-sheet-total b {
-		font-size: 34px;
-	}
-	.city-stub {
-		padding: 24px 22px 20px;
-		mask-size: 12px 100%;
-	}
-	.city-stub-what {
-		font-size: 27px;
-	}
-	.city-stub-what span {
-		font-size: 14px;
-	}
-	.city-stub-code {
-		margin: 14px 0 12px;
-		padding: 11px 0;
-		font-size: 33px;
+		font-size: 28px;
 	}
 	.city-note {
 		inset: auto 0 0;
@@ -747,35 +1418,146 @@
 	}
 }
 
+/* Short phones: the model keeps its room, the words and the cards give some. */
+@media (max-width: 760px) and (max-height: 720px) and (max-aspect-ratio: 9/10) {
+	.city .city-copy {
+		gap: 6px;
+		padding-block: 18px 12px;
+	}
+	.flashub-showcase .city .city-act h2 {
+		font-size: 28px;
+	}
+	.city-words {
+		gap: 5px;
+	}
+	.city-words > p {
+		font-size: 15px;
+		line-height: 1.35;
+	}
+	.city-card {
+		padding: 10px 14px 12px;
+	}
+	.city-card-title {
+		margin-bottom: 7px;
+		font-size: 17px;
+	}
+	.city-stamps > :is(span, button) {
+		height: 34px;
+	}
+	.city-stamps :is(b, i) {
+		width: 34px;
+		height: 34px;
+	}
+	.city-stamps [data-gift] :is(b, i) {
+		font-size: 10px;
+	}
+	.city-card-key {
+		display: none;
+	}
+	.city-network [data-window] {
+		margin-top: -14px;
+	}
+	.city-deals label {
+		min-height: 44px;
+	}
+	.city-dial input {
+		height: 36px;
+	}
+	.city-codes .city-panel > small {
+		display: none;
+	}
+	.city-codes [data-window] {
+		margin-bottom: -110px;
+	}
+}
+
 /* ---------- Short and wide: phone on its side ---------- */
 @media (max-height: 560px) and (min-aspect-ratio: 9/10) {
 	.city-copy,
-	.city-station .city-copy,
-	.city-paper .city-copy,
-	.city-tear .city-copy {
-		gap: 6px 4%;
-		padding-block: 14px;
-	}
-	.city-station .city-copy,
-	.city-paper .city-copy,
-	.city-tear .city-copy {
+	:is(.city-side, .city-arrival) .city-copy,
+	.city-paper .city-copy {
 		grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.05fr);
 		grid-template-areas: 'words window' 'panel window';
 		align-items: start;
+		gap: 6px 4%;
+		padding-block: 14px;
 	}
-	.city-copy > :is([data-window], [data-slot]) {
+	.city [data-window] {
 		align-self: stretch;
 	}
-	.city-tear :is([data-window], [data-slot]) {
-		grid-area: window;
-		margin: 0;
+	:is(.city-network, .city-counter, .city-codes) [data-window] {
+		margin-block: 0;
 	}
-	.city-tear [data-slot] {
-		margin-block: 24vh 10vh;
+	.city-codes [data-window] {
+		margin-bottom: 130px;
 	}
-	.flashub-showcase .city h2,
-	.flashub-showcase .city .city-paper h2 {
-		font-size: 30px;
+	.city-veil {
+		background: linear-gradient(90deg, #e8edda 46%, #e8edda00 58%);
+	}
+	.city-network [data-window] {
+		margin-bottom: 60px;
+	}
+	.city-card {
+		width: 300px;
+		padding: 10px 14px 12px;
+	}
+	.city-card-title {
+		margin-bottom: 8px;
+		font-size: 17px;
+	}
+	.city-stamps {
+		gap: 5px;
+	}
+	.city-stamps > :is(span, button) {
+		height: 36px;
+	}
+	.city-stamps :is(b, i),
+	.city-stamps [data-gift] :is(b, i) {
+		width: 36px;
+		height: 36px;
+		font-size: 11px;
+	}
+	.city-card-key {
+		display: none;
+	}
+	.city-tickets {
+		gap: 8px;
+		padding-bottom: 6px;
+	}
+	.city-slip {
+		padding: 12px 10px 10px;
+		font-size: 11px;
+	}
+	.city-slip-name,
+	.city-slip > .city-slip-code {
+		font-size: 14px;
+	}
+	.city-slip-code > span {
+		font-size: 11px;
+		line-height: 15px;
+	}
+	.city-options label > span {
+		min-height: 44px;
+		gap: 7px;
+		padding: 0 10px;
+		font-size: 14px;
+	}
+	.city-deals label {
+		min-height: 44px;
+		font-size: 14px;
+	}
+	.city-deals span {
+		padding: 3px 0;
+	}
+	.city-deals small {
+		font-size: 13px;
+		line-height: 1.25;
+	}
+	:is(.city-options, .city-deals) legend {
+		margin-bottom: 2px;
+	}
+	.flashub-showcase .city .city-act h2 {
+		font-size: 28px;
 	}
 	.city-words {
 		gap: 4px;
@@ -794,17 +1576,19 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 14px;
 	}
-	.city-rates div {
+	.city-rates label {
+		gap: 8px;
 		padding: 3px 0;
-	}
-	.city-rates dt {
 		font-size: 13px;
 	}
-	.city-rates dd {
+	.city-rates small {
+		font-size: 12px;
+	}
+	.city-rates strong {
 		font-size: 20px;
 	}
 	.city-dial input {
-		height: 32px;
+		height: 30px;
 	}
 	.city-button {
 		min-height: 44px;
@@ -824,16 +1608,16 @@
 
 /* No travelling camera: each scene is already in place and fades in. */
 @media (prefers-reduced-motion: reduce) {
-	.city[data-mode='live'] .energy-object > svg {
+	.city[data-mode='live'] .bolt-hold svg {
 		visibility: visible;
 	}
 	.city:not([data-mode='flat']) .city-act {
 		height: 130vh;
 	}
-	.city-receipt-turn {
-		transition: none;
-	}
 	.city-button,
+	.city-stamps i,
+	.city-ticket,
+	.city-slip,
 	.city-wallets input {
 		transition: none;
 	}

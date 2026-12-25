@@ -132,9 +132,15 @@ export function benefitParams(b: Benefit): Record<string, string> {
 	return { aba: 'beneficios', tipo: 'general', oferta: b.id };
 }
 
-/** The benefit that needs the fewest points to be reached. */
+/** The benefit that needs the fewest points to be reached. An unconfirmed e-mail does not hide it. */
 export function almostThere(benefits: Benefit[]): Benefit | undefined {
-	return benefits.filter(b => b.situation === 'missing').sort((a, b) => a.missing - b.missing)[0];
+	return benefits.filter(b => b.stock > 0 && b.wallet && b.missing > 0).sort((a, b) => a.missing - b.missing)[0];
+}
+
+/** What a balance is good for: a benefit it already covers or, failing that, the closest one. */
+export function goalOf(benefits: Benefit[], program: string, now: number): Benefit | undefined {
+	const own = benefits.filter(b => b.program?.id === program);
+	return highlights(own, now, 1)[0] ?? own.find(affordable) ?? almostThere(own);
 }
 
 /** Energy needed for the missing points, when the program pays per kWh. */

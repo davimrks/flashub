@@ -27,7 +27,7 @@ export function NetworkStory() {
 	const [days, period] = useState(30);
 	const drivers = unit ? (days === 30 ? 80 : 180) : days === 30 ? 120 : 280;
 	const returning = unit ? (days === 30 ? 24 : 81) : days === 30 ? 54 : 168;
-	const station = unit ? 'Centro' : 'Alameda';
+	const station = unit ? 'Hospital' : 'Alameda';
 	const current = chapters[chapter];
 	return (
 		<section className="network-spread" id="operadoras">
@@ -61,7 +61,7 @@ export function NetworkStory() {
 						{chapter === 0 ? (
 							<div className="lab-sheet" aria-live="polite">
 								<div className="lab-row">
-									{['Alameda', 'Centro'].map((name, i) => (
+									{['Alameda', 'Hospital'].map((name, i) => (
 										<button key={name} aria-pressed={unit === i} onClick={() => choose(i)}>
 											<MapPin size={16} />
 											{name}

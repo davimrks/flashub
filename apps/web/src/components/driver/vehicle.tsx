@@ -11,19 +11,17 @@ export type Vehicle = { drive?: Drive; brand: string; model: string; body: keyof
 export const modelLabel = (brand: string, model: string) =>
   brand === 'BYD' && model === 'Atto 2' ? 'Atto 2 DM-i Flex' : model;
 export const fallbackCar: Vehicle = { brand: '', model: '', body: 'sedan', color: '#c1d4de' };
-// Stylized silhouettes. Multipliers are relative to the base mesh.
 export const cars = [
-	['BYD', 'Dolphin Mini', 'hatch', 0.76, 0.84, 0.97, 0.27, 0.12],
-	['BYD', 'Dolphin', 'hatch', 0.85, 0.9, 1, 0.18, 0.04],
-	['BYD', 'King', 'sedan', 1, 0.96, 0.94, 0, -0.1],
-	['BYD', 'Atto 2', 'suv', 0.85, 0.93, 1.06, 0.21, 0.08],
-	['BYD', 'Seal', 'sedan', 1, 0.96, 0.91, 0, -0.12],
-	['BYD', 'Song Pro', 'suv', 0.97, 0.99, 1.1, 0.11, -0.05],
-	['BYD', 'Song Plus', 'suv', 0.97, 0.99, 1.1, 0.11, -0.05],
-
-	['GWM', 'Ora 03', 'hatch', 0.84, 0.91, 1, 0.19, 0.02],
-	['GWM', 'Ora 5', 'suv', 0.91, 0.93, 1.04, 0.17, 0.025],
-	['GWM', 'Haval H6', 'suv', 0.96, 0.98, 1.1, 0.12, 0.06],
+	['BYD', 'Dolphin Mini', 'hatch'],
+	['BYD', 'Dolphin', 'hatch'],
+	['BYD', 'King', 'sedan'],
+	['BYD', 'Atto 2', 'suv'],
+	['BYD', 'Seal', 'sedan'],
+	['BYD', 'Song Pro', 'suv'],
+	['BYD', 'Song Plus', 'suv'],
+	['GWM', 'Ora 03', 'hatch'],
+	['GWM', 'Ora 5', 'suv'],
+	['GWM', 'Haval H6', 'suv'],
 ] as const;
 export const variant = (v: Vehicle) => cars.find((c) => c[0] === v.brand && c[1] === v.model);
 export const retiredVehicle = (v: Vehicle) =>
@@ -35,11 +33,10 @@ export function VehicleEditor({
 	initial,
 	onClose,
 	onSave,
-	actual,
-	bundled,
+	installed,
 }: {
-  bundled: boolean;
-	actual: boolean;
+	/** The garage is showing the real 3D model of this car. */
+	installed: boolean;
 	initial: Vehicle;
 	onClose: () => void;
 	onSave: (v: Vehicle) => void;
@@ -77,11 +74,9 @@ export function VehicleEditor({
 							' ' +
 							initial.model +
 							' saiu do catálogo. O cadastro atual será mantido até você salvar outro carro.'
-						: actual && v.model === initial.model && v.brand === initial.brand
-							? 'Modelo 3D do catálogo da garagem.'
-							: bundled && v.model === initial.model && v.brand === initial.brand
-								? 'Modelo 3D local com proporções aproximadas e pintura personalizada.'
-								: 'A garagem usa uma miniatura aproximada quando não há modelo instalado.'}
+						: installed && v.model === initial.model && v.brand === initial.brand
+							? 'A garagem mostra o modelo 3D deste carro.'
+							: 'A garagem mostra o carro quando existe um modelo 3D dele no catálogo.'}
 				</DialogDescription>
 				<form
 					className="car-form"
@@ -138,7 +133,7 @@ export function VehicleEditor({
 								/>
 							</label>
 							<label>
-								Carroceria aproximada
+								Carroceria
 								<select value={v.body} onChange={(e) => input('body', e.target.value)}>
 									{Object.entries(bodies).map(([k, n]) => (
 										<option key={k} value={k}>

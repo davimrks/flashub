@@ -4,10 +4,11 @@ import { HowItWorks } from '../city/how-it-works';
 import { walletLines, type Wallet } from '../city/papers';
 import { example, plural } from '../city/story';
 import { money, offers, stations, summary, visits } from './data';
+import { boltPath } from '../city/bolt-path';
 
 export type PanelProps = {
 	kwh: number;
-	/** The café voucher was torn off in the city, so its points already left the balance. */
+	/** The offer of the café was taken in the city, so its points already left the balance. */
 	spent: boolean;
 	link: (tab: string) => string;
 };
@@ -130,7 +131,7 @@ export function Map({ link }: PanelProps) {
 								onClick={() => setName(s.name)}
 							>
 								<svg viewBox="44 10 330 376" aria-hidden="true">
-									<path d="M258 20Q271 10 268 30L239 152L357 146Q385 146 365 169L163 371Q148 384 153 362L190 234L68 240Q44 240 58 220Z" />
+									<path d={boltPath} />
 								</svg>
 							</button>
 						);
@@ -265,9 +266,9 @@ export function Offers({ kwh, spent, link }: PanelProps) {
 				/>
 			</div>
 			<p className="driver-verdict" role="status">
-				<strong>{done ? 'Este vale já é seu.' : left >= 0 ? `Cabe. Sobram ${plural(left, 'ponto', 'pontos')}.` : `${left === -1 ? 'Falta' : 'Faltam'} ${plural(-left, 'ponto', 'pontos')}.`}</strong>
+				<strong>{done ? 'Este benefício já é seu.' : left >= 0 ? `Cabe. Sobram ${plural(left, 'ponto', 'pontos')}.` : `${left === -1 ? 'Falta' : 'Faltam'} ${plural(-left, 'ponto', 'pontos')}.`}</strong>
 				<span>
-					{done ? `Você destacou o café e ficou com ${plural(balance, 'ponto', 'pontos')} no ${wallet}.` : `${name} custa ${cost} dos seus ${balance} pontos ${wallet === example.network ? 'na' : 'no'} ${wallet}.`} {where}
+					{done ? `Você destacou o benefício do café e ficou com ${plural(balance, 'ponto', 'pontos')} no ${wallet}.` : `${name} custa ${cost} dos seus ${balance} pontos ${wallet === example.network ? 'na' : 'no'} ${wallet}.`} {where}
 				</span>
 			</p>
 			<div className="driver-actions">

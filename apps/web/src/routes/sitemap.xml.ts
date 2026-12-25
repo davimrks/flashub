@@ -1,4 +1,5 @@
 import type { Route } from './+types/sitemap.xml';
+import { privacy, terms } from '@/data/legal';
 import { siteOrigin } from '@/lib/site-origin.server';
 
 type SitemapEntry = {
@@ -6,7 +7,7 @@ type SitemapEntry = {
 	lastmod?: string;
 };
 
-const STATIC_PATHS = ['/', '/login', '/cadastro-empresa'];
+const STATIC_PATHS = ['/', '/login', '/cadastro-empresa', '/duvidas', ...(privacy.draft ? [] : ['/privacidade']), ...(terms.draft ? [] : ['/termos'])];
 
 function escapeXml(value: string): string {
 	return value

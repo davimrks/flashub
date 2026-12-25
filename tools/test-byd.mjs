@@ -1,27 +1,28 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Box3, Vector3 } from 'three';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 // Node has no bitmap decoder. Browser tests cover embedded textures.
 globalThis.self = globalThis;
 globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() {} });
 for (const [brand, models] of Object.entries({
-	gwm: ['ora-03', 'ora-5', 'haval-h6'],
-	byd: ['dolphin', 'song-pro', 'dolphin-mini', 'seal', 'song-plus'],
-}))
+	gwm: ['ora-03', 'haval-h6'],
+	byd: ['dolphin-mini', 'song-plus', 'song-pro'],
+})) {
+	// Only real models with a known author ship with the site.
+	const files = await readdir('apps/web/public/vehicles/' + brand);
+	assert.deepEqual(files.sort(), models.map((model) => model + '.glb').sort());
 	for (const model of models) {
 		const file = await readFile('apps/web/public/vehicles/' + brand + '/' + model + '.glb');
 		const { scene, asset } = await new GLTFLoader().parseAsync(
 			file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength),
 			'',
 		);
-		if (['song-plus', 'song-pro', 'dolphin-mini', 'ora-03', 'haval-h6'].includes(model)) {
-			assert.match(asset.extras.license, /^CC-BY-4.0/);
-			if (model === 'song-pro') assert.match(asset.extras.source, /6cf3e9a4c5b0421ba98777973395f2c2/);
-			if (model === 'song-plus') assert.match(asset.extras.source, /46546075cf4a40d4b75f010685168b9f/);
-			assert(asset.extras.author && asset.extras.source && asset.extras.changes);
-			assert(file.byteLength < 6000000);
-		}
+		assert.match(asset.extras.license, /^CC-BY-4.0/);
+		if (model === 'song-pro') assert.match(asset.extras.source, /6cf3e9a4c5b0421ba98777973395f2c2/);
+		if (model === 'song-plus') assert.match(asset.extras.source, /46546075cf4a40d4b75f010685168b9f/);
+		assert(asset.extras.author && asset.extras.source && asset.extras.changes);
+		assert(file.byteLength < 6000000);
 		const size = new Box3().setFromObject(scene).getSize(new Vector3());
 		let windows = false;
 		let changed = 0;
@@ -46,3 +47,4 @@ for (const [brand, models] of Object.entries({
 			size.toArray().map((n) => n.toFixed(2)),
 		);
 	}
+}

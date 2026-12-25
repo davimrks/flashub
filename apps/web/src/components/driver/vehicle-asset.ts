@@ -1,5 +1,25 @@
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
-import { cars, type Vehicle } from './vehicle';
+import type { Vehicle } from './vehicle';
+
+/** Real models that ship with the site. */
+const bundledCars: Record<string, string> = {
+	'BYD Dolphin Mini': 'byd/dolphin-mini',
+	'BYD Song Pro': 'byd/song-pro',
+	'BYD Song Plus': 'byd/song-plus',
+	'GWM Ora 03': 'gwm/ora-03',
+	'GWM Haval H6': 'gwm/haval-h6',
+};
+/**
+ * Real models for non commercial use. They never go to the repository or to a published site:
+ * only a server on this computer delivers them. The second value names the paint.
+ */
+const localCars: Record<string, [file: string, paint: string]> = {
+	'BYD Song Plus': ['song-plus', 'CarPaint'],
+	'BYD Seal': ['seal', 'Car_Paint'],
+	'BYD Dolphin': ['dolphin', 'CarPaint_1'],
+	'BYD King': ['king', 'CarPaint'],
+	'BYD Atto 2': ['atto-2', 'Atto2phong1SG1'],
+};
 
 export function inspectModel(buffer: ArrayBuffer) {
 	const data = new DataView(buffer);
@@ -21,17 +41,10 @@ export function inspectModel(buffer: ArrayBuffer) {
 	return (doc.materials || []).map((m: { name?: string }) => m.name || '').filter(Boolean) as string[];
 }
 
+/** The real model of this car, or nothing when there is none. */
 export async function loadCar(vehicle: Vehicle, signal: AbortSignal, bundledOnly = false) {
 	const key = vehicle.brand + ' ' + vehicle.model;
-	const local =
-		!['BYD King', 'BYD Atto 2'].includes(key) &&
-		cars.some(([brand, model]) => brand === vehicle.brand && model === vehicle.model)
-			? '/vehicles/' +
-				vehicle.brand.toLowerCase() +
-				'/' +
-				vehicle.model.toLowerCase().replaceAll(' ', '-') +
-				'.glb'
-			: null;
+	const local = bundledCars[key] && '/vehicles/' + bundledCars[key] + '.glb';
 	const list = bundledOnly ? null : await pb
 		.collection('vehicle_models')
 		.getList(1, 1, { filter: pb.filter('model_key={:key}', { key }), requestKey: null, signal })
@@ -40,17 +53,7 @@ export async function loadCar(vehicle: Vehicle, signal: AbortSignal, bundledOnly
 			return null;
 		});
 	const record = list?.items[0];
-	// Never include evaluation meshes in the deployment or request them outside local development.
-	const samples: Record<string, [string, string]> = {
-		'BYD Song Plus': ['song-plus', 'CarPaint'],
-		'BYD Seal': ['seal', 'Car_Paint'],
-		'BYD Dolphin': ['dolphin', 'CarPaint_1'],
-		'BYD King': ['king', 'CarPaint'],
-	};
-	const sample =
-		!bundledOnly && import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(location.hostname) && !record
-			? samples[key]
-			: undefined;
+	const sample = !bundledOnly && !record && ['localhost', '127.0.0.1'].includes(location.hostname) ? localCars[key] : undefined;
 	const preview = sample
 		? await fetch('/local-previews/' + sample[0] + '.glb', { signal }).catch(() => null)
 		: null;
@@ -58,7 +61,7 @@ export async function loadCar(vehicle: Vehicle, signal: AbortSignal, bundledOnly
 	if (!available && !record && !local) return;
 	const url = record
 		? pb.files.getURL(record, record.asset, { token: await pb.files.getToken() })
-		: local!;
+		: local;
 	const res = available ? preview : await fetch(url, { signal });
 	const paint = available ? sample![1] : record ? record.paint : 'BodyPaint';
 	if (!res.ok) throw Error('Modelo indisponível.');
@@ -75,7 +78,6 @@ export async function loadCar(vehicle: Vehicle, signal: AbortSignal, bundledOnly
 	});
 	const gltf = await new GLTFLoader(manager).parseAsync(buffer, '');
 	const car = gltf.scene;
-	car.userData.bundled = !record;
 	car.userData.localPreview = !!available;
 	if (!record) car.userData.creator = gltf.asset.extras?.author?.split(' (')[0];
 	car.rotation.y = ((record?.yaw || 0) * Math.PI) / 180;

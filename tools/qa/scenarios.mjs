@@ -50,6 +50,13 @@ const login=async(p,role,path)=>{
   assert.equal((await result).status(),200,'Resposta ao entrar como '+role);
   await p.waitForURL('**'+path);
 };
+/** Enters with a token that already exists. The server limits password attempts, and only the login scenarios need them. */
+const enter=async(p,token,path)=>{
+  const {record}=await request('/collections/users/auth-refresh',{token,method:'POST'});
+  await page(p,'/login');
+  await p.evaluate(([token,record])=>localStorage.setItem('pocketbase_auth',JSON.stringify({token,record})),[token,record]);
+  await page(p,path);
+};
 const deadline=new Date(Date.now()+5*864e5).toISOString().slice(0,10);
 
 await test('I01','cadastro público de operadora, pendência, aprovação e auditoria', async()=>{
@@ -113,7 +120,7 @@ await test('I04','publicação de comércio e oferta com carteira da operadora',
 });
 await test('U01','login e navegação do motorista no Chrome móvel com oferta publicada',async()=>{
  assert(driverPage);
- await login(driverPage,'driver','/motorista');
+ await enter(driverPage,driver,'/motorista');
  const nav=driverPage.locator('.driver-nav');
  await driverPage.evaluate(()=>localStorage.setItem('flashub.workspace-theme','light'));
  await driverPage.reload();
@@ -128,79 +135,61 @@ await test('U01','login e navegação do motorista no Chrome móvel com oferta p
  }
  await driverPage.getByRole('heading',{name:'Oferta QA '+marker,exact:true}).waitFor({timeout:8000});
 });
-await test('U05','carrossel, expansão e os dois caminhos para o extrato de Programas',async()=>{
+await test('U05','Programas mostra todos de uma vez, com regra, privacidade e extrato',async()=>{
  const wallet=(await collection(driver,'wallets').list()).find(w=>w.program===network);
- for(const width of [320,390,768,1440]){
+ await Promise.all([320,390,768,1440].map(async width=>{
   const mobile=width<768;
   const p=await browser.newPage({viewport:{width,height:820},isMobile:mobile,hasTouch:mobile,reducedMotion:width===320?'reduce':'no-preference'});
   try{
    await login(p,'driver','/motorista');
+   const lane=p.locator('.deck-lane'),net=p.locator('.deck li button').filter({hasText:'Rede QA Rewards'});
+   await lane.getByRole('heading',{name:'Flashub Rewards'}).waitFor();
+   const names=await p.locator('.deck li button').allTextContents();
    if(width===390){
-    await p.getByRole('button',{name:'Próxima carteira'}).click();
-    await p.getByRole('button',{name:'Ver programas'}).click();
-    await p.waitForURL(url=>url.searchParams.get('carteira')===wallet.id);
-    await p.getByRole('heading',{name:'Rede QA Rewards',exact:true}).waitFor();
-   }
-   await page(p,'/motorista?aba=programas');
-   const deck=p.getByRole('region',{name:'Carteiras e programas'});
-   const ledger=p.getByRole('region',{name:'Extrato de pontos',exact:true});
-   const details=deck.getByRole('button',{name:'Ver detalhes',exact:true});
-   const shortcut=p.getByRole('button',{name:/Extrato de pontos Entradas/});
-   const waitForLedger=async()=>{
-    await p.locator('.points-ledger:focus').waitFor();
-    await p.waitForFunction(()=>{
-     const top=document.querySelector('.points-ledger')?.getBoundingClientRect().top;
-     return top!=null && top>=-2 && (top<=26 || Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY)<=2);
-    });
-   };
-   await details.waitFor();
-   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-   const placement=async()=>{const [d,l]=await Promise.all([deck.boundingBox(),ledger.boundingBox()]);return l.x>=d.x+d.width-1?'side':'below';};
-   assert.equal(await placement(), width===1440?'side':'below');
-   assert(Math.abs((await deck.boundingBox()).width-(await deck.locator('.program-card').boundingBox()).width)<1);
-   assert.equal(await deck.locator('.program-card-details').evaluate(e=>e.inert),true);
-   const animation=await deck.locator('.wallet-engraving').evaluate(e=>getComputedStyle(e).animationName);
-   assert.equal(animation,width===320?'none':'general-current');
-   if(width===390){
-    const box=await deck.boundingBox();
-    const client=await p.context().newCDPSession(p);
-    const x=Math.floor(box.x+box.width*.77),y=Math.floor(box.y+box.height*.5);
+    await lane.scrollIntoViewIfNeeded();
+    const box=await lane.boundingBox(),client=await p.context().newCDPSession(p);
+    const x=Math.floor(box.x+box.width*.77),y=Math.floor(box.y+box.height*.4);
     await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-100,y}]});
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   }else{
-    await deck.getByRole('button',{name:'Próxima carteira'}).click();
-   }
-   await deck.getByRole('heading',{name:'Rede QA Rewards',exact:true}).waitFor();
-   await details.click();
-   await deck.getByText('A cada kWh').waitFor();
-   await deck.getByText('Use os pontos desta carteira nos benefícios da rede.',{exact:true}).waitFor();
-   assert.equal(await placement(),'below');
-   await shortcut.click();
-   await waitForLedger();
-   await deck.getByRole('button',{name:'Recolher detalhes'}).click();
-   assert.equal(await deck.locator('.program-card-details').evaluate(e=>e.inert),true);
-   assert.equal(await placement(),width===1440?'side':'below');
-   await shortcut.click();
-   await waitForLedger();
-   await deck.getByRole('button',{name:'Recolher detalhes'}).waitFor();
-   assert.equal(await placement(),'below');
-   assert.equal(await deck.getByRole('button',{name:/Fixar|Fixado|Ver extrato/}).count(),0);
-   const benefits=deck.getByRole('link',{name:'Ver benefícios',exact:true});
-   assert.equal(await benefits.getAttribute('href'),'/motorista?aba=beneficios&tipo=operator&rede='+company);
-   if(width===1440){
-    const [balance,terms]=await Promise.all([
-     deck.locator('.program-card-balance').boundingBox(),
-     deck.locator('.program-terms').boundingBox(),
-    ]);
-    assert(terms.x>=balance.x+balance.width-1);
-    assert(Math.abs(terms.y+terms.height/2-balance.y-balance.height/2)<2);
-   }
+   }else await net.click();
+   await lane.getByRole('heading',{name:'Rede QA Rewards'}).waitFor();
+   assert.equal(await net.getAttribute('aria-pressed'),'true');
+   assert.deepEqual(await p.locator('.deck li button').allTextContents(),names);
+   await p.getByRole('button',{name:'Ver programas'}).first().click();
+   await p.waitForURL(url=>url.searchParams.get('carteira')===wallet.id);
+   const card=p.getByRole('region',{name:'Rede QA Rewards',exact:true});
+   await card.waitFor();
+   await card.getByText('A cada kWh').waitFor();
+   await card.getByText('Validade').waitFor();
+   await card.getByText('Oferta QA '+marker).waitFor();
+   assert.equal(await card.getByRole('link',{name:'Ver benefícios',exact:true}).getAttribute('href'),'/motorista?aba=beneficios&tipo=operator&rede='+company);
+   const list=p.locator('.prog-mine li button');
+   assert(await list.count()>=2);
+   const [l,c]=await Promise.all([p.locator('.prog-mine').boundingBox(),card.boundingBox()]);
+   assert.equal(c.x>=l.x+l.width,width===1440);
+   await list.filter({hasText:'Flashub Rewards'}).click();
+   await p.getByRole('region',{name:'Flashub Rewards',exact:true}).waitFor();
+   await list.filter({hasText:'Rede QA Rewards'}).click();
+   await card.waitFor();
+   await p.getByRole('button',{name:'Ocultar pontos'}).click();
+   assert.doesNotMatch(await p.locator('.prog-main').innerText(),/\d+ (?:pontos|ponto)\b(?! por| extra)(?![\s\S]{0,12}Validade)/);
+   await p.getByRole('button',{name:'Extrato completo'}).click();
+   const all=p.getByRole('dialog',{name:'Extrato de pontos'});
+   await all.waitFor();
+   assert.match(await all.innerText(),/••••/);
+   await all.getByLabel('Programa').selectOption('all');
+   await all.getByRole('button',{name:'Entradas'}).click();
+   assert(await all.locator('.move').count()>0);
+   assert.equal(await all.locator('.move-sign:not([data-in])').count(),0);
+   await p.keyboard.press('Escape');
+   await all.waitFor({state:'detached'});
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   }catch(error){
    await p.screenshot({path:join(evidence,'U05-programas-'+width+'.png')});
    throw error;
   }finally{await p.close();}
- }
+ }));
 });
 await test('I05','resgate local, uma baixa por chave e validação pelo operador',async()=>{
  const wallet=(await collection(driver,'wallets').list()).find(x=>x.program===network);
@@ -243,7 +232,7 @@ await test('COM01','duas lojas, acessos separados, busca e validação concorren
 await test('U02','operadora consulta vale da própria rede no desktop',async()=>{
  const p=await browser.newPage({viewport:{width:1366,height:900}});
  try{
-  await login(p,'operator','/app/dashboard');
+  await enter(p,operator,'/app/dashboard');
   await p.locator('html.dark').waitFor();
   await p.screenshot({path:join(evidence,'tema-operadora.png')});
   await page(p,'/app/fidelidade');
@@ -444,6 +433,75 @@ await test('U11','Benefícios no celular: do eletroposto ao código, com uma só
   throw error;
  }finally{await p.close();}
 });
+await test('FID01','cartão da rede: publicar, carimbar pela recarga, resgatar e validar',async()=>{
+ const p=await browser.newPage({viewport:{width:1366,height:900}});
+ const d=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  p.setDefaultTimeout(12000);d.setDefaultTimeout(12000);
+  p.on('dialog',x=>x.accept());
+  await enter(p,operator,'/app/fidelidade');
+  await p.getByRole('button',{name:'Cartão fidelidade',exact:true}).click();
+  for(let i=0;i<5;i++)await p.getByRole('button',{name:'Menos recargas'}).click();
+  await p.getByRole('button',{name:'Publicar cartão'}).click();
+  await p.getByText('Cartão publicado. Já dá para juntar carimbos.').waitFor();
+  await p.screenshot({path:join(evidence,'fidelidade-operadora.png'),fullPage:true});
+  const rows=Array.from({length:5},(_,i)=>({external_id:'fid-'+i+marker,driver_id:email('driver'),unit,occurred:new Date().toISOString(),status:'confirmed',kwh:10,amount:10}));
+  await action(operator,'import_sessions',{rows:rows.slice(0,4)});
+  assert.equal((await action(driver,'loyalty_list')).cards.find(c=>c.owner==='network').done,4);
+  await action(operator,'import_sessions',{rows:rows.slice(4)});
+  await enter(d,driver,'/motorista?aba=beneficios');
+  await d.locator('.loy-ticket').waitFor();
+  assert.equal(await d.locator('.bn-ticket').count(),0,'o código só existe depois do resgate');
+  await d.locator('.loy-ticket').getByRole('button',{name:'Resgatar'}).click();
+  const code=(await d.locator('.bn-ticket strong').innerText()).trim();
+  assert.match(code,/^EV-[A-Z0-9]{8}$/);
+  assert(await d.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await d.screenshot({path:join(evidence,'fidelidade-codigo.png')});
+  await p.getByRole('button',{name:'Resgates',exact:true}).click();
+  const row=p.locator('.loym-list li',{hasText:code});
+  await row.getByRole('button',{name:'Validar prêmio'}).click();
+  await row.getByText('Usado',{exact:true}).waitFor();
+  assert.equal((await action(driver,'loyalty_list')).prizes[0].state,'used');
+ }catch(error){
+  await p.screenshot({path:join(evidence,'FID01-operadora.png')});await d.screenshot({path:join(evidence,'FID01-motorista.png')});
+  throw error;
+ }finally{await p.close();await d.close();}
+});
+await test('FID02','cartão da loja: responsável publica, caixa carimba e o motorista vê na hora',async()=>{
+ const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const d=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  p.setDefaultTimeout(12000);d.setDefaultTimeout(12000);
+  const access=(await action(admin,'merchant_desk',{merchant})).staff.find(s=>s.email===email('caixa-turno-2'));
+  await enter(p,(await auth('caixa-turno-2')).token,'/comercio');
+  await p.getByLabel('Código do vale').waitFor();
+  assert.equal(await p.getByRole('button',{name:'Cartão da loja'}).count(),0,'só quem responde pela loja vê o cartão');
+  await action(admin,'merchant_access',{merchant,id:access.id,active:true,owner:true});
+  await p.reload();
+  await p.getByRole('button',{name:'Cartão da loja'}).click();
+  await p.getByLabel('Produto do prêmio').fill('Café');
+  await p.getByRole('button',{name:'Publicar cartão'}).click();
+  await p.getByText('Cartão publicado. Já dá para juntar carimbos.').waitFor();
+  await enter(d,driver,'/motorista?aba=programas&carimbo=1');
+  await d.waitForFunction(()=>/^\d{3} \d{3}$/.test(document.querySelector('.loy-pass strong')?.textContent||''));
+  const code=await d.locator('.loy-pass strong').innerText();
+  await p.getByRole('button',{name:'Balcão',exact:true}).click();
+  await p.getByLabel('Código do cliente ou do vale').fill(code);
+  await p.getByRole('button',{name:'Consultar código'}).click();
+  await p.getByRole('button',{name:'Confirmar consumo e carimbar'}).click();
+  await p.getByRole('heading',{name:'Carimbo 1 de 10, tudo certo.'}).waitFor();
+  await p.screenshot({path:join(evidence,'fidelidade-balcao.png')});
+  await d.getByText('Carimbo 1 de 10 em Comércio QA').waitFor();
+  assert(await d.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await d.screenshot({path:join(evidence,'fidelidade-carimbo.png')});
+  await p.getByLabel('Código do cliente ou do vale').fill((await action(driver,'loyalty_pass')).code);
+  await p.getByRole('button',{name:'Consultar código'}).click();
+  await p.getByText('Este cliente já ganhou o carimbo de hoje.').waitFor();
+ }catch(error){
+  await p.screenshot({path:join(evidence,'FID02-balcao.png')});await d.screenshot({path:join(evidence,'FID02-motorista.png')});
+  throw error;
+ }finally{await p.close();await d.close();}
+});
 await test('OPE01','segunda rede isolada, suspensão, retomada e convite da equipe',async()=>{
  await request('/ev/company-request',{body:{name:'Rede vizinha '+marker,operator_name:'Operador vizinho',email:email('outra-rede'),password:secret}});
  const other=await auth('outra-rede');otherOperator=other.token;otherCompany=other.record.company;
@@ -460,7 +518,7 @@ await test('OPE01','segunda rede isolada, suspensão, retomada e convite da equi
  await action(otherOperator,'record_save',{collection:'units',name:'Suspensa'},400);
  const desktop=await browser.newPage({viewport:{width:1366,height:900}});
  try{
-  await login(desktop,'outra-rede','/app/dashboard');
+  await enter(desktop,otherOperator,'/app/dashboard');
   await desktop.getByRole('heading',{name:'Acesso da operadora suspenso'}).waitFor();
   await action(admin,'company_save',{id:otherCompany,name:companyName,status:'active'});
   await desktop.reload();
@@ -582,7 +640,7 @@ await test('U04','páginas públicas e encaminhamento de visitante para a entrad
  assert(browser);
  const p=await browser.newPage();
  try{
- for(const path of ['/','/login','/cadastro-empresa']){
+ for(const path of ['/','/login','/cadastro-empresa','/duvidas','/privacidade','/termos']){
    const response=await p.goto(base+path,{waitUntil:'domcontentloaded'});
    assert.equal(response.status(),200);
  }
@@ -630,9 +688,12 @@ await test('U10','histórico mantém a última recarga em destaque ao consultar 
   const colors=()=>bars.locator('span').evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundColor));
   const initial=await colors();
   assert.notEqual(initial[0],initial.at(-1));
+  await summary.getByText('Total em ').waitFor({timeout:3000});
   await bars.first().click();
   assert.equal(await bars.first().getAttribute('aria-pressed'),'true');
   assert.deepEqual(await colors(),initial);
+  assert.match(await bars.first().locator('span').evaluate(el=>getComputedStyle(el).boxShadow),/inset/);
+  assert.equal(await summary.locator('.charge-week [data-now]').count(),1);
   await bars.last().click();
   await summary.getByText('Última recarga').waitFor({timeout:3000});
   assert.equal(await driverPage.locator('.theme-switch').count(),0);

@@ -532,7 +532,7 @@
 	display: grid;
 	justify-items: center;
 }
-.energy-object > svg {
+.bolt-hold svg {
 	width: 100%;
 	height: clamp(260px, 43svh, 460px);
 	overflow: visible;
@@ -540,24 +540,17 @@
 }
 .charge-dial {
 	display: grid;
-	grid-template-columns: 1fr auto;
 	width: min(100%, 390px);
-	align-items: baseline;
-	margin-top: 15px;
+	margin-top: 10px;
+	text-align: center;
 	font-weight: 650;
 }
 .charge-dial strong {
 	font-variant-numeric: tabular-nums;
 	font-size: 24px;
 }
-.charge-dial :is(input, small, output) {
-	grid-column: 1/-1;
-}
-.charge-dial input {
-	width: 100%;
-	accent-color: #132c22;
-	height: 36px;
-	cursor: ew-resize;
+.charge-dial :is(small, output) {
+	margin-top: 6px;
 }
 .charge-dial small {
 	font-size: 12px;
@@ -721,7 +714,7 @@
 		min-height: 100svh;
 		padding-top: 68px;
 	}
-	.energy-object > svg {
+	.bolt-hold svg {
 		height: clamp(145px, 24svh, 245px);
 	}
 	.charge-dial {

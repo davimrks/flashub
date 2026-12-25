@@ -53,12 +53,16 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
 	return loaderHeaders;
 }
 
+/** Questions, privacy and terms are light green, in help.css. */
+const helpPage = /^\/(duvidas|privacidade|termos)\/?$/;
 /** What opens after sign-in is cream. The public page, sign-in and sign-up stay dark green. */
 const signedIn = /^\/(app|motorista|comercio|admin)(\/|$)/;
 
 export function Layout({ children }: { children: React.ReactNode }) {
-	const cream = signedIn.test(useLocation().pathname);
-	const ground = cream ? '#f6f1e3' : '#0c1815';
+	const { pathname } = useLocation();
+	const cream = signedIn.test(pathname);
+	const help = helpPage.test(pathname);
+	const ground = cream ? '#f6f1e3' : help ? '#e8edda' : '#0c1815';
 	return (
 		// suppressHydrationWarning absorbs attributes injected by browser extensions
 		// and theme scripts before hydration; attribute-only, one element deep. Keep both.
@@ -66,7 +70,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
-				<meta name="color-scheme" content={cream ? 'light' : 'dark'} />
+				<meta name="color-scheme" content={cream || help ? 'light' : 'dark'} />
 				<meta name="theme-color" content={ground} />
 				<Meta />
 				<Links />

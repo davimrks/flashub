@@ -1,119 +1,89 @@
-import { useWalletLedger } from './wallets';
-import { CurrentLines, ink, operatorColor } from './reward-cards';
-import { NetworkMark } from './network-mark';
-import { WalletDeckControls, useWalletSwipe } from './wallet-deck-controls';
-import { useEffect, useId, useRef, useState } from 'react';
+import './programs.css';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useRevalidator } from 'react-router';
-import { ArrowRight, Check, ChevronDown, ChevronRight, Gift, Plug, ReceiptText, Search, Sparkles, Zap } from 'lucide-react';
-import { EmptyState } from '@/components/empty-state';
-import { evAction, errorText, number } from '@/lib/ev';
+import { ArrowRight, Eye, EyeOff, MapPin, Plug, Search } from 'lucide-react';
+import { evAction, errorText, number, type EvRecord } from '@/lib/ev';
+import { affordable, benefitParams, goalOf, listBenefits } from '@/lib/benefits';
+import { levelOf } from '@/lib/wallet-ledger';
 import type { WorkspaceData } from '@/lib/workspace-data';
+import { useHub } from '../hub';
+import { lacking } from './benefit-parts';
+import { StampCard } from '../loyalty/card';
+import { ShopPass } from '../loyalty/shop-pass';
+import { useLoyalty } from '../loyalty/use-loyalty';
+import { units, type LoyaltyCard } from '@/lib/loyalty';
+import { HomeBonus } from './home-bonus';
+import { Movement, Statement } from './statement';
+import { FaceMark, faceInk, faceOf } from './wallet-face';
 
-export function DriverPrograms({
-	initialWallet,
-	workspace,
-	onConnect,
-}: {
+const RECENT = 4;
+const MANY = 6;
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const rate = (p: EvRecord) => number(p.points_per_kwh) + (Number(p.points_per_kwh) === 1 ? ' ponto' : ' pontos');
+const validity = (p: EvRecord) => (Number(p.validity_days) ? p.validity_days + (Number(p.validity_days) === 1 ? ' dia' : ' dias') : '');
+const generalFirst = (a: { face: { general: boolean } }, b: { face: { general: boolean } }) => Number(b.face.general) - Number(a.face.general);
+
+export function DriverPrograms({ initialWallet, stamping, workspace, onConnect, onJoinCampaign, joining }: {
 	initialWallet: string;
+	/** Open the code for the counter right away. */
+	stamping: boolean;
 	workspace: WorkspaceData;
 	onConnect: () => void;
+	onJoinCampaign: (id: string) => void;
+	joining: boolean;
 }) {
-	const r = workspace.records;
-	const initialAccount = r.wallets.find(w => w.id === initialWallet);
-	const initialArchived = initialAccount?.scope === 'operator' &&
-		!r.programs.some(p => p.id === initialAccount.program && p.status === 'active');
-	const { hidden, format, level, select, ledger, selected, privacy, statement, accountName } = useWalletLedger(workspace, initialWallet);
+	const { records: r, user, now, needsVehicle } = workspace;
+	const hub = useHub();
+	const loyalty = useLoyalty();
 	const revalidator = useRevalidator();
+	const [active, setActive] = useState(() => r.wallets.find(w => w.id === initialWallet)?.program || '');
+	const [hidden, setHidden] = useState(false);
+	const [statement, setStatement] = useState(false);
+	const [query, setQuery] = useState('');
 	const [busy, setBusy] = useState('');
 	const [error, setError] = useState('');
 	const [notice, setNotice] = useState('');
-	const [expanded, setExpanded] = useState(initialArchived);
-	const [scrollRequest, requestScroll] = useState(initialArchived ? 1 : 0);
-	const [active, setActive] = useState(initialAccount?.program || '');
-	const details = useRef<HTMLDivElement>(null);
-	const detailsId = useId();
-	const [query, setQuery] = useState('');
-	const [mine, setMine] = useState(false);
-	const preference = 'flashub:programs:' + workspace.user?.id;
-	const [order, setOrder] = useState(() => {
-		try {
-			return localStorage.getItem(preference + ':order') === 'name' ? 'name' : 'balance';
-		} catch {
-			return 'balance';
-		}
-	});
+	const strip = useRef<HTMLUListElement>(null);
 
-	const general = r.programs.find(p => p.scope === 'general' && p.status === 'active');
-	const operatorPrograms = r.programs.filter(p => p.scope === 'operator' && p.status === 'active');
-	const generalWallets = r.wallets.filter(w => w.scope === 'general');
-	const generalWallet = generalWallets[0];
-	const archived = r.wallets.filter(w => w.scope === 'operator' && !operatorPrograms.some(p => p.id === w.program));
-	const byProgram = new Map(r.wallets.filter(w => w.user === workspace.user?.id).map(w => [w.program, w]));
-	const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-	const operatorCards = operatorPrograms.map(program => {
-		const wallet = byProgram.get(program.id);
-		const brand = r.brands?.find(b => b.company === program.company);
-		const name = program.name || 'Programa da operadora';
-		return {
-			id: program.id, program, wallet, brand, name, general: false,
-			color: operatorColor(brand?.color, name), balance: Number(wallet?.balance || 0),
-			description: brand?.description?.trim() || 'Use os pontos desta carteira nos benefícios da rede.',
-		};
-	}).filter(card => (!mine || card.wallet) && normalize([card.name, card.brand?.name].join(' ')).includes(normalize(query)))
-		.sort((a, b) =>
-			(order === 'balance' ? b.balance - a.balance : 0) ||
-			a.name.localeCompare(b.name, 'pt-BR'),
-		);
-	const generalCard = general || generalWallet ? {
-		id: general?.id || generalWallet.program, program: general, wallet: generalWallet,
-		brand: undefined, name: 'Flashub Rewards', general: true, color: '#d4ee88',
-		balance: generalWallets.reduce((sum, w) => sum + Number(w.balance || 0), 0),
-		description: generalWallet ? 'Suas recargas nas redes participantes somam pontos aqui.' : 'Ganhe pontos nas redes participantes com uma única adesão.',
-	} : null;
-	const cards = generalCard ? [generalCard, ...operatorCards] : operatorCards;
-	const matching = cards.findIndex(card => card.id === active);
-	const current = matching >= 0 ? matching : generalCard && operatorCards.length && (query || mine) ? 1 : 0;
-	const card = cards[current];
-	function move(step: number) {
-		setActive(cards[(current + cards.length + step) % cards.length].id);
-	}
-	const { handlers, offset, transform } = useWalletSwipe(cards.length, move);
-	const next = cards[(current + (offset > 0 ? cards.length - 1 : 1)) % cards.length];
+	const mine = r.wallets
+		.filter(w => w.user === user?.id)
+		.map(wallet => {
+			const program = r.programs.find(p => p.id === wallet.program);
+			return { id: wallet.program as string, wallet, program, on: program?.status === 'active', balance: Number(wallet.balance) || 0, face: faceOf(r, program, wallet) };
+		})
+		.sort((a, b) => Number(b.on) - Number(a.on) || generalFirst(a, b) || b.balance - a.balance || a.face.name.localeCompare(b.face.name, 'pt-BR'));
+	const open = r.programs
+		.filter(p => p.status === 'active' && !mine.some(m => m.id === p.id))
+		.map(program => ({ program, face: faceOf(r, program) }))
+		.sort((a, b) => generalFirst(a, b) || a.face.name.localeCompare(b.face.name, 'pt-BR'));
+	const benefits = useMemo(
+		() => (hub.busy || hub.error ? [] : listBenefits({ records: r, user, needsVehicle, operators: hub.operators, merchants: hub.merchants, offers: hub.offers })),
+		[r, user, needsVehicle, hub.busy, hub.error, hub.operators, hub.merchants, hub.offers],
+	);
 
-	useEffect(() => {
-		if (!expanded || !scrollRequest) return;
-		let canceled = false;
-		const frame = requestAnimationFrame(async () => {
-			const transitions = [...(details.current?.querySelectorAll('.program-card-details, .program-card-description') || [])]
-				.flatMap(part => part.getAnimations());
-			await Promise.allSettled(transitions.map(animation => animation.finished));
-			const target = ledger.current;
-			if (canceled || !target) return;
-			target.focus({ preventScroll: true });
-			target.scrollIntoView({
-				block: 'start',
-				behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-			});
-		});
-		return () => {
-			canceled = true;
-			cancelAnimationFrame(frame);
-		};
-	}, [expanded, ledger, scrollRequest]);
+	const cardOf = (m: Mine) => (m.face.general ? undefined : loyalty.cards.find(c => c.owner === 'network' && c.company === (m.program ?? m.wallet).company));
+	const stampsOf = (m: Mine) => { const c = cardOf(m); return c && c.done + ' de ' + c.total; };
+	const listed = mine.filter(m => plain(m.face.name).includes(plain(query)));
+	const card = listed.find(m => m.id === active) ?? listed[0];
+	const shown = (n: number) => (hidden ? '••••' : number(n));
 
-	function openLedger(id: string) {
-		select(id);
-		setExpanded(true);
-		requestScroll(n => n + 1);
-	}
-	async function join(programId: string) {
-		setBusy(programId);
+	// On the phone the list is a strip: bring the chosen program into view without moving the page.
+	useLayoutEffect(() => {
+		const list = strip.current;
+		const item = list?.querySelector<HTMLElement>('[aria-pressed=true]')?.parentElement;
+		if (list && item) list.scrollLeft = item.offsetLeft - (list.clientWidth - item.clientWidth) / 2;
+	}, [card?.id]);
+
+	async function join(program: string, name: string) {
+		setBusy(program);
 		setError('');
 		setNotice('');
 		try {
-			await evAction('program_join', { program: programId });
-			setNotice('Você já participa deste programa.');
-			revalidator.revalidate();
+			await evAction('program_join', { program });
+			await Promise.all([revalidator.revalidate(), loyalty.reload()]);
+			setQuery('');
+			setActive(program);
+			setNotice('Pronto. Agora você junta pontos em ' + name + '.');
 		} catch (e) {
 			setError(errorText(e));
 		} finally {
@@ -121,121 +91,193 @@ export function DriverPrograms({
 		}
 	}
 
+	const joinable = open.length > 0 && (
+		<section className="prog-open">
+			<h2>{mine.length ? 'Você também pode participar' : 'Escolha onde juntar pontos'}</h2>
+			<ul>
+				{open.map(({ program, face }) => {
+					const card = loyalty.cards.find(c => c.owner === 'network' && c.company === program.company);
+					return (
+					<li key={program.id}>
+						<FaceMark face={face} />
+						<span><b>{face.name}</b><small>{rate(program)} por kWh{validity(program) ? ', válidos por ' + validity(program) : ', sem prazo para usar'}</small>{card && <small>Cartão fidelidade: {units('network', card.total)} valem {card.prize.label}</small>}</span>
+						<button className="prog-go" disabled={!!busy} onClick={() => join(program.id, face.name)}>{busy === program.id ? 'Entrando…' : 'Participar'}</button>
+					</li>
+					);
+				})}
+			</ul>
+		</section>
+	);
+
+	const shops = <ShopCards loyalty={loyalty} stamping={stamping} />;
+
 	return (
-		<div className="wallet-page">
-			<div className="program-bar">
-				<header className="wallet-heading"><h1 className="page-title duo">Programas <em>que dão pontos.</em></h1>{privacy}</header>
-				<nav className="program-tools" aria-label="Atalhos dos programas">
-					<button type="button" className="program-ledger-shortcut" onClick={() => openLedger(selected)}>
-						<ReceiptText size={22} aria-hidden="true" />
-						<span><strong>Extrato de pontos</strong><small>Entradas e saídas por carteira</small></span>
-						<ChevronRight size={19} aria-hidden="true" />
-					</button>
-					<Link to="/motorista?aba=beneficios"><Gift size={17} aria-hidden="true" /> Benefícios</Link>
-					<button type="button" onClick={onConnect}><Plug size={17} aria-hidden="true" /> Conexões</button>
-				</nav>
-			</div>
+		<div className="prog">
+			<header className="prog-top">
+				<h1 className="page-title duo">Programas <em>que dão pontos.</em></h1>
+				<div>
+					{mine.length > 0 && <button onClick={() => setHidden(!hidden)}>{hidden ? <Eye size={19} aria-hidden="true" /> : <EyeOff size={19} aria-hidden="true" />} {hidden ? 'Mostrar' : 'Ocultar'} pontos</button>}
+					<button onClick={onConnect}><Plug size={18} aria-hidden="true" /> Conexões</button>
+				</div>
+			</header>
 			{error && <p className="error-box mb-4" role="alert">{error}</p>}
-			{notice && <p className="success-box mb-4" role="status">{notice}</p>}
-			<div className="wallet-desktop" data-expanded={expanded}>
-				<div className="wallet-stack">
-					{operatorPrograms.length > 1 && (
-						<div className="program-catalog-tools">
-							<label className="sort-programs">Ordenar operadoras
-								<select value={order} onChange={e => {
-									setOrder(e.target.value);
-									try {
-										localStorage.setItem(preference + ':order', e.target.value);
-									} catch {
-										setNotice('Ordem alterada apenas nesta sessão.');
-									}
-								}}>
-									<option value="balance">Maior saldo</option>
-									<option value="name">Nome de A a Z</option>
-								</select>
-							</label>
-						</div>
-					)}
-					{operatorPrograms.length > 4 && (
-						<div className="program-search">
-							<label><Search size={18} /><input aria-label="Buscar programa ou operadora" placeholder="Buscar programa ou operadora" type="search" value={query} onChange={e => {
-								setQuery(e.target.value);
-								setActive('');
-							}} /></label>
-							<button aria-pressed={mine} onClick={() => { setMine(!mine); setActive('');}}>{mine && <Check size={15} />} Só os meus</button>
-						</div>
-					)}
-					{card ? (
-						<section className="wallet-deck program-deck" data-dragging={offset !== 0} {...handlers} aria-label="Carteiras e programas" aria-roledescription="carrossel">
-							{cards.length > 1 && <div className="deck-back" style={{ backgroundColor: next.color }} />}
-							<div className="reward-surface program-card" data-expanded={expanded} data-general={card.general} style={{ ...(card.general ? {} : { background: card.color, color: ink(card.color) }), transform }}>
-								<CurrentLines />
-								<header className="program-card-heading">
-									<h2>{card.general ? <Zap size={21} fill="currentColor" aria-hidden="true" /> : <NetworkMark name={card.name} id={card.brand?.id} logo={card.brand?.logo} color={card.color} />}{card.name}</h2>
-									{expanded && !card.general && card.wallet && <span className="program-participating hidden sm:inline">{level(card.wallet) || 'Participando'}</span>}
-									<WalletDeckControls count={cards.length} current={current} move={move} />
-								</header>
-								<div ref={details}>
-									<div className="program-card-overview">
-										<div className="program-card-balance" aria-live="polite" aria-atomic="true">
-											<span className="sr-only">{card.name}</span>
-											<p>{card.general ? 'Saldo geral' : 'Saldo da operadora'}{expanded && card.general && card.wallet && level(card.wallet) ? ' · ' + level(card.wallet) : ''}</p>
-											<strong>{format(card.balance)} <small>{!hidden && card.balance === 1 ? 'ponto' : 'pontos'}</small></strong>
-										</div>
-										<div id={detailsId} className="program-card-details" data-expanded={expanded} inert={!expanded}>
-											<div className="program-details-clip">
-												<dl className="program-terms">
-													<div>
-														<dt>A cada kWh</dt>
-														<dd>{card.program?.points_per_kwh == null ? '—' : number(card.program.points_per_kwh) + (Number(card.program.points_per_kwh) === 1 ? ' ponto' : ' pontos')}</dd>
-													</div>
-													<div>
-														<dt>Validade</dt>
-														<dd>{!card.program ? '—' : card.program.validity_days ? card.program.validity_days + (Number(card.program.validity_days) === 1 ? ' dia' : ' dias') : 'Sem expiração'}</dd>
-													</div>
-												</dl>
-											</div>
-										</div>
-									</div>
-									<footer className="program-card-footer">
-										<div id={detailsId + '-description'} className="program-card-description" data-expanded={expanded} inert={!expanded}>
-											<div className="program-details-clip">
-												<div className="program-description-content">
-													<p>{card.description}</p>
-													{card.wallet ? (
-														<Link className="rewards-action" to={card.general ? '/motorista?aba=beneficios&tipo=general' : '/motorista?aba=beneficios&tipo=operator&rede=' + encodeURIComponent(card.wallet.company || card.program?.company || '')}>
-															<Gift size={17} aria-hidden="true" /> Ver benefícios <ArrowRight size={16} aria-hidden="true" />
-														</Link>
-													) : card.program && (
-														<button className="rewards-action" disabled={!!busy} onClick={() => join(card.id)}>
-															{busy === card.id ? 'Participando…' : 'Participar'} <ArrowRight size={16} aria-hidden="true" />
-														</button>
-													)}
-												</div>
-											</div>
-										</div>
-										<button type="button" className="rewards-action program-detail-toggle" aria-expanded={expanded} aria-controls={detailsId + ' ' + detailsId + '-description'} onClick={() => {
-											requestScroll(0);
-											setExpanded(!expanded);
-										}}>
-											{expanded ? 'Recolher detalhes' : 'Ver detalhes'} <ChevronDown size={19} aria-hidden="true" />
+			<p role="status" className={notice ? 'success-box mb-4' : undefined}>{notice}</p>
+
+			{!mine.length ? (
+				<>
+					<ol className="prog-steps">
+						<li><b>1</b><span>Entre em um programa. É grátis.</span></li>
+						<li><b>2</b><span>Recarregue na rede dele e junte pontos.</span></li>
+						<li><b>3</b><span>Troque os pontos por benefícios.</span></li>
+					</ol>
+					{joinable || <p className="prog-none">Nenhum programa disponível agora.</p>}
+					{shops}
+				</>
+			) : (
+				<>
+					<div className="prog-main">
+						<section className="prog-mine">
+							<h2>Meus programas</h2>
+							{mine.length > MANY && (
+								<label className="prog-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Buscar nos meus programas" placeholder="Buscar programa" value={query} onChange={e => setQuery(e.target.value)} /></label>
+							)}
+							<ul ref={strip}>
+								{listed.map(m => (
+									<li key={m.id}>
+										<button aria-pressed={m.id === card?.id} onClick={() => { setActive(m.id); setNotice(''); }}>
+											<FaceMark face={m.face} />
+											<span><i>{m.face.name}</i>{!m.on ? <small>Programa inativo</small> : stampsOf(m) && <small>Cartão: {stampsOf(m)}</small>}</span>
+											<strong>{shown(m.balance)} <small>{m.balance === 1 && !hidden ? 'ponto' : 'pontos'}</small></strong>
 										</button>
-									</footer>
-								</div>
-							</div>
+									</li>
+								))}
+							</ul>
+							{!listed.length && <p className="prog-none">Nenhum programa com esse nome. <button className="home-link" onClick={() => setQuery('')}>Limpar busca</button></p>}
+							{mine.length > 1 && <p>Cada saldo vale na própria rede.{mine[0].face.general && ' O Flashub Rewards vale nas redes participantes.'}</p>}
 						</section>
-					) : !operatorPrograms.length && <EmptyState title="Nenhum programa disponível" description="Os programas aparecerão aqui quando estiverem ativos." />}
-					{operatorPrograms.length > 0 && !operatorCards.length && <button className="btn mt-4" onClick={() => { setQuery(''); setMine(false); }}>Nenhuma operadora encontrada. Limpar filtros</button>}
-					{archived.length > 0 && (
-						<section className="mt-5">
-							<h2>Carteiras de programas inativos</h2>
-							{archived.map(w => <button className="btn w-full" key={w.id} onClick={() => openLedger(w.id)}>{accountName(w)} · {format(w.balance)} pts · Ver extrato</button>)}
-						</section>
+						{card && <Selected key={card.id} {...{ card, hidden, shown, hub, workspace, joining, onJoinCampaign }} loyalty={cardOf(card)} goal={goalOf(benefits, card.id, now)} onStatement={() => setStatement(true)} />}
+					</div>
+					{shops}
+					{joinable}
+				</>
+			)}
+			{statement && card && <Statement movements={r.points} accounts={mine.map(m => ({ id: m.wallet.id, name: m.face.name }))} initial={card.wallet.id} hidden={hidden} onClose={() => setStatement(false)} />}
+		</div>
+	);
+}
+
+type Mine = { id: string; wallet: EvRecord; program?: EvRecord; on: boolean; balance: number; face: ReturnType<typeof faceOf> };
+
+function Selected({ card, loyalty, goal, hidden, shown, hub, workspace, joining, onJoinCampaign, onStatement }: {
+	card: Mine;
+	loyalty?: LoyaltyCard;
+	goal: ReturnType<typeof goalOf>;
+	hidden: boolean;
+	shown: (n: number) => string;
+	hub: ReturnType<typeof useHub>;
+	workspace: WorkspaceData;
+	joining: boolean;
+	onJoinCampaign: (id: string) => void;
+	onStatement: () => void;
+}) {
+	const { records: r, user, now } = workspace;
+	const [more, setMore] = useState(false);
+	const { program, face, wallet } = card;
+	const about = face.general ? 'Suas recargas nas redes participantes somam pontos aqui.' : r.brands?.find(b => b.company === wallet.company)?.description?.trim();
+	const level = card.on ? levelOf(program?.tiers, card.balance) : null;
+	const moves = r.points.filter(p => p.wallet === wallet.id);
+	const drivers = new Set(r.drivers.filter(d => d.user === user?.id).map(d => d.id));
+	const campaigns = face.general ? [] : r.campaigns.filter(c => c.company === wallet.company && c.status === 'active' && (!c.starts || Date.parse(c.starts) <= now) && (!c.ends || Date.parse(c.ends) >= now));
+	const missions = face.general ? [] : r.missions.filter(m => m.company === wallet.company && m.status === 'active');
+	const covered = goal && affordable(goal);
+	return (
+		<div className="prog-side">
+			<section className="prog-card" aria-label={face.name} style={{ '--brand': face.color, '--on-brand': faceInk(face) } as CSSProperties}>
+				<header><FaceMark face={face} /><h2>{face.name}</h2></header>
+				<div className="prog-now">
+					<strong>{shown(card.balance)} <small>{card.balance === 1 && !hidden ? 'ponto' : 'pontos'}</small></strong>
+					{card.on && (
+						<div className="prog-goal" aria-busy={hub.busy || undefined}>
+							{hub.busy ? <p>Procurando benefícios…</p>
+							: hub.error ? <p>Não deu para carregar os benefícios. <button onClick={hub.reload}>Tentar de novo</button></p>
+							: !goal ? <p>Sem benefício para trocar por enquanto. Seus pontos continuam guardados.</p>
+							: (
+								<Link to={'/motorista?' + new URLSearchParams(benefitParams(goal))}>
+									{hidden ? 'Benefício mais próximo' : goal.situation === 'fits' ? 'Já dá para resgatar' : covered ? 'Seu saldo já cobre' : lacking(goal.missing) + ' para'}
+									<b>{goal.name}</b>
+									{!hidden && !covered && <span className="prog-meter" aria-hidden="true"><i style={{ width: (100 * goal.balance) / goal.cost + '%' }} /></span>}
+								</Link>
+							)}
+						</div>
 					)}
 				</div>
-				{statement}
-			</div>
-			{r.campaigns.some(c => c.status === 'active') && <section className="panel mt-6 p-5"><h2 className="flex items-center gap-2 text-sm font-bold"><Sparkles size={14} /> Campanhas ativas</h2><p className="mt-2 text-sm text-muted-foreground">Veja os bônus por tempo limitado no Início.</p></section>}
+				{card.on && program ? (
+					<footer>
+						<Link className="prog-go" to={face.general ? '/motorista?aba=beneficios&tipo=general' : '/motorista?aba=beneficios&tipo=operator&rede=' + encodeURIComponent(wallet.company || program.company || '')}>Ver benefícios <ArrowRight size={19} aria-hidden="true" /></Link>
+						<dl>
+							<div><dt>A cada kWh</dt><dd>{rate(program)}</dd></div>
+							<div><dt>Validade</dt><dd>{validity(program) || 'Sem prazo'}</dd></div>
+							{level && <div><dt>Nível</dt><dd>{level.name}{level.next && !hidden && <small>{lacking(level.next.missing)} para {level.next.name}</small>}</dd></div>}
+						</dl>
+					</footer>
+				) : <p>Este programa não está mais ativo. O extrato continua disponível.</p>}
+			</section>
+			{loyalty && (
+				<StampCard card={loyalty} color={face.color} heading="h2">
+					<p>{loyalty.live ? 'O carimbo entra sozinho quando a rede confirma a recarga.' : 'A rede pausou este cartão. Seus carimbos continuam guardados.'}</p>
+				</StampCard>
+			)}
+			{about && <p className="prog-about" data-more={more || undefined}><span>{about}</span>{about.length > 150 && <button className="home-link" onClick={() => setMore(!more)}>{more ? 'Ler menos' : 'Ler mais'}</button>}</p>}
+			<HomeBonus {...{ campaigns, missions, now }} busy={joining} onJoin={onJoinCampaign} participations={r.participations} charges={r.sessions.filter(s => s.status === 'confirmed' && drivers.has(s.driver))} />
+			<section className="prog-moves">
+				<header>
+					<h2>Últimas movimentações</h2>
+					<button className="home-link" onClick={onStatement}>Extrato completo</button>
+				</header>
+				{moves.length ? (
+					<ul>{moves.slice(0, RECENT).map(p => <Movement key={p.id} row={p} hidden={hidden} />)}</ul>
+				) : (
+					<p className="prog-none">Nenhuma ainda. A primeira recarga confirmada aparece aqui. <Link className="home-link" to="/motorista?aba=mapa"><MapPin size={18} aria-hidden="true" /> Encontrar eletroposto</Link></p>
+				)}
+			</section>
 		</div>
+	);
+}
+
+const SHOPS = 4;
+
+function ShopCards({ loyalty, stamping }: { loyalty: ReturnType<typeof useLoyalty>; stamping: boolean }) {
+	const [open, setOpen] = useState(stamping);
+	const [all, setAll] = useState(false);
+	const [fresh, setFresh] = useState('');
+	const section = useRef<HTMLElement>(null);
+	const cards = loyalty.cards
+		.filter(c => c.owner === 'shop')
+		.sort((a, b) => Number(b.id === fresh) - Number(a.id === fresh) || b.done / b.total - a.done / a.total || a.name.localeCompare(b.name, 'pt-BR'));
+	const ready = cards.length > 0;
+	useLayoutEffect(() => {
+		if (stamping && ready) section.current?.scrollIntoView();
+	}, [stamping, ready]);
+	if (loyalty.failed && !ready) return <p className="prog-none">Não deu para carregar os cartões fidelidade. <button className="home-link" onClick={() => void loyalty.reload()}>Tentar de novo</button></p>;
+	if (!ready) return null;
+	return (
+		<section className="loy-shops" ref={section}>
+			<header>
+				<div>
+					<h2>Cartões das lojas</h2>
+					<p>Um carimbo por dia em cada loja. O mesmo código serve em todas.</p>
+				</div>
+				{!open && <button className="prog-go" onClick={() => { setFresh(''); setOpen(true); }}>Mostrar código no caixa</button>}
+			</header>
+			{open && <ShopPass loyalty={loyalty} onStamp={setFresh} onClose={() => setOpen(false)} />}
+			<div className="loy-list">
+				{(all ? cards : cards.slice(0, SHOPS)).map(c => (
+					<StampCard key={c.id} card={c} fresh={c.id === fresh}>
+						<p>{[c.place, c.near && 'junto ao eletroposto ' + c.near].filter(Boolean).join(', ')}.{!c.live ? ' Cartão pausado pela loja. Seus carimbos continuam guardados.' : c.today ? ' Carimbo de hoje já ganho.' : ''}</p>
+					</StampCard>
+				))}
+			</div>
+			{cards.length > SHOPS && <button className="home-link" onClick={() => setAll(!all)}>{all ? 'Mostrar menos' : 'Ver as ' + cards.length + ' lojas'}</button>}
+		</section>
 	);
 }

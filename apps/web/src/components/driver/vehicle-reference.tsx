@@ -13,6 +13,7 @@ const previews: Record<string, Reference> = {
 	'BYD King': ['c3bdefa332384e95a9fd249d0abb25c3', 'Seal 5 DM-i 2025', 'Ddiaz Design'],
 	'BYD Dolphin': ['e8f3cf54c0e545b1b290d7a55ca77fca', 'Dolphin 2024', 'Ddiaz Design'],
 	'BYD Seal': ['2e82d2aaaa3d47debf39b1160d3fe376', 'Seal 2024', 'Ddiaz Design'],
+	'BYD Atto 2': ['2e04b67017ed49e982a1f0737eb7f0ae', 'Atto 2 2024', 'Ddiaz Design'],
 };
 const references: Record<string, Reference> = {
 	'BYD Dolphin Mini': ['c4a97baaadda487faa7ed90ecd1b057d', 'Dolphin Mini 2024', 'tonielpro520'],
@@ -28,8 +29,7 @@ export function VehicleReference({ vehicle }: { vehicle: Vehicle }) {
 	const [open, show] = useState(false);
 	const name = vehicle.brand + ' ' + vehicle.model;
 	const row =
-		(import.meta.env.DEV &&
-		typeof window !== 'undefined' &&
+		(typeof window !== 'undefined' &&
 		['127.0.0.1', 'localhost'].includes(window.location.hostname)
 			? previews[name]
 			: undefined) ?? references[name];

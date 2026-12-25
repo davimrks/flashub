@@ -26,7 +26,10 @@ export function LandingFooter() {
 					<b>Conta e ajuda</b>
 					<Link to="/login">Entrar</Link>
 					<Link to="/cadastro-motorista">Criar conta</Link>
-					<Link to="#duvidas">Dúvidas</Link>
+					<Link to="/duvidas">Dúvidas</Link>
+					<Link to="/duvidas#contato">Contato</Link>
+					<Link to="/privacidade">Privacidade</Link>
+					<Link to="/termos">Termos de uso</Link>
 				</nav>
 			</div>
 			<Link to="/#conteudo" aria-label="Flashub — início">

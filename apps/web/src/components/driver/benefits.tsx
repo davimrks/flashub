@@ -12,7 +12,9 @@ import { Switch } from '../ui/switch';
 import { untilLabel, useHub } from '../hub';
 import { useInventory, Visual, type Item, type Kind } from '../garage-items';
 import type { Box, Network } from './benefit-map';
-import { CodesDrawer, listCodes } from './benefit-codes';
+import { CodesDrawer, listCodes, loyaltyCodes, type Code } from './benefit-codes';
+import { LoyaltyPrizes } from './loyalty-prizes';
+import { useLoyalty } from '../loyalty/use-loyalty';
 import { networkOf as networkIdentity, Back, BenefitAction, BenefitDetail, BenefitRow, CodeTicket, count, far, lacking, Networks, points, price, Progress, routeTo, StationPanel, useWalletName, WalletMark } from './benefit-parts';
 
 const BenefitMap = lazy(() => import('./benefit-map'));
@@ -27,6 +29,7 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 	const revalidator = useRevalidator();
 	const hub = useHub();
 	const garage = useInventory();
+	const loyalty = useLoyalty();
 	const [params, setParams] = useSearchParams();
 	const type = params.get('tipo');
 	const stationId = params.get('ponto') || '';
@@ -114,7 +117,10 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 		[places, network?.id, networkId],
 	);
 
-	const codes = useMemo(() => listCodes(records, hub.merchants, user?.id, now), [records, hub.merchants, user, now]);
+	const codes = useMemo(
+		() => [...listCodes(records, hub.merchants, user?.id, now), ...loyaltyCodes(loyalty.prizes, hub.merchants)],
+		[records, hub.merchants, user, now, loyalty.prizes],
+	);
 	const ready = codes.filter(c => c.state === 'ready');
 	const campaigns = records.participations.filter(p => p.coupon).map(p => ({
 		id: p.id,
@@ -254,6 +260,7 @@ export function BenefitsContent({ workspace, onPrograms, onVerify }: { workspace
 					</p>
 				)}
 
+				{area === 'you' && <LoyaltyPrizes loyalty={loyalty} onCode={setCodesOpen} />}
 				{area === 'you' && (
 					<ForYou
 						{...{ benefits, places, region, position, loading, stations, now }}
@@ -387,7 +394,7 @@ function ForYou({ benefits, places, region, position, items, balance, ready, loa
 	position?: GeolocationCoordinates;
 	items: Item[];
 	balance: number;
-	ready?: ReturnType<typeof listCodes>[number];
+	ready?: Code;
 	loading: boolean;
 	now: number;
 	km: (s?: MapStation) => number | null;

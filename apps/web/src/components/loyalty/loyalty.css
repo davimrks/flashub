@@ -1,0 +1,226 @@
+/* Loyalty cards. A network brings its own colour. Shops are always terracotta, as on the public page. */
+.loy,
+.loy-ticket {
+	--loy: #ffe3d3;
+	--on-loy: #12201d;
+	--dot: #b4502c;
+	--on-dot: #fff;
+	min-width: 0;
+	border-radius: 22px;
+	background: var(--loy);
+	color: var(--on-loy);
+	overflow-wrap: anywhere;
+}
+.loy {
+	container-type: inline-size;
+	padding: 20px;
+}
+.loy header {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	min-height: 38px;
+	font-size: 15px;
+	font-weight: 650;
+	line-height: 1.25;
+}
+.loy header span:not(.network-mark) {
+	flex: 1;
+	min-width: 0;
+}
+.loy header b {
+	flex: none;
+	font-variant-numeric: tabular-nums;
+}
+.loy .network-mark {
+	box-shadow: 0 0 0 1.5px currentColor;
+}
+.loy :is(h2, h3) {
+	margin: 8px 0 15px;
+	font-size: 21px;
+	font-weight: 740;
+	line-height: 1.16;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+.loy-dots {
+	display: grid;
+	grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+	gap: 9px;
+	max-width: 440px;
+}
+.loy-dots i {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	border: 1.5px dashed color-mix(in srgb, currentColor 62%, transparent);
+	border-radius: 50%;
+	font-size: clamp(14px, 4.8cqw, 19px);
+	font-style: normal;
+	font-weight: 750;
+	line-height: 1;
+}
+.loy-dots i[data-on] {
+	border: 0;
+	background: var(--dot);
+	color: var(--on-dot);
+}
+.loy-dots i[data-gift] {
+	border-style: solid;
+	font-size: clamp(11px, 3.7cqw, 15px);
+	letter-spacing: -0.03em;
+	white-space: nowrap;
+}
+.loy-dots svg {
+	width: 42%;
+	height: auto;
+}
+.loy > p {
+	margin-top: 14px;
+	font-size: 14px;
+	line-height: 1.45;
+}
+.loy > a,
+.loy > button {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 44px;
+	margin: 8px 0 -8px;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+.loy :focus-visible {
+	outline-color: currentColor;
+}
+
+/* The code for the counter */
+.loy-pass {
+	display: grid;
+	justify-items: center;
+	gap: 4px;
+	padding: 24px 20px 20px;
+	border-radius: 24px;
+	background: var(--surface);
+	color: var(--paper);
+	text-align: center;
+	scroll-margin-top: 24px;
+}
+.loy-pass strong {
+	font: 780 clamp(44px, 14vw, 68px)/1.15 ui-monospace, Consolas, monospace;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+}
+.loy-pass .loy-clock {
+	color: var(--quiet);
+	font-variant-numeric: tabular-nums;
+}
+.loy-pass .btn {
+	min-height: 46px;
+	margin-top: 12px;
+	font-size: 15px;
+}
+.loy-done {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	font-size: 19px;
+	font-weight: 720;
+	line-height: 1.3;
+	text-align: left;
+}
+.loy-done svg {
+	flex: none;
+	color: var(--leaf);
+}
+
+/* Shop cards inside Programas */
+.loy-shops {
+	margin-top: 40px;
+	scroll-margin-top: 20px;
+}
+.loy-shops > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: 14px 28px;
+	margin-bottom: 16px;
+}
+.loy-shops > header p {
+	margin-top: 4px;
+	color: var(--quiet);
+}
+.loy-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+	align-items: start;
+	gap: 16px;
+}
+.loy-pass + .loy-list {
+	margin-top: 16px;
+}
+
+/* The prize of a finished card */
+.loy-prizes {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+	gap: 16px;
+}
+.loy-ticket {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 24px;
+	padding: 20px 28px;
+	mask:
+		radial-gradient(circle at 0 50%, transparent 9px, #000 10px) left / 51% 100% no-repeat,
+		radial-gradient(circle at 100% 50%, transparent 9px, #000 10px) right / 51% 100% no-repeat;
+}
+.loy-ticket > div {
+	flex: 1 1 210px;
+	min-width: 0;
+}
+.loy-ticket :is(p, small) {
+	display: block;
+	font-size: 15px;
+	line-height: 1.4;
+}
+.loy-ticket h2 {
+	margin: 2px 0 4px;
+	font-size: 25px;
+	font-weight: 750;
+	line-height: 1.12;
+	letter-spacing: -0.04em;
+}
+/* The page restyles every button after sign-in, so this one names its place. */
+html .loy-prizes .loy-ticket .btn {
+	min-height: 48px;
+	border-color: transparent;
+	background: var(--dot) !important;
+	color: var(--on-dot) !important;
+	font-size: 16px;
+}
+.loy-ticket [role='alert'] {
+	flex-basis: 100%;
+	font-weight: 680;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.loy-dots i[data-fresh] {
+		animation: loy-stamp 340ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	@keyframes loy-stamp {
+		from {
+			opacity: 0;
+			transform: scale(1.5);
+		}
+	}
+}
+@media (max-width: 540px) {
+	.loy-shops > header .prog-go,
+	.loy-ticket .btn {
+		width: 100%;
+	}
+}

@@ -12,4 +12,6 @@ No balcão, selecione o comércio e consulte o código do vale apresentado pelo 
 
 O estoque é reservado na emissão e restaurado se um vale disponível for estornado. O estorno devolve os pontos à carteira de origem. Um vale utilizado fica registrado em todos os painéis autorizados. O relatório de repasse usa o financiador, o custo e as condições registradas na emissão. A conciliação confirma a conferência no Flashub. O movimento financeiro ocorre fora do sistema.
 
+A loja também pode ter um cartão de visitas. As regras estão em [cartao-fidelidade.md](cartao-fidelidade.md).
+
 O teste em base descartável exercita duas lojas, duas carteiras de origem, dois caixas simultâneos, tentativa em outro comércio, validade, estorno, pausa e revogação. A entrega de e-mail depende da configuração do provedor.

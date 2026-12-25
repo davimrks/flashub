@@ -36,7 +36,6 @@ export function Garage({ link }: PanelProps) {
 					host.current,
 					Array.from(host.current.querySelectorAll('button')),
 					'#d4ee88',
-					car,
 					model,
 				);
 				setReady(true);

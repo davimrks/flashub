@@ -5,6 +5,7 @@
  * `--lime` only fills shapes, and `--ink` goes on top of it. It nearly vanishes on cream (1.14:1).
  * `--leaf` is the brand green for text, icons, lines and focus: it changes with the ground.
  * `.on-dark` marks a dark green block inside the cream, such as the map, and restores the dark set.
+ * `.on-cream` does the opposite for a cream card inside a dark block.
  */
 /* Georgia is missing on most Android phones. Gelasio has the same widths and only downloads there. */
 @font-face {
@@ -17,6 +18,8 @@
 html {
 	--serif: Georgia, Gelasio, 'Times New Roman', serif;
 	--deep: #12201d;
+	/* The one strong block of a screen. */
+	--force: linear-gradient(115deg, #12201d, #1d352c);
 	--on-ink: #f3f9e7;
 }
 html.dark,
@@ -69,7 +72,8 @@ html.dark,
 	--destructive: 3 100% 84%;
 	--destructive-foreground: 167 28% 10%;
 }
-html.dark[data-theme='cream'] {
+html.dark[data-theme='cream'],
+.on-cream {
 	color-scheme: light;
 	--night: #f6f1e3;
 	--surface: #fffcf3;
@@ -115,6 +119,9 @@ html.dark[data-theme='cream'] {
 }
 .on-dark {
 	color-scheme: dark;
+	color: var(--paper);
+}
+.on-cream {
 	color: var(--paper);
 }
 html[data-theme='cream'] body::before {
@@ -166,12 +173,6 @@ html .duo {
 	color: #fff !important;
 }
 
-/* The general wallet is the one object that carries the brand pair at full strength. */
-html .reward-surface[data-general='true'],
-html .program-card[data-general='true'] {
-	background: linear-gradient(118deg, #e5f7ab, #d4ee88 65%, #b9d96c);
-	color: #12201d;
-}
 @media (max-width: 450px) {
 	.driver-shell > header .brand {
 		gap: 5px;

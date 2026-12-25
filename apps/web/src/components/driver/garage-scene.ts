@@ -1,5 +1,4 @@
 import { garageSurfaces, projectSurface } from './garage-surfaces';
-import { variant, fallbackCar } from './vehicle';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import * as T from 'three';
@@ -9,7 +8,7 @@ export function garageScene(
 	host: HTMLElement,
 	buttons: HTMLButtonElement[],
 	initial: string,
-	vehicle = fallbackCar,
+	/** Always a real model. Without one the bay stays empty: no car is ever drawn in its place. */
 	actual?: T.Group,
 ) {
 	const scene = new T.Scene(),
@@ -52,9 +51,7 @@ export function garageScene(
 	const floor = mat('#222a30'),
 		steel = mat('#67818b'),
 		black = mat('#0b1016'),
-		rubber = mat('#12171b'),
-		glass = mat('#0e1c23', 0.68),
-		paint = mat(vehicle.color, 0.35);
+		rubber = mat('#12171b');
 	function mesh(geo: T.BufferGeometry, m: T.Material, x: number, y: number, z: number, parent = room) {
 		const obj = new T.Mesh(geo, m);
 		obj.position.set(x, y, z);
@@ -85,10 +82,6 @@ export function garageScene(
 	sun.shadow.bias = -0.00025;
 	sun.shadow.radius = 3;
 	sun.shadow.intensity = 0.64;
-	paint.roughness = 0.18;
-	paint.metalness = 0.65;
-	glass.roughness = 0.13;
-	glass.envMapIntensity = 1.45;
 	floor.roughness = 0.34;
 	floor.metalness = 0.23;
 	const rim = new T.DirectionalLight(0x98cdff, 2);
@@ -404,41 +397,11 @@ export function garageScene(
 	const fill = new T.PointLight(0xc9edff, 7, 5);
 	fill.position.set(-1.5, 3, 1.6);
 	room.add(fill);
-	// Sculpted electric coupe, sections along the longitudinal axis
+	// Place of the car in the bay, with its shadows.
 	const car = new T.Group();
-	room.add(car);
 	car.position.set(0, 0.05, 0.15);
 	car.rotation.y = -Math.PI / 2;
-	const shell = (sections: number[][], m: T.Material) => {
-		const positions: number[] = [],
-			indices: number[] = [];
-		sections.forEach(([x, y, w, h], i) => {
-			const ring = [
-				[0, h],
-				[w * 0.8, h],
-				[w, h * 0.77],
-				[w * 0.98, h * 0.16],
-				[w * 0.8, 0],
-				[-w * 0.8, 0],
-				[-w * 0.98, h * 0.16],
-				[-w, h * 0.77],
-				[-w * 0.8, h],
-			];
-			ring.forEach(([z, dy], j) => {
-				positions.push(x, y + dy, z);
-				const a = i * 9 + j,
-					b = i * 9 + ((j + 1) % 9);
-				if (i) indices.push(a - 9, b - 9, b, a - 9, b, a);
-				if ((i === 0 || i === sections.length - 1) && j > 0 && j < 8) indices.push(i * 9, a, a + 1);
-			});
-		});
-		const geo = new T.BufferGeometry();
-		geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
-		geo.setIndex(indices);
-		geo.computeVertexNormals();
-		m.side = T.DoubleSide;
-		mesh(geo, m, 0, 0, 0, car);
-	};
+	if (actual) room.add(car);
 	// A soft contact shadow keeps the tyres and chassis grounded between light sources.
 	const shadowMap = document.createElement('canvas');
 	shadowMap.width = shadowMap.height = 128;
@@ -462,168 +425,9 @@ export function garageScene(
 	const spill = new T.PointLight(initial, 1.4, 3.1);
 	spill.position.set(0, 0.16, 2.72);
 	room.add(spill);
-	if (!actual) {
-		const spec = variant(vehicle),
-			body = spec?.[2] || vehicle.body;
-		const tall = body === 'suv',
-			compact = body === 'hatch',
-			truck = body === 'pickup';
-		const [length, widthFactor, heightFactor] = spec
-			? [spec[3], spec[4], spec[5]]
-			: truck
-				? [1.06, 1.03, 1.16]
-				: tall
-					? [0.95, 0.98, 1.09]
-					: compact
-						? [0.82, 0.89, 1]
-						: [1, 1, 1];
-		car.scale.set(length, heightFactor, widthFactor);
-		const back = spec?.[6] ?? (tall || compact ? 0.16 : 0),
-			nose = spec?.[7] ?? 0;
-		const roofStart = truck ? -0.45 : -0.96 - 2 * back,
-			roofEnd = 0.36 + nose;
-		const front = truck ? 0.68 : tall ? 0.54 : compact ? 0.43 : 0.36;
-		shell(
-			[
-				[-2.5, 0.31, 0.87, truck ? 0.8 : 0.58],
-				[-2.28, 0.22, 1.02, 0.83],
-				[-1.6, 0.2, 1.05, 0.91],
-				[0.65, 0.2, 1.01, 0.83],
-				[1.6, 0.21, 1.06, 0.74 + nose * 0.5],
-				[2.31, 0.23, 1, front + 0.2],
-				[2.54, 0.32, 0.88, front],
-			],
-			paint,
-		);
-		shell(
-			[
-				[truck ? -0.62 : -1.93 - back, 1, 0.86, 0.04],
-				[roofStart, 1, 0.88, 0.58],
-				[-0.3, 1, 0.9, 0.66],
-				[roofEnd, 0.98, 0.88, 0.62],
-				[1.32 + nose, 0.92, 0.91, 0.05],
-			],
-			glass,
-		);
-		const roofCenter = (roofStart + roofEnd) / 2;
-		box(roofCenter, 1.617, 0, roofEnd - roofStart + 0.05, 0.09, 1.36, paint, 0.044, car);
-		box(roofCenter, 1.664, 0, roofEnd - roofStart - 0.12, 0.026, 1.14, glass, 0.012, car);
-		if (truck) box(-1.56, 1.114, 0, 1.8, 0.05, 1.62, rubber, 0.02, car);
-		const round = vehicle.model === 'Ora 03',
-			split = vehicle.model === 'Dolphin Mini';
-		if (tall || truck) {
-			box(2.545, 0.65, 0, 0.04, front - 0.09, 1.62, black, 0.02, car);
-			for (let i = -6; i <= 6; i++) box(2.575, 0.65, i * 0.115, 0.024, front - 0.15, 0.025, steel, 0, car);
-		}
-		box(2.53, 0.52, 0, 0.04, 0.24, 1.51, black, 0.02, car);
-		for (const side of [-1, 1]) {
-			const lampY = 0.32 + front - 0.035,
-				tilt = spec ? spec[7] * 1.35 : 0;
-
-			if (round) {
-				mesh(new T.TorusGeometry(0.145, 0.034, 8, 32), led, 2.56, lampY - 0.07, 0.61 * side, car).rotation.y =
-					Math.PI / 2;
-			} else {
-				box(2.54, lampY, 0.56 * side, 0.08, 0.15, 0.55, black, 0.035, car).rotation.x = side * tilt;
-				box(2.585, lampY + 0.03, 0.56 * side, 0.025, 0.042, 0.5, led, 0.012, car).rotation.x = side * tilt;
-				box(2.585, lampY - 0.025, 0.63 * side, 0.025, 0.024, split ? 0.43 : 0.31, led, 0.01, car).rotation.x =
-					side * tilt;
-				if (split || truck) box(2.58, lampY - 0.07, 0.74 * side, 0.024, 0.21, 0.042, led, 0, car);
-			}
-			box(-2.48, 0.79, 0.54 * side, 0.09, 0.1, 0.63, new T.MeshBasicMaterial({ color: '#ff503c' }), 0.025, car);
-			box(0.02, 0.32, 1.02 * side, 2.39, 0.07, 0.06, neon, 0.02, car);
-			box(0.68, 1.12, 0.98 * side, 0.31, 0.14, 0.24, black, 0.06, car);
-			box(-0.37, 1.27, 0.876 * side, 0.085, 0.58, 0.06, black, 0, car).rotation.z = -0.1;
-			box(-0.25, 0.91, 1.025 * side, 0.24, 0.04, 0.036, black, 0.015, car);
-			for (const x of [-1.57, 1.58]) {
-				const wheel = new T.Group();
-				car.add(wheel);
-				wheel.position.set(x, 0.46, side * 0.884);
-				wheel.rotation.x = (side * Math.PI) / 2;
-				cyl(0, 0, 0, 0.469, 0.469, 0.31, rubber, wheel);
-				cyl(0, 0.16, 0, 0.357, 0.357, 0.025, steel, wheel);
-				cyl(0, 0.18, 0, 0.316, 0.316, 0.02, black, wheel);
-				for (let i = 0; i < 5; i++)
-					box(0, 0.2, 0, 0.061, 0.018, 0.65, steel, 0.008, wheel).rotation.y = (i * Math.PI) / 5;
-				cyl(0, 0.215, 0, 0.106, 0.106, 0.028, neon, wheel);
-			}
-		}
-		const alloy = mat('#93a4ac', 0.65);
-
-		// Bumper, glass trim, running lamps and wheel hardware
-		box(2.55, 0.38, 0, 0.08, 0.12, 1.78, rubber, 0.04, car);
-		for (let i = 0; i < 14; i++) box(2.57, 0.52, -0.63 + i * 0.097, 0.012, 0.13, 0.024, graphite, 0, car);
-		if (!round && vehicle.model !== 'Seal') box(2.565, 0.32 + front - 0.03, 0, 0.012, 0.026, 1.68, led, 0, car);
-		for (const s of [-1, 1]) {
-			tube(
-				[
-					[truck ? -0.62 : -1.91 - back, 1.02, 0.86 * s],
-					[roofStart, 1.58, 0.77 * s],
-					[-0.28, 1.65, 0.73 * s],
-					[roofEnd, 1.58, 0.76 * s],
-					[1.32 + nose, 0.98, 0.904 * s],
-				],
-				0.037,
-				paint,
-				car,
-			);
-			tube(
-				[
-					[-1.86, 1.014, 0.87 * s],
-					[-0.4, 1.005, 0.91 * s],
-					[1.3, 0.973, 0.926 * s],
-				],
-				0.021,
-				black,
-				car,
-			);
-			tube(
-				[
-					[-0.34, 0.34, 1.038 * s],
-					[-0.31, 0.71, 1.04 * s],
-					[-0.32, 1.015, 0.97 * s],
-				],
-				0.011,
-				graphite,
-				car,
-			);
-			if (!round)
-				tube(
-					[
-						[2.53, 0.32 + front, 0.8 * s],
-						[2.41, front + 0.37, 0.895 * s],
-						[2.17, front + 0.46, 0.92 * s],
-					],
-					0.023,
-					led,
-					car,
-				);
-			box(1.42, 0.88, 0.9 * s, 0.96, 0.027, 0.055, steel, 0.01, car).rotation.z = -0.12;
-			for (const x of [-1.57, 1.58]) {
-				box(x, 0.88, 0.95 * s, 1.12, 0.17, 0.23, paint, 0.08, car);
-				const torus = (radius: number, t: number, z: number, m: T.Material) =>
-					mesh(new T.TorusGeometry(radius, t, 10, 44), m, x, 0.46, (z - 0.116) * s, car);
-				torus(0.405, 0.065, 1.115, rubber);
-				torus(0.338, 0.017, 1.19, alloy);
-				torus(0.478, 0.024, 1.053, black);
-				for (let i = 0; i < 5; i++) {
-					const a = i * Math.PI * 0.4;
-					mesh(
-						new T.SphereGeometry(0.022, 8, 6),
-						alloy,
-						x + 0.124 * Math.cos(a),
-						0.46 + 0.124 * Math.sin(a),
-						1.099 * s,
-						car,
-					);
-				}
-			}
-		}
-	} else {
+	if (actual) {
 		const extent = new T.Box3().setFromObject(actual).getSize(new T.Vector3());
 		car.scale.set(extent.z / 5.08, 1, extent.x / 2.13);
-		paint.dispose();
-		glass.dispose();
 	}
 	// Bake static transforms once per material.
 	room.updateMatrixWorld(true);

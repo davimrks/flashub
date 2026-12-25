@@ -1,14 +1,17 @@
 import './home.css';
 import { useMemo, type ReactNode } from 'react';
-import { ArrowRight, UserRoundPlus } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useHub } from '../hub';
 import { MapPreview } from './map-preview';
 import { WalletDeck } from './wallet-deck';
 import { HomeHero } from './home-hero';
 import { HomeEnergy } from './home-energy';
 import { HomeBonus } from './home-bonus';
-import { listCodes } from './benefit-codes';
-import { count, networkOf, Networks } from './benefit-parts';
+import { HomeInvite } from './home-invite';
+import { listCodes, loyaltyCodes } from './benefit-codes';
+import { HomeLoyalty } from './home-loyalty';
+import { useLoyalty } from '../loyalty/use-loyalty';
+import { networkOf, Networks } from './benefit-parts';
 import { listBenefits } from '@/lib/benefits';
 import { nextStep } from '@/lib/home-step';
 import type { WorkspaceData } from '@/lib/workspace-data';
@@ -24,34 +27,51 @@ export function DriverHome({ workspace, onTab, onJoin, onVehicle, busy, reminder
 }) {
 	const { records, user, now, needsVehicle } = workspace;
 	const hub = useHub();
+	const loyalty = useLoyalty();
 	const mine = new Set(records.drivers.filter((d) => d.user === user?.id).map((d) => d.id));
 	const charges = records.sessions.filter((s) => s.status === 'confirmed' && mine.has(s.driver));
 	const wallets = records.wallets.filter((w) => w.user === user?.id);
-	const referrals = records.referrals.filter((x) => mine.has(x.referrer)).length;
 	const campaigns = records.campaigns.filter(
 		(c) => c.status === 'active' && (!c.starts || new Date(c.starts).getTime() <= now) && (!c.ends || new Date(c.ends).getTime() >= now),
 	);
+	const benefits = useMemo(
+		() => (hub.busy || hub.error ? [] : listBenefits({ records, user, needsVehicle, operators: hub.operators, merchants: hub.merchants, offers: hub.offers })),
+		[records, user, needsVehicle, hub.busy, hub.error, hub.operators, hub.merchants, hub.offers],
+	);
 	const step = useMemo(() => {
-		const codes = listCodes(records, hub.merchants, user?.id, now);
+		const codes = [...listCodes(records, hub.merchants, user?.id, now), ...loyaltyCodes(loyalty.prizes, hub.merchants)];
 		// A ready code is already here. Everything else needs the shops and their offers.
-		if (hub.busy && !codes.some((c) => c.state === 'ready')) return null;
-		const benefits = hub.error ? [] : listBenefits({ records, user, needsVehicle, operators: hub.operators, merchants: hub.merchants, offers: hub.offers });
-		return nextStep({ codes, benefits, charges: charges.length, now });
-	}, [records, user, needsVehicle, now, charges.length, hub.busy, hub.error, hub.operators, hub.merchants, hub.offers]);
-	const mapped = step ? step.kind === 'charge' || step.kind === 'first' : !charges.length;
+		if ((hub.busy || loyalty.busy) && !codes.some((c) => c.state === 'ready')) return null;
+		return nextStep({
+			codes,
+			prizes: loyalty.prizes,
+			benefits,
+			charges: charges.length,
+			wallets: records.wallets.filter((w) => w.user === user?.id),
+			programs: records.programs,
+			companies: new Set(records.drivers.filter((d) => d.user === user?.id).map((d) => d.company)),
+			verified: !!user?.verified,
+			needsVehicle: !!needsVehicle,
+			failed: !!hub.error,
+			now,
+		});
+	}, [records, user, benefits, now, charges.length, needsVehicle, hub.busy, hub.error, hub.merchants, loyalty.busy, loyalty.prizes]);
+	const mapped = step ? ['first', 'zero', 'charge'].includes(step.kind) : !charges.length;
 	const context = { of: (company: string) => networkOf(records, company, hub.operators), at: (_: string, fallback = '') => fallback.replaceAll(' · ', ', '), now };
 
 	return (
 		<Networks.Provider value={context}>
 			<main className="home" data-new={!charges.length || undefined}>
 				<p className="home-hello">Olá, <b>{user?.name?.trim().split(' ')[0] || 'motorista'}</b></p>
-				<HomeHero step={step} onVehicle={onVehicle} map={<MapPreview onOpen={() => onTab('mapa')} />} />
-				{hub.error && <p className="home-note" role="alert">Não deu para carregar seus benefícios. <button className="home-link" onClick={hub.reload}>Tentar de novo</button></p>}
-				{!(step?.kind === 'unlock' && step.benefit.situation === 'car') && reminder}
+				<HomeHero step={step} now={now} onVehicle={onVehicle} onRetry={hub.reload} map={<MapPreview onOpen={() => onTab('mapa')} />} />
+				{hub.error && step?.kind !== 'error' && <p className="home-note" role="alert">Não deu para carregar seus benefícios. <button className="home-link" onClick={hub.reload}>Tentar de novo</button></p>}
+				{!(step?.kind === 'unlock' && step.needs !== 'email') && reminder}
 				<div className="home-body">
 					<div>
-						<WalletDeck records={records} wallets={wallets} open={(wallet) => onTab('programas', wallet)} />
+						<HomeLoyalty cards={loyalty.cards} />
+						<WalletDeck {...{ records, wallets, benefits, now }} open={(wallet) => onTab('programas', wallet)} />
 						<HomeBonus {...{ campaigns, charges, now, busy, onJoin }} missions={records.missions.filter((m) => m.status === 'active')} participations={records.participations} />
+						<HomeInvite workspace={workspace} onList={() => onTab('indicacoes')} onPrograms={() => onTab('programas')} />
 					</div>
 					<div>
 						{!mapped && (
@@ -64,11 +84,6 @@ export function DriverHome({ workspace, onTab, onJoin, onVehicle, busy, reminder
 							</section>
 						)}
 						<HomeEnergy programs={records.programs} charges={charges} />
-						<button className="home-invite" onClick={() => onTab('indicacoes')}>
-							<UserRoundPlus size={20} aria-hidden="true" />
-							<span><b>Convide um motorista</b> {referrals ? 'Você já tem ' + count(referrals, 'indicação', 'indicações') + '.' : 'e acompanhe suas indicações.'}</span>
-							<ArrowRight size={18} aria-hidden="true" />
-						</button>
 					</div>
 				</div>
 			</main>
