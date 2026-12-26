@@ -73,7 +73,8 @@ export async function testGoogleFlow({ base, browser, request, root, email, coll
 		await p.locator('[name=avatar]').setInputFiles(join(process.cwd(), 'apps/web/public/flashub-192.png'));
 		await p.getByRole('button', { name: 'Concluir cadastro' }).click();
 		await p.waitForURL('**/motorista');
-		await p.getByRole('link', { name: 'Sair da conta' }).click();
+		await p.getByRole('button', { name: 'Conta', exact: true }).click();
+		await p.getByRole('menuitem', { name: 'Sair', exact: true }).click();
 		await p.waitForURL('**/login');
 		await connect('/login');
 		await p.waitForURL('**/motorista');

@@ -1,7 +1,8 @@
 import { LoginEnergy } from './login-energy';
+import type { MarkState } from './mark-loop';
 import { GoogleAccess } from './google-access';
 import { cars } from '../driver/vehicle';
-import { LegalNotice } from './legal-notice';
+import { HelpLinks, LegalNotice } from './legal-notice';
 import { SignupVehicle } from './signup-vehicle';
 import { DriverPhoto, portrait } from '../driver/driver-photo';
 import { useEffect, useState } from 'react';
@@ -24,6 +25,7 @@ export function AuthForm() {
 	const navigate = useNavigate();
 	const { login, signup } = useAuth();
 	const [googleBusy, setGoogleBusy] = useState(false);
+	const [mark, setMark] = useState<MarkState>('idle');
 	const [completing, setCompleting] = useState(false);
 	const googleUser = completing ? pb.authStore.record : null;
 	const requested = params.get('next');
@@ -34,6 +36,7 @@ export function AuthForm() {
 
 	function openWorkspace() {
 		const user = pb.authStore.record;
+		setMark('open');
 		navigate(
 			user?.role === 'merchant'
 				? '/comercio'
@@ -51,6 +54,7 @@ export function AuthForm() {
 		if (record?.role === 'driver' && (newAccount || !record.avatar || !record.name)) {
 			setIdentity(record.email);
 			switchMode('signup');
+			setMark('idle');
 			setCompleting(true);
 		} else openWorkspace();
 	}
@@ -58,10 +62,12 @@ export function AuthForm() {
 		resetOnSuccess: false,
 		submit: async (v) => {
 			setMessage('');
+			setMark('load');
 			try {
 				const email = String(v.email).trim();
 				if (mode === 'reset') {
 					await pb.collection('users').requestPasswordReset(email);
+					setMark('idle');
 					setMessage('Se este e-mail estiver cadastrado, você receberá um link para definir a senha.');
 					return;
 				}
@@ -89,12 +95,14 @@ export function AuthForm() {
 						signup_vehicle: v.signup_vehicle || '',
 						signup_color: v.signup_color || '',
 					});
+					setMark('open');
 					navigate(requested?.startsWith('/convite/') ? requested : driverDestination);
 					return;
 				}
 				await login(email, String(v.password));
 				openWorkspace();
 			} catch (e) {
+				setMark('fail');
 				setMessage(
 					(e as { status?: number }).status === 0
 						? 'Sem conexão com o servidor. Seus dados continuam aqui. Tente novamente.'
@@ -117,7 +125,7 @@ export function AuthForm() {
 	return (
 		<div className="auth-wrap access-page">
 			<section className="auth-art night-art login-symbol" aria-label="Flashub">
-				<LoginEnergy />
+				<LoginEnergy state={mark} />
 				<Link className="access-home" to="/">
 					<House size={18} />
 					Início
@@ -275,7 +283,11 @@ export function AuthForm() {
 							signup={mode === 'signup'}
 							disabled={form.isSubmitting || googleBusy}
 							onSuccess={onGoogle}
-							onBusy={setGoogleBusy}
+							onBusy={(busy) => {
+								setGoogleBusy(busy);
+								// The window was closed or refused. When it worked, the mark is already past this.
+								setMark((now) => (busy ? 'load' : now === 'load' ? 'fail' : now));
+							}}
 						/>
 					)}
 					{mode === 'login' ? (
@@ -314,6 +326,7 @@ export function AuthForm() {
 					<Link to="/" className="mt-6 block text-center text-sm text-muted-foreground">
 						Voltar ao início
 					</Link>
+					<HelpLinks />
 				</div>
 			</section>
 		</div>

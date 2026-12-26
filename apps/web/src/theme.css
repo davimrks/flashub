@@ -127,9 +127,6 @@ html.dark[data-theme='cream'],
 html[data-theme='cream'] body::before {
 	content: none;
 }
-html[data-theme='cream'] .driver-nav {
-	box-shadow: 0 6px 22px #12201d40;
-}
 html[data-theme='cream'] ::selection {
 	background: #d4ee88;
 	color: #12201d;

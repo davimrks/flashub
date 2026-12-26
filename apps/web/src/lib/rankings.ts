@@ -41,8 +41,6 @@ export type RankingPoint = {
 export type RankingResult = {
   drive?: Drive;
   myVehicle?: string;
-	prize?:import('@/components/prizes').Prize;
-	upcoming?:boolean;
 	entries: RankingEntry[];
 	networks?: {id:string;name:string}[];
 	network?: string;
@@ -63,7 +61,7 @@ export const PERIOD_PRESETS: { id: PeriodPreset; label: string }[] = [
 	{ id: '30d', label: '30 dias' },
 	{ id: 'month', label: 'Este mês' },
 	{ id: 'year', label: 'Este ano' },
-	{ id: 'custom', label: 'Personalizado' },
+	{ id: 'custom', label: 'Escolher datas' },
 ];
 
 export function computePeriod(preset: PeriodPreset, customStart?: string, customEnd?: string) {
@@ -131,4 +129,16 @@ export async function fetchRankings(params: {
 	const { start, end, prevStart, prevEnd } = computePeriod(params.preset, params.customStart, params.customEnd);
 	const res = await evAction('rankings', { drive:params.drive, scope: params.scope, network:params.network, metric: params.metric, start, end, prevStart, prevEnd });
 	return res as unknown as RankingResult;
+}
+
+/** The people after the ones already loaded, over exactly the same period. */
+export async function moreRankings(loaded: RankingResult, params: { scope: RankingScope; metric: RankingMetric; network?: string }): Promise<RankingEntry[]> {
+	const offset = loaded.entries.length;
+	const start = Date.parse(loaded.start!), end = Date.parse(loaded.end!);
+	const res = await evAction('rankings', {
+		...params, drive: loaded.drive, offset, start: loaded.start, end: loaded.end,
+		prevStart: new Date(start - (end - start) - 1).toISOString(), prevEnd: new Date(start - 1).toISOString(),
+	});
+	const known = new Set(loaded.entries.map(e => e.key));
+	return (res.entries as RankingEntry[]).filter(e => !known.has(e.key));
 }

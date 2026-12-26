@@ -17,6 +17,9 @@ function syncAchievements(app, userId) {
   defs.sort((a,b)=>{const ca=a.getString('category'),cb=b.getString('category');if(ca!==cb)return ca<cb?-1:1;return a.getInt('level')-b.getInt('level');});
   const general=first('programs','scope = "general" && status = "active"');
   const newlyUnlocked=[];
+  // Before the field exists, only what was unlocked by this very request is news.
+  const tracks=!!app.findCollectionByNameOrId('user_achievements').fields?.getByName('seen');
+  const fresh=[];
   const { experience, medalXP } = require(__hooks + '/progression.js');
   const result=defs.flatMap(def=>{
     const cat=def.getString('category');
@@ -30,6 +33,7 @@ function syncAchievements(app, userId) {
     if(met&&!existing){
         const ua=make('user_achievements',{user:userId,achievement:def.id,unlocked_at:new Date().toISOString()});
         unlockedAt=ua.getString('unlocked_at');
+        fresh.push(def.id);
         newlyUnlocked.push({id:def.id,name:def.getString('name'),category:cat,points_reward:def.getInt('points_reward')});
         const reward=def.getInt('points_reward');
         if(reward>0&&general){
@@ -42,15 +46,17 @@ function syncAchievements(app, userId) {
             patch(w,{balance:w.getFloat('balance')+reward});
           }
         }
-        make('notifications',{company:'',user:userId,title:'Nova conquista desbloqueada!',body:def.getString('name')+(general&&def.getInt('points_reward')>0?' · '+def.getInt('points_reward')+' pontos na carteira Flashub Rewards':''),read:false});
+        make('notifications',{company:'',user:userId,title:'Nova conquista desbloqueada!',body:def.getString('name')+(general&&def.getInt('points_reward')>0?' · '+def.getInt('points_reward')+' pontos na carteira Flashub Rewards':''),read:false,kind:'medal',target:def.id});
     }
+    if(tracks&&existing&&!existing.getString('seen'))fresh.push(def.id);
     return [{id:def.id,category:cat,xp:medalXP(def.getInt('level')),level:def.getInt('level'),threshold,name:def.getString('name'),description:def.getString('description'),points_reward:def.getInt('points_reward'),current,unlocked:met||!!existing,unlocked_at:unlockedAt}];
   });
-  return {xp:experience(charges,kwh,stations,result),stats:{charges,kwh,stations},achievements:result,newlyUnlocked,totalUnlocked:result.filter(a=>a.unlocked).length,totalAvailable:result.length};
+  return {xp:experience(charges,kwh,stations,result),stats:{charges,kwh,stations},achievements:result,newlyUnlocked,fresh,totalUnlocked:result.filter(a=>a.unlocked).length,totalAvailable:result.length};
 }
 module.exports = {
   syncAchievements: syncAchievements,
-  execute: function(app, actor, action, d) {
+  /** `inside` only exists when the server itself calls: a request never reaches it. */
+  execute: function(app, actor, action, d, inside) {
     const find=(c,id)=>app.findRecordById(c,String(id||''));
     const list=(c,f,p={})=>app.findRecordsByFilter(c,f,'',0,0,p);
     const first=(c,f,p={})=>list(c,f,p)[0];
@@ -58,7 +64,8 @@ module.exports = {
     const patch=(r,data)=>{Object.keys(data).forEach(k=>r.set(k,data[k]));app.save(r);return r;};
     const role=actor.getString('role')||'driver';
     const isAdmin=role==='admin';
-    const cid=isAdmin?String(d.company||actor.getString('company')):actor.getString('company');
+    // A driver has no company, and says which network the request is about.
+    const cid=isAdmin||(role==='driver'&&action.startsWith('network_'))?String(d.company||actor.getString('company')):actor.getString('company');
     const fail=(message)=>{throw new BadRequestError(message);};
     const company=()=>{if(!cid)fail('Nenhuma empresa associada à sua conta.');const c=find('companies',cid);if(!isAdmin&&c.getString('status')!=='active')fail('Empresa suspensa. Entre em contato com a administração.');return c;};
     const operator=()=>{if(isAdmin)return;if(role!=='operator')throw new ForbiddenError('Acesso exclusivo do operador.');company();};
@@ -80,7 +87,8 @@ module.exports = {
     const credit=(driver,program,amount,key,reason,session='')=>{
       if(amount<=0)return;const prior=first('points','key = {:k}',{k:key});if(prior){if(!first('points','key = {:k}',{k:'cancel:'+prior.id}))return;key=key+':retry:'+session;if(first('points','key = {:k}',{k:key}))return;}
       const w=wallet(driver,program);expire(w);const days=program.getInt('validity_days');
-      const movement=make('points',{company:w.getString('company'),wallet:w.id,session,amount,key,reason,expires:days?new Date(Date.now()+days*86400000).toISOString():''});patch(w,{balance:w.getFloat('balance')+amount});audit('pontos.concedidos',movement);if(driver.getString('user'))make('notifications',{company:driver.getString('company'),user:driver.getString('user'),title:'Você recebeu pontos',body:amount+' pontos · '+reason,read:false});
+      const movement=make('points',{company:w.getString('company'),wallet:w.id,session,amount,key,reason,expires:days?new Date(Date.now()+days*86400000).toISOString():''});patch(w,{balance:w.getFloat('balance')+amount});audit('pontos.concedidos',movement);// A recharge tells everything it gave in a single notice, at the end of register.
+      if(driver.getString('user')&&!session)make('notifications',{company:driver.getString('company'),user:driver.getString('user'),title:'Você recebeu pontos',body:amount+' pontos · '+reason,read:false});
     };
     const validateRel=(name,id)=>{if(id)owned(name,id);return id||'';};
     const merchantActions = ['merchant_access','merchant_desk','merchant_lookup','merchant_consume','merchant_settle'];
@@ -88,13 +96,82 @@ module.exports = {
     const context={actor,role,cid,list,first,find,make,patch,fail,audit,clean,today,app,credit};
     if(merchantActions.includes(action)) return require(__hooks+'/merchant.js').execute(action,d,context);
     const loyalty=require(__hooks+'/loyalty.js');
+    const network=require(__hooks+'/network.js');
     if(action.startsWith('loyalty_')||action==='merchant_client'||action==='merchant_stamp') return loyalty.execute(action,d,context);
     if(role==='merchant') throw new ForbiddenError('Use o painel de balcão para operar sua loja.');
     if(action==='achievements_status') {return syncAchievements(app,actor.id);}
+    if(action==='achievement_seen') {
+      const ids=Array.isArray(d.ids)?d.ids.map(String):[];
+      list('user_achievements','user = {:u}',{u:actor.id}).filter(r=>ids.includes(r.getString('achievement'))&&!r.getString('seen')).forEach(r=>patch(r,{seen:new Date().toISOString()}));
+      return {ok:true};
+    }
+    const invites=require(__hooks+'/invites.js');
+    if(action==='invite_status') return invites.status(context);
+    if(action==='invite_join') return invites.join(context,d.code);
+    if(action==='notices_mark') {
+      const ids=Array.isArray(d.ids)?d.ids.slice(0,1000).map(String):[];const wanted={};ids.forEach(id=>{wanted[id]=true;});
+      list('notifications','user = {:u} && read = {:r}',{u:actor.id,r:!d.read}).filter(n=>wanted[n.id]).forEach(n=>patch(n,{read:!!d.read,seen:d.read?new Date().toISOString():''}));
+      return {ok:true};
+    }
     if(action==='notifications_read') {list('notifications','user = {:u} && read = false',{u:actor.id}).forEach(n=>patch(n,{read:true}));return {ok:true};}
     const { catalog, vehicleName } = require(__hooks + '/progression.js');
     const savedVehicle = uid => first('hub_vehicles','owner={:u}',{u:uid});
     const vehicleFor = uid => vehicleName(savedVehicle(uid));
+    /** The car of that moment: the first swap after it says what was driven until then. Before the first car, the first one counts. */
+    const vehicleAt = (uid, at) => {
+      const car = savedVehicle(uid);
+      const swap = car && list('audit_logs','action = "veiculo.trocado" && entity_id = {:c}',{c:car.id})
+        .filter(l => Date.parse(l.getString('created').replace(' ','T')) > at)
+        .sort((a,b) => a.getString('created').localeCompare(b.getString('created')))
+        .find(l => detail(l).before);
+      return swap ? detail(swap).before : vehicleName(car);
+    };
+    const detail = row => { try { return JSON.parse(row.getString('details')) || {}; } catch { return {}; } };
+    const tell=(user,s,program,referral)=>{if(user)make('notifications',{company:s.getString('company'),user,title:'Seu convidado fez a primeira recarga',body:'+'+program.getInt('referral_points')+' pontos para cada um.',read:false,kind:'referral',target:referral.id});};
+    /** One notice per recharge, with the points of each wallet apart: they never add up between networks. */
+    const announce=(s,dr)=>{
+      const user=dr.getString('user');if(!user)return;
+      const got={};
+      list('points','session = {:s} && amount > 0',{s:s.id}).forEach(p=>{const w=find('wallets',p.getString('wallet'));if(w.getString('user')!==user&&w.getString('driver')!==dr.id)return;const place=w.getString('scope')==='general'?'no Flashub Rewards':'na '+find('companies',s.getString('company')).getString('name');got[place]=(got[place]||0)+p.getFloat('amount');});
+      const parts=Object.keys(got).sort((a,b)=>a<b?1:-1).map(place=>'+'+got[place]+' pontos '+place);
+      const unit=s.getString('unit');const kwh=String(Math.round(s.getFloat('kwh')*10)/10).replace('.',',');
+      make('notifications',{company:s.getString('company'),user,title:'Recarga confirmada',body:kwh+' kWh em '+(unit?find('units',unit).getString('name'):find('companies',s.getString('company')).getString('name'))+'. '+(parts.length?parts.join(' e ')+'.':'Ela já está na sua lista.'),read:false,kind:'recharge',target:s.id});
+    };
+    /** The only way a recharge enters, from a file or from a network: it gives points, stamps, missions, campaigns and referrals. */
+    const register=({external,dr,unit,date,kwh,amount,status})=>{
+      const previous=dr?list('sessions','driver = {:d} && status = "confirmed" && occurred <= {:at}',{d:dr.id,at:date.toISOString()}):[];
+      const last=previous.map(s=>s.getString('occurred')).sort().pop();
+      const rank_vehicle=dr&&dr.getString('user')?vehicleAt(dr.getString('user'),date.getTime()):'';
+      const s=make('sessions',{rank_vehicle,company:cid,external_id:external,driver:dr?dr.id:'',unit,occurred:date.toISOString(),kwh:num(kwh),amount:num(amount),status,reactivated:!!last&&(date.getTime()-new Date(last).getTime())>60*86400000});if(!dr||status!=='confirmed')return s;
+      const programs=list('programs','status = "active" && (company = {:c} || scope = "general")',{c:cid});programs.forEach(p=>{if(p.getString('scope')==='general'){const du=dr.getString('user');if(du&&!first('wallets','user = {:u} && program = {:p}',{u:du,p:p.id}))return;}credit(dr,p,Math.floor(s.getFloat('kwh')*p.getFloat('points_per_kwh')),'session:'+s.id+':'+p.id,'Recarga confirmada',s.id);});
+      const program=programs.filter(p=>p.getString('scope')==='operator')[0];
+      const referral=first('referrals','referred = {:d} && status = "pending"',{d:dr.id});if(referral&&previous.length===0&&program&&date.getTime()>=new Date(referral.getString('created')).getTime()){ const ref=find('drivers',referral.getString('referrer'));credit(ref,program,program.getInt('referral_points'),'referral:sender:'+referral.id,'Indicação convertida',s.id);credit(dr,program,program.getInt('referral_points'),'referral:receiver:'+referral.id,'Primeira recarga por indicação',s.id);patch(referral,{status:'approved',session:s.id});audit('indicacao.convertida',referral);tell(ref.getString('user'),s,program,referral);}
+      const invited=invites.settle(context,s,dr,program,date);
+      list('participations','driver = {:d} && status = "pending"',{d:dr.id}).forEach(part=>{
+        if(s.getString('campaign')||date.getTime()<new Date(part.getString('created')).getTime())return;
+        const cp=find('campaigns',part.getString('campaign'));const at=s.getString('occurred');if(cp.getString('status')!=='active'||(cp.getString('starts')&&new Date(at).getTime()<new Date(cp.getString('starts')).getTime())||(cp.getString('ends')&&new Date(at).getTime()>new Date(cp.getString('ends')).getTime())||(cp.getString('unit')&&cp.getString('unit')!==unit))return;
+        const objective=cp.getString('objective');if((objective==='first'||objective==='acquisition')&&previous.length>0)return;if(objective==='reactivation'&&(!last||date.getTime()-new Date(last).getTime()<60*86400000))return;if(objective==='recurring'&&previous.length<1)return;if(objective==='referral'&&!invited&&(!referral||referral.getString('status')!=='approved'))return;if(objective==='offpeak'){const h=date.getUTCHours();if(h<3||h>=10)return;}
+        const segment=cp.getString('segment')?find('segments',cp.getString('segment')):null;if(segment){const type=segment.getString('type');const gap=last?(date.getTime()-new Date(last).getTime())/86400000:0;const total=previous.reduce((sum,x)=>sum+x.getFloat('amount'),0);if(type==='new'&&(date.getTime()-new Date(dr.getString('created')).getTime())/86400000>(segment.getInt('days')||30))return;if(type==='first'&&previous.length!==0)return;if(type==='recurring'&&previous.length<2)return;if(type==='high_value'&&total<segment.getFloat('min_value'))return;if(type==='inactive'&&gap<60)return;if(type==='at_risk'&&(gap<30||gap>=60))return;if(type==='referred'&&!first('referrals','referred = {:d} && status != "rejected"',{d:dr.id}))return;if(type==='custom'&&(previous.length<segment.getInt('min_sessions')||total<segment.getFloat('min_value')||(segment.getString('tag')&&!dr.getString('tags').includes(segment.getString('tag')))))return;}
+        const used=list('participations','campaign = {:c} && status = "converted"',{c:cp.id}).length;const cost=cp.getFloat('incentive_cost');if(cp.getInt('max_uses')&&used>=cp.getInt('max_uses'))return;if(cost+cp.getFloat('spent')>cp.getFloat('budget'))return;
+        const cu=part.getString('coupon')?find('coupons',part.getString('coupon')):null;if(cu&&((cu.getString('expires')&&new Date(at).getTime()>new Date(cu.getString('expires')).getTime())||(cu.getInt('limit')&&cu.getInt('uses')>=cu.getInt('limit'))))return;
+        if(!program&&cp.getInt('reward_points')>0)return;if(program)credit(dr,program,cp.getInt('reward_points'),'campaign:'+part.id,'Campanha: '+cp.getString('name'),s.id);
+        patch(part,{status:'converted',session:s.id});patch(cp,{spent:cp.getFloat('spent')+cost});if(cu)patch(cu,{uses:cu.getInt('uses')+1});patch(s,{campaign:cp.id,campaign_cost:cost});
+      });
+      list('missions','company = {:c} && status = "active"',{c:cid}).forEach(m=>{if(previous.length+1>=m.getInt('target_sessions')){const p=find('programs',m.getString('program'));credit(dr,p,m.getInt('points'),'mission:'+m.id+':'+dr.id,'Missão: '+m.getString('name'),s.id);}});
+      loyalty.stampSession(context,s,dr);
+      announce(s,dr);
+      return s;
+    };
+    /** Takes back everything a recharge gave. */
+    const undo=(s)=>{
+      if(s.getString('status')==='cancelled')return;
+      list('points','session = {:s} && amount > 0',{s:s.id}).forEach(p=>{const key='cancel:'+p.id;if(first('points','key = {:k}',{k:key}))return;const w=find('wallets',p.getString('wallet'));const expired=first('points','key = {:k}',{k:'expiry:'+p.id});const amount=Math.max(0,p.getFloat('amount')+(expired?expired.getFloat('amount'):0));make('points',{company:w.getString('company'),wallet:w.id,session:s.id,amount:-amount,key,reason:'Estorno de recarga cancelada'});patch(w,{balance:w.getFloat('balance')-amount});});
+      list('participations','session = {:s} && status = "converted"',{s:s.id}).forEach(p=>{const cp=find('campaigns',p.getString('campaign'));patch(cp,{spent:Math.max(0,cp.getFloat('spent')-s.getFloat('campaign_cost'))});if(p.getString('coupon')){const cu=find('coupons',p.getString('coupon'));patch(cu,{uses:Math.max(0,cu.getInt('uses')-1)});}patch(p,{status:'pending',session:''});});
+      invites.undo(context,s);
+      list('referrals','session = {:s}',{s:s.id}).forEach(r=>patch(r,{status:'pending',session:''}));patch(s,{status:'cancelled',reactivated:false,campaign_cost:0});loyalty.cancelSession(context,s);audit('recarga.cancelada',s);
+    };
+    if(action.startsWith('network_')) return network.execute(action,d,{...context,register,undo,wallet,company},inside);
+    if(/^contests?(_|$)/.test(action)) return require(__hooks+'/contests.js').execute(action,d,{...context,catalog,vehicle:vehicleFor});
     if (role === 'driver' && ['program_join','join_campaign','redeem','garage_redeem'].includes(action) && !savedVehicle(actor.id)) {
       fail('Cadastre seu carro em Perfil → Garagem para continuar.');
     }
@@ -103,7 +180,10 @@ module.exports = {
       if(action==='vehicle_save'){
         const data={owner:actor.id,brand:clean(d.brand),model:clean(d.model),color:clean(d.color),body:clean(d.body)};
         if(!data.brand||!data.model||!/^#[0-9a-f]{6}$/i.test(data.color)||!['suv','hatch','sedan','pickup'].includes(data.body))fail('Confira marca, modelo, carroceria e cor.');
+        const before=vehicleName(car);
         car=car?patch(car,data):make('hub_vehicles',data);
+        // A charge imported after the swap still belongs to the car that made it.
+        if(before!==vehicleName(car))audit('veiculo.trocado',car,{before});
       }
       return {catalog,vehicle:car?{drive:catalog[vehicleName(car)]||'',brand:car.getString('brand'),model:car.getString('model'),color:car.getString('color'),body:car.getString('body')}:null};
     }
@@ -280,11 +360,12 @@ module.exports = {
     });
     if(action==='prizes_list'){
       const rows=list('ranking_prizes',isAdmin&&d.manage===true?'id != ""':'published = true');
-      return {prizes:rows.map(prizeView).sort((a,b)=>a.start.localeCompare(b.start)),now:new Date().toISOString()};
+      return {prizes:rows.map(prizeView).filter(p=>!p.optin).sort((a,b)=>a.start.localeCompare(b.start)),now:new Date().toISOString()};
     }
     if(action==='prize_save'){
       if(!isAdmin)throw new ForbiddenError('Apenas administradores podem configurar premiações.');
       const old=d.id?find('ranking_prizes',d.id):null;
+      if(old&&prizeView(old).optin)fail('Edite esta disputa na tela de disputas.');
       if(old&&old.getInt('version')!==d.version)fail('As regras foram atualizadas. Reabra a premiação.');
       if(old&&old.getBool('published')&&Date.parse(prizeView(old).start)<=Date.now())fail('As regras já estão em vigor.');
       const title=clean(d.title),start=Date.parse(d.start),end=Date.parse(d.end);
@@ -314,12 +395,13 @@ module.exports = {
         const row=first('ranking_prizes','id = {:id} && published = true',{id:clean(d.prize)});
         if(!row)fail('Premiação indisponível.');
         prize=prizeView(row);
+        if(prize.optin)fail('Premiação indisponível.');
         drive=prize.drive;
         if(!['ev','hybrid'].includes(drive))fail('Disputa sem categoria definida.');
         if(Date.parse(prize.start)>Date.now())return {upcoming:true,total:0,entries:[],me:null,prize};
         const cut=Math.min(Date.now(),Date.parse(prize.end));
         const previous=Date.parse(prize.start)-1;
-        d={scope:'global',metric:prize.metric,start:prize.start,end:new Date(cut).toISOString(),
+        d={offset:d.offset,scope:'global',metric:prize.metric,start:prize.start,end:new Date(cut).toISOString(),
           prevStart:new Date(previous-(cut-Date.parse(prize.start))).toISOString(),prevEnd:new Date(previous).toISOString()};
       }
       if(!['ev','hybrid','all'].includes(drive))fail('Categoria inválida.');
@@ -403,7 +485,9 @@ module.exports = {
       const prevPos={};prev.forEach((p,i)=>{prevPos[p.key]=p.position;});
       const meKey=actor.id;
       const toEntry=(p)=>{const pos=p.position;const prevPosition=prevPos[p.key]||null;const trend=!prevPosition?'new':prevPosition>pos?'up':prevPosition<pos?'down':'same';const isMe=p.userId===meKey;const showProfile=isMe||p.publicProfile;return {vehicle:showProfile?p.vehicle:'',drive:catalog[p.vehicle]||'',position:pos,tied:!!p.tied,tiebreak:prize?null:tieOf(p),tieScores:prize?prize.ties.map(k=>k==='units'?Object.keys(p.units).length:p[k]):[],key:showProfile?p.key:'anon-'+cur.indexOf(p),userId:showProfile?p.userId:'',name:showProfile?(p.name||'Participante'):'Participante anônimo',avatar:showProfile?p.avatar:'',score:scoreOf(p),isMe,prevPosition,trend};};
-      const entries=cur.slice(0,100).map(toEntry);
+      // A long list arrives in pages of one hundred.
+      const from=Number.isSafeInteger(d.offset)&&d.offset>0?d.offset:0;
+      const entries=cur.slice(from,from+100).map(toEntry);
       const meIdx=cur.findIndex(p=>p.userId===meKey);
       const me=meIdx>=0?toEntry(cur[meIdx],meIdx):null;
       // Evolution series across the period: user cumulative score, position and leader score per bucket.
@@ -422,7 +506,7 @@ module.exports = {
           series.push({at:new Date(cut).toISOString(),position:pos,score:meScore,leader});
         }
       }
-      const leader=entries[0]||null;
+      const leader=cur.length?toEntry(cur[0]):null;
       return {drive,myVehicle,entries,me,prize,total:cur.length,leader,networks,network:actorCompany,start,end,updatedAt:new Date().toISOString(),series};
     }
     if(action==='enroll') {
@@ -458,7 +542,7 @@ module.exports = {
       const w=first('wallets','driver = {:d} && program = {:p}',{d:dr.id,p:p.id});
       if(!w){
         make('wallets',{company:co.id,driver:dr.id,user:actor.id,program:p.id,scope:'operator',balance:0});
-        make('notifications',{company:co.id,user:actor.id,title:'Vinculado ao operador',body:'Você agora participa do programa '+p.getString('name')+'.',read:false});
+        make('notifications',{company:co.id,user:actor.id,title:'Vinculado ao operador',body:'Você agora participa do programa '+p.getString('name')+'.',read:false,kind:'connection',target:co.id});
       }
       return {ok:true,enrolled:true,scope:'operator',company:co.id};
     }
@@ -473,7 +557,7 @@ module.exports = {
       if(cp.getInt('participant_limit')&&count>=cp.getInt('participant_limit'))fail('Limite de participantes atingido.');
       let coupon='';if(d.code){const cu=first('coupons','code = {:c} && campaign = {:p}',{c:clean(d.code).toUpperCase(),p:cp.id});if(!cu||cu.getString('status')!=='active'||(cu.getString('expires')&&new Date(cu.getString('expires')).getTime()<Date.now())||(cu.getInt('limit')&&cu.getInt('uses')>=cu.getInt('limit')))fail('Cupom inválido ou esgotado.');coupon=cu.id;}
       make('participations',{company:co.id,campaign:cp.id,driver:dr.id,coupon,status:'pending'});
-      if(d.referral){const ref=first('drivers','referral_code = {:code} && company = {:c}',{code:clean(d.referral).toUpperCase(),c:co.id});if(!ref||ref.id===dr.id)fail('Código de indicação inválido.');if(list('sessions','driver = {:d} && status = "confirmed"',{d:dr.id}).length)fail('Indicação disponível apenas antes da primeira recarga.');if(!first('referrals','referred = {:d}',{d:dr.id}))make('referrals',{company:co.id,referrer:ref.id,referred:dr.id,status:'pending'});}
+      if(d.referral){const ref=first('drivers','referral_code = {:code} && company = {:c}',{code:clean(d.referral).toUpperCase(),c:co.id});if(!ref||ref.id===dr.id)fail('Código de indicação inválido.');if(list('sessions','driver = {:d} && status = "confirmed"',{d:dr.id}).length)fail('Indicação disponível apenas antes da primeira recarga.');if(!first('referrals','referred = {:d}',{d:dr.id})&&!(invites.installed(app)&&first('invites','guest = {:u}',{u:actor.id})))make('referrals',{company:co.id,referrer:ref.id,referred:dr.id,status:'pending'});}
       return {ok:true};
     }
     if(action==='redeem') {
@@ -494,7 +578,7 @@ module.exports = {
       }
       expire(w);const cost=r.getInt('points_cost');if(r.getString('status')!=='active'||r.getInt('stock')<1)fail('Recompensa indisponível.');if(w.getFloat('balance')<cost)fail('Saldo de pontos insuficiente.');
       const red=make('redemptions',{...receipt,company:r.getString('company'),wallet:w.id,user:actor.id,reward:r.id,key,code:'EV-'+$security.randomString(8).toUpperCase(),points_cost:cost,cost:r.getFloat('cost'),status:'available'});
-      make('points',{company:w.getString('company'),wallet:w.id,amount:-cost,key,reason:'Resgate: '+r.getString('name')});patch(w,{balance:w.getFloat('balance')-cost});patch(r,{stock:r.getInt('stock')-1});audit('recompensa.resgatada',red);make('notifications',{company:r.getString('company'),user:actor.id,title:'Benefício resgatado',body:r.getString('name')+' · código '+red.getString('code'),read:false});return {ok:true,code:red.getString('code')};
+      make('points',{company:w.getString('company'),wallet:w.id,amount:-cost,key,reason:'Resgate: '+r.getString('name')});patch(w,{balance:w.getFloat('balance')-cost});patch(r,{stock:r.getInt('stock')-1});audit('recompensa.resgatada',red);make('notifications',{company:r.getString('company'),user:actor.id,title:'Benefício resgatado',body:r.getString('name')+' · código '+red.getString('code'),read:false,kind:'benefit',target:red.id});return {ok:true,code:red.getString('code')};
     }
     if(action==='company_save') {
       if(!isAdmin)throw new ForbiddenError('Acesso exclusivo da administração.');
@@ -566,34 +650,14 @@ module.exports = {
         let dr=null;const identity=clean(row.driver_id);if(identity){const matches=list('drivers','company = {:c} && (id = {:i} || external_id = {:i} || email = {:i})',{c:cid,i:identity});if(matches.length===1)dr=matches[0];}
         let unit='';if(row.unit){const units=list('units','company = {:c} && (id = {:i} || name = {:i})',{c:cid,i:clean(row.unit)});if(units.length!==1)fail('Linha '+(index+1)+': unidade não encontrada ou nome ambíguo. Use o ID da unidade.');unit=units[0].id;}
         const status=row.status==='cancelled'?'cancelled':'confirmed';if(!['confirmed','cancelled'].includes(row.status))fail('Linha '+(index+1)+': status deve ser confirmed ou cancelled.');
-        const previous=dr?list('sessions','driver = {:d} && status = "confirmed" && occurred <= {:at}',{d:dr.id,at:date.toISOString()}):[];
-        const last=previous.map(s=>s.getString('occurred')).sort().pop();
-        const rank_vehicle=dr&&dr.getString('user')?vehicleFor(dr.getString('user')):'';
-        const s=make('sessions',{rank_vehicle,company:cid,external_id:external,driver:dr?dr.id:'',unit,occurred:date.toISOString(),kwh:num(row.kwh),amount:num(row.amount),status,reactivated:!!last&&(date.getTime()-new Date(last).getTime())>60*86400000});imported++;if(!dr){unmatched++;return;}if(status!=='confirmed')return;if(dr.getString('user'))affectedUsers[dr.getString('user')]=true;
-        const programs=list('programs','status = "active" && (company = {:c} || scope = "general")',{c:cid});programs.forEach(p=>{if(p.getString('scope')==='general'){const du=dr.getString('user');if(du&&!first('wallets','user = {:u} && program = {:p}',{u:du,p:p.id}))return;}credit(dr,p,Math.floor(s.getFloat('kwh')*p.getFloat('points_per_kwh')),'session:'+s.id+':'+p.id,'Recarga confirmada',s.id);});
-        const program=programs.filter(p=>p.getString('scope')==='operator')[0];
-        const referral=first('referrals','referred = {:d} && status = "pending"',{d:dr.id});if(referral&&previous.length===0&&program&&date.getTime()>=new Date(referral.getString('created')).getTime()){ const ref=find('drivers',referral.getString('referrer'));credit(ref,program,program.getInt('referral_points'),'referral:sender:'+referral.id,'Indicação convertida',s.id);credit(dr,program,program.getInt('referral_points'),'referral:receiver:'+referral.id,'Primeira recarga por indicação',s.id);patch(referral,{status:'approved',session:s.id});audit('indicacao.convertida',referral);}
-        list('participations','driver = {:d} && status = "pending"',{d:dr.id}).forEach(part=>{
-          if(s.getString('campaign')||date.getTime()<new Date(part.getString('created')).getTime())return;
-          const cp=find('campaigns',part.getString('campaign'));const at=s.getString('occurred');if(cp.getString('status')!=='active'||(cp.getString('starts')&&new Date(at).getTime()<new Date(cp.getString('starts')).getTime())||(cp.getString('ends')&&new Date(at).getTime()>new Date(cp.getString('ends')).getTime())||(cp.getString('unit')&&cp.getString('unit')!==unit))return;
-          const objective=cp.getString('objective');if((objective==='first'||objective==='acquisition')&&previous.length>0)return;if(objective==='reactivation'&&(!last||date.getTime()-new Date(last).getTime()<60*86400000))return;if(objective==='recurring'&&previous.length<1)return;if(objective==='referral'&&(!referral||referral.getString('status')!=='approved'))return;if(objective==='offpeak'){const h=date.getUTCHours();if(h<3||h>=10)return;}
-          const segment=cp.getString('segment')?find('segments',cp.getString('segment')):null;if(segment){const type=segment.getString('type');const gap=last?(date.getTime()-new Date(last).getTime())/86400000:0;const total=previous.reduce((sum,x)=>sum+x.getFloat('amount'),0);if(type==='new'&&(date.getTime()-new Date(dr.getString('created')).getTime())/86400000>(segment.getInt('days')||30))return;if(type==='first'&&previous.length!==0)return;if(type==='recurring'&&previous.length<2)return;if(type==='high_value'&&total<segment.getFloat('min_value'))return;if(type==='inactive'&&gap<60)return;if(type==='at_risk'&&(gap<30||gap>=60))return;if(type==='referred'&&!first('referrals','referred = {:d} && status != "rejected"',{d:dr.id}))return;if(type==='custom'&&(previous.length<segment.getInt('min_sessions')||total<segment.getFloat('min_value')||(segment.getString('tag')&&!dr.getString('tags').includes(segment.getString('tag')))))return;}
-          const used=list('participations','campaign = {:c} && status = "converted"',{c:cp.id}).length;const cost=cp.getFloat('incentive_cost');if(cp.getInt('max_uses')&&used>=cp.getInt('max_uses'))return;if(cost+cp.getFloat('spent')>cp.getFloat('budget'))return;
-          const cu=part.getString('coupon')?find('coupons',part.getString('coupon')):null;if(cu&&((cu.getString('expires')&&new Date(at).getTime()>new Date(cu.getString('expires')).getTime())||(cu.getInt('limit')&&cu.getInt('uses')>=cu.getInt('limit'))))return;
-          if(!program&&cp.getInt('reward_points')>0)return;if(program)credit(dr,program,cp.getInt('reward_points'),'campaign:'+part.id,'Campanha: '+cp.getString('name'),s.id);
-          patch(part,{status:'converted',session:s.id});patch(cp,{spent:cp.getFloat('spent')+cost});if(cu)patch(cu,{uses:cu.getInt('uses')+1});patch(s,{campaign:cp.id,campaign_cost:cost});
-        });
-        list('missions','company = {:c} && status = "active"',{c:cid}).forEach(m=>{if(previous.length+1>=m.getInt('target_sessions')){const p=find('programs',m.getString('program'));credit(dr,p,m.getInt('points'),'mission:'+m.id+':'+dr.id,'Missão: '+m.getString('name'),s.id);}});
-        loyalty.stampSession(context,s,dr);
+        if(network.twin(context,{kwh:num(row.kwh),at:date.getTime(),unit,driver:dr?dr.id:''})){duplicates++;return;}
+        register({external,dr,unit,date,kwh:row.kwh,amount:row.amount,status});imported++;if(!dr)unmatched++;else if(status==='confirmed'&&dr.getString('user'))affectedUsers[dr.getString('user')]=true;
       });
       Object.keys(affectedUsers).forEach((uid)=>{try{syncAchievements(app,uid);}catch(err){$app.logger().error('achievement sync failed','user',uid,'err',String(err));}});
       const marker=make('audit_logs',{company:cid,actor:actor.id,action:'recargas.importadas',entity:'sessions',details:{imported,duplicates,unmatched}});return {ok:true,imported,duplicates,unmatched,id:marker.id};
     }
     if(action==='cancel_session') {
-      const s=owned('sessions',d.id);if(s.getString('status')==='cancelled')return {ok:true};
-      list('points','session = {:s} && amount > 0',{s:s.id}).forEach(p=>{const key='cancel:'+p.id;if(first('points','key = {:k}',{k:key}))return;const w=find('wallets',p.getString('wallet'));const expired=first('points','key = {:k}',{k:'expiry:'+p.id});const amount=Math.max(0,p.getFloat('amount')+(expired?expired.getFloat('amount'):0));make('points',{company:w.getString('company'),wallet:w.id,session:s.id,amount:-amount,key,reason:'Estorno de recarga cancelada'});patch(w,{balance:w.getFloat('balance')-amount});});
-      list('participations','session = {:s} && status = "converted"',{s:s.id}).forEach(p=>{const cp=find('campaigns',p.getString('campaign'));patch(cp,{spent:Math.max(0,cp.getFloat('spent')-s.getFloat('campaign_cost'))});if(p.getString('coupon')){const cu=find('coupons',p.getString('coupon'));patch(cu,{uses:Math.max(0,cu.getInt('uses')-1)});}patch(p,{status:'pending',session:''});});
-      list('referrals','session = {:s}',{s:s.id}).forEach(r=>patch(r,{status:'pending',session:''}));patch(s,{status:'cancelled',reactivated:false,campaign_cost:0});loyalty.cancelSession(context,s);audit('recarga.cancelada',s);return {ok:true};
+      undo(owned('sessions',d.id));return {ok:true};
     }
     if(action==='station_price_log') {
       if(!isAdmin)throw new ForbiddenError('Acesso exclusivo da administração.');

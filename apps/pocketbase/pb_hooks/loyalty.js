@@ -75,7 +75,7 @@ function stamp(context, card, user, { place, session = '', key, at }) {
 	patch(holder, { status, credit, until, finished, used: status === 'credited' ? finished : '' });
 	audit('fidelidade.completo', holder);
 	make('notifications', {
-		company, user, read: false, title: 'Cartão completo',
+		company, user, read: false, title: 'Cartão completo', kind: 'loyalty', target: holder.getString('card'),
 		body: record.getString('name') + ': ' + prize.label + (status === 'credited' ? ' na sua carteira.' : '. Resgate em Benefícios.'),
 	});
 	return { done: count, total: rules.total, complete: true };
@@ -159,7 +159,7 @@ function findShopPrize(context, shop, code) {
 function use({ patch, audit, make, find }, holder, details = {}) {
 	patch(holder, { status: 'used', used: new Date().toISOString() });
 	audit('fidelidade.usado', holder, details);
-	make('notifications', { company: '', user: holder.getString('user'), title: 'Prêmio utilizado', body: prizeOf(rulesOf(holder)).label, read: false });
+	make('notifications', { company: '', user: holder.getString('user'), title: 'Prêmio utilizado', body: prizeOf(rulesOf(holder)).label, read: false, kind: 'loyalty', target: holder.getString('card') });
 }
 
 function execute(action, data, context) {

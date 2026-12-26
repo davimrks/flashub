@@ -89,9 +89,9 @@ Para ampliar o catálogo, adicione o carro em `vehicle.tsx`, o arquivo em `vehic
 
 ## Garagem interativa
 
-A lousa centraliza um convite entre dois motoristas. O carregador usa uma faixa de luz na cor do perfil, com menos elementos e um mostrador de potência simplificado. A oficina recebeu luminárias, uma planta e um terminal com cobertura iluminada. O painel central exibe a marca do cabeçalho. A lousa usa uma ilustração de convites e o carregador mostra potência nominal e dois conectores em uma textura estática, sem telemetria. A vitrine de vidro com troféus e os modelos de carro aperfeiçoados permanecem. A posição inicial mostra o carro de frente. O cenário é renderizado em Three.js e não requer download do panorama HDR. O panorama experimental e os créditos correspondentes permanecem no histórico do commit 981986b.
+O carro fica no centro da vaga, de frente. Em volta estão o eletroposto, a TV com o convite, a bancada, a estante de troféus e o balcão da loja. Cada um abre uma área, como descrito em [avisos-convites-e-perfil.md](../docs/avisos-convites-e-perfil.md). O carregador é decorativo: mostra potência e dois conectores em uma textura estática, sem telemetria. A TV usa uma foto dos modelos reais Dolphin Mini e Ora 03, gravada em `public/garagem-convite.webp`. O cenário é gerado em Three.js, sem panorama HDR.
 
-A restauração não altera os registros do veículo, itens adquiridos ou iluminação selecionada. Para revisar, abra Perfil, confira as posições de Indicações, Conquistas, Meu perfil e Conexões, gire a câmera e restaure o ângulo. Validação visual no Chrome em 1280 × 800 e 390 × 844.
+A cena não altera o cadastro do veículo nem os itens adquiridos. Quem mudar a cena precisa refazer a foto `public/garagem.webp`, usada quando não há 3D.
 
 ## Prévia local dos BYD e cores
 

@@ -76,8 +76,8 @@ export function AdminOcpi({ connections, onReload }: { connections: EvRecord[]; 
 		<section className="panel">
 			<div className="panel-head">
 				<div>
-					<h2 className="section-title">Integrações OCPI</h2>
-					<p className="mt-1 text-[10px] text-muted-foreground">Conexões com operadoras para importação automática de eletropostos.</p>
+					<h2 className="section-title">Eletropostos do mapa</h2>
+					<p className="mt-1 text-[10px] text-muted-foreground">Busca automática dos pontos de recarga de cada rede. Não traz recargas.</p>
 				</div>
 				<button className="btn btn-primary" onClick={startCreate}><Plus size={14} /> Nova conexão</button>
 			</div>

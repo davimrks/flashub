@@ -16,107 +16,145 @@
 	outline: 3px solid var(--leaf);
 	outline-offset: 2px;
 }
-.rank-narrow {
-	display: none;
-}
 
-/* Filters */
-.rank-filters {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px 20px;
-	margin-bottom: 18px;
-}
-.rank-filters > p {
-	flex: 1;
-	min-width: 0;
-	color: var(--quiet);
-	font-weight: 620;
-	overflow-wrap: anywhere;
-}
-.rank-chips {
-	display: flex;
-	gap: 8px;
-}
-.rank-chip {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 44px;
-	padding: 0 15px;
-	border: 1px solid var(--field-edge);
-	border-radius: 13px;
-	background: var(--surface);
-	font-size: 15px;
-	font-weight: 680;
-	white-space: nowrap;
-	cursor: pointer;
-}
-.rank .rank-chip select {
-	appearance: none;
-	width: auto;
-	border: 0;
-	height: 42px;
-	margin: 0 -15px;
-	padding: 0 40px 0 15px;
-	border-radius: 12px;
-	background: transparent;
-	color: inherit;
-	font: inherit;
-	cursor: pointer;
-}
-.rank-chip select option {
-	background: var(--surface);
-	color: var(--paper);
-}
-.rank-chip select + svg {
-	position: absolute;
-	right: 14px;
-	pointer-events: none;
-}
-.rank-chip[aria-expanded='true'] {
+/* The two halves of Rankings: everybody in the light one, who joins in the dark one. */
+.rank-parts {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	margin-bottom: 14px;
+	padding: 6px;
+	border-radius: 20px;
 	background: var(--raised);
 }
-.rank-more {
-	flex-basis: 100%;
+.rank-parts a {
 	display: grid;
-	gap: 18px;
-	padding: 20px 22px;
-	border-radius: 20px;
+	align-content: center;
+	min-height: 62px;
+	padding: 6px 12px;
+	border-radius: 15px;
+	text-align: center;
+	font-size: 19px;
+	font-weight: 720;
+	line-height: 1.2;
+	letter-spacing: -0.02em;
+	touch-action: manipulation;
+}
+.rank-parts small {
+	font-size: 14px;
+	font-weight: 500;
+	letter-spacing: 0;
+	color: var(--quiet);
+}
+.rank-parts [aria-current] {
 	background: var(--surface);
+	box-shadow: 0 1px 3px #12201d2e;
 }
-.rank-more[hidden] {
-	display: none;
+.driver-shell-contests .rank-parts {
+	background: #15231e;
 }
-.rank-more legend {
-	margin-bottom: 9px;
+.driver-shell-contests .rank-parts [aria-current] {
+	background: var(--lime);
+	color: var(--ink);
+	box-shadow: none;
+}
+.driver-shell-contests .rank-parts [aria-current] small {
+	color: #33462a;
+}
+
+/* The kind of car changes the whole page, so it comes before everything. */
+.rank-cars {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 16px;
+	padding: 6px;
+	border-radius: 20px;
+	background: var(--raised);
+}
+.rank-cars button {
+	min-height: 58px;
+	padding: 4px 8px;
+	border-radius: 15px;
+	font-size: 18px;
 	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.02em;
 }
-.rank-more fieldset > div {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-.rank-more fieldset button {
-	min-height: 44px;
-	padding: 0 15px;
-	border: 1px solid var(--field-edge);
-	border-radius: 12px;
-	font-size: 15px;
-	font-weight: 640;
-}
-.rank-more fieldset button[aria-pressed='true'] {
-	border-color: var(--lime);
+.rank :is(.rank-cars, .rank-periods) button[aria-pressed='true'] {
 	background: var(--ink);
 	color: var(--on-ink);
 }
-.rank-more .rank-link {
-	justify-self: start;
+.rank .rank-cars button[aria-pressed='true'] {
+	color: #d4ee88;
+}
+
+/* Filters, inside the table */
+.rank-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 14px 18px;
+	margin-top: 20px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid var(--line);
+}
+.rank-when {
+	min-width: 0;
+	max-width: 100%;
+}
+:is(.rank-when, .rank-select) > span {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 14px;
+	color: var(--quiet);
+}
+.rank-periods {
+	display: flex;
+	gap: 2px;
+	padding: 4px;
+	border-radius: 15px;
+	background: var(--raised);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+}
+.rank-periods button {
+	flex: none;
+	min-height: 44px;
+	padding: 0 14px;
+	border-radius: 11px;
+	font-size: 15px;
+	font-weight: 640;
+	white-space: nowrap;
+}
+.rank-select {
+	position: relative;
+	flex: 0 1 190px;
+	min-width: 0;
+}
+.rank .rank-select select {
+	appearance: none;
+	width: 100%;
+	height: 52px;
+	padding: 0 40px 0 15px;
+	border: 1px solid var(--field-edge);
+	border-radius: 15px;
+	background: var(--surface);
+	color: var(--paper);
+	font-size: 16px;
+	font-weight: 640;
+	cursor: pointer;
+	text-overflow: ellipsis;
+}
+.rank-select svg {
+	position: absolute;
+	right: 14px;
+	bottom: 17px;
+	pointer-events: none;
 }
 .rank-dates {
+	flex-basis: 100%;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
@@ -303,6 +341,70 @@
 	color: var(--ink);
 }
 
+/* The driver's car fills the card. The left side stays dark for the words. */
+.rank-hero[data-car] {
+	grid-template-columns: 1fr 1fr;
+	gap: 32px;
+	min-height: max(420px, 37cqw);
+	padding: 34px 34px 30px 48px;
+	background: #0d1614;
+}
+.rank-hero[data-car] > :not(.rank-art) {
+	position: relative;
+	z-index: 1;
+}
+/* The car stands above the bars, and the floor goes on into the dark. */
+.rank-art {
+	position: absolute;
+	inset: 0 0 72px;
+}
+.rank-art img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 100% 70%;
+}
+.rank-art::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(90deg, #0d1614f2 12%, #0d1614b8 36%, #0d161400 58%), linear-gradient(0deg, #0d1614, #0d161400 20%);
+}
+.rank-hero[data-car] .rank-say h1 {
+	margin-top: 24px;
+	font-size: clamp(36px, 4.1cqw, 50px);
+}
+.rank-hero[data-car] .rank-say > p {
+	color: #dbe6dc;
+}
+.rank-hero[data-car] .rank-big > strong {
+	font-size: clamp(88px, 10cqw, 122px);
+}
+.rank-hero[data-car][data-long] .rank-big > strong {
+	font-size: clamp(64px, 8cqw, 92px);
+}
+/* On the dark floor below the wheels, so it reads with any paint. */
+.rank-hero[data-car] .rank-now {
+	align-self: end;
+	margin-bottom: -10px;
+}
+.rank-hero[data-car] .rank-track {
+	margin: 6px 0;
+	height: 14px;
+}
+.rank-hero[data-car] .rank-ends {
+	color: #dbe6dc;
+}
+.rank-car.rank-now {
+	justify-self: end;
+}
+.rank-car b {
+	font-size: 18px;
+	letter-spacing: -0.02em;
+}
+
 /* Celebration: only after a real climb since the last visit */
 .rank-cheer {
 	grid-column: 1 / -1;
@@ -349,8 +451,7 @@
 .rank-two > * {
 	min-width: 0;
 }
-.rank-card,
-.rank-prize {
+.rank-card {
 	padding: 26px 28px;
 	border-radius: 26px;
 	background: var(--surface);
@@ -402,7 +503,7 @@
 }
 .rank-list .rank-rows li[data-me] {
 	position: sticky;
-	bottom: calc(82px + env(safe-area-inset-bottom));
+	bottom: calc(var(--bar-room) + 10px);
 	z-index: 1;
 }
 .rank-pos {
@@ -468,6 +569,155 @@
 }
 .rank-rows li[data-me] .rank-trend[data-up] {
 	color: var(--lime);
+}
+
+/* Everyone in the ranking */
+.rank-table {
+	margin-top: 18px;
+	padding: 28px 30px;
+	border: 1px solid #12201d66;
+	border-radius: 26px;
+	background: var(--surface);
+}
+.rank-table > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px 24px;
+}
+.rank-table > header h2 {
+	font-size: 30px;
+}
+.rank-people {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 9px 9px 9px 20px;
+	border: 1.5px solid var(--leaf);
+	border-radius: 20px;
+	background: #e4f2bd;
+	color: #12201d;
+}
+.rank-people p {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	line-height: 1.25;
+	font-weight: 680;
+}
+.rank-people strong {
+	flex: none;
+	font-size: 38px;
+	line-height: 1;
+	letter-spacing: -0.05em;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+.rank-people small {
+	display: block;
+	font-size: 14px;
+	font-weight: 500;
+	color: #35513f;
+}
+.rank .rank-people button {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	min-width: 154px;
+	min-height: 48px;
+	padding: 0 16px;
+	border-radius: 13px;
+	background: var(--ink);
+	color: var(--on-ink);
+	font-size: 16px;
+	font-weight: 700;
+	transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.rank .rank-people button:not(:disabled):active {
+	transform: scale(0.98);
+}
+.rank-all {
+	margin: 10px 0 12px;
+}
+.rank-all li {
+	display: grid;
+	grid-template-columns: 48px 44px minmax(0, 1fr) auto minmax(120px, auto);
+	align-items: center;
+	gap: 0 15px;
+	min-height: 68px;
+	padding: 9px 14px 9px 10px;
+	border-bottom: 1px solid var(--line);
+	background: var(--surface);
+}
+.rank-all li:last-child {
+	border-bottom-color: transparent;
+}
+.rank-all .rank-pos {
+	min-width: 0;
+	padding: 9px 2px;
+	border-radius: 12px;
+	background: none;
+	font-size: 19px;
+	text-align: center;
+}
+.rank-all [data-place='1'] .rank-pos {
+	background: #f0c94f;
+}
+.rank-all [data-place='2'] .rank-pos {
+	background: #ccd5d8;
+}
+.rank-all [data-place='3'] .rank-pos {
+	background: #dfa273;
+}
+.rank-all .rank-face {
+	width: 44px;
+	height: 44px;
+}
+.rank-all .rank-who > b {
+	font-size: 17px;
+}
+.rank-all .rank-score {
+	max-width: none;
+}
+.rank-all .rank-score > b {
+	font-size: 18px;
+	letter-spacing: -0.02em;
+}
+.rank-all .rank-score small {
+	font-size: 14px;
+	color: var(--quiet);
+}
+.rank-all li[data-me] {
+	position: sticky;
+	bottom: calc(var(--bar-room) + 14px);
+	top: 10px;
+	z-index: 1;
+	border: 1.5px solid var(--leaf);
+	border-radius: 16px;
+	background: #e4f2bd;
+	color: #12201d;
+}
+.rank-all li[data-me] :is(small, .rank-trend, .rank-trend[data-up]) {
+	color: #244338;
+}
+.rank-wait {
+	display: grid;
+	gap: 8px;
+	margin-top: 18px;
+}
+.rank-wait i {
+	height: 62px;
+	border-radius: 14px;
+}
+.rank-none {
+	padding: 34px 0 20px;
+	color: var(--quiet);
+	font-size: 17px;
 }
 
 /* Podium */
@@ -566,27 +816,11 @@
 	--air: 0.46;
 }
 
-/* Prize */
-.rank-prize {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	background: var(--lime);
-	color: var(--ink);
-}
-.rank-prize :focus-visible {
-	outline-color: var(--ink);
-}
 .rank-tag {
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
 	font-weight: 720;
-}
-.rank-prize h2 {
-	margin: 8px 0 4px;
-	font-size: 30px;
-	overflow-wrap: anywhere;
 }
 .rank-cash {
 	display: flex;
@@ -600,67 +834,50 @@
 	line-height: 1.05;
 	letter-spacing: -0.06em;
 }
-.rank-pay {
-	align-self: stretch;
-	display: grid;
-	grid-auto-flow: column;
-	grid-auto-columns: minmax(0, 1fr);
-	gap: 8px;
-}
-.rank-pay li {
-	padding: 12px 14px;
-	border-radius: 14px;
-	background: #ffffff70;
-}
-.rank-pay li[data-mine] {
-	background: var(--ink);
-	color: var(--on-ink);
-}
-.rank-pay span {
-	display: block;
-	font-size: 14px;
-}
-.rank-pay b {
-	font-size: 20px;
-	letter-spacing: -0.03em;
-	overflow-wrap: anywhere;
-}
 .rank-mine {
 	min-height: 48px;
 	margin: 16px 0 4px;
 }
-.rank-rules {
-	align-self: stretch;
-}
-.rank-rules summary {
-	display: inline-flex;
+/* The open contest, between my position and the table */
+.rank-band {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
 	align-items: center;
-	gap: 7px;
-	min-height: 44px;
-	font-weight: 720;
-	list-style: none;
-	cursor: pointer;
+	gap: 14px 34px;
+	margin-top: 18px;
+	padding: 22px 30px;
+	border: 1px solid #12201d66;
+	border-radius: 26px;
+	background: var(--lime);
+	color: var(--ink);
 }
-.rank-rules summary::-webkit-details-marker,
-.rank-others summary::-webkit-details-marker {
-	display: none;
+.rank-band h2 {
+	margin: 3px 0 4px;
+	font-size: 27px;
+	overflow-wrap: anywhere;
 }
-:is(.rank-rules, .rank-others)[open] summary svg {
-	transform: rotate(180deg);
+.rank-band .rank-mine {
+	min-height: 24px;
+	margin: 0;
 }
-.rank-rules > ol {
-	columns: 2 150px;
-	margin: 4px 0 12px;
+.rank-band .rank-cash {
+	display: block;
+	margin: 0;
 }
-.rank-rules .prize-rules :is(p, h3, svg, .prize-note) {
-	color: inherit;
+.rank-band .rank-cash span {
+	display: block;
 }
-.rank-prize > .rank-go {
-	margin-top: auto;
+.rank-band .rank-cash strong {
+	font-size: clamp(34px, 3.8cqw, 44px);
+	white-space: nowrap;
+}
+.rank-band .rank-go {
 	background: var(--ink);
 	color: var(--on-ink);
 }
-
+.rank-band :focus-visible {
+	outline-color: var(--ink);
+}
 /* Evolution and explanation */
 .rank-evolution > p {
 	margin-top: 8px;
@@ -724,36 +941,6 @@
 	margin-top: 26px;
 	color: var(--quiet);
 }
-.rank-others {
-	margin-top: 30px;
-}
-.rank-others summary {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	min-height: 44px;
-	font-weight: 700;
-	list-style: none;
-	cursor: pointer;
-}
-.rank-other {
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	min-height: 66px;
-	padding: 10px 0;
-	border-bottom: 1px solid var(--line);
-}
-.rank-other > span {
-	flex: 1;
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-.rank-other small {
-	display: block;
-	font-size: 14px;
-	color: var(--quiet);
-}
 .rank-hold {
 	min-height: 330px;
 	border-radius: 26px;
@@ -765,22 +952,91 @@
 	}
 }
 @container (max-width: 760px) {
-	.rank-wide {
-		display: none;
+	.rank-cars {
+		margin-bottom: 12px;
+		padding: 5px;
+		gap: 4px;
 	}
-	.rank-narrow {
-		display: block;
+	.rank-cars button {
+		min-height: 52px;
+		padding: 4px;
+		font-size: 16px;
+	}
+	.rank-table {
+		margin-top: 14px;
+		padding: 20px 14px;
+		border-radius: 22px;
+	}
+	.rank-table > header h2 {
+		font-size: 26px;
+	}
+	.rank-people {
+		width: 100%;
+		gap: 10px;
+		padding-left: 15px;
+	}
+	.rank .rank-people button {
+		min-width: 0;
+		padding: 0 12px;
+		gap: 7px;
+	}
+	.rank-people strong {
+		font-size: 32px;
+	}
+	.rank-when {
+		flex-basis: 100%;
+	}
+	/* The strip reaches the edges, so a cut button says there is more. */
+	.rank-periods {
+		margin-inline: -14px;
+		padding-inline: 14px;
+		border-radius: 0;
 	}
 	.rank-filters {
-		gap: 10px 14px;
-		margin-bottom: 12px;
+		gap: 14px 10px;
 	}
-	.rank-filters > p {
-		font-size: 15px;
-		line-height: 1.35;
+	.rank-select {
+		flex: 1 1 130px;
 	}
-	.rank-more {
-		padding: 18px;
+	.rank .rank-select select {
+		padding: 0 30px 0 12px;
+	}
+	.rank-select svg {
+		right: 10px;
+	}
+	.rank-all li {
+		grid-template-columns: 38px 38px minmax(0, 1fr) auto;
+		gap: 0 10px;
+		padding: 9px 8px 9px 4px;
+	}
+	.rank-all .rank-pos,
+	.rank-all .rank-face {
+		grid-row: 1 / 3;
+	}
+	.rank-all .rank-face {
+		width: 38px;
+		height: 38px;
+	}
+	.rank-all .rank-who {
+		grid-area: 1 / 3;
+		align-self: end;
+	}
+	.rank-all .rank-who > b,
+	.rank-all .rank-score > b {
+		font-size: 16px;
+	}
+	.rank-all .rank-trend {
+		grid-area: 2 / 3;
+		align-self: start;
+	}
+	.rank-all .rank-score {
+		grid-area: 1 / 4 / 3 / 5;
+	}
+	.rank-band {
+		grid-template-columns: minmax(0, 1fr);
+		margin-top: 14px;
+		padding: 20px;
+		border-radius: 22px;
 	}
 	.rank-hero,
 	.rank-hero[data-side] {
@@ -791,6 +1047,39 @@
 	}
 	.rank-now {
 		order: -1;
+	}
+	.rank-hero[data-car] {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 18px;
+		min-height: 0;
+		padding: 14px 22px 24px;
+	}
+	.rank-hero[data-car] .rank-say h1 {
+		margin-top: 16px;
+		font-size: 34px;
+	}
+	.rank-hero[data-car] .rank-big > strong {
+		font-size: 88px;
+	}
+	/* The picture on top with the distance over it, then the position. */
+	.rank-art {
+		bottom: auto;
+		height: 318px;
+	}
+	.rank-art img {
+		top: -20px;
+		object-position: 90% 50%;
+	}
+	.rank-art::after {
+		background: linear-gradient(0deg, #0d1614, #0d161400 46%);
+	}
+	.rank-hero[data-car] .rank-now {
+		order: -1;
+		margin: 246px 0 0;
+	}
+	.rank-hero[data-car] .rank-car.rank-now {
+		margin: 256px 0 0;
+		justify-self: start;
 	}
 	.rank-cheer {
 		order: -2;
@@ -830,8 +1119,7 @@
 		gap: 16px;
 		margin-top: 16px;
 	}
-	.rank-card,
-	.rank-prize {
+	.rank-card {
 		padding: 22px 20px;
 		border-radius: 22px;
 	}
@@ -840,12 +1128,6 @@
 	}
 	.rank-pos {
 		min-width: 28px;
-	}
-	.rank-pay li {
-		padding: 10px;
-	}
-	.rank-pay b {
-		font-size: 17px;
 	}
 	.rank-podium li:nth-child(1) {
 		--step: 150px;
@@ -867,26 +1149,18 @@
 	.rank-big > strong {
 		font-size: 80px;
 	}
-	.rank-pay {
-		grid-auto-flow: row;
-	}
-	.rank-pay li {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
 }
 
 @media (hover: hover) and (pointer: fine) {
-	.rank-chip:hover,
-	.rank-more fieldset button:not([aria-pressed='true']):hover {
-		background: var(--raised);
+	:is(.rank-cars, .rank-periods) button:not([aria-pressed='true']):hover {
+		background: color-mix(in srgb, var(--ink) 9%, transparent);
+	}
+	.rank .rank-people button:not(:disabled):hover,
+	.rank-band .rank-go:hover {
+		background: #1d352c;
 	}
 	.rank-go:hover {
 		background: var(--lime-strong);
-	}
-	.rank-prize > .rank-go:hover {
-		background: #1d352c;
 	}
 	.rank-link:not(:disabled):hover {
 		text-decoration: underline;
@@ -895,11 +1169,29 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.rank-body {
+	:is(.rank-all, .rank-hero, .rank-two) {
 		transition: opacity 160ms ease;
 	}
-	.rank[aria-busy='true'] .rank-body {
+	/* The table keeps its buttons sharp while the numbers change. */
+	.rank[aria-busy='true'] :is(.rank-all, .rank-body > .rank-hero, .rank-two) {
 		opacity: 0.6;
+	}
+	.rank[aria-busy='true'] .rank-people svg {
+		animation: rank-turn 700ms linear infinite;
+	}
+	@keyframes rank-turn {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+	/* The car shows up in the garage that was already there. */
+	.rank-art img + img {
+		animation: rank-arrive 420ms ease-out;
+	}
+	@keyframes rank-arrive {
+		from {
+			opacity: 0;
+		}
 	}
 	.rank-track i[data-on] {
 		animation: rank-light 260ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
@@ -964,10 +1256,10 @@
 	}
 }
 
-.rank :is(.rank-card,.rank-prize,.rank-hero){border:1px solid #12201d66}
+.rank :is(.rank-card,.rank-hero){border:1px solid #12201d66}
 .rank .rank-rows li{border:1px solid #244338;border-radius:12px;margin-block:7px}
 .rank .rank-rows li[data-me]{background:#e4f2bd;color:#12201d}
-.rank .rank-pos{color:#12201d;background:#e4ebd8;text-align:center;border-radius:8px;padding:5px 2px}
+.rank .rank-rows .rank-pos{color:#12201d;background:#e4ebd8;text-align:center;border-radius:8px;padding:5px 2px}
 .rank .rank-face{box-shadow:0 0 0 1px #12201d70}
 .rank .rank-podium{align-self:start}
 .rank .rank-podium ol{min-height:254px}

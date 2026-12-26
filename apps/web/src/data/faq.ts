@@ -393,7 +393,8 @@ export const subjects: Subject[] = [
 				id: 'codigo-no-caixa',
 				q: 'Qual código mostro no caixa?',
 				a: [
-					'Em Programas, toque em “Mostrar código no caixa”. São seis números, que mudam a cada cinco minutos.',
+					'Em Programas, toque em “Mostrar meu código”. São seis números que dizem ao caixa qual conta é a sua. Eles não cobram nada nem gastam pontos.',
+					'O caixa digita o código, confirma o consumo e o carimbo aparece na hora. Cada código vale um carimbo e dura cinco minutos.',
 				],
 				words: 'seis números carimbar loja cliente',
 				link: { label: 'Ver programas', to: 'driver:programas' },
@@ -486,6 +487,7 @@ export const subjects: Subject[] = [
 				q: 'Troquei de carro. Muda alguma coisa?',
 				a: [
 					'As recargas antigas continuam na categoria do carro que você tinha. As novas entram na categoria do carro atual.',
+					'Nas disputas com prêmio vale o mesmo: só somam as recargas feitas com o tipo de carro da disputa.',
 				],
 				words: 'novo carro trocar mudar veículo ranking',
 			},
@@ -493,7 +495,8 @@ export const subjects: Subject[] = [
 				id: 'premio-ranking',
 				q: 'Tem prêmio?',
 				a: [
-					'Só quando há uma disputa aberta. Rankings mostra o período, as colocações premiadas, o desempate e como receber.',
+					'Sim, nas disputas. Você escolhe se quer entrar, é grátis e só contam as recargas feitas depois da entrada. O ranking livre ainda não tem prêmio.',
+					'Cada disputa mostra o prêmio, quem paga, o prazo, o desempate e como receber.',
 				],
 				words: 'dinheiro ranking ganhar disputa premiação',
 				link: { label: 'Ver rankings', to: 'driver:rankings' },
@@ -604,7 +607,7 @@ export const subjects: Subject[] = [
 				id: 'convidar',
 				q: 'Como convido alguém?',
 				a: [
-					'Abra Indicações, no Perfil, e compartilhe o código da operadora. Você tem um código para cada rede de que participa.',
+					'Abra Indicações, no Perfil, e envie o seu link ou mostre o QR. É um só para todas as redes.',
 				],
 				words: 'amigo indicar indicação código chamar compartilhar',
 				link: { label: 'Ver indicações', to: 'driver:perfil' },
@@ -613,23 +616,23 @@ export const subjects: Subject[] = [
 				id: 'ganho-convite',
 				q: 'O que cada um ganha?',
 				a: [
-					'Os dois podem ganhar pontos na rede do convite. Cada operadora define a quantidade.',
+					'Os dois ganham a mesma quantidade de pontos, na rede em que a pessoa convidada fizer a primeira recarga. Cada operadora define o valor, e a lista aparece em Indicações.',
 				],
 				words: 'convite indicação pontos amigo bônus',
 			},
 			{
 				id: 'codigo-convite',
-				q: 'Como a outra pessoa usa o código?',
+				q: 'O que a outra pessoa precisa fazer?',
 				a: [
-					'Ela informa o código ao entrar em uma campanha da mesma operadora, antes da primeira recarga naquela rede.',
+					'Criar a conta pelo link e fazer a primeira recarga em até 30 dias, em uma rede que pague por convite. Ela não digita código. Não vale para quem já tinha conta ou já recarregou.',
 				],
-				words: 'convidado convite indicação amigo campanha',
+				words: 'convidado convite indicação amigo código link usar',
 			},
 			{
 				id: 'quando-convite',
 				q: 'Quando os pontos chegam?',
 				a: [
-					'Depois que a primeira recarga da pessoa convidada é confirmada.',
+					'Assim que a primeira recarga da pessoa convidada é confirmada. Se a recarga for cancelada, os pontos dos dois voltam.',
 				],
 				words: 'convite indicação amigo prazo',
 			},

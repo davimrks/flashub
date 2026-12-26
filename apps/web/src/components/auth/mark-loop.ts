@@ -27,6 +27,37 @@ function drawMark(ctx: CanvasRenderingContext2D, tile: boolean) {
 	ctx.restore();
 }
 
+/** The logo while the server answers: the bolt is empty and fills from the bottom, with a small wave. */
+function drawCharge(ctx: CanvasRenderingContext2D, charge: number, time: number) {
+	ctx.save();
+	ctx.fillStyle = ink;
+	ctx.beginPath();
+	ctx.roundRect(-55, -55, 110, 110, 32);
+	ctx.fill();
+	ctx.scale(2.75, 2.75);
+	ctx.translate(-12, -12);
+	ctx.lineWidth = 1.6;
+	const path = new Path2D(bolt);
+	ctx.fillStyle = ctx.strokeStyle = '#41603a';
+	ctx.fill(path);
+	ctx.stroke(path);
+	const top = 23.6 - 23.8 * charge,
+		wave = charge < 1 ? 0.55 * Math.sin(time * 5) : 0;
+	ctx.beginPath();
+	ctx.moveTo(-2, 26);
+	ctx.lineTo(-2, top + wave);
+	ctx.quadraticCurveTo(12, top - 2 * wave, 26, top + wave);
+	ctx.lineTo(26, 26);
+	ctx.clip();
+	ctx.fillStyle = ctx.strokeStyle = '#d4ee88';
+	ctx.fill(path);
+	ctx.stroke(path);
+	ctx.restore();
+}
+
+/** `load` while the login is being checked, `open` when it worked, `fail` when it did not. */
+export type MarkState = 'idle' | 'load' | 'open' | 'fail';
+
 type Pen = CanvasRenderingContext2D;
 type Point = { x: number; y: number };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -188,13 +219,22 @@ function sequence() {
 }
 export function animateMark(canvas: HTMLCanvasElement) {
 	const ctx = canvas.getContext('2d');
-	if (!ctx) return;
+	if (!ctx) return { set: () => {}, stop: () => {} };
 	const motion = matchMedia('(prefers-reduced-motion: reduce)');
 	let render: ReturnType<typeof sequence> | undefined;
 	let elapsed = 0,
 		last = 0,
 		frame = 0;
 	let visible = false;
+	// The loop never changes. Whatever is on screen gathers into the logo, and only then the bolt charges.
+	let state: MarkState = 'idle',
+		since = 0,
+		resting = false,
+		charge = 1,
+		drained = 1,
+		from: Point[] | null = null,
+		whole: Point[] | null = null;
+	const gather = 0.5;
 	const draw = (time: number) => {
 		ctx.setTransform(3.8, 0, 0, 3.8, 480, 300);
 		ctx.clearRect(-127, -80, 254, 160);
@@ -205,7 +245,14 @@ export function animateMark(canvas: HTMLCanvasElement) {
 		ctx.translate(0, 3 * Math.sin(angle * 4));
 		ctx.scale(scale, scale);
 		ctx.rotate(0.028 * Math.sin(angle * 3));
-		if (time === 0) drawMark(ctx, true);
+		if (state !== 'idle') {
+			ctx.fillStyle = ctx.strokeStyle = ink;
+			if (state === 'load' && from && since < gather) scatter(ctx, from, whole!, smooth(since, 0, gather), 12);
+			else {
+				if (state === 'fail') ctx.translate(7 * Math.sin(since * 38) * Math.max(0, 1 - since / 0.4), 0);
+				drawCharge(ctx, charge, since);
+			}
+		} else if (time === 0) drawMark(ctx, true);
 		else {
 			render ??= sequence();
 			render(ctx, time);
@@ -213,15 +260,36 @@ export function animateMark(canvas: HTMLCanvasElement) {
 		ctx.restore();
 	};
 	function tick(now: number) {
-		if (last) elapsed += Math.min(now - last, 80);
+		const passed = last ? Math.min(now - last, 80) : 0;
 		last = now;
+		if (state === 'idle') elapsed += passed;
+		else {
+			since += passed / 1000;
+			// Never full before the answer: it slows down as it gets close.
+			if (state === 'load') charge = since < gather && from ? 0 : 0.92 * (1 - Math.exp(-(since - (from ? gather : 0)) / 0.9));
+			else if (state === 'open') {
+				charge = Math.min(1, charge + passed / 260);
+				if (resting && charge === 1) {
+					state = 'idle';
+					elapsed = 0;
+				}
+			}
+			else {
+				charge = since < 0.35 ? drained * (1 - since / 0.35) : Math.min(1, (since - 0.45) / 0.45);
+				if (since > 0.95) {
+					state = 'idle';
+					elapsed = 0;
+				}
+				charge = Math.max(0, charge);
+			}
+		}
 		draw((elapsed % (cycle * 1000)) / 1000);
 		frame = requestAnimationFrame(tick);
 	}
 	function sync() {
 		cancelAnimationFrame(frame);
 		last = 0;
-		if (visible && !document.hidden && !motion.matches && canvas.dataset.paused !== 'true')
+		if (visible && !document.hidden && !motion.matches && (canvas.dataset.paused !== 'true' || state !== 'idle'))
 			frame = requestAnimationFrame(tick);
 	}
 	const observer = new IntersectionObserver(([entry]) => {
@@ -234,11 +302,35 @@ export function animateMark(canvas: HTMLCanvasElement) {
 	motion.addEventListener('change', sync);
 	document.addEventListener('visibilitychange', sync);
 	draw(0);
-	return () => {
+	function set(next: MarkState) {
+		// Nothing to celebrate, as after sending an e-mail: the bolt fills and the loop goes on.
+		resting = next === 'idle' && state === 'load';
+		if (resting) next = 'open';
+		else if (next === state) return;
+		if (next === 'load') {
+			const time = (elapsed % (cycle * 1000)) / 1000;
+			// At rest it is the logo already, with nothing to gather.
+			if (time < 1.1) from = null;
+			else {
+				render ??= sequence();
+				const now = render;
+				from = grains((c) => now(c, time));
+				whole ??= grains((c) => drawMark(c, true));
+			}
+			charge = 0;
+		}
+		drained = charge;
+		state = next;
+		since = 0;
+		if (next === 'idle') elapsed = 0;
+		sync();
+	}
+	const stop = () => {
 		cancelAnimationFrame(frame);
 		observer.disconnect();
 		pause.disconnect();
 		motion.removeEventListener('change', sync);
 		document.removeEventListener('visibilitychange', sync);
 	};
+	return { set, stop };
 }

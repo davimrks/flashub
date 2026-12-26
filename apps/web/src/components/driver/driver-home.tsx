@@ -16,11 +16,10 @@ import { listBenefits } from '@/lib/benefits';
 import { nextStep } from '@/lib/home-step';
 import type { WorkspaceData } from '@/lib/workspace-data';
 
-export function DriverHome({ workspace, onTab, onJoin, onVehicle, busy, reminder }: {
+export function DriverHome({ workspace, onTab, onJoin, busy, reminder }: {
 	workspace: WorkspaceData;
 	onTab: (v: string, wallet?: string) => void;
 	onJoin: (id: string) => void;
-	onVehicle: () => void;
 	busy: boolean;
 	/** Vehicle reminder. It gives way when the highlight already asks for the car. */
 	reminder?: ReactNode;
@@ -63,7 +62,7 @@ export function DriverHome({ workspace, onTab, onJoin, onVehicle, busy, reminder
 		<Networks.Provider value={context}>
 			<main className="home" data-new={!charges.length || undefined}>
 				<p className="home-hello">Olá, <b>{user?.name?.trim().split(' ')[0] || 'motorista'}</b></p>
-				<HomeHero step={step} now={now} onVehicle={onVehicle} onRetry={hub.reload} map={<MapPreview onOpen={() => onTab('mapa')} />} />
+				<HomeHero step={step} now={now} onRetry={hub.reload} map={<MapPreview onOpen={() => onTab('mapa')} />} />
 				{hub.error && step?.kind !== 'error' && <p className="home-note" role="alert">Não deu para carregar seus benefícios. <button className="home-link" onClick={hub.reload}>Tentar de novo</button></p>}
 				{!(step?.kind === 'unlock' && step.needs !== 'email') && reminder}
 				<div className="home-body">

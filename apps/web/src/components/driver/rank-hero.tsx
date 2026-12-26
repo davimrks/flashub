@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { CarArt } from './car-art';
+import type { Vehicle } from './vehicle';
 import { explain, type Cheer, type Standing } from '@/lib/rank-step';
 import { shortScore, type RankingEntry, type RankingMetric } from '@/lib/rankings';
 
+export type HeroCar = { vehicle: Vehicle; name: string };
 const SEGMENTS = 20;
 const sparks = Array.from({ length: 16 }, (_, i) => {
 	const turn = (i * 2.4) % (2 * Math.PI);
@@ -32,15 +35,16 @@ function useCount(value: number) {
 	return shown;
 }
 
-export function RankPanel({ title, children, action, side }: { title: ReactNode; children: ReactNode; action?: ReactNode; side?: ReactNode }) {
+export function RankPanel({ title, children, action, side, car }: { title: ReactNode; children: ReactNode; action?: ReactNode; side?: ReactNode; car?: HeroCar }) {
 	return (
-		<section className="rank-hero on-dark" data-side={!!side || undefined}>
+		<section className="rank-hero on-dark" data-side={!!(side || car) || undefined} data-car={!!car || undefined}>
 			<div className="rank-say">
 				<h1 className="duo">{title}</h1>
 				<p>{children}</p>
 				{action}
 			</div>
 			{side}
+			{car && <><CarArt vehicle={car.vehicle} /><p className="rank-now rank-car"><b>{car.name}</b></p></>}
 		</section>
 	);
 }
@@ -66,11 +70,11 @@ export function RankInvite({ charged, text, action }: { charged: boolean; text: 
 	);
 }
 
-function words(s: Standing, me: RankingEntry, metric: RankingMetric, cheer: Cheer, contest?: boolean): [ReactNode, ReactNode] {
+function words(s: Standing, me: RankingEntry, metric: RankingMetric, cheer: Cheer): [ReactNode, ReactNode] {
 	const more = (gap: number) => <b>{shortScore(metric, gap)}</b>;
 	const place = (e: RankingEntry) => e.position + 'º lugar';
 	const reach = (gap: number, rival: RankingEntry) =>
-		gap ? <>Mais {more(gap)} e você alcança o {place(rival)}.</> : <>Você tem o mesmo resultado do {place(rival)}. {contest ? 'O desempate segue as regras da disputa.' : <>No desempate, fica à frente {explain(metric).tie}.</>}</>;
+		gap ? <>Mais {more(gap)} e você alcança o {place(rival)}.</> : <>Você tem o mesmo resultado do {place(rival)}. No desempate, fica à frente {explain(metric).tie}.</>;
 	switch (s.kind) {
 		case 'alone': return [<>Você abriu <em>a classificação.</em></>, 'Por enquanto, só você tem recarga confirmada nesta seleção.'];
 		case 'lead': return [<>Você está <em>na frente.</em></>, s.gap ? <>São {more(s.gap)} de vantagem sobre o {place(s.rival)}.</> : <>Você e o {place(s.rival)} têm o mesmo resultado. O desempate colocou você na frente.</>];
@@ -83,12 +87,10 @@ function words(s: Standing, me: RankingEntry, metric: RankingMetric, cheer: Chee
 	}
 }
 
-export function RankHero({ me, state, total, metric, cheer, contest, ended }: { me: RankingEntry; state: Standing; total: number; metric: RankingMetric; cheer: Cheer; contest?: boolean; ended?: boolean }) {
+export function RankHero({ me, state, total, metric, cheer, car }: { me: RankingEntry; state: Standing; total: number; metric: RankingMetric; cheer: Cheer; /** The driver's own car, behind the position. */ car?: HeroCar }) {
 	const position = useCount(me.position);
-	const [title, text] = ended
-		? [<>A disputa <em>terminou.</em></>, <>Você ficou em {me.position}º entre {total}.</>]
-		: words(state, me, metric, cheer, contest);
-	const rival = 'rival' in state && !ended ? state.rival : undefined;
+	const [title, text] = words(state, me, metric, cheer);
+	const rival = 'rival' in state ? state.rival : undefined;
 	const lead = state.kind === 'lead';
 	const [low, high] = rival ? (lead ? [rival, me] : [me, rival]) : [me, me];
 	const share = high.score > 0 ? low.score / high.score : 1;
@@ -96,24 +98,29 @@ export function RankHero({ me, state, total, metric, cheer, contest, ended }: { 
 	const lit = share >= 1 ? SEGMENTS : Math.min(SEGMENTS - 1, Math.max(1, Math.round(share * SEGMENTS)));
 	const name = (e: RankingEntry) => (e.isMe ? 'Você' : e.position + 'º lugar') + ', ' + shortScore(metric, e.score);
 	const moved = me.prevPosition == null ? 0 : me.prevPosition - me.position;
+	const big = (
+		<div className="rank-big">
+			<strong aria-hidden="true">{position}º</strong>
+			<span className="sr-only">Você está em {me.position}º</span>
+			<span className="rank-of">
+				de {total}
+				{me.tied ? <b>Posição compartilhada</b> : moved ? (
+					<b>{moved > 0 ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}{moved > 0 ? 'Subiu' : 'Caiu'} {Math.abs(moved)} {Math.abs(moved) === 1 ? 'posição' : 'posições'}</b>
+				) : me.prevPosition != null ? <b>Mesma posição</b> : null}
+			</span>
+		</div>
+	);
 	return (
-		<section className="rank-hero on-dark" data-side data-long={me.position > 99 || undefined} data-cheer={cheer || undefined} data-place={me.position <= 3 && !me.tied ? me.position : undefined}>
+		<section className="rank-hero on-dark" data-side data-car={!!car || undefined} data-long={me.position > 99 || undefined} data-cheer={cheer || undefined} data-place={me.position <= 3 && !me.tied ? me.position : undefined}>
+			{car && <CarArt vehicle={car.vehicle} />}
 			<div className="rank-say">
+				{car && big}
 				<h1 className="duo">{title}</h1>
 				<p>{text}</p>
-				{!ended && toMap}
+				{toMap}
 			</div>
 			<div className="rank-now">
-				<div className="rank-big">
-					<strong aria-hidden="true">{position}º</strong>
-					<span className="sr-only">Você está em {me.position}º</span>
-					<span className="rank-of">
-						de {total}
-						{me.tied ? <b>Posição compartilhada</b> : moved ? (
-							<b>{moved > 0 ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}{moved > 0 ? 'Subiu' : 'Caiu'} {Math.abs(moved)} {Math.abs(moved) === 1 ? 'posição' : 'posições'}</b>
-						) : me.prevPosition != null ? <b>Mesma posição</b> : null}
-					</span>
-				</div>
+				{car ? <p className="rank-car"><b>{car.name}</b></p> : big}
 				{rival ? (
 					<>
 						<div className="rank-track" role="img" aria-label={name(low) + '. ' + name(high) + '.'}>

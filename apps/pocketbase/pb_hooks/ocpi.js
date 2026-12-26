@@ -165,7 +165,8 @@ function syncConnection(app, connectionId) {
   var headers = { Accept: "application/json" };
   var method = conn.getString("auth_method");
   if (conn.getString("status") === "disabled") return { configured: false, id: conn.id };
-  if (!custom && token) headers.Authorization = "Token " + token;
+  // 2.2.1 asks for the key in Base64; the older versions send it as it is.
+  if (!custom && token) headers.Authorization = "Token " + (conn.getString("version") === "2.2.1" ? Buffer.from(token, "utf8").toString("base64") : token);
   if (custom && method === "api_key" && conn.getString("api_key")) headers["X-API-Key"] = conn.getString("api_key");
   if (custom && method === "bearer" && conn.getString("access_token")) headers.Authorization = "Bearer " + conn.getString("access_token");
   if (!baseUrl || (!headers.Authorization && !headers["X-API-Key"])) {

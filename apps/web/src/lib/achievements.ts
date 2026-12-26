@@ -30,6 +30,8 @@ export type AchievementStatus = {
 	stats: { charges: number; kwh: number; stations: number };
 	achievements: AchievementEntry[];
 	newlyUnlocked: NewAchievement[];
+	/** Unlocked and not shown yet. Older servers do not send it. */
+	fresh?: string[];
 	totalUnlocked: number;
 	totalAvailable: number;
 };

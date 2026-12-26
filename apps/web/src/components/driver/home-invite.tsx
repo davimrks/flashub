@@ -1,56 +1,41 @@
-import { useState } from 'react';
 import { ArrowRight, Copy } from 'lucide-react';
+import { inviteMessage, pointsText } from '@/lib/invite-text';
+import { inviteUrl } from '@/lib/invites';
 import type { WorkspaceData } from '@/lib/workspace-data';
-import { count, points } from './benefit-parts';
-import { listInvites, useInvite } from './use-invite';
+import { send } from './referrals';
+import { useInvites, useToast } from './use-profile';
 
-/** The invitation, with the real rule: which network, how much for each one and when. */
+/** The invitation, with the real rule: one link, how much for each one and when. */
 export function HomeInvite({ workspace, onList, onPrograms }: { workspace: WorkspaceData; onList: () => void; onPrograms: () => void }) {
-	const invites = listInvites(workspace).filter(i => i.code);
-	const [picked, pick] = useState('');
-	const { message, share, copy } = useInvite();
-	const invite = invites.find(i => i.id === picked) ?? invites[0];
-	const mine = new Set(listInvites(workspace).map(i => i.id));
-	const sent = workspace.records.referrals.filter(r => mine.has(r.referrer)).length;
+	const { data } = useInvites(workspace);
+	const { say, node } = useToast();
+	const best = data?.networks[0];
+	const url = data?.code ? inviteUrl(data.code) : '';
 	return (
 		<section className="home-invite" aria-labelledby="home-invite-title">
 			<Cable />
-			<h2 id="home-invite-title">{invite?.points ? <>Chame um motorista. <span>Os dois ganham.</span></> : 'Convide um motorista'}</h2>
-			{!invite && mine.size > 0 ? (
-				<>
-					<p>As redes em que você está ainda não liberaram o seu código. Quando houver um, ele aparece aqui.</p>
-					<button className="home-go" onClick={onList}>Como funciona <ArrowRight size={20} aria-hidden="true" /></button>
-				</>
-			) : !invite ? (
+			<h2 id="home-invite-title">{best ? <>Chame um motorista. <span>Os dois ganham.</span></> : 'Convide um motorista'}</h2>
+			{data && !url ? (
 				<>
 					<p>Entre em um programa de operadora para receber o seu código de convite.</p>
 					<button className="home-go" onClick={onPrograms}>Ver programas <ArrowRight size={20} aria-hidden="true" /></button>
 				</>
 			) : (
 				<>
-					{invites.length > 1 && (
-						<label>
-							<span>Convidar para</span>
-							<select value={invite.id} onChange={e => pick(e.target.value)}>
-								{invites.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
-							</select>
-						</label>
+					<p>{best ? <><b>{data!.networks.length > 1 ? 'Até ' : ''}{pointsText(Math.max(...data!.networks.map(n => n.points)))} para cada um</b>, {data!.installed ? 'na primeira recarga do seu amigo em até ' + data!.days + ' dias.' : 'depois da primeira recarga do convidado.'}</> : 'Ele cria a conta pelo seu link, e o convite fica no seu nome.'}</p>
+					{url && (
+						<div className="home-code">
+							<span><small>Seu convite</small><b>{url.replace(/^https?:\/\//, '')}</b></span>
+							<button onClick={() => navigator.clipboard.writeText(url).then(() => say('Link copiado.'), () => say('Não deu para copiar agora.'))}><Copy size={17} aria-hidden="true" /> Copiar</button>
+						</div>
 					)}
-					<p>
-						{invite.points > 0 && <><b>{points(invite.points)} para cada um</b>, depois da primeira recarga do convidado. </>}
-						O código vale {invites.length > 1 ? 'só nessa rede' : <>no <b>{invite.name}</b></>}, antes da primeira recarga.
-					</p>
-					<div className="home-code">
-						<span><small>Seu código</small><b>{invite.code}</b></span>
-						<button onClick={() => copy(invite.code)}><Copy size={17} aria-hidden="true" /> Copiar</button>
-					</div>
 					<div className="home-invite-go">
-						<button className="home-go" onClick={() => share(invite.code)}>Convidar <ArrowRight size={20} aria-hidden="true" /></button>
-						<button className="home-link" onClick={onList}>{sent ? 'Ver ' + count(sent, 'indicação', 'indicações') : 'Como funciona'}</button>
+						{url && <button className="home-go" onClick={() => void send(inviteMessage(url), say)}>Convidar <ArrowRight size={20} aria-hidden="true" /></button>}
+						<button className="home-link" onClick={onList}>{data?.guests.length ? 'Ver ' + data.guests.length + (data.guests.length === 1 ? ' convidado' : ' convidados') : 'Como funciona'}</button>
 					</div>
 				</>
 			)}
-			<p role="status">{message}</p>
+			{node}
 		</section>
 	);
 }

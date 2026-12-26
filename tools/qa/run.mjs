@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -52,6 +52,8 @@ async function run() {
 
 	const data = mkdtempSync(join(tmpdir(), 'flashub-qa-'));
 	mkdirSync(evidence, { recursive: true });
+	const migrations = join(data, 'pb_migrations');
+	for (const source of ['pb_migrations', 'pb_migrations_pending']) if (existsSync(join(pocketBase, source))) cpSync(join(pocketBase, source), migrations, { recursive: true });
 	const bootstrap = {
 		PB_SUPERUSER_EMAIL: 'qa-root@example.invalid',
 		PB_SUPERUSER_PASSWORD: randomBytes(24).toString('hex'),
@@ -64,9 +66,9 @@ async function run() {
 		const api = 'http://' + host + ':' + apiPort;
 		const database = start(binary, [
 			'serve', '--http=' + host + ':' + apiPort, '--dir=' + data,
-			'--migrationsDir=' + join(pocketBase, 'pb_migrations'),
+			'--migrationsDir=' + migrations,
 			'--hooksDir=' + join(pocketBase, 'pb_hooks'), '--hooksWatch=false', '--automigrate=false',
-		], { cwd: data, env: { ...minimalEnv, ...bootstrap, FLASHUB_LOG_TARGET: 'database' }, stdio: 'inherit' });
+		], { cwd: data, env: { ...minimalEnv, ...bootstrap, FLASHUB_LOG_TARGET: 'database', FLASHUB_KEYS_SECRET: randomBytes(16).toString('hex'), FLASHUB_OCPI_LOCAL: '1', FLASHUB_OCPI_URL: api }, stdio: 'inherit' });
 		await waitFor(api + '/api/health', database);
 
 		const webPort = await freePort();
@@ -80,7 +82,7 @@ async function run() {
 
 		const scenarios = start(process.execPath, [join(root, 'tools', 'qa', 'scenarios.mjs')], {
 			cwd: root, stdio: ['ignore', 'pipe', 'pipe'],
-			env: { ...minimalEnv, ...bootstrap, QA_EVIDENCE_DIR: evidence, QA_WEB: web,
+			env: { ...minimalEnv, ...bootstrap, QA_EVIDENCE_DIR: evidence, QA_WEB: web, QA_NETWORK_PORT: String(await freePort()),
 				QA_CHROME_CHANNEL: process.env.QA_CHROME_CHANNEL, PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH },
 		});
 		let log = '';

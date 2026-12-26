@@ -44,63 +44,13 @@
 
 .garage-stage .garage-world button[data-stop=connections]{border-color:#5de7ff9e}
 .garage-stage .garage-world button[data-stop=connections] svg{color:#5de7ff}
-.dark .garage-shop.boutique{width:min(740px,94vw);max-width:94vw;background:radial-gradient(ellipse at 95% 0,var(--raised),transparent 44%),var(--night);padding:clamp(16px,3vw,28px);border-radius:24px;gap:15px}
-.shop-title,.boutique .style-funds{display:flex;align-items:center;gap:10px}
-.shop-title svg,.boutique .style-funds svg{color:var(--leaf)}
-.boutique .style-funds{padding:14px 18px;background:repeating-linear-gradient(120deg,color-mix(in srgb, var(--lime) 6%, transparent) 0 1px,transparent 2px 14px),var(--raised);border:1px solid var(--line);border-radius:14px}
-.boutique .style-funds b{font-size:19px}
-.boutique .style-tabs{display:grid;grid-template-columns:repeat(3,1fr)}
-.boutique .style-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-height:42dvh}
-.boutique .style-items p{grid-column:1/-1}
-.shop-tile{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:var(--surface)}
-.shop-tile .skin-scene{height:136px}
-.shop-tile .skin-scene .item-visual{width:68px;height:68px;transition:transform .2s}
-.shop-tile .skin-cover .item-visual{width:62%}
-.shop-tile .skin-scene svg{width:34px;height:34px}
-.shop-tile>div:nth-child(2){padding:13px 14px 9px;display:flex;flex-direction:column-reverse;gap:2px;overflow-wrap:anywhere}
-.shop-tile b{font-size:16px;line-height:1.25}
-.shop-tile small{font-size:12px;color:var(--quiet)}
-.shop-tile strong{margin:auto 14px 14px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--leaf)}
-.shop-tile strong:after{content:'→';color:var(--paper);font-size:18px}
-.shop-tile:is(:hover,:focus-visible){border-color:var(--leaf)}
-@media(prefers-reduced-motion:no-preference){.shop-tile:hover .item-visual{transform:scale(1.08)}}
-@media(max-width:600px){
- .garage-tools .shop-launch{order:0!important}
- .boutique .style-items{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:none;overflow:visible}
- .boutique .style-tabs button{font-size:11px;line-height:1.3;gap:3px;min-width:0}
- .boutique .style-tabs{gap:4px}
- .shop-tile .skin-scene{height:104px}
- .shop-tile .skin-scene .item-visual{height:58px}
- .shop-tile b{font-size:14px}
- .boutique .style-funds{padding:11px 12px}
-}
-
-.shop-tile:disabled{opacity:1;cursor:default}
-.shop-tile:disabled strong:after{content:''}
-.shop-tile:disabled strong{justify-content:flex-start;gap:6px}
 @media(max-height:670px) and (min-width:701px){
  .garage-stage .garage-world{min-height:380px}
  .garage-stage .garage-foot h1{font-size:22px}
- .garage-stage .garage-foot p{font-size:11px;max-width:230px}
- .garage-stage .garage-foot{bottom:10px}
- .garage-stage .car-launch{bottom:14px}
+  .garage-stage .garage-foot{bottom:10px}
  .garage-stage .garage-hud{top:8px}
  .garage-stage .garage-hud .driver-identity{padding:6px 13px}
  .garage-stage .garage-hud .identity-photo{width:40px;height:40px}
 }
-
-.dark .garage-shop.boutique{max-height:92dvh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.boutique .style-items{flex:none;max-height:none;overflow:visible;grid-auto-rows:auto;align-items:stretch}
-.boutique .style-items .shop-tile{display:flex;min-height:0;height:auto;padding:0;gap:0;white-space:normal}
-.boutique .shop-tile .skin-scene{flex:none;height:clamp(96px,16dvh,150px)}
-.boutique .shop-tile>div:nth-child(2){padding:10px 12px;gap:3px}
-.boutique .shop-tile strong{border-radius:10px;padding:10px 12px;margin:auto 10px 10px;background:var(--lime);color:var(--ink);min-height:44px}
-.boutique .shop-tile strong:after{color:inherit}
-.boutique .shop-tile:disabled strong{background:var(--raised);color:var(--leaf)}
-.boutique .shop-tile:focus-visible{outline:2px solid var(--leaf);outline-offset:-3px}
-.boutique .style-tabs{flex:none;position:sticky;top:0;z-index:2;background:var(--surface);border-radius:12px}
-@media(max-width:600px){.boutique .style-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.boutique .shop-tile b{font-size:14px}.boutique .shop-tile strong{padding:8px;font-size:13px}.boutique .style-items{gap:8px}}
-
-.dark .boutique .style-items button.shop-tile:disabled{opacity:1}
 
 [data-theme='cream'] .crest.waiting{--metal:var(--quiet)!important}

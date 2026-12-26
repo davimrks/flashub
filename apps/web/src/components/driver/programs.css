@@ -12,7 +12,7 @@
 	letter-spacing: -0.035em;
 	line-height: 1.2;
 }
-:is(.prog, .statement) small {
+.prog small {
 	font-size: 14px;
 	font-weight: 500;
 	color: var(--quiet);
@@ -292,48 +292,254 @@
 	min-height: 44px;
 	margin-bottom: 6px;
 }
-.prog-moves .home-link {
+/* The way to the loyalty card of this program */
+.prog-stamps {
+	display: flex;
+	align-items: center;
+	gap: 8px 18px;
+	min-height: 54px;
+	margin-top: -12px;
+	padding: 8px 18px;
+	border-radius: 17px;
+	background: var(--surface);
+	box-shadow: inset 0 0 0 1px var(--line);
+	text-align: left;
+	touch-action: manipulation;
+}
+.prog-dots {
+	display: flex;
+	flex: 1;
+	justify-content: flex-end;
+	gap: 5px;
+}
+.prog-dots i {
+	width: 11px;
+	height: 11px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+.prog-dots i[data-on] {
+	background: var(--leaf);
+	box-shadow: none;
+}
+
+/* Statement: the whole width, so a long list never leaves a hole beside it. */
+.moves {
+	min-width: 0;
+	--in: #2f6b14;
+	--in-soft: #e4f2bd;
+	--out: #b3261e;
+	--out-soft: #fbdcd5;
+	margin-top: 28px;
+	padding: 26px 30px 18px;
+	border-radius: 28px;
+	background: var(--surface);
+	scroll-margin-top: 16px;
+}
+.moves > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px 28px;
+}
+.prog .moves h2 {
+	font-size: 26px;
+}
+.moves-programs {
+	display: flex;
+	gap: 8px;
+	min-width: 0;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+}
+.moves-programs button {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 48px;
+	padding: 5px 16px 5px 6px;
+	border: 1.5px solid var(--line);
+	border-radius: 15px;
+	font-weight: 660;
 	white-space: nowrap;
+	touch-action: manipulation;
+}
+.moves-programs button[aria-pressed='true'] {
+	border-color: var(--ink);
+	background: var(--ink);
+	color: var(--on-ink);
+}
+.moves .network-mark {
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	font-size: 12px;
+}
+.moves-stack {
+	display: flex;
+}
+.moves-stack > :nth-child(2) {
+	margin-left: -14px;
+	box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* Totals that filter */
+.moves-tiles {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+	margin-top: 20px;
+}
+.moves-tiles button {
+	--tone: var(--paper);
+	--tint: var(--raised);
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 4px 9px;
+	align-items: center;
+	padding: 15px 18px;
+	border-radius: 18px;
+	background: var(--tint);
+	color: var(--tone);
+	box-shadow: inset 0 0 0 0 var(--tone);
+	text-align: left;
+	touch-action: manipulation;
+}
+:is(.moves-tiles, .moves-each) [data-kind='Entradas'] {
+	--tone: var(--in);
+	--tint: var(--in-soft);
+}
+:is(.moves-tiles, .moves-each) [data-kind='Saídas'] {
+	--tone: var(--out);
+	--tint: var(--out-soft);
+}
+.moves-tiles button[aria-pressed='true'] {
+	box-shadow: inset 0 0 0 2.5px var(--tone);
+}
+.moves-tiles span {
+	font-weight: 660;
+}
+.moves-tiles b {
+	grid-column: 1 / -1;
+	font-size: 29px;
+	font-weight: 780;
+	line-height: 1.1;
+	letter-spacing: -0.045em;
+	overflow-wrap: anywhere;
+}
+.prog .moves-tiles small {
+	color: inherit;
+	letter-spacing: 0;
+}
+.moves-tiles [data-kind='Todas'] b {
+	font-size: 21px;
+	line-height: 1.5;
+	letter-spacing: -0.03em;
+}
+.moves-each {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 30px;
+	margin-top: 14px;
+	padding: 4px 4px 0;
+}
+.moves-each p {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.moves-each b {
+	color: var(--tone);
+}
+.moves-each > small {
+	flex-basis: 100%;
+}
+
+.moves-day h3 {
+	margin: 22px 0 2px;
+	font-size: 14px;
+	font-weight: 640;
+	color: var(--quiet);
 }
 .move {
 	display: grid;
-	grid-template-columns: 38px minmax(0, 1fr) auto;
+	grid-template-columns: 46px minmax(0, 1fr) minmax(0, auto) auto minmax(132px, auto);
 	align-items: center;
-	gap: 14px;
-	min-height: 64px;
-	padding: 8px 0;
+	gap: 6px 16px;
+	min-height: 70px;
+	padding: 9px 0;
 	border-bottom: 1px solid var(--line);
 }
-.move > span:nth-child(2) {
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-.move b,
-.move span small {
-	display: block;
-}
-.move strong {
-	font-size: 18px;
-	letter-spacing: -0.03em;
-	white-space: nowrap;
-}
-.move strong small {
-	letter-spacing: 0;
+.moves-day:last-of-type .move:last-child {
+	border-bottom-color: transparent;
 }
 .move-sign {
 	display: grid;
 	place-items: center;
-	width: 38px;
-	height: 38px;
-	border-radius: 50%;
-	background: var(--raised);
-	font-size: 20px;
-	font-weight: 800;
-	line-height: 1;
+	width: 46px;
+	height: 46px;
+	border-radius: 14px;
+	background: var(--in-soft);
+	color: var(--in);
 }
-.move-sign[data-in] {
-	background: var(--ink);
-	color: var(--lime);
+.move-what {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.move-what :is(b, small),
+.move-facts small {
+	display: block;
+}
+.move b {
+	font-size: 16px;
+}
+.move-from {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-width: 0;
+}
+.move-facts {
+	grid-column: 4;
+	display: grid;
+	grid-template-columns: 90px 96px;
+	gap: 18px;
+	font-weight: 620;
+}
+.move-facts > :last-child {
+	grid-column: 2;
+}
+.move strong {
+	grid-column: 5;
+	font-size: 22px;
+	letter-spacing: -0.035em;
+	text-align: right;
+	white-space: nowrap;
+	color: var(--in);
+}
+.move strong small {
+	letter-spacing: 0;
+}
+.move[data-out] .move-sign {
+	background: var(--out-soft);
+	color: var(--out);
+}
+.move[data-out] strong {
+	color: var(--out);
+}
+.moves-toggle {
+	display: block;
+	min-height: 46px;
+	margin-top: 6px;
+	color: var(--leaf);
+	font-size: 16px;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+	touch-action: manipulation;
 }
 .prog-none a.home-link {
 	display: flex;
@@ -391,52 +597,6 @@
 	border-radius: 50%;
 	background: var(--lime);
 	color: var(--ink);
-}
-
-/* Full statement */
-.statement label {
-	display: grid;
-	gap: 5px;
-	font-weight: 680;
-}
-.statement select {
-	width: 100%;
-	min-height: 48px;
-	padding: 0 13px;
-	border: 1px solid var(--field-edge);
-	border-radius: 13px;
-	background: var(--field);
-	font-size: 16px;
-}
-.statement-filter {
-	display: flex;
-	gap: 4px;
-	padding: 4px;
-	border-radius: 15px;
-	background: var(--raised);
-}
-.statement-filter button {
-	flex: 1;
-	min-width: 0;
-	min-height: 46px;
-	border-radius: 11px;
-	font-size: 15px;
-	font-weight: 680;
-}
-.statement-filter small {
-	display: block;
-	overflow-wrap: anywhere;
-}
-.statement-filter button[aria-pressed='true'] {
-	background: var(--ink);
-	color: var(--on-ink);
-}
-.statement-filter button[aria-pressed='true'] small {
-	color: inherit;
-}
-.statement-none {
-	padding: 22px 0;
-	color: var(--quiet);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -514,6 +674,79 @@
 	.prog-card {
 		padding: 22px 20px;
 		border-radius: 26px;
+	}
+	.moves {
+		margin-top: 14px;
+		padding: 20px 16px 14px;
+		border-radius: 24px;
+	}
+	.moves > header {
+		align-items: stretch;
+		flex-direction: column;
+		flex-wrap: nowrap;
+	}
+	/* The strip reaches the edges, so a cut button says there is more. */
+	.moves-programs {
+		margin-inline: -16px;
+		padding-inline: 16px;
+	}
+	.moves-tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+		margin-top: 14px;
+	}
+	.moves-tiles button {
+		padding: 13px 14px;
+	}
+	.moves-tiles b {
+		font-size: 25px;
+	}
+	.moves-tiles [data-kind='Todas'] {
+		grid-column: 1 / -1;
+		order: 1;
+		grid-template-columns: auto 1fr auto;
+		min-height: 48px;
+		padding-block: 6px;
+	}
+	.moves-tiles [data-kind='Todas'] b {
+		grid-column: 3;
+		font-size: 15px;
+		letter-spacing: 0;
+	}
+	.move {
+		grid-template-columns: 42px minmax(0, 1fr) auto;
+		gap: 4px 12px;
+	}
+	.move-sign {
+		width: 42px;
+		height: 42px;
+	}
+	.move strong {
+		grid-area: 1 / 3;
+		font-size: 19px;
+	}
+	/* Second line: from where, how much energy and until when */
+	:is(.move-from, .move-facts) {
+		grid-column: 2 / -1;
+		font-size: 14px;
+	}
+	.move-from .network-mark {
+		width: 22px;
+		height: 22px;
+		border-radius: 7px;
+		font-size: 9px;
+	}
+	.move-facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 16px;
+	}
+	.move-facts small {
+		display: inline;
+		margin-right: 5px;
+	}
+	.prog-stamps {
+		margin-top: -14px;
 	}
 	.prog-open {
 		margin-top: 32px;

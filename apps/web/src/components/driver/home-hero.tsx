@@ -20,7 +20,7 @@ function Go({ href, children, onClick }: { href: string; children: ReactNode; on
 }
 
 /** What to do now: one sentence and one button, with the proof beside it. */
-export function HomeHero({ step, now, map, onVehicle, onRetry }: { step: Step<Code> | null; now: number; map: ReactNode; onVehicle: () => void; onRetry: () => void }) {
+export function HomeHero({ step, now, map, onRetry }: { step: Step<Code> | null; now: number; map: ReactNode; onRetry: () => void }) {
 	const walletName = useWalletName();
 	const [enter] = useState(() => !entered);
 	useEffect(() => { if (step) entered = true; }, [step]);
@@ -109,7 +109,7 @@ export function HomeHero({ step, now, map, onVehicle, onRetry }: { step: Step<Co
 		}
 		case 'unlock': {
 			const { benefit: b, needs } = step;
-			const garage = <Go href="/motorista?aba=perfil&veiculo=1" onClick={onVehicle}>Cadastrar carro</Go>;
+			const garage = <Go href="/motorista?aba=perfil&veiculo=1">Cadastrar carro</Go>;
 			return hero(
 				needs === 'both' ? (
 					<>

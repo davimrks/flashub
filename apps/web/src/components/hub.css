@@ -26,18 +26,9 @@
 @media(prefers-reduced-motion:no-preference){
  @keyframes perk-in{from{opacity:0;transform:translateY(8px)}}
 }
-
-.garage-stage .car-launch{position:absolute;left:50%;transform:translateX(-50%);bottom:106px;max-width:min(80%,400px);background:#0d191cef;border:1px solid var(--line);z-index:4;overflow:hidden;white-space:nowrap}
 .car-controls,.car-paints{display:flex;gap:6px}
 .car-controls .btn{min-width:44px;min-height:44px;padding:8px}
 .car-paints{flex-wrap:wrap}
 .car-paints button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line)}
 .car-paints button[aria-pressed=true]{outline:2px solid var(--leaf);outline-offset:2px}
-@media(max-width:600px){.car-controls{display:grid;position:absolute;right:0;bottom:0}.garage-foot>div:first-child{max-width:78%}.garage-stage .car-launch{bottom:112px;max-width:65%}}
-.skin-scene{display:grid;place-items:center;position:relative;overflow:hidden;height:164px;background:repeating-radial-gradient(ellipse at 50% 50%,#fff2 0 1px,transparent 2px 16px),radial-gradient(ellipse at center,#a35419,#351e18)}
-.skin-cover{background:linear-gradient(130deg,#287291,#153747)}
-.skin-light{background:radial-gradient(ellipse at center,#8459b9,#231931)}
-.skin-scene .item-visual{height:86px;width:86px;box-shadow:0 16px 24px #0005,0 0 24px color-mix(in srgb,var(--tint),transparent 50%);transform:rotate(-9deg)}
-.skin-cover .item-visual{width:156px;outline:1px solid var(--tint);box-shadow:6px 7px 0 #173747,7px 8px 0 var(--tint),12px 14px 0 #132b36,13px 15px 0 var(--tint)}
-.skin-light .item-visual{border-radius:50%;color:#fff;box-shadow:0 0 35px var(--tint),inset 0 0 12px var(--tint)}
-@media(min-width:761px){.garage-stage .car-launch{bottom:26px;max-width:34%}}
+@media(max-width:600px){.car-controls{display:grid;position:absolute;right:0;bottom:0}.garage-foot>div:first-child{max-width:78%}}
