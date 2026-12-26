@@ -1,4 +1,4 @@
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { call } from '@/lib/supabase';
 
 export type ConnectionStatus = 'connected' | 'pending' | 'disconnected' | 'error' | 'syncing';
 
@@ -52,20 +52,7 @@ export async function fetchConnections(): Promise<OperatorConnection[]> {
 
 type ActionBody = { action: string; id?: string; payload?: Record<string, unknown> };
 
-async function connectionAction(body: ActionBody): Promise<unknown> {
-	const token = pb.authStore.token;
-	const res = await fetch('/api/connections', {
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-		body: JSON.stringify(body),
-	});
-	const data = await res.json().catch(() => ({}));
-	if (!res.ok) {
-		const msg = (data as { error?: string }).error || `Não foi possível concluir a operação (${res.status}).`;
-		throw new Error(msg);
-	}
-	return data;
-}
+const connectionAction = (body: ActionBody): Promise<unknown> => call('/api/connections', { body });
 
 export const configureConnection = (payload: Record<string, unknown>) =>
 	connectionAction({ action: 'configure', payload });

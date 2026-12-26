@@ -5,20 +5,10 @@ import { fetchAchievements, type AchievementStatus } from '@/lib/achievements';
 import { errorText, evAction } from '@/lib/ev';
 import { loadInvites, type Invites } from '@/lib/invites';
 import type { Notice } from '@/lib/notices';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { follow } from '@/lib/supabase';
 import type { WorkspaceData } from '@/lib/workspace-data';
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Keeps listening while the screen is open, even if the answer comes after it closed. */
-export function listen(collection: string, on: (event: { action: string; record: Record<string, unknown> }) => void) {
-	let open = true, stop: (() => void) | undefined;
-	pb.collection(collection).subscribe('*', on).then(off => {
-		const end = () => void off().catch(() => {});
-		if (open) stop = end; else end();
-	}).catch(() => {});
-	return () => { open = false; stop?.(); };
-}
 
 export type Medals = { status?: AchievementStatus; error: string; reload: () => void; seen: (ids: string[]) => void };
 export function useMedals(active: boolean): Medals {
@@ -33,7 +23,7 @@ export function useMedals(active: boolean): Medals {
 		let wait = 0;
 		// Several badges can come out together: one question answers for all.
 		const soon = () => { clearTimeout(wait); wait = window.setTimeout(load, 200); };
-		const stops = [listen('user_achievements', ({ action }) => { if (action === 'create') soon(); }), listen('sessions', soon)];
+		const stops = [follow('user_achievements', ({ action }) => { if (action === 'create') soon(); }), follow('sessions', soon)];
 		return () => { clearTimeout(wait); stops.forEach(stop => stop()); };
 	}, [active, load]);
 	const seen = useCallback((ids: string[]) => {
@@ -68,7 +58,7 @@ export function useNotices(records: Notice[] | undefined, onNew: () => void): No
 		setList(records ?? []);
 		records?.forEach(n => known.current.add(n.id));
 	}, [records]);
-	useEffect(() => listen('notifications', ({ action, record }) => {
+	useEffect(() => follow('notifications', ({ action, record }) => {
 		const n = record as unknown as Notice;
 		if (action === 'delete') return setList(l => l.filter(x => x.id !== n.id));
 		setList(l => (l.some(x => x.id === n.id) ? l.map(x => (x.id === n.id ? n : x)) : [n, ...l]));

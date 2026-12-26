@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { ink } from '@/components/driver/reward-cards';
 import { Plus, Pencil, Trash2, Upload, Building2, Star, ExternalLink } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { pocketbaseClient as pb, POCKETBASE_API_URL } from '@/lib/pocketbase-client';
+import { removeRow, saveRow } from '@/lib/supabase';
+import { photoUrl } from '@/lib/public-config';
 import { errorText } from '@/lib/ev';
 import type { EvRecord } from '@/lib/ev';
 import { EmptyState } from '@/components/empty-state';
-
-const fileUrl = (collection: string, id: string, filename: string) =>
-	`${POCKETBASE_API_URL}/api/files/${collection}/${id}/${filename}`;
 
 type Operator = EvRecord & { name: string; color?: string; logo?: string; status?: string; website?: string; phone?: string; description?: string };
 
@@ -44,11 +42,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 			if (!fd.get('status')) fd.set('status', 'active');
 			if (!fd.get('color')) fd.set('color', '#8caa28');
 			if (logoFile) fd.set('logo', logoFile);
-			if (editing) {
-				await pb.collection('station_operators').update(editing.id, fd);
-			} else {
-				await pb.collection('station_operators').create(fd);
-			}
+			await saveRow('station_operators', editing?.id, fd);
 			setOpen(false);
 			onReload();
 		} catch (err) {
@@ -61,7 +55,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 	async function remove(op: Operator) {
 		setBusy(true);
 		try {
-			await pb.collection('station_operators').delete(op.id);
+			await removeRow('station_operators', op.id);
 			setConfirmDel(null);
 			onReload();
 		} catch (err) {
@@ -92,7 +86,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 									<td>
 										<div className="flex items-center gap-3">
 											{op.logo ? (
-												<img src={fileUrl('station_operators', op.id, op.logo)} alt={op.name} className="h-9 w-9 rounded-lg border border-border bg-card object-contain p-0.5" />
+												<img src={photoUrl('station_operators', op.id, op.logo)} alt={op.name} className="h-9 w-9 rounded-lg border border-border bg-card object-contain p-0.5" />
 											) : (
 												<span className="flex h-9 w-9 items-center justify-center rounded-lg text-sm font-extrabold" style={{ background: op.color || '#8caa28', color: ink(op.color || '#8caa28') }}>{op.name.charAt(0).toUpperCase()}</span>
 											)}
@@ -152,7 +146,7 @@ export function AdminOperators({ operators, stations, onReload }: { operators: E
 									{logoFile ? (
 										<img src={URL.createObjectURL(logoFile)} alt="prévia" className="h-full w-full object-contain p-1" />
 									) : editing?.logo ? (
-										<img src={fileUrl('station_operators', editing.id, editing.logo)} alt={editing.name} className="h-full w-full object-contain p-1" />
+										<img src={photoUrl('station_operators', editing.id, editing.logo)} alt={editing.name} className="h-full w-full object-contain p-1" />
 									) : (
 										<Building2 size={22} className="text-muted-foreground" />
 									)}

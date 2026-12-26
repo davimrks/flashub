@@ -13,13 +13,13 @@ import type { ErrorRequestHandler } from 'express';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type { ViteDevServer } from 'vite';
-import { createServer, request as httpRequest } from 'node:http';
-import { request as httpsRequest } from 'node:https';
+import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import compression from 'compression';
 import express from 'express';
 import morgan from 'morgan';
+import { createApi } from '../api/index.mjs';
 
 // React picks its development or production build from NODE_ENV on first load,
 // so it is settled before anything that reaches React is imported.
@@ -43,29 +43,11 @@ const app = express();
 const httpServer = createServer(app);
 
 app.disable('x-powered-by');
-// The browser uses a same-origin prefix for PocketBase requests.
-app.use('/hcgi/platform', (request, response) => {
-	const target = new URL(process.env.POCKETBASE_URL || 'http://localhost:8090');
-	const send = target.protocol === 'https:' ? httpsRequest : httpRequest;
-	const upstream = send({
-		protocol: target.protocol,
-		hostname: target.hostname,
-		port: target.port || undefined,
-		method: request.method,
-		path: `${target.pathname.replace(/\/$/, '')}${request.url}`,
-		headers: { ...request.headers, host: target.host },
-	}, (incoming) => {
-		response.writeHead(incoming.statusCode ?? 502, incoming.headers);
-		incoming.pipe(response);
-	});
-	upstream.on('error', () => {
-		if (!response.headersSent) response.status(502).json({ message: 'Banco de dados indisponível.' });
-		else response.destroy();
-	});
-	request.on('aborted', () => upstream.destroy());
-	response.on('close', () => upstream.destroy());
-	request.pipe(upstream);
-});
+// The rules, the accounts and everything that writes to the database. It opens before the first visit, in this same process.
+// It answers before the pages do, because its calls never depend on the build.
+const api = await createApi();
+Object.assign(globalThis, { flashubApi: api });
+app.use(api.router);
 app.use(compression());
 app.use((request, response, next) => {
 	if (URL.canParse(request.url, REQUEST_URL_BASE)) {
@@ -245,6 +227,7 @@ const shutdown = async () => {
 	httpServer.close();
 	httpServer.closeAllConnections();
 	await closeDependencies();
+	await api.close();
 };
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {

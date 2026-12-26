@@ -5,12 +5,13 @@ import { cars } from '../driver/vehicle';
 import { HelpLinks, LegalNotice } from './legal-notice';
 import { SignupVehicle } from './signup-vehicle';
 import { DriverPhoto, portrait } from '../driver/driver-photo';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { ArrowRight, ArrowUpRight, Building2, CarFront, LockKeyhole, KeyRound, House } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useFormSubmission } from '@/hooks/use-form-submission';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { askPassword, finishGoogle, saveProfile, session } from '@/lib/supabase';
+import { photoUrl } from '@/lib/public-config';
 import { errorText, evAction } from '@/lib/ev';
 export function AuthForm() {
 	const [ready, setReady] = useState(false);
@@ -23,11 +24,12 @@ export function AuthForm() {
 	);
 	const [message, setMessage] = useState('');
 	const navigate = useNavigate();
-	const { login, signup } = useAuth();
+	const { login, signup, logout } = useAuth();
 	const [googleBusy, setGoogleBusy] = useState(false);
+	const [googleFailed, setGoogleFailed] = useState(false);
 	const [mark, setMark] = useState<MarkState>('idle');
 	const [completing, setCompleting] = useState(false);
-	const googleUser = completing ? pb.authStore.record : null;
+	const googleUser = completing ? session.user : null;
 	const requested = params.get('next');
 	const driverDestination =
 		requested && /^\/motorista\?aba=(?:inicio|mapa|programas|beneficios|rankings|perfil)$/.test(requested)
@@ -35,7 +37,7 @@ export function AuthForm() {
 			: '/motorista';
 
 	function openWorkspace() {
-		const user = pb.authStore.record;
+		const user = session.user;
 		setMark('open');
 		navigate(
 			user?.role === 'merchant'
@@ -50,7 +52,7 @@ export function AuthForm() {
 		);
 	}
 	function onGoogle(newAccount: boolean) {
-		const record = pb.authStore.record;
+		const record = session.user;
 		if (record?.role === 'driver' && (newAccount || !record.avatar || !record.name)) {
 			setIdentity(record.email);
 			switchMode('signup');
@@ -58,6 +60,20 @@ export function AuthForm() {
 			setCompleting(true);
 		} else openWorkspace();
 	}
+	// Back from Google, with a code that works once.
+	const back = useRef(false);
+	useEffect(() => {
+		if (!params.get('google') || back.current) return;
+		back.current = true;
+		const code = params.get('code');
+		navigate(pathname + (requested ? '?next=' + encodeURIComponent(requested) : ''), { replace: true });
+		setGoogleBusy(true);
+		setMark('load');
+		(code ? finishGoogle(code) : Promise.reject(new Error('Sem código.')))
+			.then(({ fresh }) => onGoogle(fresh))
+			.catch(() => { setGoogleFailed(true); setMark('fail'); })
+			.finally(() => setGoogleBusy(false));
+	});
 	const form = useFormSubmission({
 		resetOnSuccess: false,
 		submit: async (v) => {
@@ -66,7 +82,7 @@ export function AuthForm() {
 			try {
 				const email = String(v.email).trim();
 				if (mode === 'reset') {
-					await pb.collection('users').requestPasswordReset(email);
+					await askPassword(email);
 					setMark('idle');
 					setMessage('Se este e-mail estiver cadastrado, você receberá um link para definir a senha.');
 					return;
@@ -75,9 +91,7 @@ export function AuthForm() {
 					const avatar = await portrait(v.avatar);
 					if (googleUser) {
 						if (!avatar && !googleUser.avatar) throw Error('Escolha uma foto para o perfil.');
-						await pb
-							.collection('users')
-							.update(googleUser.id, { name: v.name, phone: v.phone, ...(avatar ? { avatar } : {}) });
+						await saveProfile({ name: v.name, phone: v.phone, avatar });
 						const selected = cars.find(([brand, name]) => brand + ' ' + name === v.signup_vehicle);
 						if (selected) {
 							const [brand, model, body] = selected;
@@ -87,13 +101,14 @@ export function AuthForm() {
 						return;
 					}
 					if (!avatar) throw Error('Selecione a foto do motorista.');
-					await signup(email, String(v.password), {
+					await signup({
+						email,
+						password: String(v.password),
 						avatar,
-						name: v.name,
-						phone: v.phone,
-						role: 'driver',
-						signup_vehicle: v.signup_vehicle || '',
-						signup_color: v.signup_color || '',
+						name: String(v.name),
+						phone: String(v.phone || ''),
+						signup_vehicle: String(v.signup_vehicle || ''),
+						signup_color: String(v.signup_color || ''),
 					});
 					setMark('open');
 					navigate(requested?.startsWith('/convite/') ? requested : driverDestination);
@@ -177,7 +192,7 @@ export function AuthForm() {
 								<>
 									<h2 className="access-step">01 · Seu perfil</h2>
 									<DriverPhoto
-										current={googleUser?.avatar ? pb.files.getURL(googleUser, googleUser.avatar) : ''}
+										current={googleUser?.avatar ? photoUrl('users', googleUser.id, googleUser.avatar) : ''}
 									/>
 									<small>Você decide em Meus dados se quer exibir sua foto e seu nome no ranking.</small>
 									<label className="field">
@@ -282,11 +297,10 @@ export function AuthForm() {
 						<GoogleAccess
 							signup={mode === 'signup'}
 							disabled={form.isSubmitting || googleBusy}
-							onSuccess={onGoogle}
+							failed={googleFailed}
 							onBusy={(busy) => {
 								setGoogleBusy(busy);
-								// The window was closed or refused. When it worked, the mark is already past this.
-								setMark((now) => (busy ? 'load' : now === 'load' ? 'fail' : now));
+								setMark(busy ? 'load' : 'fail');
 							}}
 						/>
 					)}
@@ -313,7 +327,7 @@ export function AuthForm() {
 							className="access-return"
 							onClick={() => {
 								if (completing) {
-									pb.authStore.clear();
+									logout();
 									setCompleting(false);
 									setIdentity('');
 								}

@@ -21,16 +21,8 @@ Uma disputa tem início, fim, categoria (elétricos ou híbridos) e prêmio por 
 
 Antes de publicar prêmio em dinheiro, confirme com um advogado se é preciso autorização (Lei 5.768/1971 e Decreto 70.951/1972).
 
-## Como ligar
-
-As tabelas estão em `apps/pocketbase/pb_migrations_pending/1798200000_contests.js`. A pasta é separada porque o PocketBase aplica sozinho tudo o que está em `pb_migrations` ao iniciar. A demonstração e os testes já usam as duas pastas.
-
-Para ligar em um servidor, faça uma cópia do banco, mova o arquivo para `pb_migrations` e reinicie o PocketBase. Ela cria `contest_entries` e `contest_results`, acrescenta quatro campos a `ranking_prizes` e deixa dois rascunhos, Copa Elétricos e Copa Híbridos, para a gestão preencher.
-
-Sem as tabelas nada quebra: o motorista vê as disputas antigas e a gestão continua com a tela anterior.
-
 ## Onde está
 
-- Servidor: `pb_hooks/contests.js`.
+- Servidor: `apps/api/rules/contests.js`.
 - Telas: `components/driver/contests.tsx` e `components/contests`. As frases e os filtros ficam em `lib/contests.ts`.
-- Testes: `apps/pocketbase/tests/contests.test.mjs`, `apps/web/tests/contests.test.ts` e os cenários I11, DSP01 e DSP02.
+- Testes: `apps/api/tests/contests.test.mjs`, `apps/web/tests/contests.test.ts` e os cenários I11, DSP01 e DSP02.

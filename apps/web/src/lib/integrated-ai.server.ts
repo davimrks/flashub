@@ -6,15 +6,14 @@
  * this site, and the build fails on a client import anyway. UI talks to
  * `@/api/integrated-ai-api`, which calls the resource route that calls this.
  *
- * Everything here is provisioned by the platform: model credentials, the
- * PocketBase collections `_integratedAiMessages` and `_integratedAiImages`, and
+ * Everything here is provisioned by the platform: model credentials, and
  * the environment variables below. Never ask the visitor or the site owner for
  * an OpenAI / Gemini / Anthropic key.
  */
 import { REQUIRE_LOGIN } from '@/constants/ai-assistant.config';
 import { apiError } from '@/lib/api.server';
 import logger from '@/lib/logger.server';
-import { pocketbaseAdmin } from '@/lib/pocketbase-client.server';
+import { personOf, rulesServer } from '@/lib/supabase.server';
 import { clientIdentifier, createRateLimiter } from '@/lib/rate-limit.server';
 
 export type ContentBlock =
@@ -41,9 +40,6 @@ type StoredMessage = {
 	role: 'user' | 'assistant';
 	content: ContentBlock[] | StreamEvent[];
 };
-
-const MESSAGES_COLLECTION = '_integratedAiMessages';
-const IMAGES_COLLECTION = '_integratedAiImages';
 
 /** Turns beyond this are dropped from the prompt, oldest first. */
 const MAX_HISTORY_MESSAGES = 60;
@@ -97,11 +93,6 @@ const requireEnv = (name: string): string => {
 	return value;
 };
 
-const pocketbaseUrl = () => process.env.POCKETBASE_URL || 'http://localhost:8090';
-
-/** Public origin for stored files: PocketBase is only reachable through the site's proxy. */
-const filesOrigin = () => `https://${requireEnv('WEBSITE_DOMAIN')}/hcgi/platform`;
-
 /**
  * Per-client budget for model calls, on top of the shared `/api/*` limiter.
  * Returns false when the caller has spent it and the route should answer 429.
@@ -112,41 +103,23 @@ export const consumeAssistantRateLimit = createRateLimiter({
 });
 
 /**
- * The PocketBase user behind the request, or `null` when the request carries no
- * session. Throws 401 for a broken session and 403 for an unverified email —
- * anyone can register, so the verified check is what keeps throwaway accounts
- * from spending model credits.
+ * The person behind the request, or `null` when the request carries no session. Throws 401 for a broken session and 403 for
+ * an unverified e-mail: anyone can register, so this check is what keeps throwaway accounts from spending model credits.
  */
 export const resolveChatUserId = async (request: Request): Promise<string | null> => {
-	const header = request.headers.get('authorization') ?? '';
-	const token = header.startsWith('Bearer ') ? header.slice('Bearer '.length).trim() : '';
+	if (!request.headers.get('authorization')) return null;
 
-	if (!token) {
-		return null;
-	}
+	const person = await personOf(request);
 
-	const response = await fetch(`${pocketbaseUrl()}/api/collections/users/auth-refresh`, {
-		method: 'POST',
-		headers: { Authorization: token },
-	}).catch(() => {
-		throw new Error('Could not reach PocketBase to verify the session — is PocketBase running?');
-	});
-
-	if (!response.ok) {
+	if (!person) {
 		throw apiError(401, 'Your session has expired. Please sign in again.');
 	}
 
-	const { record } = (await response.json()) as { record?: { id?: string; verified?: boolean } };
-
-	if (!record?.id) {
-		throw apiError(401, 'Your session has expired. Please sign in again.');
-	}
-
-	if (!record.verified) {
+	if (!person.user.verified) {
 		throw apiError(403, 'Please verify your email to use the assistant. Check your inbox for the verification link.');
 	}
 
-	return record.id;
+	return person.user.id;
 };
 
 /**
@@ -171,13 +144,13 @@ const detectImageMime = (bytes: Uint8Array): string | null =>
 	IMAGE_SIGNATURES.find(signature => signature.matches(bytes))?.mime ?? null;
 
 /**
- * Stores images uploaded by the signed-in visitor and returns their public URLs.
+ * Stores images uploaded by the signed-in visitor and returns where each one is.
  *
  * The declared content type is ignored in favour of the file's own magic bytes,
  * so a renamed executable cannot ride in as a `.png`.
  */
 export const uploadImages = async ({ request, images }: { request: Request; images: File[] }): Promise<string[]> => {
-	await requireChatAccess(request);
+	const userId = await requireChatAccess(request) || 'visitante';
 
 	if (images.length > MAX_IMAGES_PER_MESSAGE) {
 		throw apiError(400, `Up to ${MAX_IMAGES_PER_MESSAGE} images per message`);
@@ -195,66 +168,22 @@ export const uploadImages = async ({ request, images }: { request: Request; imag
 			throw apiError(400, `Only ${ALLOWED_IMAGE_MIME_TYPES.join(', ')} images are supported`);
 		}
 
-		const form = new FormData();
-		form.append('file', new Blob([bytes], { type: mime }), image.name || 'upload');
+		const [name] = await rulesServer().files.keep('copilot', userId, [new File([bytes], image.name || 'imagem', { type: mime })]);
 
-		const record = await pocketbaseAdmin.createRecord<{ id: string; file: string }>(IMAGES_COLLECTION, form);
-
-		return `${filesOrigin()}/api/files/${IMAGES_COLLECTION}/${record.id}/${record.file}`;
+		return ['copilot', userId, name].join('/');
 	});
 
 	return Promise.all(uploads);
 };
 
-/** Short-lived token that lets the model service read protected image files. */
-const createFileToken = (): Promise<string> => pocketbaseAdmin.getFileToken();
+/** Images of the conversation are references to the closed shelf of the person, never an address chosen by the browser. */
+export const isOwnFileReference = (reference: string, userId: string): boolean => reference.startsWith('copilot/' + userId + '/') && !reference.includes('..');
 
-/** Resolves a stored reference against the site's own files origin, or null if unparseable. */
-const resolveFileReference = (reference: string): URL | null => {
-	const absolute = /^https?:\/\//i.test(reference)
-		? reference
-		: `${filesOrigin()}${reference.startsWith('/') ? reference : `/${reference}`}`;
-
-	try {
-		return new URL(absolute);
-	} catch {
-		return null;
-	}
-};
-
-/**
- * True only for references served by this site. The file token is superuser
- * issued, and image references arrive from the browser, so anything pointing
- * elsewhere must never be signed — that would hand the token to a host the
- * caller picked.
- */
-export const isOwnFileReference = (reference: string): boolean => {
-	const resolved = reference ? resolveFileReference(reference) : null;
-
-	return !!resolved && resolved.origin === new URL(filesOrigin()).origin;
-};
-
-const appendToken = (reference: string, token: string): string => {
-	if (!reference || !token) {
-		return reference;
-	}
-
-	const signed = resolveFileReference(reference);
-
-	if (!signed || signed.origin !== new URL(filesOrigin()).origin) {
-		return reference;
-	}
-
-	signed.searchParams.append('token', token);
-
-	return signed.toString();
-};
-
-const mapUserMessage = (content: ContentBlock[], fileToken: string): HistoryMessage => {
+const mapUserMessage = async (content: ContentBlock[]): Promise<HistoryMessage> => {
 	const blocks = Array.isArray(content) ? content : [];
-	const images = blocks
+	const images = await Promise.all(blocks
 		.filter((block): block is Extract<ContentBlock, { type: 'image' }> => block.type === 'image')
-		.map(block => appendToken(block.image, fileToken));
+		.map(block => rulesServer().files.link('copilot', block.image)));
 
 	return {
 		role: 'user',
@@ -266,7 +195,7 @@ const mapUserMessage = (content: ContentBlock[], fileToken: string): HistoryMess
 	};
 };
 
-const mapAssistantMessages = (events: StreamEvent[], fileToken: string): HistoryMessage[] => {
+const mapAssistantMessages = (events: StreamEvent[]): HistoryMessage[] => {
 	const messages: HistoryMessage[] = [];
 
 	for (const event of Array.isArray(events) ? events : []) {
@@ -274,13 +203,10 @@ const mapAssistantMessages = (events: StreamEvent[], fileToken: string): History
 		const content = typeof event.data.content === 'string' ? event.data.content : '';
 
 		if (event.type === 'tool_result') {
-			const isImageResult = event.data.tool_name === 'generate_image'
-				|| (!/\s/.test(content) && content.includes('/api/files/'));
-
 			messages.push({
 				role: 'tool',
 				tool_call_id: String(event.data.tool_call_id ?? ''),
-				content: isImageResult ? appendToken(content, fileToken) : content,
+				content,
 				...(agentName && { agent_name: agentName }),
 			});
 			continue;
@@ -308,18 +234,12 @@ const mapAssistantMessages = (events: StreamEvent[], fileToken: string): History
 };
 
 /** Prior turns for one user, oldest first, in the shape the model API expects. */
-const getHistory = async (userId: string, fileToken: string): Promise<HistoryMessage[]> => {
-	const { items } = await pocketbaseAdmin.listRecords<{ role: string; content: unknown }>(MESSAGES_COLLECTION, {
-		perPage: MAX_HISTORY_MESSAGES,
-		sort: '-created',
-		filter: pocketbaseAdmin.filter('userId = {:userId}', { userId }),
-	});
+const getHistory = async (userId: string): Promise<HistoryMessage[]> => {
+	const stored = await rulesServer().run<StoredMessage[]>('copilot_history', { user: userId, limit: MAX_HISTORY_MESSAGES });
+	const turns = await Promise.all(stored.map(async ({ role, content }) =>
+		role === 'user' ? [await mapUserMessage(content as ContentBlock[])] : mapAssistantMessages(content as StreamEvent[])));
 
-	return items.reverse().flatMap(record =>
-		record.role === 'user'
-			? [mapUserMessage(record.content as ContentBlock[], fileToken)]
-			: mapAssistantMessages(record.content as StreamEvent[], fileToken),
-	);
+	return turns.flat();
 };
 
 const parseEvents = async (stream: ReadableStream<Uint8Array>): Promise<StreamEvent[]> => {
@@ -390,12 +310,7 @@ const squashEvents = (events: StreamEvent[]): StreamEvent[] => {
 	return squashed;
 };
 
-const saveTurn = async (userId: string, messages: StoredMessage[]): Promise<void> => {
-	await pocketbaseAdmin.createRecords(
-		MESSAGES_COLLECTION,
-		messages.map(message => ({ userId, role: message.role, content: message.content })),
-	);
-};
+const saveTurn = (userId: string, messages: StoredMessage[]) => rulesServer().run('copilot_save', { user: userId, messages });
 
 const encoder = new TextEncoder();
 
@@ -431,8 +346,7 @@ export const streamAssistant = async ({
 		throw apiError(429, 'Too many messages, please try again in a minute');
 	}
 
-	const fileToken = await createFileToken();
-	const history = userId ? await getHistory(userId, fileToken) : [];
+	const history = userId ? await getHistory(userId) : [];
 	const proxyEntranceId = process.env.PROXY_ENTRANCE_ID;
 
 	const response = await fetch(`${requireEnv('INTEGRATED_AI_API_URL')}/generate`, {
@@ -445,7 +359,7 @@ export const streamAssistant = async ({
 		},
 		body: JSON.stringify({
 			website_id: process.env.WEBSITE_ID,
-			history: [...history, mapUserMessage(userMessage, fileToken)],
+			history: [...history, await mapUserMessage(userMessage)],
 			system_prompt: systemPrompt,
 			stream: true,
 			environment: process.env.NODE_ENV === 'production' ? 'prod' : 'dev',

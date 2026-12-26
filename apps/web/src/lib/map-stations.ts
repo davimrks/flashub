@@ -212,12 +212,11 @@ export function fromOsm(tags: Record<string, string>, id: string, lat: number, l
 	};
 }
 
-export function fromPocketbase(rec: Record<string, unknown>): MapStation | null {
+export function fromRecord(rec: Record<string, unknown>): MapStation | null {
 	const lat = Number(rec.latitude);
 	const lon = Number(rec.longitude);
 	if (!validLocation(lat, lon)) return null;
-	const expand = (rec.expand as Record<string, Record<string, unknown>> | undefined) || undefined;
-	const op = expand?.station_operator;
+	const op = rec.operator as Record<string, unknown> | undefined;
 	const opName = op?.name ? String(op.name) : String(rec.operator_name || 'Operadora não informada');
 	const opColor = op?.color ? String(op.color) : String(rec.operator_color || operatorColor(opName));
 	const opLogo = op?.logo ? String(op.logo) : '';

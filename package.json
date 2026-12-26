@@ -5,14 +5,23 @@
   "private": true,
   "scripts": {
     "setup": "bun install",
-    "dev": "concurrently --kill-others --raw \"npm run dev --prefix apps/web\" \"npm run dev --prefix apps/pocketbase\"",
-    "build": "concurrently --raw \"npm run build --prefix apps/web\"",
-    "start": "concurrently --kill-others --raw \"npm run start --prefix apps/web\" \"npm run start --prefix apps/pocketbase\"",
-    "lint": "concurrently --raw \"npm run lint --prefix apps/web\"",
-    "typecheck": "concurrently --raw \"npm run typecheck --prefix apps/web\"",
-    "qa": "npm run lint && npm run typecheck && npm run build && node --test apps/web/tests/*.test.ts apps/pocketbase/tests/*.test.mjs && node tools/qa/run.mjs"
+    "dev": "npm run dev --prefix apps/web",
+    "build": "npm run build --prefix apps/web",
+    "start": "npm run start --prefix apps/web",
+    "lint": "npm run lint --prefix apps/web",
+    "typecheck": "npm run typecheck --prefix apps/web",
+    "qa": "npm run lint && npm run typecheck && npm run build && npm test && node tools/qa/run.mjs",
+    "test": "node --test apps/web/tests/*.test.ts apps/api/tests/*.test.mjs",
+    "demo": "npm run build && node tools/qa/demo.mjs",
+    "db": "node --env-file-if-exists=apps/web/.env tools/supabase/apply.mjs",
+    "db:admin": "node --env-file-if-exists=apps/web/.env tools/supabase/admin.mjs",
+    "db:backup": "node --env-file-if-exists=apps/web/.env tools/supabase/backup.mjs",
+    "db:restore": "node --env-file-if-exists=apps/web/.env tools/supabase/backup.mjs --abrir",
+    "db:copy": "node --env-file-if-exists=apps/web/.env tools/supabase/copy.mjs",
+    "db:tables": "node tools/supabase/tables.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "concurrently": "^10.0.6",
     "knip": "^6.32.1",
     "playwright-core": "1.66.1"

@@ -7,7 +7,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const host = '127.0.0.1';
-const api = 'http://' + host + ':18091';
 const folder = join(root, '.cache');
 mkdirSync(folder, { recursive: true });
 function log(message) {
@@ -23,13 +22,8 @@ async function available(port) {
   });
 }
 
-const services = [
-  { dir: 'pocketbase', port: 18091, path: '/api/health',
-    exe: join(root, 'apps/pocketbase/pocketbase.exe'),
-    args: ['serve', '--http=127.0.0.1:18091', '--hooksWatch=false'] },
-  { dir: 'web', port: 13001, path: '/login', exe: process.execPath,
-    args: ['--conditions=development', '--env-file-if-exists=.env', 'server.ts'] },
-];
+const web = { dir: 'web', port: 13001, path: '/login', exe: process.execPath,
+  args: ['--conditions=development', '--env-file-if-exists=.env', 'server.ts'] };
 
 async function check(service) {
   const { port, dir, exe, args, path } = service;
@@ -45,13 +39,13 @@ async function check(service) {
   if (service.ready) log(dir + ' unavailable');
   service.ready = false;
   if (service.child || !(await available(port))) return false;
-  if (!existsSync(join(root, 'apps/pocketbase/pb_data/data.db'))) {
-    throw new Error('Database missing');
+  if (!existsSync(join(root, 'apps/web/.env'))) {
+    throw new Error('apps/web/.env missing');
   }
   log(dir + ' starting');
   service.child = spawn(exe, args, {
     cwd: join(root, 'apps', dir), windowsHide: true, stdio: 'ignore',
-    env: { ...process.env, NODE_ENV: 'development', HOST: host, PORT: '13001', POCKETBASE_URL: api },
+    env: { ...process.env, NODE_ENV: 'development', HOST: host, PORT: '13001' },
   });
   service.child.once('error', e => log(dir + ' ' + e.code));
   service.child.once('close', code => {
@@ -63,9 +57,7 @@ async function check(service) {
 
 for (;;) {
   try {
-    const healthy = await check(services[0]);
-    if (healthy) await check(services[1]);
-    await delay(healthy && services[1].ready ? 20000 : 4000);
+    await delay(await check(web) ? 20000 : 4000);
   } catch (e) {
     log(e.code || e.name);
     await delay(30000);

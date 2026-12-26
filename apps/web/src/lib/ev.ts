@@ -1,17 +1,17 @@
-import type { RecordModel } from 'pocketbase';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
-export type EvRecord = RecordModel & { name?: string };
+import type { Row } from '@/lib/rows';
+import { call } from '@/lib/supabase';
+export type EvRecord = Row & { name?: string };
 export const money = (v: number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v || 0);
 export const number = (v: number) => new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}).format(v || 0);
 export const date = (v: string) => v ? new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeZone:'America/Sao_Paulo'}).format(new Date(v)) : '—';
 export async function evAction(action: string, data: Record<string,unknown> = {}) {
-  return pb.send<Record<string,unknown>>('/api/ev/action', { method:'POST', body:{action,...data}, requestKey:null });
+  return call<Record<string,unknown>>('/api/ev/action', { body:{action,...data} });
 }
 export function errorText(error: unknown): string {
   const e = error as {response?:{message?:string;data?:Record<string,{message?:string}>};message?:string;status?:number};
   if(e.status === 0) return 'Não foi possível conectar. Verifique sua conexão e tente novamente.';
   const message=e.response?.message || e.message || '';
-  if (e.status===400 && /authenticate|credentials/i.test(message)) return 'E-mail ou senha incorretos. Verifique seus dados.';
+  if (e.status===400 && /credentials/i.test(message)) return 'E-mail ou senha incorretos. Verifique seus dados.';
   if (/Failed to create record|Failed to update record|Something went wrong/i.test(message)) return 'Não foi possível salvar. Confira os campos e se já existe um registro com esse identificador.';
   if (/not found/i.test(message)) return 'Registro não encontrado ou indisponível para sua conta.';
   if (/forbidden|not allowed/i.test(message)) return 'Sua conta não tem permissão para esta operação.';

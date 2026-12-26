@@ -1,10 +1,10 @@
 import {useEffect,useState} from 'react';
 import {Camera} from 'lucide-react';
-import {POCKETBASE_API_URL} from '@/lib/pocketbase-client';
+import {photoUrl} from '@/lib/public-config';
 import type {EvRecord} from '@/lib/ev';
 import './driver-photo.css';
 
-export const avatarUrl=(user?:EvRecord|null)=>user?.avatar?POCKETBASE_API_URL+'/api/files/users/'+user.id+'/'+encodeURIComponent(user.avatar):'';
+export const avatarUrl=(user?:EvRecord|null)=>user?.avatar?photoUrl('users',user.id,user.avatar):'';
 
 export async function portrait(value:FormDataEntryValue|FormDataEntryValue[]|undefined){
  if(!(value instanceof File)||!value.size)return undefined;

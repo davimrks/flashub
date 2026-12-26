@@ -7,7 +7,7 @@ $script = Join-Path $PSScriptRoot 'flashub-local.mjs'
 $name = 'Flashub Local'
 $existing = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
 if ($existing -and !$existing.Actions.Arguments.Contains($script)) { throw 'Task name in use' }
-if (!(Test-Path -LiteralPath "$root\apps\pocketbase\pb_data\data.db")) { throw 'Initialize PocketBase first' }
+if (!(Test-Path -LiteralPath "$root\apps\web\.env")) { throw 'Fill apps/web/.env first' }
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 50 -RestartInterval (New-TimeSpan -Minutes 1)
 $logon = New-ScheduledTaskTrigger -AtLogOn -User $user
 $retry = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1)

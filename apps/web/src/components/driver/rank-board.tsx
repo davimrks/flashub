@@ -5,7 +5,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { drives, shortScore, type RankingEntry, type RankingMetric, type RankingPoint } from '@/lib/rankings';
 import { explain, placed } from '@/lib/rank-step';
 import { money } from '@/lib/ev';
-import { POCKETBASE_API_URL } from '@/lib/pocketbase-client';
+import { photoUrl } from '@/lib/public-config';
 
 /** Rows shown before asking for the rest. */
 const FIRST = 5;
@@ -14,7 +14,7 @@ export const nameOf = (e: RankingEntry) => (e.isMe ? 'Você' : e.name);
 
 export function Face({ e, big }: { e: RankingEntry; big?: boolean }) {
 	const [broken, setBroken] = useState(false);
-	const url = e.avatar && e.userId && !broken ? `${POCKETBASE_API_URL}/api/files/users/${e.userId}/${e.avatar}` : null;
+	const url = e.avatar && e.userId && !broken ? photoUrl('users', e.userId, e.avatar) : null;
 	return (
 		<span className="rank-face" data-big={big || undefined} data-me={e.isMe || undefined} aria-hidden="true">
 			{e.name.endsWith(" · Demo") || e.name==="Motorista Demo" || e.key.startsWith("preview:") ? <DemoAvatar name={e.name}/> : url ? <img src={url} alt="" onError={() => setBroken(true)} /> : hidden(e) ? <EyeOff size={big ? 22 : 17} /> : (e.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}

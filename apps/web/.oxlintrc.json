@@ -92,8 +92,8 @@
 
 					},
 					{
-						"selector": ":matches(CallExpression[callee.property.name=/^(getList|getFullList|getFirstListItem|listRecords|subscribe)$/] > ObjectExpression > Property[key.name='filter'] > .value, CallExpression[callee.property.name='getFirstListItem'] > .arguments:first-child, CallExpression[callee.property.name='findFirstRecord'] > .arguments:nth-child(2), CallExpression[callee.property.name=/^(getList|getFullList|getFirstListItem|listRecords|subscribe)$/] > ObjectExpression > Property[key.name='filter'] > TSAsExpression > .expression):matches(TemplateLiteral[expressions.length>0], BinaryExpression[operator='+'])",
-						"message": "Do not build a PocketBase filter by interpolating or concatenating values: a request value such as a URL slug can rewrite the filter, and with pocketbaseAdmin, which bypasses collection rules, it could read any record in any collection. Bind values as parameters instead: pocketbasePublic(request).filter('slug = {:slug}', { slug }) (or the filter() of whichever server client you query) on the server, or pocketbaseClient.filter(...) in the browser. See vault skill react-router-framework-mode/references/api-routes.md."
+						"selector": "CallExpression[callee.property.name='or'] > :matches(TemplateLiteral[expressions.length>0], BinaryExpression[operator='+']):first-child",
+						"message": "Do not build a Supabase filter by interpolating values into .or(): a value from the request can rewrite the filter. Use .eq(), .in() and the other methods, which send each value apart."
 					}
 				]
 			}
@@ -120,8 +120,8 @@
 				"horizons/no-restricted-syntax": [
 					"error",
 					{
-						"selector": ":matches(CallExpression[callee.property.name=/^(getList|getFullList|getFirstListItem|listRecords|subscribe)$/] > ObjectExpression > Property[key.name='filter'] > .value, CallExpression[callee.property.name='getFirstListItem'] > .arguments:first-child, CallExpression[callee.property.name='findFirstRecord'] > .arguments:nth-child(2), CallExpression[callee.property.name=/^(getList|getFullList|getFirstListItem|listRecords|subscribe)$/] > ObjectExpression > Property[key.name='filter'] > TSAsExpression > .expression):matches(TemplateLiteral[expressions.length>0], BinaryExpression[operator='+'])",
-						"message": "Do not build a PocketBase filter by interpolating or concatenating values: a request value such as a URL slug can rewrite the filter, and with pocketbaseAdmin, which bypasses collection rules, it could read any record in any collection. Bind values as parameters instead: pocketbasePublic(request).filter('slug = {:slug}', { slug }) (or the filter() of whichever server client you query) on the server, or pocketbaseClient.filter(...) in the browser. See vault skill react-router-framework-mode/references/api-routes.md."
+						"selector": "CallExpression[callee.property.name='or'] > :matches(TemplateLiteral[expressions.length>0], BinaryExpression[operator='+']):first-child",
+						"message": "Do not build a Supabase filter by interpolating values into .or(): a value from the request can rewrite the filter. Use .eq(), .in() and the other methods, which send each value apart."
 					}
 				]
 			}

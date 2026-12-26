@@ -85,7 +85,7 @@ O padrão da capa se move no cartão do motorista, na garagem e em Meu perfil. O
 
 ## Cadastro do veículo e marca
 
-O cadastro de motorista oferece modelo e cor de forma opcional. A mesma operação grava a conta e o veículo escolhido. Sem veículo, a navegação continua disponível e o aviso leva ao editor da Garagem. O servidor bloqueia adesão a programas, ingresso em campanhas, resgate de benefícios e resgate de itens da Garagem. Depois de salvar um carro, continuam valendo as demais regras da ação, incluindo verificação de e-mail onde exigida. O PocketBase foi testado em uma base temporária com cadastro com carro, cadastro sem carro, modelo inválido e bloqueios antes e depois do registro. [Hooks do PocketBase](https://pocketbase.io/docs/js-event-hooks/)
+O cadastro de motorista oferece modelo e cor de forma opcional. A mesma operação grava a conta e o veículo escolhido. Sem veículo, a navegação continua disponível e o aviso leva ao editor da Garagem. O servidor bloqueia adesão a programas, ingresso em campanhas, resgate de benefícios e resgate de itens da Garagem. Depois de salvar um carro, continuam valendo as demais regras da ação, incluindo verificação de e-mail onde exigida. O banco da época foi testado em uma base temporária com cadastro com carro, cadastro sem carro, modelo inválido e bloqueios antes e depois do registro. [Hooks do PocketBase](https://pocketbase.io/docs/js-event-hooks/)
 
 A identidade voltou ao raio original com o fundo verde-lima, conforme a preferência do projeto. A mesma identidade é usada no cabeçalho, na placa da Garagem, na aba do navegador e na tela inicial. O painel de entrada usa uma versão ampliada do raio com iluminação reativa.
 

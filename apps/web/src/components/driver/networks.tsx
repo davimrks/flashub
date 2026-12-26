@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { errorText, evAction } from '@/lib/ev';
 import { cpfMask, energy, localTime, receiptTime, whenText } from '@/lib/network-format';
 import { loadConnections, networkCall, type Connections, type Live, type Network, type Recharge } from '@/lib/networks';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { askConfirmation, follow } from '@/lib/supabase';
 import type { WorkspaceData } from '@/lib/workspace-data';
 import { NetworkMark } from './network-mark';
 import { Gone, useArrival } from './use-profile';
@@ -192,21 +192,17 @@ export function DriverNetworks({ workspace }: { workspace: WorkspaceData }) {
 	const installed = data?.installed;
 	useEffect(() => {
 		if (!installed) return;
-		let open = true;
-		const stop: (() => void)[] = [];
-		const keep = (promise: Promise<() => Promise<void>>) => void promise.then(off => { const end = () => void off().catch(() => {}); if (open) stop.push(end); else end(); }).catch(() => {});
 		// The energy goes straight to the screen. Points and lists are asked again when the record is final.
-		keep(pb.collection('network_live').subscribe('*', ({ action, record }) => {
+		const stop = [follow('network_live', ({ action, record }) => {
 			if (action === 'delete') return;
 			setData(d => d && { ...d, live: [record as unknown as Live, ...d.live.filter(l => l.id !== record.id)] });
 			if (['done', 'undone', 'review'].includes(record.state)) { void load(); void refresh.current(); }
-		}));
-		keep(pb.collection('sessions').subscribe('*', () => void load()));
+		}), follow('sessions', () => void load())];
 		// Whatever happened while the phone was locked.
 		const back = () => { if (document.visibilityState === 'visible') void load(); };
 		document.addEventListener('visibilitychange', back);
 		addEventListener('online', back);
-		return () => { open = false; stop.forEach(end => end()); document.removeEventListener('visibilitychange', back); removeEventListener('online', back); };
+		return () => { stop.forEach(end => end()); document.removeEventListener('visibilitychange', back); removeEventListener('online', back); };
 	}, [installed, load]);
 
 	const nameOf = (company: string) => data?.networks.find(n => n.company === company)?.name || 'sua rede';
@@ -219,7 +215,7 @@ export function DriverNetworks({ workspace }: { workspace: WorkspaceData }) {
 	}
 	const connect = (n: Network) => run(n.id, () => evAction('network_connect', { company: n.company }), 'Pronto. Sua conta na ' + n.name + ' está conectada e as próximas recargas entram sozinhas.');
 	const wish = (n: Network) => run(n.id, () => evAction('network_wish', { operator: n.id }), '');
-	const verify = () => run('mail', () => pb.collection('users').requestVerification(workspace.user!.email), 'Link enviado para ' + workspace.user!.email + '.');
+	const verify = () => run('mail', () => askConfirmation(), 'Link enviado para ' + workspace.user!.email + '.');
 
 	const pick = (...states: Network['state'][]) => data?.networks.filter(n => states.includes(n.state)) ?? [];
 	const mine = pick('on', 'code'), found = pick('found'), ready = pick('ready'), waiting = pick('waiting');

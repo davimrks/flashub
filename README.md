@@ -12,17 +12,21 @@ A plataforma tem uma página pública e quatro áreas: motorista, comércio, ope
 
 ## Situação atual
 
-| Parte | Funciona em qualquer instalação | Só com as tabelas novas (hoje, na demonstração e nos testes) |
-| --- | --- | --- |
-| Mapa, carteiras, extrato, benefícios, códigos e ranking livre | Sim | |
-| Cartão fidelidade da rede e do comércio | Sim | |
-| Garagem 3D, loja, coleção, nível e conquistas | Sim | |
-| Disputas com entrada voluntária e prêmio | Disputas antigas, em modo de consulta | Criar, entrar, apurar e marcar como pago |
-| Recarga automática pela rede (OCPI) | Importação por arquivo CSV | Ligar a rede, conectar o motorista e acompanhar a recarga ao vivo |
-| Convite por link para os dois ganharem | Código de indicação da rede | Link e QR únicos, prazo de 30 dias e pontos para os dois |
-| Avisos com destino | Avisos pelo título | Aviso leva ao item, desfazer e voltar a não visto |
+| Parte | Situação |
+| --- | --- |
+| Mapa, carteiras, extrato, benefícios, códigos e ranking livre | Pronto |
+| Cartão fidelidade da rede e do comércio | Pronto |
+| Garagem 3D, loja, coleção, nível e conquistas | Pronto |
+| Disputas com entrada voluntária e prêmio | Pronto para criar, entrar, apurar e marcar como pago |
+| Recarga automática pela rede (OCPI) | Pronto com uma rede simulada. Falta homologar com uma rede real |
+| Convite por link para os dois ganharem | Pronto |
+| Avisos com destino, desfazer e voltar a não visto | Pronto |
+| Banco, contas e arquivos no Supabase | Em uso na instalação local |
+| Entrada com o Google | Pronta e testada com uma conta real |
+| E-mails de confirmação e de senha | Prontos pelo Resend. Sem domínio próprio, só chegam ao dono da conta |
+| Cópia de segurança diária e recuperação | Prontas. A recuperação foi testada em bancos temporários |
 
-As tabelas novas estão em [`pb_migrations_pending`](apps/pocketbase/pb_migrations_pending), separadas porque o PocketBase aplica sozinho tudo o que está em `pb_migrations`. Veja [como ligar em um servidor](#ligar-as-tabelas-novas).
+O banco, as contas e os arquivos ficam no Supabase. Toda instalação nasce com todas as tabelas. Veja [Supabase no Flashub](docs/supabase.md).
 
 ## Página pública e entrada
 
@@ -129,7 +133,7 @@ Uma empresa com programa e uma rede exibida no mapa são cadastros diferentes. P
 | Operadora | `operator` | [Painel](http://127.0.0.1:13001/app) |
 | Gestão | `admin` | [Administração](http://127.0.0.1:13001/admin) |
 
-O superusuário técnico do PocketBase é separado do administrador do Flashub.
+O acesso ao painel do Supabase é separado da conta de gestão do Flashub.
 
 ## Regras de negócio
 
@@ -201,19 +205,18 @@ A Supernova evolui a cada 50 níveis. Cada medalha também pode liberar um bônu
 
 ## Ver funcionando: a demonstração
 
-A demonstração tem banco próprio e não toca na instalação de uso diário. Precisa do PocketBase em `apps/pocketbase` e do site compilado.
+A demonstração tem banco próprio e não toca na instalação de uso diário. Funciona sem internet e sem conta no Supabase: abre um Postgres neste computador com as mesmas tabelas.
 
 ```powershell
 npm ci
-npm run build --prefix apps/web
-node tools/qa/demo.mjs
+npm run demo
 ```
 
-Abra `http://127.0.0.1:13010/login`. Os acessos de motorista, motorista novo, operadora, loja, caixa e gestão ficam em `.cache/demo/acessos.txt`, fora do Git. Um segundo endereço, no mesmo arquivo, comanda duas redes fictícias: dá para fazer uma recarga, cancelar, derrubar a rede e ler os e-mails de código. Use `--reset` para começar de novo.
+Abra `http://127.0.0.1:13010/login`. Os acessos de motorista, motorista novo, operadora, loja, caixa e gestão ficam em `.cache/demo/acessos.txt`, fora do Git. Um segundo endereço, no mesmo arquivo, comanda duas redes fictícias: dá para fazer uma recarga, cancelar, derrubar a rede e ler os e-mails de código. Para começar de novo, use `node tools/qa/demo.mjs --reset`.
 
 ## Como rodar no Windows
 
-Ambiente de referência para desenvolvimento local em Windows x64 com PowerShell, Git, Node.js 24.16.0, npm e PocketBase 0.40.6. As instruções abaixo usam uma única combinação de portas. O navegador acessa a aplicação em `127.0.0.1:13001` e o servidor encaminha as chamadas do PocketBase para `127.0.0.1:18091`.
+Ambiente de referência: Windows x64 com PowerShell, Git, Node.js 24.16.0 e npm, e um projeto no Supabase. O site e as regras rodam juntos em `127.0.0.1:13001`.
 
 ### 1. Preparar uma cópia nova
 
@@ -223,85 +226,52 @@ Set-Location flashub
 npm ci
 ```
 
-Baixe o [PocketBase 0.40.6 para Windows amd64](https://github.com/pocketbase/pocketbase/releases/tag/v0.40.6), extraia o executável para `apps/pocketbase/pocketbase.exe` e confira a versão.
+### 2. Ligar o Supabase
+
+Crie um projeto vazio, copie `apps/web/.env.example` para `apps/web/.env`, preencha as quatro variáveis `SUPABASE_*` e crie as tabelas. O arquivo `.env` fica só no computador. O passo a passo, com o lugar de cada valor no painel, está em [docs/supabase.md](docs/supabase.md).
 
 ```powershell
-node --version
-.\apps\pocketbase\pocketbase.exe --version
+Copy-Item apps/web/.env.example apps/web/.env
+npm run db
 ```
 
-Se já existe uma instalação, preserve os arquivos de ambiente e faça backup consistente de `apps/pocketbase/pb_data` com a API parada antes de atualizar. Não execute outra cópia da API sobre a mesma base. Os dados simulados da instalação de desenvolvimento não são carregados por um clone novo.
+Para trazer uma instalação antiga, com contas, senhas, tabelas e arquivos, use `npm run db:copy`, explicado no mesmo guia.
 
-### 2. Configurar o ambiente antes da primeira migração
-
-Crie **apenas localmente** o arquivo `apps/web/.env` em UTF-8. Substitua os exemplos por um e-mail controlado por você e uma senha forte, aleatória e exclusiva. Nunca envie o arquivo ao GitHub. Use as mesmas credenciais nos dois processos.
-
-```dotenv
-PB_SUPERUSER_EMAIL=seu-email@example.invalid
-PB_SUPERUSER_PASSWORD=substitua-por-uma-senha-longa-e-exclusiva
-POCKETBASE_URL=http://127.0.0.1:18091
-HOST=127.0.0.1
-PORT=13001
-NODE_ENV=development
-```
-
-A [migração inicial](apps/pocketbase/pb_migrations/1764579159_create_superuser.js) lê as variáveis de ambiente do **processo do PocketBase**. O executável não lê automaticamente o arquivo do site. O comando abaixo usa o Node para carregar o arquivo e repassar as variáveis ao processo filho.
-
-### 3. Subir a API e o site
-
-**Terminal 1 — API**. A partir da raiz, execute:
+### 3. Subir o Flashub
 
 ```powershell
-Set-Location apps/pocketbase
-node --env-file=../web/.env -e "const r=require('node:child_process').spawnSync('./pocketbase.exe',['serve','--http=127.0.0.1:18091','--hooksWatch=false'],{stdio:'inherit'}); if(r.error) throw r.error; process.exit(r.status ?? 1)"
+npm run dev
 ```
 
-Aguarde as migrações e confira a [saúde da API](http://127.0.0.1:18091/api/health). Se aparecer erro de e-mail ou senha em branco, confira o arquivo e as variáveis do primeiro terminal. Reinicie a API após alterações nos hooks.
-
-**Terminal 2 — aplicação web**. Abra outro PowerShell na raiz:
-
-```powershell
-Set-Location apps/web
-node --conditions=development --env-file=.env server.ts
-```
-
-Abra [Flashub](http://127.0.0.1:13001/) ou [Entrar](http://127.0.0.1:13001/login). Use a mesma origem no navegador para preservar a sessão. O atalho `iniciar.bat` é destinado a uma instalação local já preparada.
+Abra [Flashub](http://127.0.0.1:13001/) ou [Entrar](http://127.0.0.1:13001/login). Use a mesma origem no navegador para preservar a sessão. O atalho `iniciar.bat` faz o mesmo em uma instalação já preparada.
 
 ### Acesso de motorista pelo Google
 
-O ambiente local usa um cliente OAuth Web em modo de teste. O login solicita somente `userinfo.email` e `userinfo.profile`. Para esse conjunto, o [Google dispensa a lista de testadores](https://support.google.com/cloud/answer/15549945?hl=pt_BR). Reavalie o público se acrescentar permissões. Habilite Google na coleção `users` do PocketBase, com nome e foto mapeados para `name` e `avatar`. Autorize estes retornos no cliente web:
+O botão aparece quando o Google está ligado no projeto do Supabase. O login pede só nome, e-mail e foto. Para esse conjunto, o [Google dispensa a lista de testadores](https://support.google.com/cloud/answer/15549945?hl=pt_BR). A configuração está em [google-acesso.md](docs/google-acesso.md).
 
-- `http://127.0.0.1:13001/hcgi/platform/api/oauth2-redirect`
-- `http://localhost:13001/hcgi/platform/api/oauth2-redirect`
+No primeiro acesso, confira o perfil importado e conclua o cadastro. O carro é opcional nessa etapa. Saia e entre novamente com a mesma conta para verificar o retorno ao painel sem novo cadastro. A suíte automatizada usa um provedor simulado. A volta do Google real precisa ser conferida em cada projeto.
 
-No primeiro acesso, confira o perfil importado e conclua o cadastro. O carro é opcional nessa etapa. Saia e entre novamente com a mesma conta para verificar o retorno ao painel sem novo cadastro. Esse fluxo foi validado com o Google real em 127.0.0.1. A suíte automatizada continua usando provedor simulado em base isolada.
-
-Configure as credenciais separadamente por ambiente, sem incluir JSON, segredos ou migrações geradas com essas configurações no Git. A publicação exige configurar o retorno HTTPS do domínio e revisar o público do aplicativo no Google.
+Configure as credenciais separadamente por ambiente, sem incluir JSON ou segredos no Git. A publicação exige configurar o retorno HTTPS do domínio e revisar o público do aplicativo no Google.
 
 ### 4. Preparar o primeiro acesso
 
-1. No [painel técnico do PocketBase](http://127.0.0.1:18091/_/), use o superusuário configurado na instalação. Crie uma conta separada em `users` com papel `admin` para a gestão do Flashub. Não compartilhe credenciais técnicas.
-2. Configure envio de e-mail e URL da aplicação no PocketBase para testar verificação e recuperação de senha.
+1. Crie a sua conta pelo site e passe para a gestão com `npm run db:admin -- voce@exemplo.com`.
+2. Preencha as variáveis de e-mail para testar a confirmação e a troca de senha.
 3. Cadastre uma empresa de teste, aprove o cadastro pela gestão e confira a relação do operador com a empresa. Prepare uma unidade, um programa ativo e seus parâmetros de crédito.
 4. Cadastre um motorista com foto, escolha um veículo no cadastro ou na Garagem, confirme o e-mail e vincule o motorista à rede de teste. Para testar os pontos gerais, faça a adesão antes da importação.
 5. Importe uma sessão identificada e confira o histórico, o extrato da rede, a carteira geral, XP e ranking. No mapa, publique um ponto e cadastre um parceiro para testar uma oferta local.
-
-### Ligar as tabelas novas
-
-1. Pare a API e copie `apps/pocketbase/pb_data`.
-2. Mova de `pb_migrations_pending` para `pb_migrations` o que quiser ligar: `1798200000_contests.js` (disputas), `1798300000_networks.js` (conexões) ou `1798400000_profile.js` (convites, avisos e conquistas).
-3. Inicie a API. Sem esses arquivos, as telas continuam abrindo no modo anterior.
 
 ### Variáveis do servidor
 
 | Variável | Para quê |
 | --- | --- |
-| `PB_SUPERUSER_EMAIL`, `PB_SUPERUSER_PASSWORD` | Superusuário técnico, usado na primeira migração e pelo site |
-| `POCKETBASE_URL`, `HOST`, `PORT` | Endereço da API e do site |
-| `BUILDER_MAILER_API_URL`, `BUILDER_MAILER_API_KEY`, `BUILDER_MAILER_SENDER_ADDRESS` | Envio de e-mails |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_DB_URL` | Projeto do Supabase. A chave secreta e o endereço do banco nunca vão para o navegador |
+| `FLASHUB_APP_URL` | Endereço do site nos links dos e-mails |
+| `HOST`, `PORT` | Endereço em que o site atende |
+| `RESEND_API_KEY`, `FLASHUB_MAIL_FROM` | Envio de e-mails pelo Resend. Veja [Supabase no Flashub](docs/supabase.md) |
 | `FLASHUB_KEYS_SECRET` | 32 caracteres que protegem as chaves das redes |
-| `FLASHUB_OCPI_URL` | Endereço público da API que a rede chama, em HTTPS |
-| `FLASHUB_LOG_TARGET` | `database` ou `stdout` |
+| `FLASHUB_OCPI_URL` | Endereço público do site que a rede chama, em HTTPS |
+| `FLASHUB_BACKUP_DIR` | Pasta das cópias de segurança. Vazio, usa `copias-flashub`, ao lado do projeto |
 | `FLASHUB_LOCAL_MODELS` | `1` mostra os modelos 3D de avaliação, só neste computador |
 
 ### 5. Iniciar automaticamente com o computador
@@ -316,10 +286,21 @@ Get-ScheduledTaskInfo -TaskName 'Flashub Local'
 
 A tarefa usa S4U com privilégios limitados e gatilhos de inicialização do Windows, entrada na conta e repetição por minuto. Não precisa deixar um terminal aberto. Se a política local impedir S4U, a opção `-InteractiveOnly` depende de login. Veja o [guia de inicialização, diagnóstico e manutenção](docs/inicio-automatico-windows.md).
 
+### 6. Cópia de segurança todo dia
+
+```powershell
+.\tools\backup-flashub.ps1 -Install
+npm run db:backup
+```
+
+O primeiro comando agenda uma cópia por dia, às 13h. O segundo faz uma na hora. Ficam os últimos 30 dias, com tabelas, contas e arquivos. Não precisa de administrador. [Cópia e recuperação](docs/supabase.md#cópia-de-segurança)
+
+### Quando algo não funciona
+
 | Sintoma | Primeira verificação |
 | --- | --- |
 | Site indisponível | Conferir tarefa, portas e últimas linhas de `.cache/flashub-health.log`. |
-| Site abre e login falha | Verificar saúde da API, endereço do PocketBase, papel da conta e origem do navegador. |
+| Site abre e login falha | Conferir se o projeto do Supabase está ativo, as variáveis `SUPABASE_*` e o papel da conta. |
 | Recarga não aparece | Conferir empresa, identificação do motorista, confirmação, duplicidade, período e categoria do veículo. |
 | Benefício ausente | Conferir publicação, vínculo ao ponto, programa, validade, saldo, estoque e filtros ativos. |
 | Localização imprecisa | Conferir permissão do navegador, serviço do dispositivo e precisão informada. Fora do localhost, usar HTTPS. |
@@ -335,13 +316,13 @@ A tarefa usa S4U com privilégios limitados e gatilhos de inicialização do Win
 | [Operadora](apps/web/src/components/workspace) e [gestão](apps/web/src/components/admin) | Painéis internos. |
 | [Página pública](apps/web/src/components/home) e [dúvidas](apps/web/src/components/help) | Cidade 3D, prévias, perguntas e textos legais. |
 | [Regras da interface](apps/web/src/lib) | Cálculos e frases testados sem navegador, como `crest.ts`, `rank-step.ts` e `loyalty.ts`. |
-| [Hooks do PocketBase](apps/pocketbase/pb_hooks) | Ações autenticadas em `ev-lib.js`, mais `loyalty.js`, `contests.js`, `invites.js`, `network.js`, `ocpi-client.js`, `ocpi-server.js`, `merchant.js` e `progression.js`. |
-| [Migrações](apps/pocketbase/pb_migrations) e [migrações em espera](apps/pocketbase/pb_migrations_pending) | Estrutura, índices, permissões e dados iniciais. |
-| [Ferramentas](tools) | Início automático, demonstração, homologação, modelos 3D e fotos dos carros. |
+| [Servidor das regras](apps/api) | `doors.js` recebe cada pedido, `rules` guarda pontos, disputas, convites, fidelidade, redes e comércio, e `engine` roda cada regra em uma transação. |
+| [Banco](supabase/migrations) | Tabelas, índices, quem lê o quê e dados iniciais, em Postgres. |
+| [Ferramentas](tools) | Aplicar tabelas, copiar uma instalação antiga, cópia de segurança e recuperação, início automático, demonstração, homologação, modelos 3D e fotos dos carros. |
 
 **Identidade visual:** verde-claro `#D4EE88` com verde-escuro `#12201D`. Depois do login o fundo é creme. Mapa, garagem e Disputas são escuros. As cores das redes e dos carros são preservadas, e a preferência por movimento reduzido vale em todas as animações.
 
-O servidor aplica as regras de escrita e as verificações de acesso. Para mudanças de negócio, revise também os hooks, as permissões das coleções e os testes. Ocultar controles na interface não substitui autorização no servidor.
+O servidor aplica as regras de escrita e as verificações de acesso. Para mudanças de negócio, revise também as regras em `apps/api`, quem lê cada tabela e os testes. Ocultar controles na interface não substitui autorização no servidor.
 
 ## Validação
 
@@ -351,7 +332,7 @@ Execute na raiz do repositório após instalar as dependências. No Windows, com
 npm run lint --prefix apps/web
 npm run typecheck --prefix apps/web
 npm run build --prefix apps/web
-node --test apps/web/tests/*.test.ts apps/pocketbase/tests/*.test.mjs
+npm test
 $env:QA_CHROME_CHANNEL = 'chrome'
 node tools/qa/run.mjs
 node tools/test-byd.mjs
@@ -359,8 +340,8 @@ node tools/test-byd.mjs
 
 | Camada | O que cobre | Última execução, em 26/12/2026 |
 | --- | --- | --- |
-| Testes de código | Pontos, estorno, ranking, disputas, redes, convites, cartões, níveis, mapa, dúvidas e veículos | 129 de 129 |
-| Homologação no navegador | 38 cenários entre visitante, motorista, comércio, operadora e gestão, em banco descartável | 38 de 38 |
+| Testes de código | Pontos, estorno, ranking, disputas, redes, convites, cartões, níveis, mapa, dúvidas, veículos, contas, e-mails e recuperação da cópia de segurança | 134 de 134 |
+| Homologação no navegador | 39 cenários entre visitante, motorista, comércio, operadora e gestão, em banco descartável | 39 de 39 |
 | Telas | Larguras de 320 a 1920 px, com e sem 3D, celular simulado no Chrome | Sem rolagem lateral |
 
 A compilação não comprova as integrações com parceiros. Antes de um piloto, repita os fluxos em celular físico, em Safari e com uma rede real. [Roteiro de homologação](docs/homologacao-operacional.md)
@@ -374,8 +355,8 @@ A ordem abaixo é uma proposta de implementação. As linhas descrevem trabalho 
 | P0 | **Gestão Flashub** | Aprovar e suspender parceiros, administrar equipes e permissões, revisar vínculos e acompanhar exceções com trilha de auditoria. Testar tentativas de acesso entre empresas. |
 | P0 | **Acesso da operadora** | Completar cadastro, entrada, recuperação de acesso e gestão da equipe. Homologar uma rede real desde a sessão até a conferência de pontos, duplicatas, cancelamentos e divergências. |
 | P0 | **Piloto do comerciante** | Validar convites pelo provedor de e-mail, atendimento no dispositivo usado pela loja e conferência do primeiro repasse contratado. |
-| P0 | **Operação segura do piloto** | Separar demonstração e produção, publicar com domínio e HTTPS, validar e-mails, consentimentos e privacidade, testar restauração de backup, alertas e atendimento a incidentes. |
-| P0 | **Tabelas novas em uso** | Ligar disputas, conexões e convites na instalação de uso, com cópia do banco antes e conferência depois. |
+| P0 | **Operação segura do piloto** | Separar demonstração e produção, publicar com domínio e HTTPS, validar e-mails, consentimentos e privacidade, ensaiar a recuperação em um projeto real vazio, guardar cópias fora deste computador, alertas e atendimento a incidentes. |
+| P0 | **E-mails para todos** | Ligar um domínio próprio ao Resend. Sem ele, os e-mails só chegam ao dono da conta. |
 | P0 | **Textos legais e contato** | Preencher razão social, CNPJ, encarregado, e-mail e WhatsApp, com revisão jurídica. |
 | P1 | **Integração e conciliação** | Assinar o acordo com a primeira rede, homologar a conexão com dados reais, monitorar atualização de disponibilidade e preços, tratar falhas de sincronização e conciliar créditos, custos, resgates e repasses. |
 | P1 | **Prêmios em dinheiro** | Validar veículo e elegibilidade, tratar fraude, empates e contestação, aprovar resultado, registrar pagamento e conciliar o desembolso antes de oferecer prêmios reais. |
@@ -389,6 +370,7 @@ A ordem abaixo é uma proposta de implementação. As linhas descrevem trabalho 
 | --- | --- |
 | Página pública, cidade, dúvidas e cadastro | [pagina-publica-e-cadastro.md](docs/pagina-publica-e-cadastro.md) |
 | Animação da entrada | [entrada-na-plataforma.md](docs/entrada-na-plataforma.md) |
+| Banco, contas, arquivos, e-mails e cópia de segurança | [supabase.md](docs/supabase.md) |
 | Acesso com Google | [google-acesso.md](docs/google-acesso.md) |
 | Início, Programas, Rankings e tema | [painel-motorista.md](docs/painel-motorista.md) |
 | Garagem, avisos, convites, conquistas e Meu perfil | [avisos-convites-e-perfil.md](docs/avisos-convites-e-perfil.md) |

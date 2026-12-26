@@ -1,5 +1,5 @@
 import type { ContentBlock } from '@/lib/integrated-ai.server';
-import { pocketbaseAsUser } from '@/lib/pocketbase-public.server';
+import { personOf, rowsOf, tables } from '@/lib/supabase.server';
 import { metrics } from '@/lib/ev';
 import type { EvRecord } from '@/lib/ev';
 import { SYSTEM_PROMPT } from '@/constants/ai-assistant.config';
@@ -20,10 +20,10 @@ const SSE_HEADERS = {
 
 /**
  * Blocks come straight from the browser, so each one is checked rather than
- * cast. Image references must belong to this site: the server signs them with a
- * PocketBase file token and the model service fetches them.
+ * cast. Image references must belong to the person: the server signs them and the
+ * model service fetches them.
  */
-const toContentBlock = (block: unknown): ContentBlock => {
+const toContentBlock = (block: unknown, userId: string): ContentBlock => {
 	if (!block || typeof block !== 'object') {
 		throw apiError(400, 'Cada bloco da mensagem deve ser um objeto');
 	}
@@ -35,7 +35,7 @@ const toContentBlock = (block: unknown): ContentBlock => {
 	}
 
 	if (candidate.type === 'image' && typeof candidate.image === 'string') {
-		if (!isOwnFileReference(candidate.image)) {
+		if (!isOwnFileReference(candidate.image, userId)) {
 			throw apiError(400, 'Imagens precisam ter sido enviadas nesta plataforma');
 		}
 
@@ -45,7 +45,7 @@ const toContentBlock = (block: unknown): ContentBlock => {
 	throw apiError(400, 'Formato de mensagem inválido');
 };
 
-const parseBlocks = (raw: FormDataEntryValue | null): ContentBlock[] => {
+const parseBlocks = (raw: FormDataEntryValue | null, userId: string): ContentBlock[] => {
 	if (typeof raw !== 'string' || raw.trim() === '') {
 		throw apiError(400, 'Informe uma mensagem');
 	}
@@ -66,7 +66,7 @@ const parseBlocks = (raw: FormDataEntryValue | null): ContentBlock[] => {
 		throw apiError(400, 'A mensagem não pode estar vazia');
 	}
 
-	return parsed.map(toContentBlock);
+	return parsed.map((block) => toContentBlock(block, userId));
 };
 
 export const action = withApi(async ({ request }) => {
@@ -74,22 +74,22 @@ export const action = withApi(async ({ request }) => {
 		return apiError(405, 'Método não permitido');
 	}
 
-	const token = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
-	const access = await pocketbaseAsUser(request, token);
+	const access = await personOf(request);
 	if (!access) return apiError(401, 'Entre na sua conta para usar o Flashub Copilot.');
+	const read = tables(access.token);
 	if (!['operator', 'admin'].includes(access.user.role)) return apiError(403, 'O Flashub Copilot é exclusivo para gestores autorizados.');
 	if (access.user.role === 'operator' && !access.user.company) return apiError(403, 'Sua conta ainda não está associada a uma empresa.');
 	if (access.user.role === 'operator') {
-		const company = await access.pocketbase.getRecord<EvRecord>('companies', access.user.company);
-		if (company.status !== 'active') return apiError(403, 'O acesso da sua empresa está suspenso.');
+		const [company] = await rowsOf('companies', read('companies').eq('id', access.user.company));
+		if (company?.status !== 'active') return apiError(403, 'O acesso da sua empresa está suspenso.');
 	}
 	const names = ['drivers', 'sessions', 'campaigns', 'points', 'redemptions', 'participations'];
-	const records = await Promise.all(names.map(name => access.pocketbase.listRecords<EvRecord>(name, {perPage: 500, sort: '-created'})));
-	const [drivers, sessions, campaigns, points, redemptions, participations] = records.map(result => result.items);
+	const records = await Promise.all(names.map(name => rowsOf<EvRecord>(name, read(name).order('created', {ascending: false}).limit(501))));
+	const [drivers, sessions, campaigns, points, redemptions, participations] = records.map(rows => rows.slice(0, 500));
 	const stats = metrics(drivers, sessions, campaigns, points, redemptions, Date.now());
-	const context = JSON.stringify({janela_dias:30,amostra_limitada:records.some(r=>r.totalItems>500),motoristas:stats.total,novos:stats.newClients,recorrentes:stats.recurring,inativos:stats.inactive,reativados:stats.reactivated,campanhas_ativas:stats.active,pontos_distribuidos:stats.distributed,resgates:stats.redeemed,custo_incentivos:stats.cost,receita_associada_sem_atribuicao_causal:stats.revenue,participacoes:participations.length,conversoes:participations.filter(p=>p.status==='converted').length,recargas_confirmadas:stats.valid.length});
+	const context = JSON.stringify({janela_dias:30,amostra_limitada:records.some(rows=>rows.length>500),motoristas:stats.total,novos:stats.newClients,recorrentes:stats.recurring,inativos:stats.inactive,reativados:stats.reactivated,campanhas_ativas:stats.active,pontos_distribuidos:stats.distributed,resgates:stats.redeemed,custo_incentivos:stats.cost,receita_associada_sem_atribuicao_causal:stats.revenue,participacoes:participations.length,conversoes:participations.filter(p=>p.status==='converted').length,recargas_confirmadas:stats.valid.length});
 	const form = await readFormData(request);
-	const blocks = parseBlocks(form.get('message'));
+	const blocks = parseBlocks(form.get('message'), access.user.id);
 	const images = form.getAll('images').filter((entry): entry is File => entry instanceof File && entry.size > 0);
 
 	if (images.length > 0) {

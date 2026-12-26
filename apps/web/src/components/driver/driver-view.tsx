@@ -25,7 +25,7 @@ import { DriverNav } from '@/components/driver/driver-nav';
 import { driverNavigation } from '@/data/navigation';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { evAction,errorText } from '@/lib/ev';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { askConfirmation, refreshPerson } from '@/lib/supabase';
 import type { WorkspaceData } from '@/lib/workspace-data';
 export function DriverView({workspace}:{workspace:WorkspaceData}) {
  const [params,changeParams]=useSearchParams();
@@ -53,8 +53,8 @@ export function DriverView({workspace}:{workspace:WorkspaceData}) {
  },[oldInvite]);
  const signal=notices.list.filter(n=>n.kind==='referral').map(n=>n.id).join()+joined;
  const form=useFormSubmission({submit:async(v)=>{setBusy(true);setError('');try{await evAction('join_campaign',{campaign,referral:v.referral,code:v.code});setCampaign('');setNotice('Você está participando! O benefício será liberado após uma recarga elegível.');revalidator.revalidate();}catch(e){setError(errorText(e));throw e;}finally{setBusy(false);}}});
- async function verify(){try{await pb.collection('users').requestVerification(workspace.user!.email);setNotice('Link enviado. Após confirmar, clique em Atualizar acesso.');}catch(e){setError(errorText(e));}}
- async function refresh(){setBusy(true);try{await pb.collection('users').authRefresh();revalidator.revalidate();}catch(e){setError(errorText(e));}finally{setBusy(false);}}
+ async function verify(){try{await askConfirmation();setNotice('Link enviado. Após confirmar, clique em Atualizar acesso.');}catch(e){setError(errorText(e));}}
+ async function refresh(){setBusy(true);try{await refreshPerson();revalidator.revalidate();}catch(e){setError(errorText(e));}finally{setBusy(false);}}
  function joinCampaign(id:string){if(workspace.needsVehicle){changeParams({aba:'perfil',veiculo:'1'});return;}setTab('mapa');setError('');setCampaign(id);}
  const carReminder=workspace.needsVehicle&&<aside className="driver-car-prompt" aria-label="Cadastro do veículo">
    <CarFront size={21} aria-hidden="true"/><div><b>Cadastre seu carro na Garagem</b><p>Com o carro salvo, você pode participar de programas e resgatar benefícios.</p></div>

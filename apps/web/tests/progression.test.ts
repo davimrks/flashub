@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 // PocketBase runs these hooks as CommonJS even though the workspace uses ESM.
 function hook(file: string, hooks: Record<string, object> = {}) {
   const module = {exports: {}};
-  const code = readFileSync(new URL('../../pocketbase/pb_hooks/' + file + '.js', import.meta.url), 'utf8');
+  const code = readFileSync(new URL('../../api/rules/' + file + '.js', import.meta.url), 'utf8');
   runInNewContext(code, { module, __hooks: '.', require: (path: string) => hooks[path], BadRequestError: Error });
   return module.exports as Record<string, any>;
 }

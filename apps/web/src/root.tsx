@@ -7,11 +7,13 @@ import {
 	Scripts,
 	ScrollRestoration,
 	useLocation,
+	useRouteLoaderData,
 } from 'react-router';
 import type { Route } from './+types/root';
 import night from '@/night.css?url';
 import stylesheet from '@/index.css?url';
 import theme from '@/theme.css?url';
+import { publicConfig } from '@/lib/public-config';
 import { siteOrigin } from '@/lib/site-origin.server';
 import { HorizonsPreviewScripts } from './horizons-preview-scripts';
 import { CookieBanner } from '@/components/cookie-banner';
@@ -40,7 +42,7 @@ export function loader({ request }: Route.LoaderArgs) {
 	const origin = siteOrigin(request);
 
 	return data(
-		{ origin },
+		{ origin, supabase: publicConfig() },
 		{ headers: { Link: `<${origin}/sitemap.xml>; rel="sitemap"; type="application/xml"` } },
 	);
 }
@@ -60,6 +62,7 @@ const signedIn = /^\/(app|motorista|comercio|admin)(\/|$)/;
 
 export function Layout({ children }: { children: React.ReactNode }) {
 	const { pathname } = useLocation();
+	const supabase = useRouteLoaderData<typeof loader>('root')?.supabase;
 	const cream = signedIn.test(pathname);
 	const help = helpPage.test(pathname);
 	const ground = cream ? '#f6f1e3' : help ? '#e8edda' : '#0c1815';
@@ -74,6 +77,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<meta name="theme-color" content={ground} />
 				<Meta />
 				<Links />
+				{/* Public by design: the browser needs both to talk to Supabase, and each person only reads what is theirs. */}
+				{supabase && <script dangerouslySetInnerHTML={{ __html: 'window.__FLASHUB__=' + JSON.stringify(supabase).replaceAll('<', '\\u003c') }} />}
 				<HorizonsPreviewScripts />
 			</head>
 			<body suppressHydrationWarning>

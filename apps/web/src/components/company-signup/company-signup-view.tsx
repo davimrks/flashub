@@ -5,7 +5,8 @@ import { HelpLinks, LegalNotice } from '@/components/auth/legal-notice';
 import { LoginEnergy } from '@/components/auth/login-energy';
 import type { MarkState } from '@/components/auth/mark-loop';
 import { useFormSubmission } from '@/hooks/use-form-submission';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { call, readAll } from '@/lib/supabase';
+import { photoUrl } from '@/lib/public-config';
 import { errorText } from '@/lib/ev';
 import { MOBILITY_NETWORKS } from '@/data/mobility-networks';
 
@@ -14,12 +15,7 @@ export function CompanySignupView() {
 	const [second, setSecond] = useState(false);
 	const [operators, setOperators] = useState<{ id: string; name: string; logo: string }[]>([]);
 	useEffect(() => {
-		pb.collection('station_operators')
-			.getFullList<{ id: string; name: string; logo: string }>({
-				fields: 'id,name,logo',
-				filter: "logo != ''",
-				requestKey: null,
-			})
+		readAll<{ id: string; name: string; logo: string }>('station_operators', { not: { logo: '' } })
 			.then(setOperators)
 			.catch(() => setOperators([]));
 	}, []);
@@ -33,8 +29,7 @@ export function CompanySignupView() {
 			setMessage('');
 			setMark('load');
 			try {
-				await pb.send('/api/ev/company-request', {
-					method: 'POST',
+				await call('/api/ev/company-request', {
 					body: {
 						name: v.name,
 						document: v.document,
@@ -44,7 +39,6 @@ export function CompanySignupView() {
 						phone: v.phone,
 						password: v.password,
 					},
-					requestKey: null,
 				});
 				setMark('idle');
 				setDone(true);
@@ -146,10 +140,7 @@ export function CompanySignupView() {
 													>
 														{found ? (
 															<img
-																src={pb.files.getURL(
-																	{ ...found, collectionName: 'station_operators' },
-																	found.logo,
-																)}
+																src={photoUrl('station_operators', found.id, found.logo)}
 																alt=""
 																loading="lazy"
 															/>

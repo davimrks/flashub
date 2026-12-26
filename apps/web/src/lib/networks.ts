@@ -1,5 +1,5 @@
 import { evAction, type EvRecord } from '@/lib/ev';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { call, readAll } from '@/lib/supabase';
 
 /** on: connected · code: connected, but the network did not send the client code · found: waiting for one tap · ready: live, not found · waiting: the network is not connected to Flashub. */
 export type NetworkState = 'on' | 'code' | 'found' | 'ready' | 'waiting';
@@ -31,10 +31,10 @@ export async function loadConnections(): Promise<Connections> {
 	} catch (error) {
 		// A server from before this screen still has the public list of networks.
 		if (!/não reconhecida/i.test((error as { response?: { message?: string } }).response?.message || '')) throw error;
-		const brands = await pb.collection('station_operators').getFullList<EvRecord>({ filter: 'status = "active"', sort: 'name' });
+		const brands = await readAll<EvRecord>('station_operators', { equal: { status: 'active' }, order: 'name' });
 		return { installed: false, verified: true, recharges: [], live: [], networks: brands.map(b => ({ id: b.id, name: b.name || '', color: b.color, logo: b.logo, state: 'waiting', wished: false })) };
 	}
 }
 /** Requests that make the server call the network or send an e-mail. */
 export const networkCall = <T,>(action: 'start' | 'handshake' | 'pull', data: Record<string, unknown>) =>
-	pb.send<T>('/api/ev/network', { method: 'POST', body: { action, ...data }, requestKey: null });
+	call<T>('/api/ev/network', { body: { action, ...data } });

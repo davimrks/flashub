@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, ScanLine, Stamp, Store, Ticket } from 'lucide-react';
 import { evAction, errorText, money, date } from '@/lib/ev';
-import { pocketbaseClient } from '@/lib/pocketbase-client';
+import { askPassword } from '@/lib/supabase';
 import type { Prize } from '@/lib/loyalty';
 import { LoyaltyManager } from './loyalty/manager';
 import { StampCard } from './loyalty/card';
@@ -108,7 +108,7 @@ export function MerchantDesk({manage=false}: {manage?:boolean}) {
     void run(async()=>{
       const result=await evAction('merchant_access',{merchant:shop,...fields});
       form.reset();update();
-      try{await pocketbaseClient.collection('users').requestPasswordReset(String(result.email));say('Vínculo criado. Link de acesso solicitado por e-mail.');}
+      try{await askPassword(String(result.email));say('Vínculo criado. Link de acesso solicitado por e-mail.');}
       catch{say('Vínculo criado. O envio falhou. Tente reenviar na lista de acessos.');}
     });
   }
@@ -171,7 +171,7 @@ export function MerchantDesk({manage=false}: {manage?:boolean}) {
         <ul className="merchant-list">{desk.staff?.map(person=><li key={person.id}>
           <span><b>{person.name}</b><small>{person.email} · {person.active?'Ativo':'Revogado'}{person.owner?' · Responde pela loja':''}</small></span>
           {person.active&&<button className="btn" type="button" disabled={busy} onClick={()=>run(async()=>{
-            await pocketbaseClient.collection('users').requestPasswordReset(person.email);
+            await askPassword(person.email);
             say('Link de acesso solicitado.');
           })}>Reenviar acesso</button>}
           {person.active&&person.owner!==undefined&&<button className="btn" type="button" disabled={busy} onClick={()=>run(async()=>{

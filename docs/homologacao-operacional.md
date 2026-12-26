@@ -1,10 +1,10 @@
 # Homologação do piloto
 
-Execute `npm ci` com Node 24 e instale o navegador com `npx playwright-core install chromium`. No Linux, use `npx playwright-core install --with-deps chromium`. A suíte aceita o executável PocketBase 0.40.6 em `POCKETBASE_BIN` ou na pasta `apps/pocketbase`. No Windows com Chrome instalado, também é possível definir `QA_CHROME_CHANNEL=chrome`.
+Execute `npm ci` com Node 24 e instale o navegador com `npx playwright-core install chromium`. No Linux, use `npx playwright-core install --with-deps chromium`. O banco de teste abre sozinho, neste computador. No Windows com Chrome instalado, também é possível definir `QA_CHROME_CHANNEL=chrome`.
 
-O comando `npm run qa` executa lint, tipos, compilação, testes de negócio e homologação entre perfis. Cada execução inicia duas portas temporárias em loopback, cria um banco descartável e gera senhas aleatórias. A saída dos cenários e as capturas de falhas ficam em `.cache/qa-results`. A configuração para Windows e Linux fica em [github-actions.yml](../tools/qa/github-actions.yml). Para ativar a execução remota, um mantenedor com acesso de escrita a workflows deve colocá-la em `.github/workflows/qa.yml`.
+O comando `npm run qa` executa lint, tipos, compilação, testes de negócio e homologação entre perfis. Cada execução usa portas temporárias deste computador, cria um banco descartável e gera senhas aleatórias. A saída dos cenários e as capturas de falhas ficam em `.cache/qa-results`. A configuração para Windows e Linux fica em [github-actions.yml](../tools/qa/github-actions.yml). Para ativar a execução remota, um mantenedor com acesso de escrita a workflows deve colocá-la em `.github/workflows/qa.yml`.
 
-A suíte tem 38 cenários. Os mais recentes cobrem o cartão do Início (INI01), as áreas da garagem (PRF01), a loja e a coleção (LOJ01), o menu Conta (CTA01), os avisos (PRF02), os convites (IND01), as disputas (DSP01 e DSP02) e a conexão de uma rede simulada (NET01).
+A suíte tem 39 cenários. Os mais recentes cobrem o cartão do Início (INI01), as áreas da garagem (PRF01), a loja e a coleção (LOJ01), o menu Conta (CTA01), os avisos (PRF02), os convites (IND01), as disputas (DSP01 e DSP02) , a conexão de uma rede simulada (NET01) e os links de e-mail (EML01).
 
 ## Operação da rede
 
@@ -29,4 +29,4 @@ Antes de abrir inscrições, a gestão publica período, motorização elegível
 
 ### Diário técnico
 
-`FLASHUB_LOG_TARGET=database` mantém o diário no PocketBase. É o padrão local. `stdout` encaminha os eventos ao processo, padrão em produção. O hook usa os recursos nativos do PocketBase nos dois sistemas. A trilha funcional de aprovações, importações, alterações e vales usa a coleção independente `audit_logs`.
+O servidor escreve os erros na saída do processo, com o endereço e o motivo. Chaves de rede, senhas e CPF não entram. A trilha funcional de aprovações, importações, alterações e vales fica na tabela `audit_logs`.

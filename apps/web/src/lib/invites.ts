@@ -1,6 +1,6 @@
 import { errorText, evAction } from './ev';
 import type { Guest, InviteNetwork } from './invite-text';
-import { pocketbaseClient as pb } from './pocketbase-client';
+import { call } from './supabase';
 import type { WorkspaceData } from './workspace-data';
 
 export type Invites = { installed: boolean; code: string; days: number; networks: InviteNetwork[]; guests: Guest[]; mine: Guest | null };
@@ -28,7 +28,7 @@ export async function loadInvites({ records, user }: WorkspaceData): Promise<Inv
 		guests: records.referrals.filter(r => mine.has(r.referrer) && r.status !== 'rejected').map(r => ({ id: r.id, name: 'Motorista', joined: r.created, until: '', finished: r.status === 'approved' ? r.updated : '', stage: r.status === 'approved' ? 'done' : 'waiting', network: records.programs.find(p => p.company === r.company)?.name || '', points: 0 }) as Guest),
 	};
 }
-export const peekInvite = (code: string) => pb.send<InvitePeek>('/api/ev/invite/' + encodeURIComponent(code), { method: 'GET', requestKey: null });
+export const peekInvite = (code: string) => call<InvitePeek>('/api/ev/invite/' + encodeURIComponent(code), { method: 'GET' });
 
 // The invitation waits on the device while the person signs up, with a password or with Google.
 const KEY = 'flashub:invite';

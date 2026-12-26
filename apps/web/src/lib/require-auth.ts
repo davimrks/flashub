@@ -1,5 +1,5 @@
 import { redirect } from 'react-router';
-import pb from '@/lib/pocketbase-client';
+import { session } from '@/lib/supabase';
 
 /**
  * Guard a protected route. The session lives in localStorage, so this belongs
@@ -19,13 +19,9 @@ import pb from '@/lib/pocketbase-client';
  * the redirect.
  */
 export function requireAuth(redirectTo = '/login') {
-	const { record } = pb.authStore;
+	if (!session.user) throw redirect(redirectTo);
 
-	if (!pb.authStore.isValid || !record) {
-		throw redirect(redirectTo);
-	}
-
-	return record;
+	return session.user;
 }
 
 export default requireAuth;

@@ -24,8 +24,8 @@ A rede pode enviar cada recarga na hora. Se ela não envia, o Flashub busca a ca
 
 ## Onde fica
 
-- `pb_hooks/network.js`: regras, clientes e conferências. `ocpi-client.js`: o que o Flashub pede à rede. `ocpi-server.js`: o que a rede envia ao Flashub, em `/api/ocpi`. `network.pb.js`: endereços e a busca de cada minuto.
-- `pb_migrations_pending/1798300000_networks.js`: tabelas novas. **Só rodam na demonstração e nos testes.** Sem elas, a tela mostra as redes em **Aguardando a rede**.
+- `apps/api/rules/network.js`: regras, clientes e conferências. `ocpi-client.js`: o que o Flashub pede à rede. `ocpi-server.js`: o que a rede envia ao Flashub, em `/api/ocpi`. `network.pb.js`: endereços e a busca de cada minuto.
+- Tabelas `network_links`, `network_clients`, `network_cdrs`, `network_live`, `network_tries` e `network_wishes`: em `supabase/migrations`. O navegador só lê `network_live`, e cada pessoa vê a própria.
 - A busca de eletropostos do mapa continua na conexão antiga (`ocpi.js`), separada desta.
 
 ## Configuração do servidor
@@ -34,7 +34,7 @@ A rede pode enviar cada recarga na hora. Se ela não envia, o Flashub busca a ca
 | --- | --- |
 | `FLASHUB_KEYS_SECRET` | 32 caracteres. Protege as chaves das redes e embaralha o CPF. Se mudar, as redes precisam ser ligadas de novo e as listas, reenviadas |
 | `FLASHUB_OCPI_URL` | Endereço público da API, em HTTPS. É o que a rede chama |
-| `BUILDER_MAILER_API_URL`, `BUILDER_MAILER_API_KEY`, `BUILDER_MAILER_SENDER_ADDRESS` | Envio do código por e-mail |
+| `RESEND_API_KEY`, `FLASHUB_MAIL_FROM` | Envio do código por e-mail |
 | `FLASHUB_OCPI_LOCAL` | `1` só na demonstração e nos testes: aceita uma rede neste computador |
 
 ## Demonstração
@@ -49,4 +49,4 @@ A rede pode enviar cada recarga na hora. Se ela não envia, o Flashub busca a ca
 - Durante a recarga, a rede manda só o código do eletroposto. Na primeira recarga de um eletroposto novo, a tela mostra o nome da rede, e o nome do posto aparece no registro final.
 - O Flashub não inicia nem cobra recargas.
 
-Testes: `apps/pocketbase/tests/networks.test.mjs`, `apps/web/tests/network-format.test.ts` e o cenário `NET01` de `tools/qa/scenarios.mjs`.
+Testes: `apps/api/tests/networks.test.mjs`, `apps/web/tests/network-format.test.ts` e o cenário `NET01` de `tools/qa/scenarios.mjs`.

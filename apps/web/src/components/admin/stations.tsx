@@ -2,13 +2,13 @@ import { freeCharging, isOpenAllDay, validLocation } from '@/lib/map-stations';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Copy, Eye, EyeOff, History, X, Upload, Zap, RotateCcw } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { pocketbaseClient as pb, POCKETBASE_API_URL } from '@/lib/pocketbase-client';
+import { saveRow } from '@/lib/supabase';
+import { photoUrl } from '@/lib/public-config';
 import { evAction, errorText, money, number, date } from '@/lib/ev';
 import type { EvRecord } from '@/lib/ev';
 import { MapPicker } from '@/components/admin/map-picker';
 import { EmptyState } from '@/components/empty-state';
 
-const fileUrl = (collection: string, id: string, filename: string) => `${POCKETBASE_API_URL}/api/files/${collection}/${id}/${filename}`;
 
 type Station = EvRecord & {
 	name: string; station_operator?: string; operator_name?: string; operator_color?: string;
@@ -58,12 +58,12 @@ export function AdminStations({ stations, operators, priceHistory, onReload }: {
 	function startEdit(s: Station) { setEditing(s); setError(''); setOpen(true); }
 
 	async function quickToggle(s: Station, field: 'published') {
-		try { await pb.collection('map_stations').update(s.id, { [field]: !s[field] }); onReload(); }
+		try { await saveRow('map_stations', s.id, { [field]: !s[field] }); onReload(); }
 		catch (e) { setError(errorText(e)); }
 	}
 
 	async function quickStatus(s: Station, status: string) {
-		try { await pb.collection('map_stations').update(s.id, { status }); onReload(); }
+		try { await saveRow('map_stations', s.id, { status }); onReload(); }
 		catch (e) { setError(errorText(e)); }
 	}
 
@@ -74,13 +74,13 @@ export function AdminStations({ stations, operators, priceHistory, onReload }: {
 
 	async function remove(s: Station) {
 		setBusy(true);
-		try { await pb.collection('map_stations').update(s.id, { deleted: true }); setConfirmDel(null); onReload(); }
+		try { await saveRow('map_stations', s.id, { deleted: true }); setConfirmDel(null); onReload(); }
 		catch (e) { setError(errorText(e)); }
 		finally { setBusy(false); }
 	}
 
 	async function restore(s: Station) {
-		try { await pb.collection('map_stations').update(s.id, { deleted: false }); onReload(); }
+		try { await saveRow('map_stations', s.id, { deleted: false }); onReload(); }
 		catch (e) { setError(errorText(e)); }
 	}
 
@@ -140,7 +140,7 @@ export function AdminStations({ stations, operators, priceHistory, onReload }: {
 									<td>
 										{s.station_operator ? (
 											<span className="flex items-center gap-2">
-												{(() => { const op = operators.find((o) => o.id === s.station_operator); return op?.logo ? <img src={fileUrl('station_operators', op.id, op.logo)} alt="" className="h-6 w-6 rounded border border-border bg-card object-contain p-0.5" /> : <span className="h-6 w-6 rounded" style={{ background: op?.color || '#8caa28' }} />; })()}
+												{(() => { const op = operators.find((o) => o.id === s.station_operator); return op?.logo ? <img src={photoUrl('station_operators', op.id, op.logo)} alt="" className="h-6 w-6 rounded border border-border bg-card object-contain p-0.5" /> : <span className="h-6 w-6 rounded" style={{ background: op?.color || '#8caa28' }} />; })()}
 												{opName(s.station_operator)}
 											</span>
 										) : <span className="text-muted-foreground">{s.operator_name || '—'}</span>}
@@ -283,15 +283,9 @@ function StationForm({ open, onOpenChange, editing, operators, onSaved }: { open
 			const oldPrice = editing?.price_per_kwh;
 			const newPrice = form.is_free ? 0 : Number(form.price_per_kwh || 0);
 			fd.set('price_per_kwh', String(newPrice));
-			let savedId = editing?.id;
-			if (editing) {
-				await pb.collection('map_stations').update(editing.id, fd);
-			} else {
-				const rec = await pb.collection('map_stations').create(fd);
-				savedId = rec.id;
-			}
+			const { id: savedId } = await saveRow('map_stations', editing?.id, fd);
 			// log price history when the price changed or on create
-			if (savedId && (oldPrice !== newPrice || !editing || editing.is_free !== form.is_free)) {
+			if (oldPrice !== newPrice || !editing || editing.is_free !== form.is_free) {
 				await evAction('station_price_log', { station: savedId, notes: '' }).catch(() => {});
 			}
 			onOpenChange(false);
@@ -433,7 +427,7 @@ function StationForm({ open, onOpenChange, editing, operators, onSaved }: { open
 						<div className="flex flex-wrap gap-3">
 							{photos.map((p) => (
 								<div key={p} className="station-photo">
-									<img src={fileUrl('map_stations', editing?.id || '', p)} alt="" />
+									<img src={photoUrl('map_stations', editing?.id || '', p)} alt="" />
 									<button type="button" onClick={() => setPhotos((arr) => arr.filter((x) => x !== p))}><X size={12} /></button>
 								</div>
 							))}

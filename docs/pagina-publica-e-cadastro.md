@@ -42,7 +42,7 @@ O Chrome foi testado em larguras de 320, 390, 768 e 1440 px sem rolagem horizont
 
 ## Cadastro de motorista
 
-O teste de ponta a ponta usou Chrome com viewport de 390 px e suporte a toque em uma instância isolada do PocketBase e do site. Foram criadas duas contas pelo formulário, uma com Dolphin Mini e outra sem veículo. As contas de teste foram marcadas como verificadas e receberam 100 pontos cada pela administração da base isolada. A entrega de e-mail ficou fora do teste.
+O teste de ponta a ponta usou Chrome com viewport de 390 px e suporte a toque em uma instância isolada do banco da época e do site. Foram criadas duas contas pelo formulário, uma com Dolphin Mini e outra sem veículo. As contas de teste foram marcadas como verificadas e receberam 100 pontos cada pela administração da base isolada. A entrega de e-mail ficou fora do teste.
 
 - Cadastro com carro e cor persistidos. O motorista abriu a oferta e resgatou por 20 pontos.
 - Cadastro sem carro. O servidor recusou a confirmação, o saldo ficou em 100 pontos, o estoque não caiu e nenhum código foi emitido.

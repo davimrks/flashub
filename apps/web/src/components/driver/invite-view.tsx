@@ -8,7 +8,7 @@ import { useFormSubmission } from '@/hooks/use-form-submission';
 import { errorText, evAction } from '@/lib/ev';
 import { pointsText } from '@/lib/invite-text';
 import { keepInvite, peekInvite, type InvitePeek } from '@/lib/invites';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { readOne } from '@/lib/supabase';
 
 /** The address of an invitation: from a friend, or the coupon of a campaign. */
 export function InviteView({ code }: { code: string }) {
@@ -51,7 +51,8 @@ function Coupon({ code }: { code: string }) {
 		submit: async () => {
 			setError('');
 			try {
-				const coupon = await pb.collection('coupons').getFirstListItem(pb.filter('code = {:c}', { c: code.toUpperCase() }));
+				const coupon = await readOne('coupons', { code: code.toUpperCase() });
+				if (!coupon) throw Object.assign(new Error('Convite não encontrado.'), { status: 404 });
 				await evAction('join_campaign', { campaign: coupon.campaign, code: coupon.code });
 				setSuccess(true);
 			} catch (e) {

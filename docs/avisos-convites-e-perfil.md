@@ -29,14 +29,8 @@ O botão **Conta**, no alto de qualquer tela, leva a Meus dados, Dúvidas, Priva
 
 A tela começa pelo nível, explicado em `categorias-e-experiencia.md`. Cada dado abre e salva sozinho, com **Desfazer**. Um erro mantém o que foi escrito. **Como os outros veem você** muda na hora com a opção de aparecer nos rankings. **Excluir conta** leva aos contatos em Dúvidas, porque o pedido ainda é feito por lá.
 
-## Como ligar
-
-A migração está em `apps/pocketbase/pb_migrations_pending/1798400000_profile.js`. A demonstração e os testes já a usam. Ela cria `invites`, acrescenta `kind`, `target` e `seen` aos avisos e `seen` às conquistas. A volta remove só isso.
-
-Para ligar em um servidor, faça uma cópia do banco, mova o arquivo para `pb_migrations` e reinicie o PocketBase. Antes disso as telas abrem normalmente: os convites usam o código da rede e os avisos aparecem pelo título.
-
 ## Onde está
 
-- Servidor: `pb_hooks/invites.js` e as ações `invite_status`, `invite_join`, `notices_mark` e `achievement_seen` em `ev-lib.js`.
+- Servidor: `apps/api/rules/invites.js` e as ações `invite_status`, `invite_join`, `notices_mark` e `achievement_seen` em `ev-lib.js`.
 - Telas: `components/driver/profile.tsx`, `profile-level.tsx`, `account-menu.tsx`, `referrals.tsx`, `achievements.tsx`, `unlock.tsx`, `profile-data.tsx` e `notices.tsx`. A câmera fica em `garage-scene.ts`.
-- Testes: `apps/pocketbase/tests/profile.test.mjs`, `apps/web/tests/profile-space.test.ts` e os cenários IND01, INI01, PRF01, PRF02 e CTA01.
+- Testes: `apps/api/tests/profile.test.mjs`, `apps/web/tests/profile-space.test.ts` e os cenários IND01, INI01, PRF01, PRF02 e CTA01.

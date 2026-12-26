@@ -14,7 +14,7 @@ test('dez recargas somam o que a tela mostra', () => {
 
 test('o nível segue a mesma regra do servidor', () => {
 	const module = { exports: {} as Record<string, (...args: unknown[]) => Record<string, number>> };
-	runInNewContext(readFileSync(new URL('../../pocketbase/pb_hooks/progression.js', import.meta.url), 'utf8'), { module });
+	runInNewContext(readFileSync(new URL('../../api/rules/progression.js', import.meta.url), 'utf8'), { module });
 	for (const [count, kwh, places, medals] of [[1, 140, 1, 0], [9, 284, 3, 1500], [10, 320, 4, 2700], [400, 9000, 30, 60000]]) {
 		const server = module.exports.experience(count, kwh, places, [{ xp: medals, unlocked: true }]);
 		assert.deepEqual(level(count, kwh, places, medals), { level: server.level, total: server.total, earned: server.earned, required: server.required });

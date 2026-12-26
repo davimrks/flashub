@@ -1,4 +1,4 @@
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { openFile, readOne } from '@/lib/supabase';
 import type { Vehicle } from './vehicle';
 
 /** Real models that ship with the site. */
@@ -43,9 +43,7 @@ export function inspectModel(buffer: ArrayBuffer) {
 
 /** Model an administrator registered for this car. It comes before the ones that ship with the site. */
 export const uploadedModel = (key: string, signal: AbortSignal) =>
-	pb.collection('vehicle_models')
-		.getList(1, 1, { filter: pb.filter('model_key={:key}', { key }), requestKey: null, signal })
-		.then((list) => list.items[0])
+	readOne('vehicle_models', { model_key: key }, signal)
 		.catch((err) => {
 			if (signal.aborted) throw err;
 			return undefined;
@@ -63,7 +61,7 @@ export async function loadCar(vehicle: Vehicle, signal: AbortSignal, bundledOnly
 	const available = preview?.ok && !preview.headers.get('content-type')?.includes('text/html');
 	if (!available && !record && !local) return;
 	const url = record
-		? pb.files.getURL(record, record.asset, { token: await pb.files.getToken() })
+		? await openFile('modelos', 'vehicle_models/' + record.id + '/' + record.asset)
 		: local;
 	const res = available ? preview : await fetch(url, { signal });
 	const paint = available ? sample![1] : record ? record.paint : 'BodyPaint';

@@ -13,7 +13,7 @@
  * Everything is per visitor and browser-only: call it from an event handler or
  * an effect, never from a server `loader`.
  */
-import pb from '@/lib/pocketbase-client';
+import { call, openFile, readAll, session } from '@/lib/supabase';
 
 export type ChatMessage = {
 	role: 'user' | 'assistant';
@@ -41,9 +41,6 @@ export class AssistantError extends Error {
 
 const STREAM_PATH = '/api/integrated-ai/stream';
 const MESSAGES_COLLECTION = '_integratedAiMessages';
-const IMAGES_COLLECTION = '_integratedAiImages';
-const FILE_PATH_PATTERN = /\/api\/files\/[^/]+\/([^/?#]+)\/([^/?#]+)/;
-const FILE_TOKEN_TTL_MS = 90_000;
 
 type StoredBlock = { type: 'text'; text: string } | { type: 'image'; image: string };
 
@@ -54,52 +51,18 @@ type StoredEvent = {
 
 type StoredMessage = { role: 'user' | 'assistant'; content: StoredBlock[] | StoredEvent[] };
 
-let fileToken: { value: string; issuedAt: number } | null = null;
-let pendingFileToken: Promise<string> | null = null;
-
-const currentFileToken = async (): Promise<string> => {
-	if (fileToken && Date.now() - fileToken.issuedAt < FILE_TOKEN_TTL_MS) {
-		return fileToken.value;
-	}
-
-	pendingFileToken ??= pb.files
-		.getToken()
-		.then((token) => {
-			fileToken = { value: token, issuedAt: Date.now() };
-
-			return token;
-		})
-		.finally(() => {
-			pendingFileToken = null;
-		});
-
-	return pendingFileToken;
-};
-
-/**
- * Stored images are protected files, so a bare URL renders as a broken image —
- * every reference has to be signed with a short-lived token before use. Anything
- * that is not a PocketBase file reference is returned unchanged.
- */
-export const signImageUrl = async (reference: string): Promise<string> => {
-	const match = reference?.match(FILE_PATH_PATTERN);
-
-	if (!match) {
-		return reference;
-	}
-
-	const [, recordId, filename] = match;
-
-	return pb.files.getURL({ id: recordId, collectionName: IMAGES_COLLECTION }, filename, {
-		token: await currentFileToken(),
-	});
-};
+/** Stored images are closed files: each one needs an address that opens for a few minutes. Anything else stays as it is. */
+export const signImageUrl = (reference: string): Promise<string> =>
+	reference?.startsWith('copilot/') ? openFile('copilot', reference) : Promise.resolve(reference);
 
 const signAll = async (references: string[]): Promise<string[]> =>
 	Promise.all(references.map(reference => signImageUrl(reference).catch(() => reference)));
 
-const authHeader = (): Record<string, string> =>
-	pb.authStore.isValid ? { Authorization: `Bearer ${pb.authStore.token}` } : {};
+const authHeader = async (): Promise<Record<string, string>> => {
+	const token = await session.token();
+
+	return token ? { Authorization: `Bearer ${token}` } : {};
+};
 
 const errorFrom = async (response: Response): Promise<AssistantError> => {
 	const body = await response.text().catch(() => '');
@@ -154,7 +117,7 @@ export const sendMessage = async ({
 
 	const response = await fetch(STREAM_PATH, {
 		method: 'POST',
-		headers: { Accept: 'text/event-stream', ...authHeader() },
+		headers: { Accept: 'text/event-stream', ...await authHeader() },
 		body: form,
 		signal,
 	});
@@ -244,11 +207,11 @@ const textOf = (message: StoredEvent[]): string =>
  * useEffect(() => { loadChatHistory().then(setMessages); }, []);
  */
 export const loadChatHistory = async (): Promise<ChatMessage[]> => {
-	if (!pb.authStore.isValid) {
+	if (!session.user) {
 		return [];
 	}
 
-	const records = await pb.collection(MESSAGES_COLLECTION).getFullList<StoredMessage>({ sort: 'created' });
+	const records = await readAll<StoredMessage & { id: string }>(MESSAGES_COLLECTION, { order: 'created' });
 
 	return Promise.all(
 		records.map(async (record) => {
@@ -285,11 +248,9 @@ export const loadChatHistory = async (): Promise<ChatMessage[]> => {
  * only hides it until the next reload.
  */
 export const clearChatHistory = async (): Promise<void> => {
-	if (!pb.authStore.isValid) {
+	if (!session.user) {
 		return;
 	}
 
-	const records = await pb.collection(MESSAGES_COLLECTION).getFullList<{ id: string }>({ fields: 'id' });
-
-	await Promise.all(records.map(record => pb.collection(MESSAGES_COLLECTION).delete(record.id)));
+	await call('/api/ev/copilot', { method: 'DELETE' });
 };

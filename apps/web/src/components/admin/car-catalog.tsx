@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {pocketbaseClient as pb} from '@/lib/pocketbase-client';
+import {readAll,saveRow} from '@/lib/supabase';
 import {errorText,type EvRecord} from '@/lib/ev';
 import {cars} from '../driver/vehicle';
 import {inspectModel} from '../driver/vehicle-asset';
@@ -9,7 +9,7 @@ export function CarCatalog(){
  const [busy,wait]=useState(false),[issue,error]=useState(''),[notice,say]=useState('');
  const old=rows.find(x=>x.model_key===key);
  async function reload(){
-  try{update(await pb.collection('vehicle_models').getFullList<EvRecord>())}catch(e){error(errorText(e))}
+  try{update(await readAll<EvRecord>('vehicle_models'))}catch(e){error(errorText(e))}
  }
  useEffect(()=>{void reload()},[]);
  return <details className="panel p-5 mb-5">
@@ -22,8 +22,7 @@ export function CarCatalog(){
  try{
  const body=new FormData(form),asset=body.get('asset') as File;
  if(asset.size)inspectModel(await asset.arrayBuffer());else body.delete('asset');
- const collection=pb.collection('vehicle_models');
- if(old)await collection.update(old.id,body);else await collection.create(body);
+ await saveRow('vehicle_models',old?.id,body);
  await reload();say('Modelo salvo. Abra a garagem para conferir.');select('');set([])
  }catch(e){error(errorText(e))}finally{wait(false)}
  }}>

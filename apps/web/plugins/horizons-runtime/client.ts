@@ -596,7 +596,7 @@ if (typeof window !== 'undefined') {
 		[/hcgi\/api\//i, /INTEGRATION_NOT_CONFIGURED/i],
 		// The store answers 403 while the merchant has reviews off; getProductReviews turns it into null.
 		[/\/v2\/channels\/[^/]+\/products\/[^/]+\/reviews/i, /Product reviews are not available/i],
-		// The PocketBase SDK re-establishes its SSE subscription itself after a restart
+		// The Supabase client re-establishes its subscriptions itself after a restart
 		// or token refresh; the rejected reconnect attempts in between are churn.
 		[/hcgi\/platform\/api\/realtime/i, /Invalid realtime client|previous request authorization/i],
 		// Auth endpoints have tight brute-force limits that testing a login flow trips.

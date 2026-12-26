@@ -27,9 +27,9 @@ A gestão define quem é o responsável por cada loja. Os demais atendentes cari
 
 ## Onde está
 
-- Servidor: `pb_hooks/loyalty.js`, com as tabelas `loyalty_cards`, `loyalty_holders` e `loyalty_stamps`, criadas em `1798100000_loyalty_cards.js`.
+- Servidor: `apps/api/rules/loyalty.js`, com as tabelas `loyalty_cards`, `loyalty_holders` e `loyalty_stamps`, criadas em `1798100000_loyalty_cards.js`.
 - Telas: `components/loyalty`, `workspace/loyalty.tsx` e `components/driver/loyalty-prizes.tsx`.
-- Testes: `apps/pocketbase/tests/loyalty.test.mjs`, `apps/web/tests/loyalty.test.ts` e os cenários FID01, FID02 e INI01. A pilha do Início está em `components/driver/home-loyalty.tsx`.
+- Testes: `apps/api/tests/loyalty.test.mjs`, `apps/web/tests/loyalty.test.ts` e os cenários FID01, FID02 e INI01. A pilha do Início está em `components/driver/home-loyalty.tsx`.
 
 Um servidor sem essas tabelas continua funcionando. O cartão não aparece para o motorista, e a operadora e a loja veem que o recurso ainda não está ligado.
 

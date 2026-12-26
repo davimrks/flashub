@@ -1,43 +1,27 @@
 import { useEffect, useState } from 'react';
-import pb from '@/lib/pocketbase-client';
+import { googleReady, signInWithGoogle } from '@/lib/supabase';
 
-export function GoogleAccess({
-	signup,
-	disabled,
-	onSuccess,
-	onBusy,
-}: {
-	signup: boolean;
-	disabled: boolean;
-	onSuccess: (newAccount: boolean) => void;
-	onBusy: (busy: boolean) => void;
-}) {
+/** Leaves for Google and comes back to this same page with a code, which the form receives. */
+export function GoogleAccess({ signup, disabled, failed, onBusy }: { signup: boolean; disabled: boolean; failed: boolean; onBusy: (busy: boolean) => void }) {
 	const [available, setAvailable] = useState<boolean>();
 	const [notice, setNotice] = useState('');
 	useEffect(() => {
 		let active = true;
-		pb.collection('users')
-			.listAuthMethods({ requestKey: null })
-			.then(({ oauth2 }) => {
-				if (active)
-					setAvailable(oauth2.enabled && oauth2.providers.some((provider) => provider.name === 'google'));
-			})
-			.catch(() => {
-				if (active) setAvailable(false);
-			});
-		return () => {
-			active = false;
-		};
+		googleReady().then((ready) => { if (active) setAvailable(ready); }, () => { if (active) setAvailable(false); });
+		return () => { active = false; };
 	}, []);
+	useEffect(() => { if (failed) setNotice('A conexão com o Google não foi concluída. Tente novamente ou use seu e-mail.'); }, [failed]);
 	async function connect() {
 		setNotice('');
 		onBusy(true);
+		const back = new URL(window.location.pathname, window.location.origin);
+		const next = new URLSearchParams(window.location.search).get('next');
+		back.searchParams.set('google', '1');
+		if (next) back.searchParams.set('next', next);
 		try {
-			const result = await pb.collection('users').authWithOAuth2({ provider: 'google' });
-			onSuccess(result.meta?.isNew === true);
+			await signInWithGoogle(back.href);
 		} catch {
 			setNotice('A conexão com o Google não foi concluída. Tente novamente ou use seu e-mail.');
-		} finally {
 			onBusy(false);
 		}
 	}

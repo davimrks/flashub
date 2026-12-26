@@ -74,12 +74,12 @@ const stationsHandler = withApi(async ({ request }) => {
 	const bbox = url.searchParams.get('bbox');
 
 	if (url.searchParams.has('catalogue')) {
-  const { stations } = await readPublishedStations(request, -90, -180, 90, 180);
+  const stations = await readPublishedStations(-90, -180, 90, 180);
   return json({ stations });
  }
 
  if (url.searchParams.has('regions')) {
-  const { stations } = await readPublishedStations(request, -90, -180, 90, 180);
+  const stations = await readPublishedStations(-90, -180, 90, 180);
   const states = new Map<string, [number,number,number,number]>();
   for (const {state, longitude:x, latitude:y} of stations) {
    if (!state) continue;
@@ -112,14 +112,13 @@ const stationsHandler = withApi(async ({ request }) => {
 			}
 			return stations;
 		});
-	const [externalStations, pbResult] = await Promise.all([osmPromise, readPublishedStations(request, minLat, minLon, maxLat, maxLon)]);
+	const [externalStations, ownStations] = await Promise.all([osmPromise, readPublishedStations(minLat, minLon, maxLat, maxLon)]);
 	const osmStations = externalStations || [];
-	const pbStations = pbResult.stations;
 
 	const seen = new Set<string>();
 	const merged: MapStation[] = [];
 
-	for (const s of pbStations) {
+	for (const s of ownStations) {
 		seen.add(s.source_id);
 		merged.push(s);
 	}
@@ -134,7 +133,6 @@ const stationsHandler = withApi(async ({ request }) => {
 		type: 'FeatureCollection',
 		features: merged.map(toFeature),
 		zoomRequired,
-		limited: pbResult.limited,
 		externalUnavailable: externalStations === null,
 	};
 	return json(data);

@@ -53,7 +53,7 @@ export function summary(kwh: number) {
 	};
 }
 
-/** Same rule as apps/pocketbase/pb_hooks/progression.js. `medals` is the XP the unlocked medals gave. */
+/** Same rule as apps/api/rules/progression.js. `medals` is the XP the unlocked medals gave. */
 export function level(count: number, kwh: number, places: number, medals: number) {
 	const total = count * 20 + Math.floor(kwh) + places * 40 + medals;
 	const done = Math.min(count, Math.floor((Math.sqrt(49 + (4 * total) / 25) - 7) / 2));

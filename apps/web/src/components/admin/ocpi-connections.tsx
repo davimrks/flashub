@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, RefreshCw, Plug, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { call, removeRow, saveRow } from '@/lib/supabase';
 import { errorText, date } from '@/lib/ev';
 import type { EvRecord } from '@/lib/ev';
 import { EmptyState } from '@/components/empty-state';
@@ -49,8 +49,7 @@ export function AdminOcpi({ connections, onReload }: { connections: EvRecord[]; 
 			if (!fd.get('status')) fd.set('status', 'not_configured');
 			fd.set('auto_sync', fd.get('auto_sync') ? 'true' : 'false');
 			if (editing && !fd.get('token') && fd.get('base_url') === editing.base_url) fd.delete('token');
-			if (editing) await pb.collection('ocpi_connections').update(editing.id, fd);
-			else await pb.collection('ocpi_connections').create(fd);
+			await saveRow('ocpi_connections', editing?.id, fd);
 			setOpen(false); onReload();
 		} catch (err) { setError(errorText(err)); } finally { setBusy(false); }
 	}
@@ -58,7 +57,7 @@ export function AdminOcpi({ connections, onReload }: { connections: EvRecord[]; 
 	async function sync(c: Connection) {
 		setSyncing(c.id); setError('');
 		try {
-			const data = await pb.send<Record<string, unknown>>('/api/ev/ocpi-sync', { method: 'POST', body: { id: c.id }, requestKey: null });
+			const data = await call<Record<string, unknown>>('/api/ev/ocpi-sync', { body: { id: c.id } });
 			setSyncReport({ name: c.name, data });
 			onReload();
 		} catch (err) { setError(errorText(err)); } finally { setSyncing(null); }
@@ -66,7 +65,7 @@ export function AdminOcpi({ connections, onReload }: { connections: EvRecord[]; 
 
 	async function remove(c: Connection) {
 		setBusy(true);
-		try { await pb.collection('ocpi_connections').delete(c.id); setConfirmDel(null); onReload(); }
+		try { await removeRow('ocpi_connections', c.id); setConfirmDel(null); onReload(); }
 		catch (err) { setError(errorText(err)); } finally { setBusy(false); }
 	}
 

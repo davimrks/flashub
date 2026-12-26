@@ -40,6 +40,7 @@ function fixture(withVehicle = true) {
 	const db: Record<string, Row[]> = {};
 	const app = {
 		findCollectionByNameOrId: (name: string) => ({ name }),
+		attempt: (work: () => unknown) => work(),
 		findRecordById: (name: string, id: string) => {
 			const r = (db[name] || []).find((r) => r.id === id);
 			if (!r) throw new Error('missing ' + name + ':' + id);
@@ -84,7 +85,7 @@ function fixture(withVehicle = true) {
 	const load = (file: string) => {
 		const module = { exports: {} };
 		runInContext(
-			readFileSync(new URL('../../pocketbase/pb_hooks/' + file, import.meta.url), 'utf8'),
+			readFileSync(new URL('../../api/rules/' + file, import.meta.url), 'utf8'),
 			createContext({ module, BadRequestError: Error }),
 		);
 		return module.exports;
@@ -116,7 +117,7 @@ function fixture(withVehicle = true) {
 		isFinite,
 	};
 	runInContext(
-		readFileSync(new URL('../../pocketbase/pb_hooks/ev-lib.js', import.meta.url), 'utf8'),
+		readFileSync(new URL('../../api/rules/ev-lib.js', import.meta.url), 'utf8'),
 		createContext(sandbox),
 	);
 	const add = (name: string, data: Record<string, unknown>) => {

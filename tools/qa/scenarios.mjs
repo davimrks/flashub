@@ -1,20 +1,25 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { createServer } from 'node:http';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { testGoogleFlow } from './oauth.mjs';
 import { createNetwork } from './ocpi-network.mjs';
 import { chromium } from 'playwright-core';
+import { openDesk } from '../supabase/desk.mjs';
 
 const base=process.env.QA_WEB;
 const evidence=process.env.QA_EVIDENCE_DIR;
 await mkdir(evidence,{recursive:true});
-const api=base+'/hcgi/platform/api';
+const api=base+'/api';
 const marker=randomUUID().slice(0,8);
 const email=role=>role+'-'+marker+'@example.test';
 const secret=randomUUID();
 const suite=[];
+/** `QA_ONLY=EML01,U09` runs only those. Most scenarios need the ones before them. */
+const only=(process.env.QA_ONLY||'').split(',').filter(Boolean);
 async function test(id, label, fn){
+  if(only.length&&!only.includes(id))return;
   try {await fn(); suite.push(true); console.log('OK '+id+' '+label);}
   catch(e){suite.push(false);console.log('FAIL '+id+' '+label+' | '+e.message);
     for (const [i,p] of browser?.contexts().flatMap(c=>c.pages()).entries()??[]) await p.screenshot({path:join(evidence,id+'-'+i+'.png')}).catch(()=>{});}
@@ -25,15 +30,29 @@ async function request(path,{token,body,status=200,method=body?'POST':'GET'}={})
   if(result.status!==status) throw Error(path+' '+(body?.action||'')+' respondeu '+result.status+' (esperado '+status+') '+data.message+' '+JSON.stringify(data.data||{}));
   return data;
 }
-const auth=(role, collection='users')=>request('/collections/'+collection+'/auth-with-password',{body:{identity:email(role),password:secret}});
-const collection=(token,name)=>({
- list: async()=> (await request('/collections/'+name+'/records?perPage=200',{token})).items,
- save: (body)=>request('/collections/'+name+'/records',{token,body}),
- update: (id,body)=>request('/collections/'+name+'/records/'+id,{token,body,method:'PATCH'}),
-});
+const desk=await openDesk(process.env);
+const root='root';
+/** Sessions by token, to open them again in a browser. */
+const sessions=new Map();
+/** Every e-mail of this run stops here. */
+const mails=[];
+const post=createServer(async(req,res)=>{let text='';for await(const part of req)text+=part;mails.push(JSON.parse(text));res.writeHead(200).end('{}');});
+await new Promise(done=>post.listen(Number(process.env.QA_MAIL_PORT),'127.0.0.1',done));
+const linkTo=async(address,type)=>{for(let i=0;i<40;i++){const found=mails.filter(m=>JSON.stringify(m.to).includes(address)).map(m=>/href="([^"]+)"/.exec(m.content.html)?.[1]?.replaceAll('&amp;','&')).filter(l=>l?.includes('tipo='+type)).at(-1);if(found)return found;await new Promise(done=>setTimeout(done,150));}throw Error('Nenhum e-mail para '+address);};
+const auth=async role=>{
+  const session=await desk.signIn(email(role),secret);
+  sessions.set(session.access_token,session);
+  const {user:record}=await request('/ev/session',{token:session.access_token,method:'POST'});
+  return {token:session.access_token,record};
+};
+/** `root` reads and writes anything. A person reads what the browser would and writes through the server. */
+const collection=(token,name)=>token===root?{list:()=>desk.list(name),save:body=>desk.save(name,body),update:(id,body)=>desk.patch(name,id,body)}:{
+ list: ()=>desk.rows(name,token),
+ save: (body)=>request('/ev/records/'+name,{token,body}),
+ update: (id,body)=>request('/ev/records/'+name+'/'+id,{token,body,method:'PATCH'}),
+};
 const action=(token,action,fields={},status=200)=>request('/ev/action',{token,body:{action,...fields},status});
-const root=(await request('/collections/_superusers/auth-with-password',{body:{identity:process.env.PB_SUPERUSER_EMAIL,password:process.env.PB_SUPERUSER_PASSWORD}})).token;
-await collection(root,'users').save({name:'Gestão QA',email:email('admin'),role:'admin',verified:true,password:secret,passwordConfirm:secret});
+await collection(root,'users').save({name:'Gestão QA',email:email('admin'),role:'admin',verified:true,password:secret});
 const {token:admin}=await auth('admin');
 let operator, company, driver, driverRecord, network, general, unit, campaign, session, station, merchant, offer, ticket;
 let browser;
@@ -55,21 +74,17 @@ const login=async(p,role,path)=>{
   const consent=p.getByText('Recusar opcionais',{exact:true}); if(await consent.isVisible())await consent.click();
   await p.locator('[name=email]').fill(email(role));
   await p.locator('[name=password]').fill(secret);
-  const result=p.waitForResponse(r=>r.url().endsWith('/auth-with-password'));
+  const result=p.waitForResponse(r=>r.url().includes('/auth/v1/token'));
   await p.getByRole('button',{name:'Entrar na plataforma'}).click();
   assert.equal((await result).status(),200,'Resposta ao entrar como '+role);
   await p.waitForURL('**'+path);
 };
-/** An account and a token for it, without spending a password attempt. */
-const known=async role=>{
-  const record=(await collection(root,'users').list()).find(u=>u.email===email(role));
-  return {record,token:(await request('/collections/users/impersonate/'+record.id,{token:root,body:{}})).token};
-};
-/** Enters with a token that already exists. The server limits password attempts, and only the login scenarios need them. */
+const known=auth;
+/** Enters with a session that already exists, without filling the form again. */
 const enter=async(p,token,path)=>{
-  const {record}=await request('/collections/users/auth-refresh',{token,method:'POST'});
+  const {user}=await request('/ev/session',{token,method:'POST'});
   await page(p,'/login');
-  await p.evaluate(([token,record])=>localStorage.setItem('pocketbase_auth',JSON.stringify({token,record})),[token,record]);
+  await p.evaluate(([session,user])=>{localStorage.setItem('flashub:sessao',JSON.stringify(session));localStorage.setItem('flashub:pessoa',JSON.stringify(user));},[sessions.get(token),user]);
   await page(p,path);
 };
 const deadline=new Date(Date.now()+5*864e5).toISOString().slice(0,10);
@@ -89,11 +104,10 @@ await test('I01','cadastro público de operadora, pendência, aprovação e audi
  assert(logs.some(x=>x.action==='empresa.aprovada'&&x.entity_id===company));
 });
 async function registerDriver(name,address){
- const data=new FormData(); data.append('name',name); data.append('email',address); data.append('password',secret); data.append('passwordConfirm',secret);
+ const data=new FormData(); data.append('name',name); data.append('email',address); data.append('password',secret);
  data.append('avatar',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6kYAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'teste.png');
- const record=await request('/collections/users/records',{body:data});
- await collection(root,'users').update(record.id,{verified:true});
- return record;
+ const {id}=await request('/ev/signup',{body:data});
+ return desk.patch('users',id,{verified:true});
 }
 await test('I02','cadastro de motorista com foto, confirmação simulada e adesão a duas carteiras',async()=>{
  const record=await registerDriver('Motorista QA',email('driver'));
@@ -162,8 +176,10 @@ await test('U05','Programas mostra todos de uma vez, com regra, privacidade e ex
    await lane.getByRole('heading',{name:'Flashub Rewards'}).waitFor();
    const names=await p.locator('.deck li button').allTextContents();
    if(width===390){
-    await lane.scrollIntoViewIfNeeded();
-    const box=await lane.boundingBox(),client=await p.context().newCDPSession(p);
+    // Right after opening, the page goes back to the top once. The touch waits for the card to stay in place.
+    let box,before;
+    do{before=box?.y;await lane.evaluate(node=>node.scrollIntoView({block:'center'}));await p.waitForTimeout(250);box=await lane.boundingBox();}while(box.y!==before);
+    const client=await p.context().newCDPSession(p);
     const x=Math.floor(box.x+box.width*.77),y=Math.floor(box.y+box.height*.4);
     await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
     await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-100,y}]});
@@ -225,7 +241,7 @@ let shopTwo,cashier,cashierTwo,cashierToken,secondToken,sharedToken,otherCompany
 async function invite(shop,alias) {
  await action(admin,'merchant_access',{merchant:shop,name:'Caixa de teste',email:email(alias)});
  const user=(await collection(root,'users').list()).find(u=>u.email===email(alias));
- await collection(root,'users').update(user.id,{password:secret,passwordConfirm:secret});
+ await collection(root,'users').update(user.id,{password:secret});
  return (await auth(alias)).token;
 }
 await test('COM01','duas lojas, acessos separados, busca e validação concorrente',async()=>{
@@ -932,8 +948,6 @@ await test('IND01','amigo cria a conta pelo link, recarrega, os dois ganham e o 
  const {token}=await known('convida');
  const {code}=await action(token,'invite_status');
  // The scenarios before this one use up the password attempts of the minute, and the friend needs one to sign up.
- const {rateLimits}=await request('/settings',{token:root});
- await request('/settings',{token:root,method:'PATCH',body:{rateLimits:{...rateLimits,enabled:false}}});
  const p=await browser.newPage({viewport:{width:390,height:844}}),d=await browser.newPage({viewport:{width:1366,height:900}});
  p.setDefaultTimeout(12000);d.setDefaultTimeout(12000);
  try{
@@ -975,7 +989,7 @@ await test('IND01','amigo cria a conta pelo link, recarrega, os dois ganham e o 
  }catch(error){
   await p.screenshot({path:join(evidence,'IND01-amigo.png')});await d.screenshot({path:join(evidence,'IND01-convidante.png')});
   throw error;
- }finally{await request('/settings',{token:root,method:'PATCH',body:{rateLimits}});await p.close();await d.close();}
+ }finally{await p.close();await d.close();}
 });
 await test('PRF01','garagem abre as quatro áreas, a loja e a coleção, o endereço acompanha e cada dado salva sozinho',async()=>{
  const p=await browser.newPage({viewport:{width:390,height:844}});
@@ -1130,7 +1144,48 @@ await test('PRF02','avisos marcam um, todos e desfazem; o desbloqueio aparece um
  }catch(error){await p.screenshot({path:join(evidence,'PRF02.png')});throw error;}
  finally{await p.close();}
 });
-await test('U09','cadastro, saída e novo login com provedor Google simulado',()=>testGoogleFlow({base,browser,request,root,email,collection}));
+await test('EML01','os links do e-mail confirmam a conta e trocam a senha, uma vez cada',async()=>{
+ const address=email('correio'),data=new FormData();
+ for(const [k,v] of Object.entries({name:'Correio QA',email:address,password:secret}))data.append(k,v);
+ data.append('avatar',new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6kYAAAAASUVORK5CYII=','base64')],{type:'image/png'}),'teste.png');
+ await request('/ev/signup',{body:data});
+ const verified=async()=>(await collection(root,'users').list()).find(u=>u.email===address).verified;
+ const confirm=await linkTo(address,'magiclink');
+ const p=await browser.newPage({viewport:{width:390,height:844}});p.setDefaultTimeout(12000);
+ try{
+  await calm(p);
+  await p.goto(confirm);
+  await p.getByText('Recusar opcionais',{exact:true}).click();
+  const go=p.getByRole('button',{name:'Confirmar meu e-mail'});
+  await p.locator('fieldset:not([disabled])').waitFor();
+  assert.equal(await verified(),false,'abrir o endereço ainda não confirma');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+  await p.screenshot({path:join(evidence,'EML01-confirmar.png')});
+  await go.click();await p.waitForURL('**/motorista');
+  assert.equal(await verified(),true);
+  await p.evaluate(()=>localStorage.clear());
+  await p.goto(confirm);await go.click();
+  await p.getByText('Este link já foi usado ou passou do prazo').waitFor();
+  // A new password, asked at the entrance.
+  await p.goto(base+'/login');await p.locator('fieldset:not([disabled]) [name=email]').waitFor();
+  await p.getByText('Esqueci minha senha').click();
+  await p.locator('[name=email]').fill(address);
+  await p.getByRole('button',{name:'Enviar link'}).click();
+  await p.goto(await linkTo(address,'recovery'));
+  const fresh='nova-'+randomUUID();
+  await p.locator('fieldset:not([disabled]) [name=password]').fill(fresh);await p.locator('[name=again]').fill(fresh+'x');
+  await p.getByRole('button',{name:'Salvar senha'}).click();
+  await p.getByText('As duas senhas precisam ser iguais.').waitFor();
+  await p.screenshot({path:join(evidence,'EML01-senha.png')});
+  await p.locator('[name=again]').fill(fresh);
+  await p.getByRole('button',{name:'Salvar senha'}).click();await p.waitForURL('**/motorista');
+  await desk.signIn(address,fresh);
+  await assert.rejects(desk.signIn(address,secret),'a senha antiga deixa de valer');
+ }finally{await p.close();}
+});
+await test('U09','cadastro, saída e novo login com provedor Google simulado',()=>testGoogleFlow({base,browser,email,desk}));
 await browser?.close();
+post.close();
+await desk.close();
 console.log('TOTAL '+suite.filter(Boolean).length+'/'+suite.length);
 if(suite.includes(false))process.exitCode=1;

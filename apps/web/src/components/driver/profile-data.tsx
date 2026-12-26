@@ -3,7 +3,7 @@ import { Link, useRevalidator } from 'react-router';
 import { Camera, CarFront, Check, ChevronRight, KeyRound, LogOut, Mail, MapPin, MapPinned, Phone, Trash2, UserRound } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { errorText, evAction, type EvRecord } from '@/lib/ev';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { askConfirmation, askPassword, saveProfile } from '@/lib/supabase';
 import { completion, fieldProblem, phoneMask, stateCode, states } from '@/lib/profile-fields';
 import { drives, fetchRankings, shortScore, type RankingEntry } from '@/lib/rankings';
 import type { WorkspaceData } from '@/lib/workspace-data';
@@ -83,7 +83,7 @@ export function ProfileData({ workspace }: { workspace: WorkspaceData }) {
 	}, []);
 
 	async function update(change: Record<string, unknown>) {
-		setPerson(await pb.collection('users').update<EvRecord>(person.id, change));
+		setPerson(await saveProfile<EvRecord>(change));
 		revalidator.revalidate();
 	}
 	async function save(field: Field, value: string) {
@@ -104,7 +104,7 @@ export function ProfileData({ workspace }: { workspace: WorkspaceData }) {
 	async function mail(type: 'verify' | 'password') {
 		setSending(type);
 		try {
-			await (type === 'verify' ? pb.collection('users').requestVerification(person.email) : pb.collection('users').requestPasswordReset(person.email));
+			await (type === 'verify' ? askConfirmation() : askPassword(person.email));
 			say(type === 'verify' ? 'Enviamos o link de confirmação. Confira seu e-mail.' : 'Enviamos o link para trocar a senha. Confira seu e-mail.');
 		} catch (e) { say(errorText(e)); } finally { setSending(''); }
 	}
