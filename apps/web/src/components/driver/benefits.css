@@ -1413,13 +1413,12 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 @media (min-width: 1240px) {
 	html.dark .driver-shell-benefits:has(.bn-stage) .driver-nav {
 		left: calc(50% + 214px);
-		width: min(100% - 460px, 780px);
 	}
 }
 @media (min-width: 761px) and (max-width: 1239px) {
 	.bn-stage {
 		grid-template-columns: 380px minmax(0, 1fr);
-		padding-bottom: 72px;
+		padding-bottom: var(--bar-room);
 	}
 }
 @media (max-width: 1180px) {
@@ -1600,7 +1599,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 
 	/* Map above, sheet below, and the header gives its place to the map once a point is chosen. */
 	html.dark .driver-shell-benefits:has(.bn-stage) {
-		padding-bottom: calc(66px + env(safe-area-inset-bottom));
+		padding-bottom: var(--bar-room);
 	}
 	.driver-shell-benefits:has(.bn[data-mapped]:not([data-depth='list'])) > header,
 	.bn[data-mapped]:not([data-depth='list']) .bn-bar {
@@ -1748,7 +1747,7 @@ html.dark .driver-shell-benefits:has(.bn-stage) {
 	html.dark .driver-shell-benefits:has(.bn-stage) {
 		height: auto;
 		overflow: visible;
-		padding-bottom: 90px;
+		padding-bottom: calc(var(--bar-room) + 24px);
 	}
 	.bn-stage {
 		min-height: 420px;

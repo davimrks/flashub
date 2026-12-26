@@ -1,29 +1,14 @@
-import { useEffect, useState, useId, type CSSProperties } from 'react';
-import { Lock, Check, Sparkles, Trophy } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/empty-state';
-import { date } from '@/lib/ev';
-import {
-	ACHIEVEMENT_CATEGORIES,
-	CATEGORY_ORDER,
-	TIER_LABEL,
-	fetchAchievements,
-	formatStat,
-	tierClass,
-	type AchievementEntry,
-	type AchievementStatus,
-} from '@/lib/achievements';
-import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router';
+import { Check, Lock, MapPin, Sparkles } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { ACHIEVEMENT_CATEGORIES, CATEGORY_ORDER, TIER_LABEL, tierClass, type AchievementEntry } from '@/lib/achievements';
+import { amountOf, closest, missingText, reach } from '@/lib/medal-step';
+import { whenText } from '@/lib/network-format';
+import { pointsText } from '@/lib/invite-text';
+import { Failed, Waiting } from './referrals';
+import { calm, Gone, useArrival, type Medals } from './use-profile';
 
-function achievementValue(category: AchievementEntry['category'], value: number) {
- const formatted = formatStat(category, value);
- if (category === 'energy') return formatted;
- const unit = ACHIEVEMENT_CATEGORIES[category].unit;
- return formatted + ' ' + (value === 1 ? unit.slice(0, -1) : unit);
-}
-
-const numberForCard=(value:number)=>value.toLocaleString('pt-BR',{maximumFractionDigits:1});
 const finishes=[
  ['#ffad77','#793d28'],['#b8d6ee','#455f78'],['#ffd563','#925314'],
  ['#65e8ff','#175aa3'],['#cd9aff','#6429b7'],['#cbff49','#297f52']
@@ -58,213 +43,107 @@ export function Crest({entry}:{entry:Pick<AchievementEntry,'category'|'level'|'u
  <span>{entry.unlocked?<Check size={13}/>:<Lock size={12}/>}</span></span>
 }
 
-function Medal({entry,onClick}:{entry:AchievementEntry;onClick:()=>void}){
- const tier=TIER_LABEL[tierClass(entry.level)];
- return <button type="button" className={entry.unlocked?'badge-step on-dark':'badge-step'} onClick={onClick} aria-label={entry.name+' · '+tier+(entry.unlocked?' · desbloqueada':' · bloqueada')} style={{'--metal':finishes[Math.min(5,Math.max(0,entry.level-1))][0]} as CSSProperties}>
- <Crest entry={entry}/>
- <small>{tier} · +{entry.xp} XP</small><b>{entry.name}</b>
- <progress value={Math.min(entry.current,entry.threshold)} max={entry.threshold} aria-label="Progresso"/>
- <span>{entry.unlocked?'Conquistada':numberForCard(entry.current)+' / '+achievementValue(entry.category,entry.threshold)}</span>
- </button>
+/** A badge on its way from the unlock screen to its place in the track. */
+export type Landing = { id: string; from: { x: number; y: number; width: number } };
+
+const trackName = { charges: 'Recargas', energy: 'Energia', explorer: 'Explorador' };
+const prize = (a: AchievementEntry) => '+' + a.xp.toLocaleString('pt-BR') + ' XP' + (a.points_reward > 0 ? ' e +' + pointsText(a.points_reward) + ' Flashub' : '');
+
+function Next({ entry }: { entry: AchievementEntry }) {
+	const part = Math.min(1, entry.current / entry.threshold);
+	return (
+		<section className="pf-card pf-next on-dark">
+			<div className="pf-ring">
+				<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><circle cx="50" cy="50" r="46" pathLength={100} strokeDasharray={part * 100 + ' 100'} /></svg>
+				<Crest entry={entry} />
+			</div>
+			<div>
+				<p>Mais perto de sair</p>
+				<h2>{entry.name}</h2>
+				<p><b>{entry.current.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} de {amountOf(entry.category, entry.threshold)}.</b></p>
+				<p>Vale {prize(entry)}.</p>
+				<Link className="pf-btn pf-main" to="/motorista?aba=mapa"><MapPin size={18} aria-hidden="true" />Onde recarregar</Link>
+			</div>
+		</section>
+	);
 }
 
-export function DriverAchievements() {
-	const [tierFilter, setTierFilter] = useState('');
-  const [status, setStatus] = useState<AchievementStatus | null>(null);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState('');
-	const [selected, setSelected] = useState<AchievementEntry | null>(null);
-	const [celebrate, setCelebrate] = useState<AchievementEntry | null>(null);
-
-	const load = async () => {
-		try {
-			setError('');
-			const res = await fetchAchievements();
-			setStatus(res);
-			const first = res.newlyUnlocked?.[0];
-			if (first) {
-				const entry = res.achievements.find((a) => a.id === first.id);
-				if (entry) setCelebrate(entry);
-			}
-		} catch (e) {
-			setError((e as { message?: string })?.message || 'Não foi possível carregar suas conquistas.');
-		} finally {
-			setLoading(false);
-		}
-	};
-
-	useEffect(() => {
-		void load();
-		// Live update: when a new achievement is unlocked server-side (e.g. after an
-		// operator imports recargas), recompute the collection without a manual refresh.
-		void pb
-			.collection('user_achievements')
-			.subscribe('*', () => {
-				void load();
-			})
-			.catch(() => {});
-		return () => {
-			void pb
-				.collection('user_achievements')
-				.unsubscribe('*')
-				.catch(() => {});
-		};
-	}, []);
-
-	if (loading) {
-		return (
-			<div className="grid gap-4 sm:grid-cols-2">
-				{[0, 1, 2].map((i) => (
-					<Skeleton key={i} className="h-40 w-full rounded-xl" />
+function Track({ entries, total, landing, onOpen }: { entries: AchievementEntry[]; total: number; landing: string; onOpen: (a: AchievementEntry) => void }) {
+	const category = entries[0].category;
+	const Icon = ACHIEVEMENT_CATEGORIES[category].icon;
+	const row = useRef<HTMLOListElement>(null);
+	const last = entries.filter(a => a.unlocked).length;
+	// A long track opens where the person is, not at its beginning.
+	useLayoutEffect(() => {
+		const list = row.current, step = list?.children[Math.max(0, last - 1)] as HTMLElement | undefined;
+		if (list && step) list.scrollLeft = step.offsetLeft - list.offsetLeft - 8;
+	}, [last]);
+	return (
+		<section className="pf-card pf-trail">
+			<header><h2><Icon size={20} aria-hidden="true" />{trackName[category]}</h2><p>{amountOf(category, total)}, {last} de {entries.length}</p></header>
+			<ol ref={row} className="pf-nodes">
+				{entries.map((a, i) => (
+					<li key={a.id} data-on={a.unlocked || undefined} style={{ '--reach': reach(entries, i) } as CSSProperties}>
+						<button data-item={a.id} data-landing={landing === a.id || undefined} onClick={() => onOpen(a)} aria-label={a.name + ', ' + (a.unlocked ? 'conquistada' : missingText(a).toLowerCase())}>
+							<Crest entry={a} /><b>{a.name}</b><small>{a.unlocked ? 'Conquistada' : amountOf(category, a.threshold)}</small>
+						</button>
+					</li>
 				))}
-			</div>
-		);
-	}
+			</ol>
+		</section>
+	);
+}
 
-	if (error) return <div className="error-box">{error}</div>;
-	if (!status) return null;
+export function DriverAchievements({ medals: { status, error, reload }, landing, onLanded, onReplay }: { medals: Medals; landing: Landing | null; onLanded: () => void; onReplay: (entry: AchievementEntry) => void }) {
+	const [selected, setSelected] = useState<AchievementEntry | null>(null);
+	const gone = useArrival(!!status);
+	const land = useRef(onLanded);
+	land.current = onLanded;
+	const ready = !!status;
+	useEffect(() => {
+		if (!landing || !ready) return;
+		const timer = setTimeout(() => {
+			const button = [...document.querySelectorAll<HTMLElement>('.pf-nodes [data-item]')].find(e => e.dataset.item === landing.id);
+			const shape = button?.querySelector<HTMLElement>('.crest');
+			button?.scrollIntoView({ block: 'center', inline: 'center' });
+			button?.focus({ preventScroll: true });
+			land.current();
+			if (!shape || calm()) return;
+			const to = shape.getBoundingClientRect();
+			shape.animate([
+				{ transform: `translate(${landing.from.x - to.x - to.width / 2}px,${landing.from.y - to.y - to.height / 2}px) scale(${landing.from.width / to.width})` }, { transform: 'none' },
+			], { duration: 700, easing: 'cubic-bezier(.77,0,.175,1)' });
+		}, document.querySelector('[data-moving]') ? 780 : 60);
+		return () => clearTimeout(timer);
+	}, [landing, ready]);
 
-	const progress = status.totalAvailable ? Math.round((status.totalUnlocked / status.totalAvailable) * 100) : 0;
-
+	if (error && !status) return <Failed what="suas conquistas" error={error} onRetry={reload} />;
+	if (!status) return <Waiting what="suas conquistas" />;
+	const next = closest(status.achievements);
+	const totals = { charges: status.stats.charges, energy: status.stats.kwh, explorer: status.stats.stations };
+	const tracks = CATEGORY_ORDER.map(c => status.achievements.filter(a => a.category === c)).filter(list => list.length);
 	return (
 		<>
-			<section className="panel achievements-panel">
-				<div className="achievements-head">
-					<div className="flex items-center gap-3">
-						<span className="icon-box !bg-card !text-primary">
-							<Trophy size={20} />
-						</span>
-						<div>
-							<h2 className="section-title">Progresso geral</h2>
-							<p className="text-[10px] text-muted-foreground">Toque em um brasão para ver a meta e os pontos. XP aumenta seu nível. Pontos Flashub servem para resgates.</p>
-						</div>
-					</div>
-					<div className="achievements-counter">
-						<span className="text-2xl font-extrabold tracking-tight">{status.totalUnlocked}</span>
-						<span className="text-xs text-muted-foreground">/ {status.totalAvailable}</span>
-					</div>
-				</div>
-				<div className="achievements-progress">
-					<div className="achievements-progress-bar" style={{ width: `${progress}%` }} />
-				</div>
-
-				<div className="drive-options medal-options" role="group" aria-label="Filtrar conquistas por nível">
-          {Object.entries({ '': 'Todas', ...TIER_LABEL }).map(([id,label]) =>
-            <button key={id} aria-pressed={id===tierFilter} onClick={()=>setTierFilter(id)}>{label}</button>
-          )}
-        </div>
-        {CATEGORY_ORDER.map((catKey) => {
-					const cat = ACHIEVEMENT_CATEGORIES[catKey];
-					const Icon = cat.icon;
-					const items = status.achievements.filter((a) => a.category === catKey && (!tierFilter || tierClass(a.level)===tierFilter));
-          if (!items.length) return null;
-					const stat = catKey === 'charges' ? status.stats.charges : catKey === 'energy' ? status.stats.kwh : status.stats.stations;
-					const unlockedCount = items.filter((a) => a.unlocked).length;
-					return (
-						<div className="achievements-category" key={catKey}>
-							<div className="achievements-category-head">
-								<span className="achievements-cat-icon" style={{ color: cat.color }}>
-									<Icon size={16} />
-								</span>
-								<div>
-									<h3 className="text-xs font-extrabold tracking-tight">{cat.label}</h3>
-									<p className="text-[10px] text-muted-foreground">
-										{achievementValue(catKey, stat)} · {unlockedCount}/{items.length} conquistas
-									</p>
-								</div>
-							</div>
-							<div className="crest-grid">
-								{items.map((entry) => (
-									<Medal key={entry.id} entry={entry} onClick={() => setSelected(entry)} />
-								))}
-							</div>
-						</div>
-					);
-				})}
-
-				{status.achievements.length === 0 && (
-					<EmptyState title="Nenhuma conquista configurada" description="As medalhas aparecerão aqui assim que forem configuradas pela administração." />
-				)}
-			</section>
-
-			{/* Detail panel */}
-			<Dialog open={!!selected} onOpenChange={(v) => !v && setSelected(null)}>
-				<DialogContent className="max-h-[88dvh] overflow-y-auto max-w-md rounded-xl">
-					<DialogHeader>
-						{selected && (
-							<div className="flex flex-col items-center gap-3 text-center">
-								<Crest entry={selected}/>
-         <DialogTitle className="text-center">{selected.name} · +{selected.xp} XP</DialogTitle>
-								<DialogDescription className="text-center">
-									{ACHIEVEMENT_CATEGORIES[selected.category].label} · {TIER_LABEL[tierClass(selected.level)]}
-								</DialogDescription>
-							</div>
-						)}
-					</DialogHeader>
+			{gone && <Gone>Esta conquista não está mais disponível. Veja abaixo as que valem hoje.</Gone>}
+			{next && <Next entry={next} />}
+			{tracks.map(entries => <Track key={entries[0].category} entries={entries} total={totals[entries[0].category]} landing={landing?.id ?? ''} onOpen={setSelected} />)}
+			{!tracks.length && <section className="pf-card"><h2>Nenhuma conquista ainda</h2><p className="pf-none">Os brasões aparecem aqui assim que a administração criar o primeiro.</p></section>}
+			<Dialog open={!!selected} onOpenChange={open => { if (!open) setSelected(null); }}>
+				<DialogContent className="pf-sheet pf-medal">
 					{selected && (
-						<div className="medal-detail-body">
-							<p className="text-xs leading-relaxed text-muted-foreground">{selected.description}</p>
-							<div className="medal-detail-row">
-								<dt>Meta</dt>
-								<dd>{achievementValue(selected.category, selected.threshold)}</dd>
-							</div>
-							<div className="medal-detail-row">
-								<dt>Seu progresso</dt>
-								<dd className={selected.unlocked ? 'text-primary' : ''}>
-									{formatStat(selected.category, Math.min(selected.current, selected.threshold))} / {formatStat(selected.category, selected.threshold)}
-								</dd>
-							</div>
-							{selected.points_reward > 0 && (
-								<div className="medal-detail-row">
-									<dt>Recompensa</dt>
-									<dd>+{selected.points_reward} pontos na carteira Flashub Rewards</dd>
-								</div>
-							)}
-							<div className="medal-detail-row">
-								<dt>Situação</dt>
-								<dd>{selected.unlocked ? 'Desbloqueada' : 'Bloqueada'}</dd>
-							</div>
-							{selected.unlocked && selected.unlocked_at && (
-								<div className="medal-detail-row">
-									<dt>Desbloqueada em</dt>
-									<dd>{date(selected.unlocked_at)}</dd>
-								</div>
-							)}
-							{!selected.unlocked && (
-								<div className="medal-progress grayscale">
-									<div
-										className="medal-progress-bar"
-										style={{ width: `${Math.min(100, (selected.current / selected.threshold) * 100)}%` }}
-									/>
-								</div>
-							)}
-						</div>
-					)}
-				</DialogContent>
-			</Dialog>
-
-			{/* Unlock celebration */}
-			<Dialog open={!!celebrate} onOpenChange={(v) => !v && setCelebrate(null)}>
-				<DialogContent className="max-h-[88dvh] overflow-y-auto max-w-sm rounded-xl">
-					{celebrate && (
-						<div className="flex flex-col items-center gap-4 py-4 text-center">
-							<div className="celebrate-burst">
-								<Crest entry={celebrate}/>
-							</div>
-							<div>
-								<DialogTitle className="duo text-3xl">Você conquistou <em>mais uma.</em></DialogTitle>
-								<h3 className="mt-2 text-lg font-extrabold tracking-tight">{celebrate.name}</h3>
-								<p className="mt-1 text-xs text-muted-foreground">{celebrate.description}</p>
-								{celebrate.points_reward > 0 && (
-									<p className="mt-3 inline-flex rounded-lg bg-secondary px-3 py-1.5 text-xs font-bold text-primary">
-										+{celebrate.points_reward} pontos na carteira Flashub Rewards
-									</p>
-								)}
-							</div>
-							<button className="btn btn-primary w-full" onClick={() => setCelebrate(null)}>
-								Continuar
-							</button>
-						</div>
+						<>
+							<Crest entry={selected} />
+							<DialogTitle>{selected.name}</DialogTitle>
+							<DialogDescription>{trackName[selected.category]}, {TIER_LABEL[tierClass(selected.level)].toLowerCase()}. {selected.description}</DialogDescription>
+							<dl className="pf-facts">
+								<div><dt>Meta</dt><dd>{amountOf(selected.category, selected.threshold)}</dd></div>
+								<div><dt>Recompensa</dt><dd>{prize(selected)}</dd></div>
+								<div><dt>{selected.unlocked ? 'Conquistada' : 'Seu caminho'}</dt><dd>{selected.unlocked ? (selected.unlocked_at ? whenText(selected.unlocked_at) : 'Já é sua') : missingText(selected)}</dd></div>
+							</dl>
+							{selected.unlocked
+								? <button className="pf-btn pf-dark" onClick={() => { onReplay(selected); setSelected(null); }}><Sparkles size={18} aria-hidden="true" />Rever desbloqueio</button>
+								: <Link className="pf-btn pf-dark" to="/motorista?aba=mapa"><MapPin size={18} aria-hidden="true" />Onde recarregar</Link>}
+						</>
 					)}
 				</DialogContent>
 			</Dialog>

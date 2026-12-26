@@ -1,4 +1,4 @@
-import type { RankingEntry, RankingMetric, RankingPoint } from './rankings.ts';
+import type { Drive, RankingEntry, RankingMetric, RankingPoint } from './rankings.ts';
 
 /** Difference between two results without floating-point dust. */
 export const gapTo = (target: number, score: number) => Math.max(0, Number((target - score).toFixed(6)));
@@ -33,38 +33,21 @@ export function standing(me: RankingEntry | null, entries: RankingEntry[]): Stan
 	return { kind: me.score * 5 >= ahead.score * 4 ? 'close' : 'climb', rival: ahead, gap };
 }
 
-/** Two ahead, me, two behind. Near an edge the window slides so it still shows five. */
-export function around(entries: RankingEntry[], each = 2) {
-	const at = entries.findIndex(e => e.isMe);
-	if (at < 0) return [];
-	const size = each * 2 + 1;
-	const from = Math.max(0, Math.min(at - each, entries.length - size));
-	return entries.slice(from, from + size);
-}
-
 /** The podium needs exactly three people on it. With a tie that adds a fourth, the list tells it better. */
 export function podium(entries: RankingEntry[]) {
 	const top = entries.filter(e => e.position <= 3);
 	return top.length === 3 ? top : [];
 }
 
-export type Dispute =
-	| { kind: 'soon' }
-	| { kind: 'other-drive' }
-	| { kind: 'open' }
-	| { kind: 'paid'; position: number; cents: number }
-	| { kind: 'tied'; position: number; paid: boolean }
-	/** `last` is the last paid position and `gap` what is missing to reach it, when it is within reach. */
-	| { kind: 'unpaid'; position: number; last: number; gap?: number };
-
-/** Where the person stands in a contest with prizes. */
-export function dispute({ cents, soon, me, entries, eligible }: { cents: number[]; soon: boolean; me: RankingEntry | null; entries: RankingEntry[]; eligible: boolean }): Dispute {
-	if (!me) return !eligible ? { kind: 'other-drive' } : soon ? { kind: 'soon' } : { kind: 'open' };
-	if (me.tied) return { kind: 'tied', position: me.position, paid: me.position <= cents.length };
-	if (me.position <= cents.length) return { kind: 'paid', position: me.position, cents: cents[me.position - 1] };
-	const last = entries.filter(e => e.position <= cents.length).at(-1);
-	// Same rule as the benefits: less than half way, the number discourages more than it helps.
-	return { kind: 'unpaid', position: me.position, last: cents.length, gap: last && me.score * 2 >= last.score ? gapTo(last.score, me.score) : undefined };
+/** What the top of the free ranking says about me. */
+export type View = 'mine' | 'elsewhere' | 'invite';
+/**
+ * The kind of car I drive today decides first. Old charges with another car stay in their table,
+ * but they do not make the car of today compete there.
+ */
+export function view(selected: Drive, own: Drive | undefined, placed: boolean): View {
+	if (selected !== 'all' && own && own !== 'all' && own !== selected) return 'elsewhere';
+	return placed ? 'mine' : 'invite';
 }
 
 export type Cheer = 'podium' | 'up' | null;

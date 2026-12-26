@@ -1,66 +1,111 @@
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { useRef, useState, type ReactNode } from 'react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Award, Clock, Gift, Layers, Undo2, UserPlus, Zap } from 'lucide-react';
 import { date, number, type EvRecord } from '@/lib/ev';
-import { directions, summarizeLedger, type Direction } from '@/lib/wallet-ledger';
+import { byDay, clockOf, kindOf, summarizeLedger, type Direction, type Kind } from '@/lib/wallet-ledger';
+import { FaceMark, type Face } from './wallet-face';
 
+const RECENT = 5;
 const PAGE = 20;
+const icons: Record<Kind, typeof Zap> = { charge: Zap, award: Award, invite: UserPlus, spent: Gift, expired: Clock, undone: Undo2, other: ArrowLeftRight };
+type Account = { id: string; face: Face };
 
-/** One line of the statement. The sign and the words carry the meaning, not the colour. */
-export function Movement({ row, hidden, wallet, full }: { row: EvRecord; hidden: boolean; wallet?: string; full?: boolean }) {
+/** One line of the statement. The sign and the words carry the meaning too, never only the colour. */
+function Movement({ row, hidden, account, charge, place }: { row: EvRecord; hidden: boolean; account?: Account; charge?: EvRecord; place?: string }) {
 	const credit = row.amount > 0;
+	const Icon = icons[kindOf(row)];
 	return (
-		<li className="move">
-			<span className="move-sign" data-in={credit || undefined} aria-hidden="true">{credit ? '+' : '−'}</span>
-			<span>
+		<li className="move" data-out={!credit || undefined}>
+			<span className="move-sign" aria-hidden="true"><Icon size={21} strokeWidth={2.1} /></span>
+			<span className="move-what">
 				<b>{row.reason}</b>
-				<small>{credit ? 'Entrada' : 'Saída'} em {date(row.created)}{wallet && ', ' + wallet}{full && credit && row.expires && ', vale até ' + date(row.expires)}</small>
+				<small>{[clockOf(row.created), place].filter(Boolean).join(', ')}</small>
 			</span>
-			<strong>{hidden ? '••••' : (credit ? '+' : '−') + number(Math.abs(row.amount))} <small>{Math.abs(row.amount) === 1 && !hidden ? 'ponto' : 'pontos'}</small></strong>
+			{account && <span className="move-from"><FaceMark face={account.face} /><small>{account.face.name}</small></span>}
+			{(charge || (credit && row.expires)) && (
+				<span className="move-facts">
+					{charge && <span><small>Energia</small>{number(charge.kwh)} kWh</span>}
+					{credit && row.expires && <span><small>Vale até</small>{date(row.expires)}</span>}
+				</span>
+			)}
+			<strong><span className="sr-only">{credit ? 'Entrada de ' : 'Saída de '}</span>{hidden ? '••••' : (credit ? '+' : '−') + number(Math.abs(row.amount))} <small>{Math.abs(row.amount) === 1 && !hidden ? 'ponto' : 'pontos'}</small></strong>
 		</li>
 	);
 }
 
-/** Every movement, by program and direction. */
-export function Statement({ movements, accounts, initial, hidden, onClose }: {
+/** What came in and went out, by program. The totals are the filter. */
+export function Statement({ movements, charges, units, accounts, wallet, hidden, full, onFull, none }: {
 	movements: EvRecord[];
-	accounts: { id: string; name: string }[];
-	initial: string;
+	charges: EvRecord[];
+	units: EvRecord[];
+	accounts: Account[];
+	/** Wallet of the program on screen. */
+	wallet: string;
 	hidden: boolean;
-	onClose: () => void;
+	full: boolean;
+	onFull: (full: boolean) => void;
+	/** Said when the program has no movement at all. */
+	none: ReactNode;
 }) {
-	const [account, setAccount] = useState(initial);
+	const [chosen, setChosen] = useState(wallet);
 	const [direction, setDirection] = useState<Direction>('Todas');
 	const [shown, setShown] = useState(PAGE);
-	const { rows, credits, debits } = summarizeLedger(movements, account, direction);
-	const total = { Todas: null, Entradas: credits, Saídas: debits };
-	const names = new Map(accounts.map(a => [a.id, a.name]));
+	const section = useRef<HTMLElement>(null);
+	const { rows, credits, debits, entries } = summarizeLedger(movements, chosen, direction);
+	const byWallet = new Map(accounts.map(a => [a.id, a]));
+	const sessions = new Map(charges.map(s => [s.id, s]));
+	const places = new Map(units.map(u => [u.id, u.name as string]));
+	const limit = full ? shown : RECENT;
+	const points = (n: number) => (hidden ? '••••' : number(n));
+	const pick = (next: Direction) => { setDirection(next); setShown(PAGE); };
+	const tiles: [Direction, string, string, typeof Zap][] = [
+		['Todas', 'Tudo', entries + (entries === 1 ? ' movimentação' : ' movimentações'), Layers],
+		['Entradas', 'Entraram', '+' + points(credits), ArrowDownLeft],
+		['Saídas', 'Saíram', (debits ? '−' : '') + points(debits), ArrowUpRight],
+	];
+	function toggle() {
+		setShown(PAGE);
+		onFull(!full);
+		// Closing from the end of a long list would leave the person somewhere else on the page.
+		if (full && section.current && section.current.getBoundingClientRect().top < 0) requestAnimationFrame(() => section.current?.scrollIntoView());
+	}
 	return (
-		<Dialog open onOpenChange={open => { if (!open) onClose(); }}>
-			<DialogContent className="statement">
-				<DialogTitle>Extrato de pontos</DialogTitle>
-				<DialogDescription>{rows.length} {rows.length === 1 ? 'movimentação' : 'movimentações'}</DialogDescription>
-				<label>
-					<span>Programa</span>
-					<select value={account} onChange={e => { setAccount(e.target.value); setShown(PAGE); }}>
-						<option value="all">Todos os programas</option>
-						{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-					</select>
-				</label>
-				<div className="statement-filter" role="group" aria-label="Tipo de movimentação">
-					{directions.map(key => (
-						<button key={key} aria-pressed={direction === key} onClick={() => { setDirection(key); setShown(PAGE); }}>
-							{key}
-							{total[key] !== null && account !== 'all' && <small>{hidden ? '••••' : number(total[key])}</small>}
+		<section className="moves" ref={section} aria-labelledby="moves-title">
+			<header>
+				<h2 id="moves-title">Extrato de pontos</h2>
+				{accounts.length > 1 && (
+					<div className="moves-programs" role="group" aria-label="Programa do extrato">
+						<button aria-pressed={chosen === 'all'} onClick={() => { setChosen('all'); setShown(PAGE); }}>
+							<span className="moves-stack" aria-hidden="true">{accounts.slice(0, 2).map(a => <FaceMark key={a.id} face={a.face} />)}</span>Todos
 						</button>
-					))}
-				</div>
-				{rows.length ? (
-					<ul aria-live="polite">{rows.slice(0, shown).map(p => <Movement key={p.id} row={p} hidden={hidden} full wallet={account === 'all' ? names.get(p.wallet) : undefined} />)}</ul>
-				) : (
-					<p className="statement-none">Nenhuma movimentação nesta seleção.</p>
+						{accounts.map(a => <button key={a.id} aria-pressed={chosen === a.id} onClick={() => { setChosen(a.id); setShown(PAGE); }}><FaceMark face={a.face} />{a.face.name}</button>)}
+					</div>
 				)}
-				{rows.length > shown && <button className="btn" onClick={() => setShown(shown + PAGE)}>Mostrar mais {Math.min(PAGE, rows.length - shown)}</button>}
-			</DialogContent>
-		</Dialog>
+			</header>
+			<div className="moves-tiles" role="group" aria-label="Mostrar">
+				{tiles.map(([key, label, value, Icon]) => (
+					<button key={key} data-kind={key} aria-pressed={direction === key} onClick={() => pick(key)}>
+						<Icon size={19} aria-hidden="true" /><span>{label}</span><b>{value}{key !== 'Todas' && <small> pontos</small>}</b>
+					</button>
+				))}
+			</div>
+			{chosen === 'all' && (
+				<div className="moves-each">
+					{accounts.map(a => {
+						const each = summarizeLedger(movements, a.id, 'Todas');
+						return <p key={a.id}><FaceMark face={a.face} /><span>{a.face.name}</span><b data-kind="Entradas">+{points(each.credits)}</b><b data-kind="Saídas">{each.debits ? '−' : ''}{points(each.debits)}</b></p>;
+					})}
+					<small>O total mostra o movimento. Os pontos de cada programa continuam valendo só nele.</small>
+				</div>
+			)}
+			{byDay(rows.slice(0, limit), Date.now()).map(([day, list]) => (
+				<div className="moves-day" key={day}>
+					<h3>{day}</h3>
+					<ul>{list.map(row => { const charge = sessions.get(row.session); return <Movement key={row.id} {...{ row, hidden, charge }} place={places.get(charge?.unit)} account={chosen === 'all' ? byWallet.get(row.wallet) : undefined} />; })}</ul>
+				</div>
+			))}
+			{!rows.length && (entries ? <p className="prog-none">{direction === 'Saídas' ? 'Nenhum ponto saiu daqui ainda.' : 'Nenhum ponto entrou aqui ainda.'}</p> : none)}
+			{full && rows.length > shown && <button className="home-link" onClick={() => setShown(shown + PAGE)}>Mostrar mais {Math.min(PAGE, rows.length - shown)}</button>}
+			{(full || rows.length > RECENT) && <button className="moves-toggle" aria-expanded={full} onClick={toggle}>{full ? 'Mostrar só as últimas' : 'Ver extrato completo'}</button>}
+		</section>
 	);
 }

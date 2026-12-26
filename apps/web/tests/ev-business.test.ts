@@ -89,7 +89,7 @@ function fixture(withVehicle = true) {
 		);
 		return module.exports;
 	};
-	const hooks: Record<string, object> = { './progression.js': load('progression.js'), './loyalty.js': load('loyalty.js') };
+	const hooks: Record<string, object> = { './progression.js': load('progression.js'), './loyalty.js': load('loyalty.js'), './network.js': load('network.js'), './invites.js': load('invites.js') };
   const sandbox = {
     __hooks: '.',
     require: (path: string) => {

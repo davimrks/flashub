@@ -1,32 +1,32 @@
 import './programs.css';
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useRevalidator } from 'react-router';
-import { ArrowRight, Eye, EyeOff, MapPin, Plug, Search } from 'lucide-react';
+import { ArrowDown, ArrowRight, Eye, EyeOff, MapPin, Plug, Search } from 'lucide-react';
 import { evAction, errorText, number, type EvRecord } from '@/lib/ev';
 import { affordable, benefitParams, goalOf, listBenefits } from '@/lib/benefits';
 import { levelOf } from '@/lib/wallet-ledger';
 import type { WorkspaceData } from '@/lib/workspace-data';
 import { useHub } from '../hub';
 import { lacking } from './benefit-parts';
-import { StampCard } from '../loyalty/card';
-import { ShopPass } from '../loyalty/shop-pass';
+import { DriverCards, goToCard } from '../loyalty/driver-cards';
 import { useLoyalty } from '../loyalty/use-loyalty';
 import { units, type LoyaltyCard } from '@/lib/loyalty';
 import { HomeBonus } from './home-bonus';
-import { Movement, Statement } from './statement';
+import { Statement } from './statement';
 import { FaceMark, faceInk, faceOf } from './wallet-face';
 
-const RECENT = 4;
 const MANY = 6;
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const rate = (p: EvRecord) => number(p.points_per_kwh) + (Number(p.points_per_kwh) === 1 ? ' ponto' : ' pontos');
 const validity = (p: EvRecord) => (Number(p.validity_days) ? p.validity_days + (Number(p.validity_days) === 1 ? ' dia' : ' dias') : '');
 const generalFirst = (a: { face: { general: boolean } }, b: { face: { general: boolean } }) => Number(b.face.general) - Number(a.face.general);
 
-export function DriverPrograms({ initialWallet, stamping, workspace, onConnect, onJoinCampaign, joining }: {
+export function DriverPrograms({ initialWallet, stamping, loyaltyCard, workspace, onConnect, onJoinCampaign, joining }: {
 	initialWallet: string;
 	/** Open the code for the counter right away. */
 	stamping: boolean;
+	/** Loyalty card to bring into view. */
+	loyaltyCard: string;
 	workspace: WorkspaceData;
 	onConnect: () => void;
 	onJoinCampaign: (id: string) => void;
@@ -109,7 +109,8 @@ export function DriverPrograms({ initialWallet, stamping, workspace, onConnect, 
 		</section>
 	);
 
-	const shops = <ShopCards loyalty={loyalty} stamping={stamping} />;
+	const networks = mine.flatMap(m => { const card = cardOf(m); return card ? [{ card, face: m.face }] : []; });
+	const cards = <DriverCards {...{ loyalty, networks, stamping }} target={loyaltyCard} />;
 
 	return (
 		<div className="prog">
@@ -131,7 +132,7 @@ export function DriverPrograms({ initialWallet, stamping, workspace, onConnect, 
 						<li><b>3</b><span>Troque os pontos por benefícios.</span></li>
 					</ol>
 					{joinable || <p className="prog-none">Nenhum programa disponível agora.</p>}
-					{shops}
+					{cards}
 				</>
 			) : (
 				<>
@@ -153,22 +154,23 @@ export function DriverPrograms({ initialWallet, stamping, workspace, onConnect, 
 								))}
 							</ul>
 							{!listed.length && <p className="prog-none">Nenhum programa com esse nome. <button className="home-link" onClick={() => setQuery('')}>Limpar busca</button></p>}
-							{mine.length > 1 && <p>Cada saldo vale na própria rede.{mine[0].face.general && ' O Flashub Rewards vale nas redes participantes.'}</p>}
+							{mine.length > 1 && <p>Cada rede tem o seu saldo.{mine[0].face.general && ' O Flashub Rewards pontua em toda recarga, em qualquer rede do Flashub.'}</p>}
 						</section>
-						{card && <Selected key={card.id} {...{ card, hidden, shown, hub, workspace, joining, onJoinCampaign }} loyalty={cardOf(card)} goal={goalOf(benefits, card.id, now)} onStatement={() => setStatement(true)} />}
+						{card && <Selected key={card.id} {...{ card, hidden, shown, hub, workspace, joining, onJoinCampaign }} loyalty={cardOf(card)} goal={goalOf(benefits, card.id, now)}/>}
 					</div>
-					{shops}
+					{card && <Statement key={card.wallet.id} movements={r.points} charges={r.sessions} units={r.units} accounts={mine.map(m => ({ id: m.wallet.id, face: m.face }))} wallet={card.wallet.id} hidden={hidden} full={statement} onFull={setStatement}
+								none={<p className="prog-none">Nenhuma ainda. A primeira recarga confirmada aparece aqui. <Link className="home-link" to="/motorista?aba=mapa"><MapPin size={18} aria-hidden="true" /> Encontrar eletroposto</Link></p>} />}
+					{cards}
 					{joinable}
 				</>
 			)}
-			{statement && card && <Statement movements={r.points} accounts={mine.map(m => ({ id: m.wallet.id, name: m.face.name }))} initial={card.wallet.id} hidden={hidden} onClose={() => setStatement(false)} />}
 		</div>
 	);
 }
 
 type Mine = { id: string; wallet: EvRecord; program?: EvRecord; on: boolean; balance: number; face: ReturnType<typeof faceOf> };
 
-function Selected({ card, loyalty, goal, hidden, shown, hub, workspace, joining, onJoinCampaign, onStatement }: {
+function Selected({ card, loyalty, goal, hidden, shown, hub, workspace, joining, onJoinCampaign }: {
 	card: Mine;
 	loyalty?: LoyaltyCard;
 	goal: ReturnType<typeof goalOf>;
@@ -178,14 +180,12 @@ function Selected({ card, loyalty, goal, hidden, shown, hub, workspace, joining,
 	workspace: WorkspaceData;
 	joining: boolean;
 	onJoinCampaign: (id: string) => void;
-	onStatement: () => void;
 }) {
 	const { records: r, user, now } = workspace;
 	const [more, setMore] = useState(false);
 	const { program, face, wallet } = card;
-	const about = face.general ? 'Suas recargas nas redes participantes somam pontos aqui.' : r.brands?.find(b => b.company === wallet.company)?.description?.trim();
+	const about = face.general ? 'Toda recarga soma pontos aqui, em qualquer rede do Flashub.' : r.brands?.find(b => b.company === wallet.company)?.description?.trim();
 	const level = card.on ? levelOf(program?.tiers, card.balance) : null;
-	const moves = r.points.filter(p => p.wallet === wallet.id);
 	const drivers = new Set(r.drivers.filter(d => d.user === user?.id).map(d => d.id));
 	const campaigns = face.general ? [] : r.campaigns.filter(c => c.company === wallet.company && c.status === 'active' && (!c.starts || Date.parse(c.starts) <= now) && (!c.ends || Date.parse(c.ends) >= now));
 	const missions = face.general ? [] : r.missions.filter(m => m.company === wallet.company && m.status === 'active');
@@ -223,61 +223,14 @@ function Selected({ card, loyalty, goal, hidden, shown, hub, workspace, joining,
 				) : <p>Este programa não está mais ativo. O extrato continua disponível.</p>}
 			</section>
 			{loyalty && (
-				<StampCard card={loyalty} color={face.color} heading="h2">
-					<p>{loyalty.live ? 'O carimbo entra sozinho quando a rede confirma a recarga.' : 'A rede pausou este cartão. Seus carimbos continuam guardados.'}</p>
-				</StampCard>
+				<button className="prog-stamps" onClick={() => goToCard(loyalty)}>
+					<span>Cartão fidelidade: <b>{loyalty.done} de {loyalty.total}</b></span>
+					<span className="prog-dots" aria-hidden="true">{Array.from({ length: loyalty.total }, (_, i) => <i key={i} data-on={i < loyalty.done || undefined} />)}</span>
+					<ArrowDown size={18} aria-hidden="true" />
+				</button>
 			)}
 			{about && <p className="prog-about" data-more={more || undefined}><span>{about}</span>{about.length > 150 && <button className="home-link" onClick={() => setMore(!more)}>{more ? 'Ler menos' : 'Ler mais'}</button>}</p>}
 			<HomeBonus {...{ campaigns, missions, now }} busy={joining} onJoin={onJoinCampaign} participations={r.participations} charges={r.sessions.filter(s => s.status === 'confirmed' && drivers.has(s.driver))} />
-			<section className="prog-moves">
-				<header>
-					<h2>Últimas movimentações</h2>
-					<button className="home-link" onClick={onStatement}>Extrato completo</button>
-				</header>
-				{moves.length ? (
-					<ul>{moves.slice(0, RECENT).map(p => <Movement key={p.id} row={p} hidden={hidden} />)}</ul>
-				) : (
-					<p className="prog-none">Nenhuma ainda. A primeira recarga confirmada aparece aqui. <Link className="home-link" to="/motorista?aba=mapa"><MapPin size={18} aria-hidden="true" /> Encontrar eletroposto</Link></p>
-				)}
-			</section>
 		</div>
-	);
-}
-
-const SHOPS = 4;
-
-function ShopCards({ loyalty, stamping }: { loyalty: ReturnType<typeof useLoyalty>; stamping: boolean }) {
-	const [open, setOpen] = useState(stamping);
-	const [all, setAll] = useState(false);
-	const [fresh, setFresh] = useState('');
-	const section = useRef<HTMLElement>(null);
-	const cards = loyalty.cards
-		.filter(c => c.owner === 'shop')
-		.sort((a, b) => Number(b.id === fresh) - Number(a.id === fresh) || b.done / b.total - a.done / a.total || a.name.localeCompare(b.name, 'pt-BR'));
-	const ready = cards.length > 0;
-	useLayoutEffect(() => {
-		if (stamping && ready) section.current?.scrollIntoView();
-	}, [stamping, ready]);
-	if (loyalty.failed && !ready) return <p className="prog-none">Não deu para carregar os cartões fidelidade. <button className="home-link" onClick={() => void loyalty.reload()}>Tentar de novo</button></p>;
-	if (!ready) return null;
-	return (
-		<section className="loy-shops" ref={section}>
-			<header>
-				<div>
-					<h2>Cartões das lojas</h2>
-					<p>Um carimbo por dia em cada loja. O mesmo código serve em todas.</p>
-				</div>
-				{!open && <button className="prog-go" onClick={() => { setFresh(''); setOpen(true); }}>Mostrar código no caixa</button>}
-			</header>
-			{open && <ShopPass loyalty={loyalty} onStamp={setFresh} onClose={() => setOpen(false)} />}
-			<div className="loy-list">
-				{(all ? cards : cards.slice(0, SHOPS)).map(c => (
-					<StampCard key={c.id} card={c} fresh={c.id === fresh}>
-						<p>{[c.place, c.near && 'junto ao eletroposto ' + c.near].filter(Boolean).join(', ')}.{!c.live ? ' Cartão pausado pela loja. Seus carimbos continuam guardados.' : c.today ? ' Carimbo de hoje já ganho.' : ''}</p>
-					</StampCard>
-				))}
-			</div>
-			{cards.length > SHOPS && <button className="home-link" onClick={() => setAll(!all)}>{all ? 'Mostrar menos' : 'Ver as ' + cards.length + ' lojas'}</button>}
-		</section>
 	);
 }

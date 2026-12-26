@@ -128,7 +128,7 @@ function execute(action, data, context) {
   if(!receipt.until)fail('Vale antigo sem validade registrada. Encaminhe à gestão.');
   patch(r,{status:'used',settlement:r.getBool('offer_settle')?'pending':''});
   audit('resgate.used',r,{merchant:shop.id,station:receipt.station});
-  make('notifications',{company:r.getString('company'),user:r.getString('user'),title:'Vale utilizado',body:receipt.place,read:false});
+  make('notifications',{company:r.getString('company'),user:r.getString('user'),title:'Vale utilizado',body:receipt.place,read:false,kind:'benefit',target:r.id});
   return {consumed:true,receipt:receiptView(r)};
 }
 module.exports={execute};

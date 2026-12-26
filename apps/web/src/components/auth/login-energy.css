@@ -30,6 +30,19 @@
 	max-height: 100%;
 	object-fit: contain;
 }
+.login-energy > * {
+	grid-area: 1 / 1;
+}
+.login-energy canvas {
+	position: relative;
+}
+.login-flood {
+	aspect-ratio: 1;
+	border-radius: 29%;
+	background: var(--ink-deep);
+	opacity: 0;
+	pointer-events: none;
+}
 .login-energy .brand-mark {
 	display: none;
 }
@@ -153,7 +166,7 @@
 	font-size: 13px;
 	font-weight: 400;
 }
-.access-page .auth-form-inner > a:last-child,
+.access-page .auth-form-inner > a:nth-last-child(2),
 .access-return {
 	display: block;
 	text-align: center;
@@ -165,6 +178,24 @@
 .access-return {
 	color: var(--leaf);
 	font-weight: 700;
+}
+.access-help {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0 20px;
+	margin-top: 10px;
+	padding-top: 6px;
+	border-top: 1px solid var(--line);
+}
+.access-help a {
+	display: grid;
+	place-items: center;
+	min-height: 44px;
+	color: var(--quiet);
+	font-size: 14px;
+	text-decoration: underline;
+	text-underline-offset: 3px;
 }
 .access-page .auth-form-inner .rounded-lg button,
 .access-page .auth-form-inner .rounded-lg p {
@@ -243,7 +274,7 @@
 .access-page .access-home:focus-visible {
 	outline: 3px solid #12201d !important;
 }
-.access-page .auth-form-inner > a:last-child {
+.access-page .auth-form-inner > a:nth-last-child(2) {
 	min-height: 44px;
 	display: grid;
 	place-items: center;

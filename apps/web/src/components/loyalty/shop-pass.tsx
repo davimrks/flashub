@@ -66,23 +66,23 @@ export function ShopPass({ loyalty, onStamp, onClose }: { loyalty: ReturnType<ty
 	}, [stamped, reload]);
 
 	return (
-		<div className="loy-pass on-cream" role="region" aria-label="Código para carimbar">
+		<div className="loy-pass" role="region" aria-label="Código para carimbar">
 			{stamped ? (
 				<>
 					<p className="loy-done" role="status"><Check size={26} strokeWidth={2.8} aria-hidden="true" /> {stamped.text}</p>
-					<button className="btn" onClick={onClose}>Fechar</button>
+					<button className="prog-go" onClick={onClose}>Fechar</button>
 				</>
 			) : error ? (
 				<>
 					<p role="alert">{error}</p>
-					<button className="btn" onClick={() => retry((n) => n + 1)}>Tentar de novo</button>
+					<button className="prog-go" onClick={() => retry((n) => n + 1)}>Tentar de novo</button>
 				</>
 			) : (
 				<>
-					<p>Mostre no caixa depois de consumir</p>
+					<p>Mostre estes números ao caixa</p>
 					<strong aria-label={pass?.code.split('').join(' ')}>{pass ? pass.code.slice(0, 3) + ' ' + pass.code.slice(3) : '··· ···'}</strong>
 					<p className="loy-clock">{pass ? 'Muda em ' + clock(left) : 'Criando o código…'}</p>
-					<button className="btn" onClick={onClose}>Fechar código</button>
+					<button className="prog-go" onClick={onClose}>Fechar código</button>
 				</>
 			)}
 		</div>

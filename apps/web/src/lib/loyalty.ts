@@ -33,18 +33,18 @@ export const missing = (card: Pick<LoyaltyCard, 'total' | 'done'>) => card.total
 /** Dots per row, so that no row is left with one or two of them. */
 export const columns = (total: number) => (total === 5 || total === 9 || total === 10 ? 5 : total === 7 || total === 8 ? 4 : 6);
 
-/** The initial of each place, when the initials tell the places apart. Otherwise there is nothing to show. */
-export function initials(stamps: Stamp[]): Map<string, string> {
-	const places = [...new Set(stamps.map((s) => s.place).filter(Boolean))];
-	const letters = places.map((p) => p.trim()[0]?.toUpperCase());
-	return places.length > 1 && new Set(letters).size === places.length ? new Map(places.map((p, i) => [p, letters[i]])) : new Map();
+/** Where and when the last stamp came from, when both are known. */
+export function lastStamp(stamps: Stamp[]): string {
+	const last = stamps.reduce<Stamp | undefined>((a, s) => (!a || s.at >= a.at ? s : a), undefined);
+	const day = new Date(last?.at.replace(' ', 'T') || NaN);
+	return last?.place && !isNaN(+day) ? 'Último carimbo: eletroposto ' + last.place.replace(/^eletroposto\s+/i, '') + ', ' + day.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }) + '.' : '';
 }
 
 /** Cards that can still move, from the closest to the prize to the furthest. */
-export function closest(cards: LoyaltyCard[]): LoyaltyCard | undefined {
+export function moving(cards: LoyaltyCard[]): LoyaltyCard[] {
 	return cards
 		.filter((c) => c.live && (c.done > 0 || (c.owner === 'network' && c.joined)))
-		.sort((a, b) => b.done / b.total - a.done / a.total || missing(a) - missing(b))[0];
+		.sort((a, b) => b.done / b.total - a.done / a.total || missing(a) - missing(b));
 }
 
 /** Finished cards waiting for the driver, the first to expire first. */

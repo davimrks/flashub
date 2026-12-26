@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Building2, CheckCircle2, House } from 'lucide-react';
-import { LegalNotice } from '@/components/auth/legal-notice';
+import { HelpLinks, LegalNotice } from '@/components/auth/legal-notice';
 import { LoginEnergy } from '@/components/auth/login-energy';
+import type { MarkState } from '@/components/auth/mark-loop';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { pocketbaseClient as pb } from '@/lib/pocketbase-client';
 import { errorText } from '@/lib/ev';
@@ -24,11 +25,13 @@ export function CompanySignupView() {
 	}, []);
 	const [done, setDone] = useState(false);
 	const [message, setMessage] = useState('');
+	const [mark, setMark] = useState<MarkState>('idle');
 
 	const form = useFormSubmission({
 		resetOnSuccess: false,
 		submit: async (v) => {
 			setMessage('');
+			setMark('load');
 			try {
 				await pb.send('/api/ev/company-request', {
 					method: 'POST',
@@ -43,8 +46,10 @@ export function CompanySignupView() {
 					},
 					requestKey: null,
 				});
+				setMark('idle');
 				setDone(true);
 			} catch (e) {
+				setMark('fail');
 				setMessage(errorText(e));
 				throw e;
 			}
@@ -54,7 +59,7 @@ export function CompanySignupView() {
 	return (
 		<div className="auth-wrap access-page">
 			<section className="auth-art night-art login-symbol" aria-label="Flashub">
-				<LoginEnergy />
+				<LoginEnergy state={mark} />
 				<Link to="/" className="access-home">
 					<House size={18} /> Início
 				</Link>
@@ -260,6 +265,7 @@ export function CompanySignupView() {
 							<Link to="/" className="mt-6 block text-center text-[10px] text-muted-foreground">
 								Voltar à visão geral
 							</Link>
+							<HelpLinks />
 						</>
 					)}
 				</div>

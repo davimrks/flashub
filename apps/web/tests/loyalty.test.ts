@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nextStep } from '../src/lib/home-step.ts';
-import { clock, closest, columns, initials, totals, units, waiting, type LoyaltyCard, type LoyaltyPrize } from '../src/lib/loyalty.ts';
+import { clock, columns, lastStamp, moving, totals, units, waiting, type LoyaltyCard, type LoyaltyPrize } from '../src/lib/loyalty.ts';
 
 const owner = { owner: 'network' as const, company: 'c', merchant: '', name: 'Rede', station: '', place: '', near: '' };
 const reward = { kind: 'free' as const, value: 30, name: '', label: 'Recarga grátis de até 30 kWh', short: 'Grátis' };
@@ -20,18 +20,20 @@ test('recarga na rede, visita na loja', () => {
 	assert.equal(units('shop', 3), '3 visitas');
 });
 
-test('as letras só aparecem quando distinguem os lugares', () => {
-	const at = (...places: string[]) => initials(places.map((place) => ({ place, at: '' })));
-	assert.deepEqual([...at('Alameda', 'Hospital', 'Alameda')], [['Alameda', 'A'], ['Hospital', 'H']]);
-	assert.equal(at('Alameda', 'Avenida').size, 0);
-	assert.equal(at('Alameda').size, 0);
+test('o cartão escreve o lugar e a data do último carimbo, quando sabe os dois', () => {
+	const at = (place: string, day: string) => ({ place, at: day });
+	assert.equal(lastStamp([at('Shopping', '2026-12-12 15:00:00.000Z'), at('Alameda', '2026-12-02 15:00:00.000Z')]), 'Último carimbo: eletroposto Shopping, 12 de dezembro.');
+	assert.equal(lastStamp([at('Eletroposto Shopping', '2026-12-12T15:00:00.000Z')]), 'Último carimbo: eletroposto Shopping, 12 de dezembro.');
+	assert.equal(lastStamp([at('', '2026-12-12 15:00:00.000Z')]), '');
+	assert.equal(lastStamp([at('Shopping', '')]), '');
+	assert.equal(lastStamp([]), '');
 });
 
 test('o Início mostra o cartão mais perto do prêmio e ignora os pausados', () => {
 	const cards = [card({ id: 'longe', done: 2 }), card({ id: 'pausado', done: 9, live: false }), card({ id: 'perto', owner: 'shop', done: 4, total: 5 }), card({ id: 'vazio', owner: 'shop' })];
-	assert.equal(closest(cards)?.id, 'perto');
-	assert.equal(closest([card({ owner: 'shop' })]), undefined);
-	assert.equal(closest([card({ id: 'novo' })])?.id, 'novo');
+	assert.equal(moving(cards)[0]?.id, 'perto');
+	assert.equal(moving([card({ owner: 'shop' })]).length, 0);
+	assert.equal(moving([card({ id: 'novo' })])[0]?.id, 'novo');
 });
 
 test('prêmio pronto espera o motorista, o que vence primeiro na frente', () => {

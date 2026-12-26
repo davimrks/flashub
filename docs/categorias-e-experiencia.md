@@ -23,9 +23,17 @@ O servidor recalcula a experiência das carteiras do motorista sem criar lançam
 | --- | --- | --- | --- | --- | --- |
 | 500 | 1.200 | 3.000 | 7.500 | 18.000 | 42.000 |
 
-O brasão ao redor da foto evolui nos níveis quadrados perfeitos. A madeira começa em 1, bronze em 4, prata em 9, ouro em 16, platina em 25, diamante em 36, ametista em 49 e estelar em 64. As séries estelares seguintes mudam de cor e número, sem criar novas imagens. A faixa do brasão cresce a cada nível e o saldo de XP aparece na barra do perfil. A animação de brilho da capa respeita a preferência de movimento reduzido.
+O brasão ao redor da foto muda por faixa de nível. A tabela está em `apps/web/src/lib/crest.ts` e muda só a aparência, não o XP nem o nível de ninguém.
 
-O nível 1 exige 200 XP para avançar. Cada etapa seguinte custa mais 50 XP. Para chegar ao nível N são necessárias pelo menos N menos uma recargas confirmadas. O excedente é preservado e não há teto de nível configurado. O XP é separado do saldo de resgate. O cartão da garagem abre o detalhamento em tela cheia e dá acesso à edição e à vitrine por raridade.
+| Brasão | Níveis | Brasão | Níveis | Brasão | Níveis |
+| --- | --- | --- | --- | --- | --- |
+| Madeira | 1 a 10 | Ouro | 31 a 40 | Ametista | 76 a 99 |
+| Bronze | 11 a 20 | Platina | 41 a 50 | Estelar | 100 a 149 |
+| Prata | 21 a 30 | Diamante | 51 a 75 | Supernova | 150 ou mais |
+
+A Supernova muda de cor e ganha um número a cada 50 níveis: Supernova 2 no 200, Supernova 3 no 250. Antes a troca vinha nos níveis 4, 9, 16, 25, 36, 49 e 64. Por isso quem está no nível 9 passou de Prata para Madeira. A faixa do brasão cresce a cada nível e o saldo de XP aparece no cartão do motorista. A animação de brilho da capa respeita a preferência de movimento reduzido.
+
+O nível 1 exige 200 XP para avançar. Cada etapa seguinte custa mais 50 XP. Para chegar ao nível N são necessárias pelo menos N menos uma recargas confirmadas. O excedente é preservado e não há teto de nível configurado. O XP é separado do saldo de resgate. O cartão da garagem abre **Meu perfil**, que começa pelo nível: quanto falta, os nove brasões, de onde veio o XP e o cartão do motorista.
 
 ## Rebalanceamento do XP de conquistas
 

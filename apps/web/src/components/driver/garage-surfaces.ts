@@ -15,6 +15,8 @@ export function projectSurface(geometry: T.BufferGeometry, floor: boolean) {
 	geometry.setAttribute('uv', uv);
 }
 
+type Look = { design: string; tint: string; door: string; coat: string };
+
 export function garageSurfaces(
 	floor: T.MeshStandardMaterial,
 	wall: T.MeshStandardMaterial,
@@ -23,8 +25,10 @@ export function garageSurfaces(
 	refresh: () => void,
 ) {
 	const loader = new T.TextureLoader();
-	let revision = 0;
+	let revision = 0,
+		closed = false;
 	let active = new Map<string, T.Texture>();
+	let worn: Look | null = null;
 	async function load(name: string, channel: string) {
 		const map = await loader.loadAsync(surfaceUrl(name, channel));
 		if (channel === 'base') map.colorSpace = T.SRGBColorSpace;
@@ -32,14 +36,49 @@ export function garageSurfaces(
 		map.anisotropy = mobile ? 1 : 4;
 		return map;
 	}
+	const namesOf = (look: Look) => [...finish(look.design).slice(0, 2), gateMap(look.door)];
+	function paint(look: Look, maps: Map<string, T.Texture>) {
+		const names = namesOf(look);
+		[floor, wall, gate].forEach((m, i) => {
+			const name = names[i];
+			m.map = maps.get(name + 'base') ?? null;
+			m.normalMap = maps.get(name + 'normal') ?? null;
+			m.roughnessMap = maps.get(name + 'rough') ?? null;
+			m.normalScale.setScalar([0.36, 0.65, 0.42][i]);
+			if (name) {
+				m.color.set(i === 2 ? look.coat : look.tint).multiplyScalar([0.68, 0.56, 0.9][i]);
+				m.roughness = i === 0 ? (mobile ? 0.43 : 0.64) : mobile ? 0.78 : 0.92;
+				m.metalness = i === 0 ? 0.09 : 0.035;
+			} else {
+				m.color.set(['#283135', '#243133', '#384549'][i]);
+				m.roughness = [0.47, 0.72, 0.39][i];
+				m.metalness = [0.23, 0.04, 0.48][i];
+			}
+			m.needsUpdate = true;
+		});
+	}
+	/** Wears another look only while `draw` runs. The real one is back before the browser paints. */
+	async function sample(look: Look, draw: () => boolean, back: () => void) {
+		const names = [...new Set(namesOf(look).filter(Boolean))];
+		const got = await Promise.allSettled(names.map((name) => load(name, 'base')));
+		const maps = new Map(got.flatMap((g, i) => (g.status === 'fulfilled' ? [[names[i] + 'base', g.value] as const] : [])));
+		let done = false;
+		if (worn && maps.size === names.length && !closed) {
+			paint(look, maps);
+			done = draw();
+			paint(worn, active);
+			back();
+		}
+		maps.forEach((t) => t.dispose());
+		return done;
+	}
 	function release() {
 		active.forEach((t) => t.dispose());
 		active.clear();
 	}
 	async function apply(design: string, tint: string, door: string, coat: string) {
 		const id = ++revision;
-		const [ground, back] = finish(design);
-		const names = [ground, back, gateMap(door)];
+		const names = namesOf({ design, tint, door, coat });
 		const channels = mobile ? ['base', 'normal'] : ['base', 'normal', 'rough'];
 		const next = new Map<string, T.Texture>();
 		const fresh: T.Texture[] = [];
@@ -63,29 +102,16 @@ export function garageSurfaces(
 			if (!next.has(k)) t.dispose();
 		});
 		active = next;
-		[floor, wall, gate].forEach((m, i) => {
-			const name = names[i];
-			m.map = active.get(name + 'base') ?? null;
-			m.normalMap = active.get(name + 'normal') ?? null;
-			m.roughnessMap = active.get(name + 'rough') ?? null;
-			m.normalScale.setScalar([0.36, 0.65, 0.42][i]);
-			if (name) {
-				m.color.set(i === 2 ? coat : tint).multiplyScalar([0.68, 0.56, 0.9][i]);
-				m.roughness = i === 0 ? (mobile ? 0.43 : 0.64) : mobile ? 0.78 : 0.92;
-				m.metalness = i === 0 ? 0.09 : 0.035;
-			} else {
-				m.color.set(['#283135', '#243133', '#384549'][i]);
-				m.roughness = [0.47, 0.72, 0.39][i];
-				m.metalness = [0.23, 0.04, 0.48][i];
-			}
-			m.needsUpdate = true;
-		});
+		worn = { design, tint, door, coat };
+		paint(worn, active);
 		refresh();
 		return true;
 	}
 	return {
 		apply,
+		sample,
 		dispose() {
+			closed = true;
 			revision++;
 			release();
 		},

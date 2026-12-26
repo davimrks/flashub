@@ -1,5 +1,7 @@
 import './garage-finishes.css';
 import {finish,gateMap,surfaceUrl} from './driver/finishes';
+import './driver/progression.css';
+import { crest } from '@/lib/crest';
 import { LevelCrest } from './driver/level-crest';
 import {useCallback,useEffect,useState,type CSSProperties} from 'react';
 import {Bolt,Shield,Leaf,Crown,Star,Flame,Gem,Warehouse,Layers,Lightbulb,Image,ShieldCheck} from 'lucide-react';
@@ -23,6 +25,8 @@ export function standard(kind:Kind):Item{
  const design=Object.keys(designs[kind])[0];
  return {id:'',kind,design,name:kind==='light'?'Lima':designs[kind][design],color:'#d4ee88',cost:0,owned:true,active:true,version:0};
 }
+/** What the garage wears: the equipped item of each kind, or the one it came with. */
+export const wornBy=(items:Item[])=>kinds.map(k=>items.find(i=>i.kind===k&&i.equipped)??standard(k));
 export type Inventory={items:Item[];balance:number};
 export function useInventory(manage=false){
  const [data,setData]=useState<Inventory>({items:[],balance:0});
@@ -48,10 +52,10 @@ export function Visual({item}:{item:Item}){
  const Icon=icons[item.design as keyof typeof icons]||Lightbulb;
  return <span className={'item-visual finish-'+item.design} style={{'--tint':item.color} as CSSProperties}>{item.kind!=='cover'&&<Icon size={23}/>}</span>
 }
-export function Identity({items,name,photo,onPhoto,level}:{level?:number;photo?:string;onPhoto?:()=>void;items:Item[];name:string}){
+/** The driver card: photo with the crest, name, level and the bar of XP, on the chosen cover. */
+export function Identity({items,name,photo,xp}:{xp?:{level:number;earned:number;required:number};photo?:string;items:Item[];name:string}){
  const cover=items.find(i=>i.kind==='cover')||standard('cover');
  const badge=items.find(i=>i.kind==='badge')||standard('badge');
- const portrait=photo?<img alt="Foto do motorista" src={photo}/>:<span>{name.slice(0,1).toUpperCase()}</span>;
- const face=level?<LevelCrest level={level}>{portrait}</LevelCrest>:portrait;
- return <div className="driver-identity" style={{'--tint':cover.color} as CSSProperties}><span className={'identity-pattern finish-'+cover.design} aria-hidden="true"/>{onPhoto?<button className="identity-photo" aria-label="Editar foto de perfil" onClick={onPhoto}>{face}</button>:<span className="identity-photo">{face}</span>}<div><b>{name}</b><small>{level?'Nível '+level+' · '+badge.name:photo?badge.name:'Adicionar foto'}</small></div><Visual item={badge}/></div>;
+ const portrait=photo?<img alt="" src={photo}/>:<span>{name.slice(0,1).toUpperCase()}</span>;
+ return <div className="driver-identity" style={{'--tint':cover.color} as CSSProperties}><span className={'identity-pattern finish-'+cover.design} aria-hidden="true"/><span className="identity-photo">{xp?<LevelCrest level={xp.level}>{portrait}</LevelCrest>:portrait}</span><div><b>{name}</b><small>{xp?'Nível '+xp.level+', '+crest(xp.level).name:'Motorista'}</small>{xp&&<i className="identity-bar" aria-hidden="true"><i style={{transform:'scaleX('+Math.min(1,xp.earned/xp.required)+')'}}/></i>}</div><Visual item={badge}/></div>;
 }

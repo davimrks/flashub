@@ -1,0 +1,135 @@
+/* The floating bar. --bar-room is what a page leaves free at the bottom so that nothing hides behind it. */
+:root {
+	--bar-gap: 16px;
+	--bar-room: 92px;
+}
+.driver-nav {
+	position: fixed;
+	z-index: 25;
+	bottom: calc(var(--bar-gap) + var(--consent-height, 0px));
+	left: 50%;
+	display: flex;
+	gap: 6px;
+	padding: 8px;
+	border-radius: 26px;
+	background: #12201d;
+	box-shadow: 0 14px 34px -12px #12201d99, inset 0 0 0 1px #ffffff17;
+	transform: translateX(-50%);
+}
+.driver-nav > span {
+	position: absolute;
+	left: 0;
+	height: 60px;
+	border-radius: 19px;
+	background: #d4ee88;
+	opacity: 0;
+}
+.driver-nav button {
+	position: relative;
+	display: grid;
+	flex: none;
+	align-content: center;
+	justify-items: center;
+	gap: 5px;
+	width: 104px;
+	height: 60px;
+	border-radius: 19px;
+	color: #c3d2c8;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1;
+	white-space: nowrap;
+	touch-action: manipulation;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.driver-nav .selected {
+	background: #d4ee88;
+	color: #12201d;
+}
+.driver-nav .selected svg {
+	fill: #12201d26;
+}
+.driver-nav[data-ready] > span {
+	opacity: 1;
+}
+.driver-nav[data-ready] .selected {
+	background: none;
+}
+.driver-nav button:focus-visible {
+	outline: 3px solid #d4ee88;
+	outline-offset: -3px;
+}
+.driver-nav .selected:focus-visible {
+	outline-color: #12201d;
+	outline-offset: -5px;
+}
+@media (hover: hover) and (pointer: fine) {
+	.driver-nav button:not(.selected):hover {
+		background: #d4ee8821;
+		color: #d4ee88;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.driver-nav button {
+		transition: color 150ms, background-color 150ms, transform 120ms;
+	}
+	.driver-nav button:active {
+		transform: scale(0.97);
+	}
+	.driver-nav svg {
+		transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	.driver-nav[data-ready] > span {
+		transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1), width 320ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.driver-nav button:not(.selected):hover svg {
+			transform: translateY(-2px);
+		}
+	}
+}
+@media (max-width: 760px) {
+	:root {
+		--bar-gap: calc(10px + env(safe-area-inset-bottom, 0px));
+		--bar-room: calc(76px + env(safe-area-inset-bottom, 0px));
+	}
+	.driver-nav {
+		gap: 0;
+		width: min(100% - 20px, 520px);
+		padding: 6px;
+		border-radius: 22px;
+	}
+	.driver-nav > span,
+	.driver-nav button {
+		height: 54px;
+		border-radius: 16px;
+	}
+	.driver-nav button {
+		flex: 1 1 auto;
+		width: auto;
+		min-width: 44px;
+		padding: 0;
+		font-size: 12px;
+		letter-spacing: -0.045em;
+	}
+}
+@media (max-width: 359px) {
+	.driver-nav {
+		width: calc(100% - 12px);
+		padding: 5px;
+	}
+	.driver-nav button {
+		font-size: 11px;
+	}
+}
+@media (forced-colors: active) {
+	.driver-nav {
+		border: 1px solid;
+	}
+	.driver-nav .selected {
+		outline: 2px solid;
+		outline-offset: -4px;
+	}
+}

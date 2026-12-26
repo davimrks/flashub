@@ -41,18 +41,21 @@ export function inspectModel(buffer: ArrayBuffer) {
 	return (doc.materials || []).map((m: { name?: string }) => m.name || '').filter(Boolean) as string[];
 }
 
+/** Model an administrator registered for this car. It comes before the ones that ship with the site. */
+export const uploadedModel = (key: string, signal: AbortSignal) =>
+	pb.collection('vehicle_models')
+		.getList(1, 1, { filter: pb.filter('model_key={:key}', { key }), requestKey: null, signal })
+		.then((list) => list.items[0])
+		.catch((err) => {
+			if (signal.aborted) throw err;
+			return undefined;
+		});
+
 /** The real model of this car, or nothing when there is none. */
 export async function loadCar(vehicle: Vehicle, signal: AbortSignal, bundledOnly = false) {
 	const key = vehicle.brand + ' ' + vehicle.model;
 	const local = bundledCars[key] && '/vehicles/' + bundledCars[key] + '.glb';
-	const list = bundledOnly ? null : await pb
-		.collection('vehicle_models')
-		.getList(1, 1, { filter: pb.filter('model_key={:key}', { key }), requestKey: null, signal })
-		.catch((err) => {
-			if (signal.aborted) throw err;
-			return null;
-		});
-	const record = list?.items[0];
+	const record = bundledOnly ? undefined : await uploadedModel(key, signal);
 	const sample = !bundledOnly && !record && ['localhost', '127.0.0.1'].includes(location.hostname) ? localCars[key] : undefined;
 	const preview = sample
 		? await fetch('/local-previews/' + sample[0] + '.glb', { signal }).catch(() => null)

@@ -2,7 +2,7 @@
 
 A página pública apresenta o mapa, a atividade, os pontos e os benefícios. Os painéis Mapa, Pontos e Benefícios têm dados ilustrativos e controles interativos. Os atalhos autenticados abrem a seção correspondente do motorista. Quando é preciso entrar, o formulário conserva o destino nas três rotas permitidas. O acesso de operadoras continua disponível pelo cadastro da empresa.
 
-A foto da abertura foi gerada para este projeto e exportada em WebP. A tela de entrada usa o raio original do Flashub em um painel com brilho e reflexo. O mouse orienta a luz e o toque alterna a intensidade. Com movimento reduzido, os ciclos de animação ficam estáticos. O formulário conserva seus campos e operações de conta.
+A foto da abertura foi gerada para este projeto e exportada em WebP. A tela de entrada usa a logo do Flashub, que mostra se o acesso está em espera, entrou ou foi recusado. O comportamento está em [entrada-na-plataforma.md](entrada-na-plataforma.md). O formulário conserva seus campos e operações de conta.
 
 ## Uma recarga pela cidade
 
@@ -34,7 +34,7 @@ Conferido no Chrome em 1440×900 e 390×844, com celular emulado. Não houve med
 - **Perguntas e respostas:** `src/data/faq.ts`. A busca fica em `src/lib/faq-search.ts` e os exemplos interativos em `components/help/demos.tsx`.
 - **E-mail e WhatsApp:** `src/data/contact.ts`. Os dois são modelos. Enquanto forem, os botões avisam que o contato ainda não recebe mensagens. Ao trocar pelos verdadeiros, passam a abrir a conversa.
 - **Privacidade e termos:** `src/content/*.md`. O que está entre colchetes precisa ser preenchido: razão social, CNPJ, endereço, encarregado e data. Até lá, `/privacidade` e `/termos` pedem para ficar fora dos buscadores e do `sitemap.xml`. Os textos precisam de revisão jurídica antes da publicação.
-- **Entradas:** rodapé, cadastros, aviso de cookies, perfil do motorista, menu da operadora e balcão da loja.
+- **Entradas:** rodapé, entrada e cadastros, aviso de cookies, menu **Conta** do motorista, menu da operadora e balcão da loja.
 
 ## Verificação da interface
 

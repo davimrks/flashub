@@ -53,6 +53,22 @@ routerAdd('POST', '/api/ev/action', (e) => {
   return e.json(200,result);
 }, $apis.requireAuth('users'));
 
+// The page of an invitation opens before there is an account: it shows only a first name and the rule.
+routerAdd('GET', '/api/ev/invite/{code}', (e) => {
+  const invite = require(__hooks + '/invites.js').peek($app, e.request.pathValue('code'));
+  if (!invite) throw new NotFoundError('Convite não encontrado.');
+  return e.json(200, invite);
+});
+
+onRecordUpdate((e) => {
+  const confirmed = e.record.getString('role') === 'driver' && e.record.getBool('verified') && !e.record.original().getBool('verified');
+  e.next();
+  if (!confirmed) return;
+  const notice = new Record(e.app.findCollectionByNameOrId('notifications'));
+  for (const [key, value] of Object.entries({ user: e.record.id, title: 'E-mail confirmado', body: 'Agora você pode resgatar benefícios e participar de campanhas.', read: false, kind: 'account', target: 'email' })) notice.set(key, value);
+  e.app.save(notice);
+}, 'users');
+
 onRecordEnrich((e)=>{
   if(e.requestInfo.auth && e.requestInfo.auth.getString('role')==='admin')e.record.unhide('email');
   e.next();

@@ -1,30 +1,5 @@
 import { useId, type ReactNode } from 'react';
-
-const metals = [
-	['Madeira', '#ae7443', '#ffdb99'],
-	['Bronze', '#be6333', '#ffd098'],
-	['Prata', '#8699b0', '#f2fcff'],
-	['Ouro', '#d69722', '#fff4a3'],
-	['Platina', '#41b4af', '#cbfff5'],
-	['Diamante', '#53a2ef', '#e8ffff'],
-	['Ametista', '#ab71f7', '#ffeaff'],
-	['Estelar', '#8ac121', '#f7ffb8'],
-];
-
-export function crest(level: number) {
-	const tier = Math.floor(Math.sqrt(level));
-	const [name, base, shine] = metals[Math.min(tier, metals.length) - 1];
-	const age = Math.max(0, tier - metals.length);
-	const hue = (age * 137.508) % 360;
-	return {
-		tier,
-		name: age ? name + ' ' + (age + 1) : name,
-		base: age ? 'hsl(' + hue + ', 68%, 47%)' : base,
-		shine: age ? 'hsl(' + hue + ', 95%, 85%)' : shine,
-		next: (tier + 1) ** 2,
-		growth: (level - tier ** 2 + 1) / (2 * tier + 1),
-	};
-}
+import { crest } from '@/lib/crest';
 
 export function LevelCrest({ level, children }: { level: number; children: ReactNode }) {
 	const id = useId();
@@ -65,6 +40,7 @@ export function LevelCrest({ level, children }: { level: number; children: React
 					transform="rotate(-90 60 60)"
 				/>
 				{tier >= 3 && <path d="M34 14 45 3 60 11 75 3 86 14 60 9Z" fill={metal} />}
+				{tier >= 9 && <path d="M60 0 63 7 71 9 63 12 60 20 57 12 49 9 57 7Z" fill={shine} stroke={base} strokeWidth="1.5" />}
 				{Array.from({ length: Math.min(tier - 1, 7) }, (_, i) => (
 					<path
 						key={i}
@@ -72,7 +48,7 @@ export function LevelCrest({ level, children }: { level: number; children: React
 						fill={shine}
 						stroke={base}
 						strokeWidth="2"
-						transform={'rotate(' + (i - (Math.min(tier, 8) - 2) / 2) * 16 + ' 60 60)'}
+						transform={'rotate(' + (i - (Math.min(tier - 1, 7) - 1) / 2) * 16 + ' 60 60)'}
 					/>
 				))}
 			</svg>

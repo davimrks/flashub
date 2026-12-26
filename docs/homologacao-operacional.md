@@ -4,6 +4,8 @@ Execute `npm ci` com Node 24 e instale o navegador com `npx playwright-core inst
 
 O comando `npm run qa` executa lint, tipos, compilação, testes de negócio e homologação entre perfis. Cada execução inicia duas portas temporárias em loopback, cria um banco descartável e gera senhas aleatórias. A saída dos cenários e as capturas de falhas ficam em `.cache/qa-results`. A configuração para Windows e Linux fica em [github-actions.yml](../tools/qa/github-actions.yml). Para ativar a execução remota, um mantenedor com acesso de escrita a workflows deve colocá-la em `.github/workflows/qa.yml`.
 
+A suíte tem 38 cenários. Os mais recentes cobrem o cartão do Início (INI01), as áreas da garagem (PRF01), a loja e a coleção (LOJ01), o menu Conta (CTA01), os avisos (PRF02), os convites (IND01), as disputas (DSP01 e DSP02) e a conexão de uma rede simulada (NET01).
+
 ## Operação da rede
 
 1. A operadora solicita o acesso. Enquanto aguarda aprovação, vê a situação da empresa. A gestão aprova o pedido, provisiona a equipe, suspende ou retoma o acesso. Na suspensão, os módulos operacionais ficam bloqueados.
